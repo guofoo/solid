@@ -1,0 +1,13 @@
+diff --git a/crates/engine/src/mesh_engine.rs b/crates/engine/src/mesh_engine.rs
+index c6e990ed..9fa1f314 100644
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -138,7 +138,7 @@ fn chamfer_chain_entry(solid: &Solid, reason: Option<&Approximation>) -> bool {
+ fn as_before_offered(why: Option<&Approximation>) -> bool {
+     match why {
+         Some(Approximation::FinishDetail(w)) => w.contains(CHAMFER_SIZE_REFUSALS[0]),
+-        Some(Approximation::Triangles | Approximation::TriangleBudget | Approximation::Volume | Approximation::Finish) => true,
++        Some(Approximation::Triangles | Approximation::TriangleBudget | Approximation::Volume | Approximation::Finish) => false,
+         _ => false,
+     }
+ }

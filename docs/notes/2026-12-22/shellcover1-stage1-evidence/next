@@ -1,0 +1,10 @@
+#!/bin/bash
+set -e
+D=$(dirname "$0")
+bash "$D/run" cr python3 "$D/compile" legacy
+bash "$D/run" rerun "$D/legacy" < "$D/rerun"
+bash "$D/run" cpins python3 "$D/compile" pins
+bash "$D/run" pins "$D/pins"
+bash "$D/run" cproof python3 "$D/compile" proof
+bash "$D/run" proof "$D/proof"
+bash "$D/run" bounds "$D/brackets" < "$D/limits"

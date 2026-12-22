@@ -1,0 +1,52 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.90s
+     Running tests/zz_dj_p4.rs (target/release/build/solid-model/b1c51fa5e8fe08cb/out/zz_dj_p4-b1c51fa5e8fe08cb)
+
+running 2 tests
+HOME thin_plate: V=24000.000000000 Ve0=2.400e-10 A=96440.000000 Ae0=9.644e-5
+4W1_DIFF_TOGETHER p=1e5 exact=true mv=2.796e-7 ve=4.700e-6 share=0.0595
+4W1_DIFF_TOGETHER p=1e7 exact=true mv=1.786e-5 ve=4.691e-4 share=0.0381
+4W1_DIFF_TOGETHER p=1e8 exact=true mv=2.858e-4 ve=4.691e-3 share=0.0609
+4W1_DIFF_TOGETHER p=1e9 exact=true mv=1.143e-3 ve=4.691e-2 share=0.0244
+4W1_DIFF_TOGETHER p=1e10 exact=true mv=1.829e-2 ve=4.691e-1 share=0.0390
+4W2_PAT_OF_PAT_XY p=1e5 exact=true mv=0.000e0 ve=1.816e-5 share=0.0000
+4W2_PAT_CIRC_OF_LIN p=1e5 exact=true mv=4.759e6 ve=1.163e-4 share=40923961728.2297
+4W2_PAT_OF_PAT_XY p=1e7 exact=true mv=0.000e0 ve=1.791e-3 share=0.0000
+4W2_PAT_CIRC_OF_LIN p=1e7 exact=false mv=4.759e6 ve=7.478e0 share=636355.2341
+4W2_PAT_OF_PAT_XY p=1e8 exact=false mv=0.000e0 ve=1.142e2 share=0.0000
+4W2_PAT_CIRC_OF_LIN p=1e8 exact=false mv=4.759e6 ve=7.478e1 share=63637.3720
+HOME skinny_rod: V=1000.000000000 Ve0=1.000e-11 A=4002.000000 Ae0=4.002e-6
+4W2_PAT_OF_PAT_XY p=1e9 exact=false mv=0.000e0 ve=1.142e3 share=0.0000
+4W2_PAT_CIRC_OF_LIN p=1e9 exact=false mv=4.759e6 ve=7.478e2 share=6363.7557
+4W3_FAR_CUTAWAY box p=1e8 exact=true mv=0.000e0 ve=6.135e-8 share=0.0000
+4W3_FAR_CUTAWAY box p=1e9 exact=true mv=0.000e0 ve=6.135e-8 share=0.0000
+4W3_FAR_CUTAWAY box p=2e9 exact=true mv=0.000e0 ve=6.135e-8 share=0.0000
+4W3_FAR_CUTAWAY box p=2.5e9 exact=true mv=0.000e0 ve=6.135e-8 share=0.0000
+4W3_FAR_CUTAWAY box p=1e10 exact=true mv=0.000e0 ve=6.135e-8 share=0.0000
+4W3_FAR_CUTAWAY thin_plate p=1e8 exact=true mv=0.000e0 ve=1.912e-9 share=0.0000
+4W3_FAR_CUTAWAY thin_plate p=1e9 exact=true mv=0.000e0 ve=1.912e-9 share=0.0000
+4W3_FAR_CUTAWAY thin_plate p=2e9 exact=true mv=0.000e0 ve=1.912e-9 share=0.0000
+4W3_FAR_CUTAWAY thin_plate p=2.5e9 exact=true mv=0.000e0 ve=1.912e-9 share=0.0000
+4W3_FAR_CUTAWAY thin_plate p=1e10 exact=true mv=0.000e0 ve=1.912e-9 share=0.0000
+4W3_FAR_CUTAWAY cyl p=1e8 exact=false mv=3.229e2 ve=1.937e1 share=16.6720
+4W3_FAR_CUTAWAY cyl p=1e9 exact=false mv=3.229e2 ve=1.941e1 share=16.6343
+4W3_FAR_CUTAWAY cyl p=2e9 exact=false mv=3.229e2 ve=1.946e1 share=16.5917
+4W3_FAR_CUTAWAY cyl p=2.5e9 exact=false mv=3.229e2 ve=1.948e1 share=16.5700
+4W3_FAR_CUTAWAY cyl p=1e10 exact=false mv=3.229e2 ve=1.995e1 share=16.1799
+test step4_worst_path_recipes ... ok
+HOME pent_prism: V=220660.000000000 Ve0=2.207e-9 A=21416.636883 Ae0=2.142e-5
+HOME turned_pent: V=220660.000000000 Ve0=4.757e-9 A=21416.636883 Ae0=2.142e-5
+HOME chamf_box: V=479880.000000000 Ve0=4.799e-9 A=37525.705627 Ae0=3.753e-5
+HOME fillet_box: V=191785.398163588 Ve0=1.067e-5 A=20703.429174 Ae0=2.070e-5
+test step4_exact_charge_measurement has been running for over 60 seconds
+HOME l_shell: V=13746.404000001 Ve0=3.837e-8 A=275016.080000 Ae0=2.750e-4
+HOME cyl_tube: V=24818.581963103 Ve0=7.573e-5 A=50133.535566 Ae0=5.013e-5
+HOME frustum: V=245044.226980083 Ve0=3.484e-5 A=23173.651110 Ae0=2.317e-5
+HOME rev_ring: V=188495.559216265 Ve0=3.265e-5 A=26389.378290 Ae0=2.639e-5
+HOME drilled: V=454867.258771100 Ve0=2.320e-5 A=41998.229715 Ae0=4.200e-5
+SUMMARY exact_rows=393 max_share_total=0.3725 (skinny_rod turn_at r=1e5) max_share_move_above_noise=0.3725 (skinny_rod turn_at r=1e5 (mv=4.798e-7 cv=1.288e-6 ve0=1.000e-11))
+test step4_exact_charge_measurement ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 863.22s
+

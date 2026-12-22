@@ -1,0 +1,17 @@
+export D S M O
+dd_run(){
+ local label=$1
+ shift
+ local now=$(date '+%F %T') begin=$(date +%s)
+ echo "$now $label $PWD $*" >> "$D/commands"
+ "$@" > "$D/$label.log" 2>&1
+ local rc=$?
+ echo "$now $label $rc $(($(date +%s)-begin)) $(grep 'test result:' "$D/$label.log")" | tee -a "$D/runs"
+ tail -4 "$D/$label.log"
+ return $rc
+}
+dd_probe(){
+ for t in $M $S; do
+ (cd "$t"; if [ "$t" = "$S" ]; then run="!m.finish_runs.is_empty()"; else run=false; fi; sed "s/RUNS/$run/g" "$D/$1.rs" > crates/model/tests/dd_probe.rs; dd_run "$1-${t##*/}" cargo test --offline --release -p solid-model --test dd_probe -- --nocapture --test-threads=1; /bin/mv crates/model/tests/dd_probe.rs "$D/$1-${t##*/}.rs")
+ done
+}

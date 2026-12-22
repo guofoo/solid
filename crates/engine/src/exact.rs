@@ -148,6 +148,143 @@ impl Exact {
         self.meshes.retain(|_, (_, batch)| *batch >= oldest);
     }
 
+    /// The kernel's own triangles of `solid`'s exact body, at the display chord, for a
+    /// Chamfer the kernel refused to be built on in triangles (decision N-630): its edges
+    /// are then the exact body's edges, so a pick on a curved edge resolves and a run of
+    /// tangent edges is one chain, as the kernel would have run it. None when the kernel
+    /// does not build this body, notes a fault in it, or its triangles do not close.
+    #[cfg(test)]
+    pub(crate) fn triangles(
+        &mut self,
+        solid: &Solid,
+        stop: &dyn Fn() -> bool,
+    ) -> Result<Option<Arc<makepad_csg_graph::TriMesh>>, BuildError> {
+        Ok(self.triangles_moved(solid, stop)?.map(|(mesh, _)| mesh))
+    }
+
+    /// [`Exact::triangles`], with what the kernel's placements and mirrors of the body rounded
+    /// where they put it, per unit of its area ([`moved_through`]): the triangle route that cuts
+    /// a Chamfer on these triangles never lowers the body's own moves, so it counts them so
+    /// (N-650, round 5 of `shellwalls1`).
+    pub(crate) fn triangles_moved(
+        &mut self,
+        solid: &Solid,
+        stop: &dyn Fn() -> bool,
+    ) -> Result<Option<(Arc<makepad_csg_graph::TriMesh>, f64)>, BuildError> {
+        // A primitive the display draws from its own surfaces (`round`) is not asked for.
+        if round::Round::identify(solid).is_some() || round::RoundShell::identify(solid).is_some() {
+            return Ok(None);
+        }
+        let worker = &self.worker;
+        let mut graph = graph::Graph::new();
+        let mut origins = names::Origins::default();
+        let Ok(root) = recipe::lower(&mut graph, worker, solid, stop, 0, &mut origins) else { return Ok(None) };
+        let steps = graph::eval::brep_steps(&graph, root);
+        let mesh = match worker.mesh_diagnostic(steps.clone(), recipe::CHORD, Some(stop)) {
+            Ok(mesh) => mesh,
+            Err(e) if matches!(e.kind, makepad_csg_brep_model::guard::DiagnosticKind::Cancelled) => return Err(BuildError::cancelled()),
+            Err(_) => return Ok(None),
+        };
+        check_cancelled(stop)?;
+        if steps.iter().any(|s| worker.note(s.key).is_some()) {
+            return Ok(None);
+        }
+        // Every triangle an ordinary surface: the triangle route reads tags as its own marks
+        // (a Fillet's round faces, a Shell's cavity), never as the kernel's face numbers.
+        let mut mesh = mesh.as_ref().clone();
+        mesh.tags = vec![0; mesh.triangles.len()];
+        if !crate::shell::closed(&mesh) {
+            return Ok(None);
+        }
+        let bounds = mesh.bounding_box();
+        let moved = moved_through(&steps, [[bounds.min.x, bounds.min.y, bounds.min.z], [bounds.max.x, bounds.max.y, bounds.max.z]]);
+        Ok(Some((Arc::new(mesh), moved)))
+    }
+
+    /// What a Chamfer of `size` picked at `edges` on `stock` finishes on the exact stock, for
+    /// a Chamfer the kernel refused at Size (decision N-640): each picked edge's whole tangent
+    /// run, as the exact build chains it. None when the kernel does not build the stock or a
+    /// pick lies on no run of it.
+    pub(crate) fn chamfer_run(
+        &mut self,
+        stock: &Solid,
+        edges: &[crate::P3],
+        size: f64,
+        stop: &dyn Fn() -> bool,
+    ) -> Result<Option<ChamferRun>, BuildError> {
+        if edges.is_empty() || round::Round::identify(stock).is_some() || round::RoundShell::identify(stock).is_some() {
+            return Ok(None);
+        }
+        let worker = &self.worker;
+        let mut graph = graph::Graph::new();
+        let mut origins = names::Origins::default();
+        let source = match recipe::lower(&mut graph, worker, stock, stop, 0, &mut origins) {
+            Ok(source) => source,
+            Err(e) if matches!(e.kind, crate::BuildErrorKind::Cancelled) => return Err(e),
+            Err(_) => return Ok(None),
+        };
+        match recipe::finish_plan(&graph, worker, stock, source, edges, size, stop) {
+            Ok(plan) => Ok(Some(ChamferRun { plan, picked: edges.len() })),
+            Err(e) if matches!(e.kind, crate::BuildErrorKind::Cancelled) => Err(e),
+            Err(_) => Ok(None),
+        }
+    }
+
+    /// The Chamfer of `run` built by the kernel as `main` builds it, by the rolling-ball law
+    /// (`makepad_csg_brep_model::ops::chamfer_as_before`), and held to the checks `main`'s
+    /// exact build holds it to (the cut inside its bounds; on a composite stock, a removal
+    /// its size and length allow). None where that build fails: `main` then builds the
+    /// Chamfer in triangles alone, and so does the caller (decision N-640, link 4).
+    pub(crate) fn chamfer_as_before(
+        &mut self,
+        run: &ChamferRun,
+        size: f64,
+        stop: &dyn Fn() -> bool,
+    ) -> Result<Option<ChamferAsBefore>, BuildError> {
+        let worker = &self.worker;
+        let plan = &run.plan;
+        let cancelled = |e: &makepad_csg_brep_model::engine::Diagnostic| matches!(e.kind, makepad_csg_brep_model::guard::DiagnosticKind::Cancelled);
+        let built = match worker.chamfer_as_before(plan.input_steps.clone(), plan.sel.clone(), size, recipe::CHORD, Some(stop)) {
+            Ok(built) => built,
+            Err(e) if cancelled(&e) => return Err(BuildError::cancelled()),
+            Err(_) => return Ok(None),
+        };
+        let stock_volume = match worker.volume_cancellable(plan.input_steps.clone(), stop) {
+            Ok(v) => v,
+            Err(e) if cancelled(&e) => return Err(BuildError::cancelled()),
+            Err(_) => return Ok(None),
+        };
+        check_cancelled(stop)?;
+        if crate::finish::check_blend_bounds(&plan.input, &built.mesh, size, false).is_err() {
+            return Ok(None);
+        }
+        if plan.composite && acceptance::finish_volume(stock_volume, built.volume, size, plan.length).is_err() {
+            return Ok(None);
+        }
+        let mut mesh = built.mesh.as_ref().clone();
+        mesh.tags = vec![0; mesh.triangles.len()];
+        if !crate::shell::closed(&mesh) {
+            return Ok(None);
+        }
+        // `main`'s body is taken only where it passes what `main` held it to as an exact body
+        // (`build_once`, decision N-663): the triangles the window is given, in single
+        // precision, close and agree with its volume, and none of its faces is lost. Where they
+        // do not, `main` did not build it exact either, and neither is it built here.
+        let area: f64 = mesh.triangles.iter().map(|t| {
+            let [a, b, c] = t.map(|i| mesh.vertices[i as usize]);
+            0.5 * (b - a).cross(c - a).length()
+        }).sum();
+        match crate::display::exact_vertices(&mesh) {
+            Ok(shown) if !shown.lost_display_facets && acceptance::surface(&shown, built.volume, area, recipe::CHORD).is_ok() => {}
+            _ => return Ok(None),
+        }
+        Ok(Some(ChamferAsBefore {
+            mesh: Arc::new(mesh),
+            removed: stock_volume - built.volume,
+            angles: (built.angles.least, built.angles.most),
+        }))
+    }
+
     pub(crate) fn build(
         &mut self,
         solid: &Solid,
@@ -375,6 +512,7 @@ impl Exact {
         if !named_faces.is_empty() {
             mesh.surface_axes = pattern_axes::read(worker, &steps, &properties.faces, &properties.cylinders, stop)?;
         }
+        mesh.chamfer_unmeasured = properties.chamfer_unmeasured;
         mesh.fitted = crate::digits::fitted_trims(
             &properties.edges,
             &properties.faces,
@@ -383,6 +521,10 @@ impl Exact {
             &properties.non_plane_flat_trim_gaps,
             [lo, hi],
         );
+        mesh.fitted.standing = moved_through(&steps, [lo, hi]);
+        if mesh.fitted.standing > 0. {
+            mesh.fitted.edges = crate::finish_spread::area_and_edges(&source)[1];
+        }
         for face in properties.faces {
             mesh.face_boundaries.push(crate::FaceBoundary {
                 centroid: face.at,
@@ -618,6 +760,101 @@ impl Exact {
     }
 }
 
+/// What a Chamfer the exact kernel refused at Size finishes on the exact stock
+/// ([`Exact::chamfer_run`]).
+pub(crate) struct ChamferRun {
+    plan: recipe::FinishPlan,
+    /// How many points the Chamfer was picked at.
+    pub picked: usize,
+}
+
+impl ChamferRun {
+    /// Each run's points along it, in order, in the stock's frame.
+    pub(crate) fn runs(&self) -> &[Vec<crate::P3>] {
+        &self.plan.runs
+    }
+
+    /// The exact edges the runs hold.
+    pub(crate) fn edges(&self) -> usize {
+        self.plan.selected_edges.len()
+    }
+
+    /// The runs' length in all, mm.
+    pub(crate) fn length(&self) -> f64 {
+        self.plan.length
+    }
+}
+
+/// A Chamfer built by the kernel as `main` builds it ([`Exact::chamfer_as_before`]).
+pub(crate) struct ChamferAsBefore {
+    /// Its triangles, with the kernel's normals; every tag 0.
+    pub mesh: Arc<makepad_csg_graph::TriMesh>,
+    /// The volume it removed from the stock, exact, mm3.
+    pub removed: f64,
+    /// The least and the most angle inside the part along its edges, radians.
+    pub angles: (f64, f64),
+}
+
+/// The kernel's corner normals given back to a body cut from its triangles (decision N-630):
+/// a mesh Boolean drops every corner normal, and the display then works them out round each
+/// point, which on the kernel's long, unevenly fanned facets of a round face makes points
+/// look like tips and facets look as if they stood off by tens of cubic millimetres
+/// (`display::facet_shortfall`: the reviewer's Loft, its Fillet on the bottom edge, read 42
+/// mm3 under; with the Fillet on its side edge, 581). A
+/// triangle of `cut` lying on a triangle of one of `kernel` (meshes that have the kernel's
+/// normals; its corners within a millionth of the body's size of it) takes those normals,
+/// interpolated across that triangle; any other takes, when `smooth`, the display's own
+/// ([`crate::display::smooth_corner_normals`]: a later feature's face, which can be round)
+/// and otherwise its own as flat (a Chamfer tool's face: the display's own, averaged with the
+/// kernel's facets round its corners, read the Loft with its Fillet on the side edge 1.6
+/// mm3 over where flat reads 0.3).
+pub(crate) fn with_kernel_normals(kernel: &[Arc<makepad_csg_graph::TriMesh>], cut: &mut makepad_csg_graph::TriMesh, smooth: bool) {
+    use makepad_csg_math::Vec3d;
+    let kernel: Vec<_> = kernel.iter().filter_map(|m| m.exact_normals().map(|n| (m, n, makepad_csg_mesh::bvh::Bvh::build(m)))).collect();
+    if kernel.is_empty() || cut.triangles.is_empty() { return; }
+    let bounds = cut.bounding_box();
+    let near = 1e-6 * (bounds.max - bounds.min).length().max(1.);
+    let mut out: Vec<Vec3d> = if smooth {
+        crate::display::smooth_corner_normals(cut).into_iter().map(|[x, y, z]| Vec3d { x, y, z }).collect()
+    } else {
+        (0..cut.triangles.len()).flat_map(|t| {
+            let (a, b, c) = cut.triangle_vertices(t);
+            let twice = (b - a).cross(c - a);
+            // A sliver the Boolean left has no direction of its own (the display drops it).
+            [if twice.length() > 0. { twice.normalize() } else { Vec3d { x: 0., y: 0., z: 1. } }; 3]
+        }).collect()
+    };
+    for t in 0..cut.triangles.len() {
+        let (a, b, c) = cut.triangle_vertices(t);
+        let middle = a + ((b - a) + (c - a)) / 3.;
+        let on = kernel.iter().find_map(|(mesh, normals, tree)| {
+            let (d, _, s) = tree.closest(middle)?;
+            let s = s as usize;
+            let (p, q, r) = mesh.triangle_vertices(s);
+            let plane = (q - p).cross(r - p);
+            if d > near || !(plane.length() > 0.) { return None; }
+            let plane = plane.normalize();
+            [a, b, c].iter().all(|v| (*v - p).dot(plane).abs() <= near).then_some((p, q, r, &normals[s * 3..s * 3 + 3]))
+        });
+        let Some((p, q, r, normals)) = on else { continue };
+        let at = |v: Vec3d| -> Option<Vec3d> {
+            let (e0, e1, e2) = (q - p, r - p, v - p);
+            let (d00, d01, d11, d20, d21) = (e0.dot(e0), e0.dot(e1), e1.dot(e1), e2.dot(e0), e2.dot(e1));
+            let det = d00 * d11 - d01 * d01;
+            if !(det.abs() > 0.) { return None; }
+            let (u, w) = ((d11 * d20 - d01 * d21) / det, (d00 * d21 - d01 * d20) / det);
+            let weights = [1. - u - w, u, w].map(|x: f64| x.max(0.));
+            let total: f64 = weights.iter().sum();
+            let n = normals[0] * (weights[0] / total) + normals[1] * (weights[1] / total) + normals[2] * (weights[2] / total);
+            (n.length() > 0.5).then(|| n.normalize())
+        };
+        if let (Some(na), Some(nb), Some(nc)) = (at(a), at(b), at(c)) {
+            out[t * 3..t * 3 + 3].copy_from_slice(&[na, nb, nc]);
+        }
+    }
+    cut.corner_normals = out;
+}
+
 /// What each tool of a feature repeat does on its own, in tool order (see
 /// [`crate::combination::ineffective_by_effects`]): for a cut, the volume of the part's stock
 /// inside the tool less the tools before it that can reach it; for a boss, the volume of the
@@ -732,4 +969,105 @@ fn read_next_faces(
     })?;
     let _ = mesh.extrusion_next_faces.set(shapes.into());
     Ok(())
+}
+
+/// How far a corner of an exact body can stand from where its recipe asked it to be, for the
+/// doubles at the places the recipe moved it through (mm; none when nothing moves it): the
+/// kernel works each corner out again where a placement or a mirror puts it, and a Shell taken
+/// 4.6e10 mm out and mirrored back was written 6238.888 mm3 at a step of 0.001 where it is
+/// 6238.8 (round 4 of `shellwalls1`, N-650).
+///
+/// What the move rounds, and only that (round 5, N-666): the kernel's move (`p5::transform`,
+/// `mirror::mirror` under `csg_brep`) works out every vertex, every curve's points and every
+/// surface's frame or control points at the place it puts them, one at a time; nothing is summed
+/// or solved across the body there (the planes it re-derives from their moved control points are
+/// held by the measurement in `tests/exact_moves.rs`). A translation by `at` rounds only the
+/// coordinates it changes, each by half a unit in the last place of where it lands: at most
+/// `ε/2` times the length of the corner's coordinates on those axes. A mirror in a plane at `c`
+/// along axis k works out `2 (x - c)`, twice half a unit of `x - c` (at most where it lands and
+/// `c` together), and then `x - 2 (x - c)`, half a unit of where it lands; in a plane through the
+/// origin both are exact and it rounds nothing. A turn rounds the turn's entries, three products
+/// and two sums of each coordinate: six units in the last place of the corner's distance from
+/// the origin before it, besides where it lands. The body's own size is the measurement's to
+/// hold (`EXACT_ROUNDING` and `EXACT_VOLUME_ERROR`), not the move's: a 4 m Box moved 100 mm
+/// lost a digit to a charge of four roundings of its size (review DE, finding 4).
+///
+/// Where a corner stands at each step is bounded from where it ends: the body's box, and every
+/// move after that step on the way to the end, axis by axis where no turn follows and as a
+/// distance from the origin where one does. A corner goes through the steps of one path of the
+/// recipe; the charge is the largest sum of the steps' roundings along any path.
+fn moved_through(steps: &[makepad_csg_graph::BrepStep], [lo, hi]: [[f64; 3]; 2]) -> f64 {
+    use makepad_csg_graph::BrepOp;
+    let half = f64::EPSILON / 2.;
+    let norm = |v: [f64; 3]| v.iter().map(|c| c * c).sum::<f64>().sqrt();
+    // What each step does to a corner: how far it can take it on each axis, which axes it works
+    // out again, whether it turns it, and a mirror's axis and plane.
+    struct Move { far: [f64; 3], axes: [bool; 3], turn: bool, mirror: Option<(usize, f64)> }
+    let moves: Vec<Option<Move>> = steps.iter().map(|step| match &step.op {
+        BrepOp::Place { at, rotate, scale } => {
+            let turn = *rotate != [0.; 3] || *scale != [1.; 3];
+            let axes = std::array::from_fn(|k| turn || at[k] != 0.);
+            (axes != [false; 3]).then(|| Move { far: at.map(f64::abs), axes, turn, mirror: None })
+        }
+        BrepOp::Mirror { plane, center, .. } => {
+            let k = match plane {
+                makepad_csg_graph::MirrorPlane::Yz => 0,
+                makepad_csg_graph::MirrorPlane::Xz => 1,
+                makepad_csg_graph::MirrorPlane::Xy => 2,
+            };
+            let mut far = [0.; 3];
+            far[k] = 2. * center[k].abs();
+            (center[k] != 0.).then(|| Move { far, axes: std::array::from_fn(|j| j == k), turn: false, mirror: Some((k, center[k])) })
+        }
+        _ => None,
+    }).collect();
+    if moves.iter().all(Option::is_none) {
+        return 0.;
+    }
+    let index: std::collections::HashMap<_, _> = steps.iter().enumerate().map(|(i, s)| (s.key, i)).collect();
+    let end = [0, 1, 2].map(|k| lo[k].abs().max(hi[k].abs()));
+    // From the end back (the steps come inputs first): how much farther than at the end a
+    // corner can stand at each step's output, axis by axis and as a distance, and whether a turn
+    // follows it.
+    let n = steps.len();
+    let (mut after, mut apart, mut turned) = (vec![[0_f64; 3]; n], vec![0_f64; n], vec![false; n]);
+    for s in (0..n).rev() {
+        let (far, turn) = moves[s].as_ref().map_or(([0.; 3], false), |m| (m.far, m.turn));
+        for input in &steps[s].inputs {
+            let Some(&i) = index.get(input) else { continue };
+            for k in 0..3 {
+                after[i][k] = after[i][k].max(after[s][k] + far[k]);
+            }
+            apart[i] = f64::max(apart[i], apart[s] + norm(far));
+            turned[i] |= turned[s] || turn;
+        }
+    }
+    // From the start on: the largest sum of roundings along a path to each step.
+    let mut sum = vec![0.; n];
+    for s in 0..n {
+        let before = steps[s].inputs.iter().filter_map(|k| index.get(k)).map(|&i| sum[i]).fold(0., f64::max);
+        let here = moves[s].as_ref().map_or(0., |m| {
+            // Where the corner lands: each axis, or (a turn following) its distance.
+            let out: [f64; 3] = std::array::from_fn(|k| end[k] + after[s][k]);
+            let distance = norm(end) + apart[s];
+            let landed = |axes: [bool; 3]| if turned[s] {
+                distance
+            } else {
+                norm(std::array::from_fn(|k| if axes[k] { out[k] } else { 0. }))
+            };
+            match m.mirror {
+                Some((k, c)) => {
+                    let to = if turned[s] { distance } else { out[k] };
+                    half * (to + 2. * c.abs() + 2. * to)
+                }
+                None if m.turn => {
+                    let from = if turned[s] { distance } else { norm(out) } + norm(m.far);
+                    half * landed(m.axes) + 6. * f64::EPSILON * from
+                }
+                None => half * landed(m.axes),
+            }
+        });
+        sum[s] = before + here;
+    }
+    sum.iter().copied().fold(0., f64::max)
 }

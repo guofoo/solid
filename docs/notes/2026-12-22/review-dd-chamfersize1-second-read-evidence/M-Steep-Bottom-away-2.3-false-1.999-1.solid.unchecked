@@ -1,0 +1,55 @@
+{
+  "format": "solid-document",
+  "version": 10,
+  "units": "mm",
+  "next_id": 6,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {"plane": "xz", "next_ids": [5, 5, 5], "points": [{"id": 1, "at": [-18.4, -9.2]}, {"id": 2, "at": [18.4, -9.2]}, {"id": 3, "at": [18.4, 9.2]}, {"id": 4, "at": [-18.4, 9.2]}], "curves": [{"id": 1, "number": 1, "type": "line", "a": 1, "b": 2}, {"id": 2, "number": 2, "type": "line", "a": 2, "b": 3}, {"id": 3, "number": 3, "type": "line", "a": 3, "b": 4}, {"id": 4, "number": 4, "type": "line", "a": 4, "b": 1}], "constraints": [{"id": 1, "type": "horizontal", "curve": 1}, {"id": 2, "type": "vertical", "curve": 2}, {"id": 3, "type": "horizontal", "curve": 3}, {"id": 4, "type": "vertical", "curve": 4}], "outlines": [{"id": 1, "curves": [1, 2, 3, 4], "rectangle": true}]},
+      "position": [1000.0, -700.0, 2500.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Sketch 2",
+      "sketch": {"plane": "xz", "next_ids": [5, 5, 5], "points": [{"id": 1, "at": [-57.49999999999999, -48.3]}, {"id": 2, "at": [57.49999999999999, -48.3]}, {"id": 3, "at": [57.49999999999999, 48.3]}, {"id": 4, "at": [-57.49999999999999, 48.3]}], "curves": [{"id": 1, "number": 1, "type": "line", "a": 1, "b": 2}, {"id": 2, "number": 2, "type": "line", "a": 2, "b": 3}, {"id": 3, "number": 3, "type": "line", "a": 3, "b": 4}, {"id": 4, "number": 4, "type": "line", "a": 4, "b": 1}], "constraints": [{"id": 1, "type": "horizontal", "curve": 1}, {"id": 2, "type": "vertical", "curve": 2}, {"id": 3, "type": "horizontal", "curve": 3}, {"id": 4, "type": "vertical", "curve": 4}], "outlines": [{"id": 2, "curves": [1, 2, 3, 4], "rectangle": true}]},
+      "position": [1000.0, -608.0, 2500.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Loft 1",
+      "loft": {"sections": [1, 2]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [150, 178, 146],
+      "visible": true
+    },
+    {
+      "id": 4,
+      "name": "Fillet 1",
+      "fillet": {"source": 3, "radius": 4.6, "edges": [[1000.0, -700.0, 2509.2]]},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [150, 178, 146],
+      "visible": true
+    },
+    {
+      "id": 5,
+      "name": "Chamfer 1",
+      "chamfer": {"source": 4, "size": 4.5977, "edges": [[1018.7245132159524, -699.2364394918761, 2508.6948545651157]]},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [150, 178, 146],
+      "visible": true
+    }
+  ]
+}

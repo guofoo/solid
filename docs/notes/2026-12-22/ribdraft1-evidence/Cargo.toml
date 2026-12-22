@@ -1,0 +1,15 @@
+[package]
+name="rib-measure"
+version="0.0.0"
+edition="2021"
+[[bin]]
+name="probe"
+path="probe.rs"
+[dependencies]
+solid-engine={path="/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/engine"}
+solid-model={path="/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/model"}
+[patch.crates-io]
+bitflags = { path = "/Users/edwardtan/git/solid-new/.worktrees/new/runR1/../mp/makepad/libs/bitflags" }
+smallvec = { path = "/Users/edwardtan/git/solid-new/.worktrees/new/runR1/../mp/makepad/libs/smallvec" }
+unicode-segmentation = { path = "/Users/edwardtan/git/solid-new/.worktrees/new/runR1/../mp/makepad/libs/unicode/unicode-segmentation" }
+

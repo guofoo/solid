@@ -1,0 +1,8 @@
+#!/bin/bash
+set -e
+D=$(dirname "$0")
+bash "$D/testtrial" guard
+bash "$D/run" compilepinsB python3 "$D/compile" pins
+bash "$D/run" pinsB "$D/pins"
+bash "$D/run" trace4 "$D/trace"
+bash "$D/run" guardbounds "$D/legacy" < "$D/bracketkeys"

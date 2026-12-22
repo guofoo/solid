@@ -1,0 +1,24 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.92s
+     Running tests/shell_flat/main.rs (target/release/build/solid-engine/681582ce56c53c25/out/shell_flat-681582ce56c53c25)
+
+running 14 tests
+test places::large_flat_shells_on_the_exact_route_are_written_within_their_step ... ok
+test places::shells_at_the_edge_of_the_refusal_on_the_exact_route_scale_1e5 ... ok
+test places::flat_shells_at_every_scale_and_place_are_written_within_their_step ... ok
+test places::shells_at_the_edge_of_the_refusal_on_the_mesh_route_scale_1 ... ok
+test places::shells_at_the_edge_of_the_refusal_on_the_mesh_route_scale_1e5 ... ok
+test table::fallback_at_a_lip_must_leave_the_cavity ... ok
+test table::flat_plane_controls_including_vanishing_partners ... ok
+test table::flat_stocks_by_wall_bevel_and_openings ... ok
+test table::rounded_lip_6630_must_leave_the_cavity ... ok
+test table::solid_stock_1390_and_partly_hollow_1139 ... ok
+test table::through_prisms_keep_the_whole_section_at_large_sizes ... ok
+test places::shells_at_the_edge_of_the_refusal_on_the_mesh_route_scale_1e3 ... ok
+test places::shells_at_the_edge_of_the_refusal_on_the_exact_route_scale_1 has been running for over 60 seconds
+test places::shells_at_the_edge_of_the_refusal_on_the_exact_route_scale_1e3 has been running for over 60 seconds
+test places::shells_at_the_edge_of_the_refusal_on_the_exact_route_scale_1e3 ... ok
+test places::shells_at_the_edge_of_the_refusal_on_the_exact_route_scale_1 ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 993.42s
+

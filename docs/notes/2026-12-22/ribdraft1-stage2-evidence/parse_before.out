@@ -1,0 +1,25 @@
+before 480 Counter({'miss': 247, 'ok': 184, 'The shell did not leave the requested walls and cavity. Try another thickness.': 32, 'The shell walls do not close. Change the thickness or choose another opening.': 14, 'The body could not be hollowed with 0.5 mm walls. Try a thinner wall.': 1, 'The body could not be hollowed with 2 mm walls. Try a thinner wall.': 1, 'The body could not be hollowed with 5 mm walls. Try a thinner wall.': 1})
+Chamfer Boss Counter({'ok': 26, 'The shell walls do not close. Change the thickness or choose another opening.': 2, 'The shell did not leave the requested walls and cavity. Try another thickness.': 2}) Counter({('true', 1): 20, ('false', 1): 6, ('-', 1): 4})
+Chamfer Pocket Counter({'ok': 20, 'miss': 6, 'The shell did not leave the requested walls and cavity. Try another thickness.': 1, 'The body could not be hollowed with 0.5 mm walls. Try a thinner wall.': 1, 'The body could not be hollowed with 2 mm walls. Try a thinner wall.': 1, 'The body could not be hollowed with 5 mm walls. Try a thinner wall.': 1}) Counter({('true', 1): 20, ('false', 1): 6, ('-', 1): 4})
+Chamfer RibXZ Counter({'ok': 30}) Counter({('true', 1): 20, ('false', 1): 10})
+Chamfer RibYZ Counter({'ok': 28, 'The shell did not leave the requested walls and cavity. Try another thickness.': 2}) Counter({('true', 1): 20, ('false', 1): 8, ('-', 1): 2})
+Inward Boss Counter({'The shell did not leave the requested walls and cavity. Try another thickness.': 18, 'miss': 12}) Counter({('-', 1): 18, ('false', 1): 12})
+Inward Pocket Counter({'miss': 27, 'The shell did not leave the requested walls and cavity. Try another thickness.': 3}) Counter({('false', 1): 27, ('-', 1): 3})
+Inward RibXZ Counter({'miss': 30}) Counter({('false', 1): 30})
+Inward RibYZ Counter({'miss': 30}) Counter({('false', 1): 30})
+Loft Boss Counter({'ok': 20, 'miss': 8, 'The shell walls do not close. Change the thickness or choose another opening.': 2}) Counter({('true', 1): 20, ('false', 1): 8, ('-', 1): 2})
+Loft Pocket Counter({'ok': 20, 'miss': 10}) Counter({('true', 1): 20, ('false', 1): 10})
+Loft RibXZ Counter({'ok': 20, 'miss': 10}) Counter({('true', 1): 20, ('false', 1): 10})
+Loft RibYZ Counter({'ok': 20, 'miss': 6, 'The shell walls do not close. Change the thickness or choose another opening.': 4}) Counter({('true', 1): 20, ('false', 1): 6, ('-', 1): 4})
+Outward Boss Counter({'miss': 30}) Counter({('false', 1): 30})
+Outward Pocket Counter({'miss': 24, 'The shell walls do not close. Change the thickness or choose another opening.': 6}) Counter({('false', 1): 24, ('-', 1): 6})
+Outward RibXZ Counter({'miss': 24, 'The shell did not leave the requested walls and cavity. Try another thickness.': 6}) Counter({('false', 1): 24, ('-', 1): 6})
+Outward RibYZ Counter({'miss': 30}) Counter({('false', 1): 30})
+15 480 1 1
+16 15180 20 46
+17 480 1 1
+18 15660 21 47
+19 6000 8 14
+20 24480 36 72
+21 744300 960 2088
+22 750300 974 2102

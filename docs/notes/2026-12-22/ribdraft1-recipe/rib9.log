@@ -1,0 +1,36 @@
+warning: patch `unicode-segmentation v1.12.0 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/unicode/unicode-segmentation)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+   Compiling shell_measure v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/shellwalls1/r9before/measure)
+warning: unused imports: `Engine`, `MeshEngine`, and `shown_step`
+ --> src/cr.rs:2:5
+  |
+2 |     shown_step, BoolMode, Engine, FacePick, Mesh, MeshEngine, Outline, Plane, Profile, Segment,
+  |     ^^^^^^^^^^            ^^^^^^                  ^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `format_num` is never used
+  --> src/cr.rs:26:4
+   |
+26 | fn format_num(v: f64, err: f64) -> String {
+   |    ^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `ray_hits_mesh` is never used
+  --> src/cr.rs:36:4
+   |
+36 | fn ray_hits_mesh(mesh: &Mesh, origin: [f64; 3], dir: [f64; 3]) -> Vec<f64> {
+   |    ^^^^^^^^^^^^^
+
+warning: function `check_box_walls` is never used
+  --> src/cr.rs:76:4
+   |
+76 | fn check_box_walls(mesh: &Mesh, size: [f64; 3], t: f64, mask: usize) -> String {
+   |    ^^^^^^^^^^^^^^^
+
+warning: `shell_measure` (bin "shell_measure") generated 4 warnings (run `cargo fix --bin "shell_measure" -p shell_measure` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 1.67s

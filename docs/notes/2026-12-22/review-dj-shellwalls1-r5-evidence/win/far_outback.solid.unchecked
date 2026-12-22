@@ -1,0 +1,83 @@
+{
+  "format": "solid-document",
+  "version": 20,
+  "units": "mm",
+  "next_id": 9,
+  "items": [
+    {
+      "id": 1,
+      "name": "Box 1",
+      "shape": {"type": "box", "width": 200.0, "height": 240.0, "depth": 120.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Shell 1",
+      "shell": {"source": 1, "thickness": 0.05, "open": [{"point": [20.0, 120.0, 20.0], "normal": [0.0, 1.0, 0.0]}, {"point": [20.0, -120.0, 20.0], "normal": [0.0, -1.0, 0.0]}]},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Linear Pattern 1",
+      "pattern": {"source": 2, "type": "linear", "axis": "x", "spacing": 45848969577.067345, "count": 2},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 4,
+      "name": "Box 2",
+      "shape": {"type": "box", "width": 400.0, "height": 400.0, "depth": 400.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 150, 152],
+      "visible": true
+    },
+    {
+      "id": 5,
+      "name": "Cut 1",
+      "combine": {"mode": "cut", "inputs": [3, 4]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 6,
+      "name": "Linear Pattern 2",
+      "pattern": {"source": 5, "type": "linear", "axis": "x", "spacing": -45848969577.067345, "count": 2},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 7,
+      "name": "Box 3",
+      "shape": {"type": "box", "width": 400.0, "height": 400.0, "depth": 400.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [214, 194, 128],
+      "visible": true
+    },
+    {
+      "id": 8,
+      "name": "Intersect 1",
+      "combine": {"mode": "intersect", "inputs": [6, 7]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    }
+  ]
+}

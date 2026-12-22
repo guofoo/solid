@@ -1,0 +1,7 @@
+flat 9340 9340
+changed 0
+tracked 218 218
+changed 0
+109 Counter({('0', 'true'): 109, ('1', 'err'): 106, ('1', 'false'): 3})
+results Counter({('ok', 'ok'): 282, ('miss', 'ok'): 264, ('The shell did not leave the requested walls and cavity. Try another thickness.', 'ok'): 37, ('The shell walls do not close. Change the thickness or choose another opening.', 'ok'): 14, ('The body could not be hollowed with 0.5 mm walls. Try a thinner wall.', 'ok'): 1, ('The body could not be hollowed with 2 mm walls. Try a thinner wall.', 'ok'): 1, ('The body could not be hollowed with 5 mm walls. Try a thinner wall.', 'ok'): 1})
+worst after 2.4306245904881507e-10 2.546585164964199e-11

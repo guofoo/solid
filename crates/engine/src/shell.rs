@@ -291,10 +291,15 @@ pub(crate) fn check_spans(
 
 pub(super) mod verify;
 
-/// The volume and area a body built by [`Construction::Direct`] can be off by for where its
-/// corners stand (`direct::placement`).
-pub(super) fn placement_spread(body: &TriMesh) -> [f64; 2] {
-    direct::placement(body)
+/// What a body built by [`Construction::Direct`] can be off by for where its corners were
+/// worked out: once, at the place it is built ([`crate::finish_spread::rounding_at`]; round 3
+/// of `shellwalls1` counted four roundings here, N-650).
+pub(super) fn placement_spread(body: &TriMesh) -> crate::finish_spread::FinishSpread {
+    let b = body.bounding_box();
+    let d = crate::finish_spread::standing([b.min.x, b.min.y, b.min.z], [b.max.x, b.max.y, b.max.z]);
+    let mut spread = crate::finish_spread::FinishSpread::default();
+    spread.rounded(d, crate::finish_spread::area_and_edges(body));
+    spread
 }
 
 pub(super) enum Construction {

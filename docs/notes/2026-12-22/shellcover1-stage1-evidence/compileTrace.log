@@ -1,0 +1,39 @@
+error[E0463]: can't find crate for `solid_engine`
+ --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/trace.rs:1:5
+  |
+1 | use solid_engine::*;
+  |     ^^^^^^^^^^^^ can't find crate
+
+error[E0463]: can't find crate for `solid_model`
+ --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/trace.rs:2:5
+  |
+2 | use solid_model::Document;
+  |     ^^^^^^^^^^^ can't find crate
+
+error[E0463]: can't find crate for `makepad_csg_math`
+ --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/trace.rs:3:5
+  |
+3 | use makepad_csg_math::{dvec3,Vec3d};
+  |     ^^^^^^^^^^^^^^^^ can't find crate
+
+error[E0463]: can't find crate for `makepad_csg_mesh`
+ --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/trace.rs:4:5
+  |
+4 | use makepad_csg_mesh::mesh::TriMesh;
+  |     ^^^^^^^^^^^^^^^^ can't find crate
+
+error[E0463]: can't find crate for `makepad_csg_cad`
+ --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/trace.rs:5:5
+  |
+5 | use makepad_csg_cad as cad;
+  |     ^^^^^^^^^^^^^^^ can't find crate
+
+error[E0463]: can't find crate for `makepad_csg_graph`
+ --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/trace.rs:6:5
+  |
+6 | use makepad_csg_graph::Open;
+  |     ^^^^^^^^^^^^^^^^^ can't find crate
+
+error: aborting due to 6 previous errors
+
+For more information about this error, try `rustc --explain E0463`.

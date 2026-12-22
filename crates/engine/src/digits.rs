@@ -111,6 +111,9 @@ pub(crate) struct Facets {
     pub(crate) walls: Walls,
     pub(crate) area: f64,
     pub(crate) area_size: f64,
+    /// The perimeters of the triangles together (mm): what moving each corner by a length can
+    /// change the area by, per unit of that length.
+    pub(crate) edges: f64,
 }
 
 impl Facets {
@@ -147,6 +150,14 @@ impl Bounded {
 pub(crate) struct Fitted {
     pub(crate) area: f64,
     pub(crate) volume: f64,
+    /// How far a corner can stand from where it was asked to be, for the doubles at the
+    /// places the recipe moved the body through (mm; none when nothing moved it): the kernel
+    /// rounds each corner where it puts it, and a body taken far out and brought back keeps
+    /// what it lost out there (round 4 of `shellwalls1`, N-650).
+    pub(crate) standing: f64,
+    /// The perimeters of the triangles of its tessellation together (mm), what such a
+    /// rounding can change the area by per unit of it.
+    pub(crate) edges: f64,
 }
 
 /// What the edges the kernel fitted can move ([`Fitted`]): for each edge that is not a line or
@@ -241,10 +252,33 @@ pub(crate) fn fitted_trims(
 }
 
 impl Mesh {
+    /// The box a body's figures are worked about: the kernel's own for an exact body, else its
+    /// facets', in doubles. Never the display's f32 box (`Mesh::min`, `Mesh::max`): past a few
+    /// hundred million mm its corners fall onto each other, and the size read from them was
+    /// none, so that a centre 5.5e12 mm out was written to 0.001 with no doubt at all, 199
+    /// steps from where it is (review CW, finding 1; round 4 of `shellwalls1`, N-650).
+    fn bounds(&self) -> [P3; 2] {
+        self.exact_bounds.unwrap_or(self.facet_bounds)
+    }
+
     /// The body's size: the diagonal of its box (mm).
     fn size(&self) -> f64 {
-        let [lo, hi] = self.exact_bounds.unwrap_or_else(|| [self.min, self.max].map(|p| p.map(f64::from)));
+        let [lo, hi] = self.bounds();
         (0..3).map(|i| (hi[i] - lo[i]).powi(2)).sum::<f64>().sqrt()
+    }
+
+    /// How far a corner of a body built from triangles can stand from where the construction
+    /// that made it there asked it to be, for the doubles at the place the body stands (mm,
+    /// [`crate::finish_spread::rounding_at`]); for an exact body, at the places its recipe moved
+    /// it through ([`Fitted::standing`]). A construction that put a body built from triangles
+    /// somewhere on the way counts its own (`FinishSpread::moved`); this is the last, whatever
+    /// it was (N-650).
+    fn standing(&self) -> f64 {
+        if self.exact {
+            return self.fitted.standing;
+        }
+        let [lo, hi] = self.facet_bounds;
+        crate::finish_spread::standing(lo, hi)
     }
 
     /// The area of the faces the integral cannot take exactly: every face that the kernel does
@@ -270,7 +304,10 @@ impl Mesh {
     /// the body is exact. `None` for a body built from triangles.
     pub fn volume_error(&self) -> Option<f64> {
         let size = self.size();
-        self.exact.then(|| EXACT_VOLUME_ERROR * self.integrated_area() * size + EXACT_ROUNDING * self.summed() + self.fitted.volume)
+        self.exact.then(|| {
+            EXACT_VOLUME_ERROR * self.integrated_area() * size + EXACT_ROUNDING * self.summed() + self.fitted.volume
+                + self.fitted.standing * self.area.abs()
+        })
     }
 
     /// The size of what the kernel sums for the volume (mm3): it integrates z n_z over each face
@@ -280,7 +317,7 @@ impl Mesh {
     /// whole size: a plate 34,567.9 x 30,432.2 x 0.3211 sums about its own volume, and keeps its
     /// three decimals (review I, third pass, finding 13).
     fn summed(&self) -> f64 {
-        let [lo, hi] = self.exact_bounds.unwrap_or_else(|| [self.min, self.max].map(|p| p.map(f64::from)));
+        let [lo, hi] = self.bounds();
         let (middle, half) = ((lo[2] + hi[2]) / 2., (hi[2] - lo[2]).abs() / 2.);
         if self.face_info.is_empty() || self.face_boundaries.len() != self.face_info.len() {
             return self.area.abs() * half;
@@ -293,7 +330,7 @@ impl Mesh {
 
     /// How far [`Mesh::area`] can be off (mm2), when the body is exact.
     pub fn area_error(&self) -> Option<f64> {
-        self.exact.then(|| EXACT_AREA_ERROR * self.area.abs() + self.fitted.area)
+        self.exact.then(|| EXACT_AREA_ERROR * self.area.abs() + self.fitted.area + self.fitted.standing * self.fitted.edges)
     }
 
     /// How far each coordinate of [`Mesh::centre`] can be off (mm), when the body is exact: the
@@ -317,7 +354,8 @@ impl Mesh {
             return Bounded { value: self.volume, error: error + from_sketch };
         }
         let (volume, _, error) = self.facets.unwrap_or_default().shortfall(self.centre);
-        Bounded { value: self.volume + volume, error: error + FACET_ROUNDING * self.area.abs() * self.size() + from_sketch }
+        let rounding = FACET_ROUNDING * self.area.abs() * self.size() + self.standing() * self.area.abs();
+        Bounded { value: self.volume + volume, error: error + rounding + from_sketch }
     }
 
     /// Separation of the two supporting planes of the evaluated
@@ -346,8 +384,8 @@ impl Mesh {
         let facets = self.facets.unwrap_or_default();
         std::array::from_fn(|i| Bounded {
             value: hi[i] - lo[i],
-            error: if self.exact { 0. } else {
-                2. * (facets.sag[i] + sketch_miss.max(self.projected_miss)) + facets.finish.span[i]
+            error: if self.exact { 2. * self.standing() } else {
+                2. * (facets.sag[i] + sketch_miss.max(self.projected_miss) + self.standing()) + facets.finish.span[i]
             },
         })
     }
@@ -359,7 +397,7 @@ impl Mesh {
             return Bounded { value: self.area, error: error + from_sketch };
         }
         let facets = self.facets.unwrap_or_default();
-        let error = facets.area_size.max(facets.tangent.area) + facets.finish.area;
+        let error = facets.area_size.max(facets.tangent.area) + facets.finish.area + self.standing() * facets.edges;
         Bounded { value: self.area + facets.area, error: error + FACET_ROUNDING * self.area.abs() * self.size() + from_sketch }
     }
 
@@ -376,7 +414,9 @@ impl Mesh {
         };
         let error = if volume.value.abs() > 0. { 2. * volume.error * self.size() / volume.value.abs() } else { 0. };
         let rise = if self.exact { 0. } else { self.facets.unwrap_or_default().tangent.centre };
-        (centre, error.max(rise))
+        // Never finer than the doubles at the centre are apart, nor than its corners stand.
+        let apart = f64::EPSILON * centre.iter().fold(0., |r: f64, c| r.max(c.abs()));
+        (centre, error.max(rise).max(self.standing()).max(apart))
     }
 
     /// One face's area (mm2) as the window writes it, with how far it can be off: what the whole

@@ -1,0 +1,231 @@
+
+running 1 test
+test tests::focus_held::refusals::a_refusal_in_a_sketch_keeps_the_keys ... FAILED
+
+failures:
+
+---- tests::focus_held::refusals::a_refusal_in_a_sketch_keeps_the_keys stdout ----
+refusal row: 00000dbdbec1bd2f "abc" by Return, SketchBar form, Sketch
+[bar-longest] 11 chars, 1 lines at 1320: Opening ...
+[bar-longest] 17 chars, 1 lines at 1320: Opened part.solid
+[bar-longest] 48 chars, 1 lines at 1320: Checking support edges for Sketch 1. Esc cancels
+refusal row: sketch_size "abc" by Tab, SketchBar form, Sketch
+refusal tab: sketch_size "abc" by Tab, SketchBar form, Sketch: the keys to another widget, Backspace there changed the document: true
+refusal row: copy_count "abc" by Button(copy_apply), Row form, Sketch
+[bar-longest] 106 chars, 1 lines at 1320: Pick curves to copy or free-standing points, then choose Apply Row. For Line, pick the direction line last
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal row: copy_count "abc" by Tab, Row form, Sketch
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal tab: copy_count "abc" by Tab, Row form, Sketch: the keys to copy_spacing (field), Backspace there changed the document: false
+refusal row: copy_count "1" by Button(copy_apply), Row form, Sketch
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal row: copy_count "1" by Tab, Row form, Sketch
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal tab: copy_count "1" by Tab, Row form, Sketch: the keys to copy_spacing (field), Backspace there changed the document: false
+refusal row: copy_spacing "abc" by Button(copy_apply), Row form, Sketch
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal row: copy_spacing "abc" by Tab, Row form, Sketch
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal tab: copy_spacing "abc" by Tab, Row form, Sketch: the keys to choose_copy_direction (button), Backspace there changed the document: false
+refusal row: copy_direction "abc" by Return, Row form, Sketch
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal row: copy_direction "abc" by Button(copy_apply), Row form, Sketch
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal row: copy_direction "abc" by Tab, Row form, Sketch
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal tab: copy_direction "abc" by Tab, Row form, Sketch: the keys to another widget, Backspace there changed the document: true
+refusal row: copy_second_count "abc" by Return, Row form, Sketch
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal row: copy_second_count "abc" by Button(copy_apply), Row form, Sketch
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal row: copy_second_count "abc" by Tab, Row form, Sketch
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal row: copy_second_count "1" by Return, Row form, Sketch
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal row: copy_second_count "1" by Button(copy_apply), Row form, Sketch
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal row: copy_second_count "1" by Tab, Row form, Sketch
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal row: copy_second_spacing "abc" by Return, Row form, Sketch
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal row: copy_second_spacing "abc" by Button(copy_apply), Row form, Sketch
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal row: copy_second_spacing "abc" by Tab, Row form, Sketch
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal row: copy_count "abc" by Button(copy_apply), RowGrid form, Sketch
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal row: copy_count "abc" by Tab, RowGrid form, Sketch
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal tab: copy_count "abc" by Tab, RowGrid form, Sketch: the keys to copy_spacing (field), Backspace there changed the document: false
+refusal row: copy_count "1" by Button(copy_apply), RowGrid form, Sketch
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal row: copy_count "1" by Tab, RowGrid form, Sketch
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal tab: copy_count "1" by Tab, RowGrid form, Sketch: the keys to copy_spacing (field), Backspace there changed the document: false
+refusal row: copy_spacing "abc" by Button(copy_apply), RowGrid form, Sketch
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal row: copy_spacing "abc" by Tab, RowGrid form, Sketch
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal tab: copy_spacing "abc" by Tab, RowGrid form, Sketch: the keys to choose_copy_direction (button), Backspace there changed the document: false
+refusal row: copy_direction "abc" by Button(copy_apply), RowGrid form, Sketch
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal row: copy_direction "abc" by Tab, RowGrid form, Sketch
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal tab: copy_direction "abc" by Tab, RowGrid form, Sketch: the keys to another widget, Backspace there changed the document: true
+refusal row: copy_second_count "abc" by Button(copy_apply), RowGrid form, Sketch
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal row: copy_second_count "abc" by Tab, RowGrid form, Sketch
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal tab: copy_second_count "abc" by Tab, RowGrid form, Sketch: the keys to copy_second_spacing (field), Backspace there changed the document: false
+refusal row: copy_second_count "1" by Button(copy_apply), RowGrid form, Sketch
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal row: copy_second_count "1" by Tab, RowGrid form, Sketch
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal tab: copy_second_count "1" by Tab, RowGrid form, Sketch: the keys to copy_second_spacing (field), Backspace there changed the document: false
+refusal row: copy_second_spacing "abc" by Return, RowGrid form, Sketch
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal row: copy_second_spacing "abc" by Button(copy_apply), RowGrid form, Sketch
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal row: copy_second_spacing "abc" by Tab, RowGrid form, Sketch
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/draw/src/text/system_fallback.rs","byte_start":0,"byte_end":0,"line_start":141,"line_end":141,"column_start":16,"column_end":20,"is_primary":true,"text":[]}],"children":[]}}
+refusal tab: copy_second_spacing "abc" by Tab, RowGrid form, Sketch: the keys to another widget, Backspace there changed the document: true
+refusal row: copy_count "abc" by Button(copy_apply), RowEdit form, Sketch
+refusal row: copy_count "abc" by Tab, RowEdit form, Sketch
+refusal tab: copy_count "abc" by Tab, RowEdit form, Sketch: the keys to copy_spacing (field), Backspace there changed the document: false
+refusal row: copy_count "1" by Button(copy_apply), RowEdit form, Sketch
+refusal row: copy_count "1" by Tab, RowEdit form, Sketch
+refusal tab: copy_count "1" by Tab, RowEdit form, Sketch: the keys to copy_spacing (field), Backspace there changed the document: false
+refusal row: copy_spacing "abc" by Return, RowEdit form, Sketch
+refusal row: copy_spacing "abc" by Button(copy_apply), RowEdit form, Sketch
+refusal row: copy_spacing "abc" by Tab, RowEdit form, Sketch
+refusal tab: copy_spacing "abc" by Tab, RowEdit form, Sketch: the keys to copy_direction (field), Backspace there changed the document: false
+refusal row: copy_second_count "abc" by Return, RowEdit form, Sketch
+refusal row: copy_second_count "abc" by Button(copy_apply), RowEdit form, Sketch
+refusal row: copy_second_count "abc" by Tab, RowEdit form, Sketch
+refusal row: copy_second_count "1" by Return, RowEdit form, Sketch
+refusal row: copy_second_count "1" by Button(copy_apply), RowEdit form, Sketch
+refusal row: copy_second_count "1" by Tab, RowEdit form, Sketch
+refusal row: copy_second_spacing "abc" by Return, RowEdit form, Sketch
+refusal row: copy_second_spacing "abc" by Button(copy_apply), RowEdit form, Sketch
+refusal row: copy_second_spacing "abc" by Tab, RowEdit form, Sketch
+refusal row: param0 "abc" by Return, Ask form, Sketch
+[bar-longest] 137 chars, 1 lines at 1320: Diameter 1 = 16 mm. Type its value and press Return, or Escape to keep 16. Sketch 1 has 2 degrees of freedom left. Point 1 can still move
+refusal row: param0 "abc" by Tab, Ask form, Sketch
+refusal row: param1 "abc" by Return, AskLarge form, Sketch
+refusal row: param1 "abc" by Held, AskLarge form, Sketch
+refusal row: param1 "abc" by Tab, AskLarge form, Sketch
+refusal tab: param1 "abc" by Tab, AskLarge form, Sketch: the keys to param2 (field), Backspace there changed the document: false
+refusal row: name "" by Return, AskLarge form, Sketch
+refusal row: name "" by Held, AskLarge form, Sketch
+refusal row: name "" by Tab, AskLarge form, Sketch
+refusal tab: name "" by Tab, AskLarge form, Sketch: the keys to param0 (field), Backspace there changed the document: false
+refusal row: name "Box 1" by Return, AskLarge form, Sketch
+refusal row: name "Box 1" by Held, AskLarge form, Sketch
+refusal row: name "Box 1" by Tab, AskLarge form, Sketch
+refusal tab: name "Box 1" by Tab, AskLarge form, Sketch: the keys to param0 (field), Backspace there changed the document: false
+refusals [SketchBar, Row, RowGrid, RowEdit, Ask, AskLarge]: 40 rows held, 4 red, 18 not shown
+copy_second_count "abc" by Return, Row form, Sketch: copy_second_count is not shown
+copy_second_count "abc" by Button(copy_apply), Row form, Sketch: copy_second_count is not shown
+copy_second_count "abc" by Tab, Row form, Sketch: copy_second_count is not shown
+copy_second_count "1" by Return, Row form, Sketch: copy_second_count is not shown
+copy_second_count "1" by Button(copy_apply), Row form, Sketch: copy_second_count is not shown
+copy_second_count "1" by Tab, Row form, Sketch: copy_second_count is not shown
+copy_second_spacing "abc" by Return, Row form, Sketch: copy_second_spacing is not shown
+copy_second_spacing "abc" by Button(copy_apply), Row form, Sketch: copy_second_spacing is not shown
+copy_second_spacing "abc" by Tab, Row form, Sketch: copy_second_spacing is not shown
+copy_second_count "abc" by Return, RowEdit form, Sketch: copy_second_count is not shown
+copy_second_count "abc" by Button(copy_apply), RowEdit form, Sketch: copy_second_count is not shown
+copy_second_count "abc" by Tab, RowEdit form, Sketch: copy_second_count is not shown
+copy_second_count "1" by Return, RowEdit form, Sketch: copy_second_count is not shown
+copy_second_count "1" by Button(copy_apply), RowEdit form, Sketch: copy_second_count is not shown
+copy_second_count "1" by Tab, RowEdit form, Sketch: copy_second_count is not shown
+copy_second_spacing "abc" by Return, RowEdit form, Sketch: copy_second_spacing is not shown
+copy_second_spacing "abc" by Button(copy_apply), RowEdit form, Sketch: copy_second_spacing is not shown
+copy_second_spacing "abc" by Tab, RowEdit form, Sketch: copy_second_spacing is not shown
+
+thread 'tests::focus_held::refusals::a_refusal_in_a_sketch_keeps_the_keys' (334376909) panicked at app/src/tests/focus_held/refusals.rs:241:5:
+4 rows red:
+copy_count "abc" by Button(copy_apply), RowEdit form, Sketch:
+    (the bar said: Count must be a whole number from 2 to 200)
+    after the refusal: the keys on another widget
+copy_count "1" by Button(copy_apply), RowEdit form, Sketch:
+    (the bar said: Enter counts that give between 2 and 200 instances, including the original.)
+    after the refusal: the keys on another widget
+copy_spacing "abc" by Return, RowEdit form, Sketch:
+    (the bar said: Enter a length for Spacing)
+    after the refusal: the keys on none
+copy_spacing "abc" by Button(copy_apply), RowEdit form, Sketch:
+    (the bar said: Enter a length for Spacing)
+    after the refusal: the keys on another widget
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::focus_held::refusals::a_refusal_in_a_sketch_keeps_the_keys
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1709 filtered out; finished in 6.08s
+
+
+--- STDERR ---
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialC/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:124:1
+    |
+124 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:124:1
+    |
+124 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused import: `show_number`
+ --> app/src/mass_properties.rs:2:35
+  |
+2 | use crate::{fields::measure_text, show_number, State};
+  |                                   ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `press_down` and `press_up` are never used
+   --> app/src/tests/focus_held/win.rs:128:19
+    |
+ 20 | impl Win {
+    | -------- methods in this implementation
+...
+128 |     pub(super) fn press_down(&mut self, abs: DVec2) {
+    |                   ^^^^^^^^^^
+...
+133 |     pub(super) fn press_up(&mut self, abs: DVec2) {
+    |                   ^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 5 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.92s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+error: test failed, to rerun pass `-p solid --bin solid`

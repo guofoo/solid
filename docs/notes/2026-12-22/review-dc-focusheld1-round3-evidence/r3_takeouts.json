@@ -1,0 +1,111 @@
+{
+  "takeouts": [
+    {
+      "name": "R3P",
+      "file": "app/src/commands.rs",
+      "filter": "tests::focus_held::refusals::a_refusal_in_the_panel_keeps_the_keys",
+      "ps": 0,
+      "start": "2026-12-22 08:24:42 PST",
+      "end": "2026-12-22 08:24:54 PST",
+      "exit": 101,
+      "result": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1709 filtered out; finished in 6.26s",
+      "panic": "thread 'tests::focus_held::refusals::a_refusal_in_the_panel_keeps_the_keys' (334340274) panicked at app/src/tests/focus_held/refusals.rs:241:5: | 22 rows red: | name \"\" by Return, Panel form, Body: |     (the bar said: Name cannot be empty. Kept Box 1) |     after the refusal: the keys on the view",
+      "log": "/private/tmp/claude-501/s/283008210176/scratchpad/agy/review-dc/r3_takeout_r3_R3P.log"
+    },
+    {
+      "name": "R3S",
+      "file": "app/src/inspect_view.rs",
+      "filter": "tests::focus_held::refusals::a_refusal_in_a_form_keeps_the_keys",
+      "ps": 1,
+      "start": "2026-12-22 08:24:54 PST",
+      "end": "2026-12-22 08:25:06 PST",
+      "exit": 101,
+      "result": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1709 filtered out; finished in 4.20s",
+      "panic": "thread 'tests::focus_held::refusals::a_refusal_in_a_form_keeps_the_keys' (334346617) panicked at app/src/tests/focus_held/refusals.rs:241:5: | 4 rows red: | section_plane \"abc\" by Return, Section form, Body: |     (the bar said: Section Plane must be Front, Top or Right) |     after the refusal: the keys on the view",
+      "log": "/private/tmp/claude-501/s/283008210176/scratchpad/agy/review-dc/r3_takeout_r3_R3S.log"
+    },
+    {
+      "name": "R3C",
+      "file": "app/src/tree_menu.rs",
+      "filter": "tests::focus_held::lists::an_open_list_keeps_the_keys_from_the_part_and_closes_with_its_turn",
+      "ps": 1,
+      "start": "2026-12-22 08:25:07 PST",
+      "end": "2026-12-22 08:25:42 PST",
+      "exit": 101,
+      "result": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1709 filtered out; finished in 26.96s",
+      "panic": "thread 'tests::focus_held::lists::an_open_list_keeps_the_keys_from_the_part_and_closes_with_its_turn' (334353116) panicked at app/src/tests/focus_held/lists.rs:275:5: | 20 red: | B param1 by Click, Hole form, First showing, Body: name clicked with the list open: the keys on none | B param1 by Pressed, Hole form, First showing, Body: name clicked with the list open: the keys on choice1 (button) | B param4 by Click, Hole form, First showing, Body: name clicked with the list open: the keys on none",
+      "log": "/private/tmp/claude-501/s/283008210176/scratchpad/agy/review-dc/r3_takeout_r3_R3C.log"
+    },
+    {
+      "name": "R3H",
+      "file": "app/src/panel_text.rs",
+      "filter": "tests::focus_held::refusals::a_refusal_in_a_sketch_keeps_the_keys",
+      "ps": 1,
+      "start": "2026-12-22 08:25:42 PST",
+      "end": "2026-12-22 08:25:56 PST",
+      "exit": 101,
+      "result": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1709 filtered out; finished in 6.08s",
+      "panic": "thread 'tests::focus_held::refusals::a_refusal_in_a_sketch_keeps_the_keys' (334376909) panicked at app/src/tests/focus_held/refusals.rs:241:5: | 4 rows red: | copy_count \"abc\" by Button(copy_apply), RowEdit form, Sketch: |     (the bar said: Count must be a whole number from 2 to 200) |     after the refusal: the keys on another widget",
+      "log": "/private/tmp/claude-501/s/283008210176/scratchpad/agy/review-dc/r3_takeout_r3_R3H.log"
+    },
+    {
+      "name": "R3W",
+      "file": "app/src/dimension_edit.rs",
+      "filter": "tests::focus_held::refusals::a_refusal_in_a_sketch_keeps_the_keys",
+      "ps": 1,
+      "start": "2026-12-22 08:25:56 PST",
+      "end": "2026-12-22 08:26:09 PST",
+      "exit": 101,
+      "result": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1709 filtered out; finished in 5.57s",
+      "panic": "thread 'tests::focus_held::refusals::a_refusal_in_a_sketch_keeps_the_keys' (334383903) panicked at app/src/tests/focus_held/refusals.rs:241:5: | 2 rows red: | param1 \"abc\" by Return, AskLarge form, Sketch: |     (the bar said: 'abc' is not a number) |     after the refusal: the keys on the view",
+      "log": "/private/tmp/claude-501/s/283008210176/scratchpad/agy/review-dc/r3_takeout_r3_R3W.log"
+    },
+    {
+      "name": "LA",
+      "file": "app/src/main.rs",
+      "filter": "tests::focus_held::lists::an_open_list_keeps_the_keys_from_the_part_and_closes_with_its_turn",
+      "ps": 1,
+      "start": "2026-12-22 08:26:09 PST",
+      "end": "2026-12-22 08:26:51 PST",
+      "exit": 101,
+      "result": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1709 filtered out; finished in 34.69s",
+      "panic": "thread 'tests::focus_held::lists::an_open_list_keeps_the_keys_from_the_part_and_closes_with_its_turn' (334387612) panicked at app/src/tests/focus_held/lists.rs:275:5: | 320 red: | A param1 by Click, Hole form, First showing, Body, the keys on View: Backspace on the view changed the document, the tool (tool Select, sketch None None copy None, feature form false, section false, dimensions false, menu Some(Choice(2, param1)), measuring false -> tool Select, sketch None None copy None, feature form false, section false, dimensions false, menu None, measuring false), the selection (rows [2], props Some(2), picked None -> rows [], props None, picked None) | A param1 by Click, Hole form, First showing, Body, the keys on View: Char('f') on the view changed the view | A param1 by Click, Hole form, First showing, Body, the keys on View: Char('w') on the view changed the tool (tool Select, sketch None None copy None, feature form false, section false, dimensions false, menu None, measuring false -> tool Move, sketch None None copy None, feature form false, section false, dimensions false, menu None, measuring false)",
+      "log": "/private/tmp/claude-501/s/283008210176/scratchpad/agy/review-dc/r3_takeout_r3_LA.log"
+    },
+    {
+      "name": "LD2",
+      "file": "app/src/panel_text.rs",
+      "filter": "tests::focus_held::a_refused_name_keeps_the_keys",
+      "ps": 1,
+      "start": "2026-12-22 08:26:51 PST",
+      "end": "2026-12-22 08:27:01 PST",
+      "exit": 101,
+      "result": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1709 filtered out; finished in 0.76s",
+      "panic": "thread 'tests::focus_held::a_refused_name_keeps_the_keys' (334396694) panicked at app/src/tests/focus_held.rs:1040:5: | 16 red: | \"\" by Save Copy: the keys on another widget (Enter a new filename or a full path) | \"\" by Save Copy: Backspace changed the document, the selection (rows [1], props Some(1), picked None -> rows [], props None, picked None) | \"\" by Save Copy: Char('f') changed the view",
+      "log": "/private/tmp/claude-501/s/283008210176/scratchpad/agy/review-dc/r3_takeout_r3_LD2.log"
+    }
+  ],
+  "restored": {
+    "r3_restored_refusals": {
+      "ps": 1,
+      "start": "2026-12-22 08:27:01 PST",
+      "end": "2026-12-22 08:27:26 PST",
+      "exit": 0,
+      "result": "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 1705 filtered out; finished in 17.32s"
+    },
+    "r3_restored_lists": {
+      "ps": 1,
+      "start": "2026-12-22 08:27:26 PST",
+      "end": "2026-12-22 08:28:16 PST",
+      "exit": 0,
+      "result": "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1708 filtered out; finished in 50.42s"
+    },
+    "r3_restored_refused_name": {
+      "ps": 1,
+      "start": "2026-12-22 08:28:16 PST",
+      "end": "2026-12-22 08:28:17 PST",
+      "exit": 0,
+      "result": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1709 filtered out; finished in 0.32s"
+    }
+  }
+}
