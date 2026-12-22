@@ -4,6 +4,28 @@ chamfersize1 round 9: review DD replayed round 8 whole and found one loss: a nea
 
 It is now 2026-12-22; your hand-back was on 2026-12-20. The reviewer's report is `docs/notes/2026-12-22/review-dd-chamfersize1-report.md` on `main`, with its tables, its trace and the saved parts in `review-dd-chamfersize1-evidence/` beside it (`git -C /Users/edwardtan/git/solid-new show main:docs/notes/2026-12-22/review-dd-chamfersize1-report.md`). Its probes are in `/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dd/` and may be reused. Your worktree is as you left it: `/Users/edwardtan/git/solid-new/.worktrees/new/agyC`, branch `chamfersize1`, head `f8adcb64`, clean.
 
+Two things are asked: first the merge with `main`, then the repair.
+
+## First, the merge with `main`
+
+`main` is at `90fff23b` since 03:25 today: it took in `shelldrop1` rounds 1 and 2 and `shellwalls1` round 3. Your branch meets it in one place, the engine's struct in `crates/engine/src/mesh_engine.rs`:
+
+```
+<<<<<<< main
+    /// With what the corners' place can move a directly built body's volume and area.
+    shells: HashMap<(csg::Key, Vec<PickKey>), (Arc<TriMesh>, u64, [f64; 2])>,
+=======
+    shells: HashMap<(csg::Key, Vec<PickKey>), (Arc<TriMesh>, u64)>,
+    (your three fields, `CHAMFER_SIZE_REFUSALS` and `chamfer_size_refusal`)
+>>>>>>> f8adcb64
+```
+
+The other side: `shellwalls1` round 3 keeps, beside each directly built Shell in that cache, what the place of its corners can move its volume and area by. Keep `main`'s field and your additions.
+
+- `git merge main`: a merge commit, no rebase.
+- Read what merged by itself in `mesh_engine.rs`, `exact.rs` and `display.rs`, where your chain meets the Shell's cache or its figures. Say what you checked.
+- Round 9 is built on the merged head. Where this message says "red on `f8adcb64`", read: red on the merged head before your repair.
+
 ## What held
 
 - All 60 near-fit rows of the reviewer's replay built on both trees, every sampled edge cut, every figure covering the hand value.
@@ -49,7 +71,7 @@ And the list of item 1 as a test wherever an exit can be forced; the test-only b
 - **The reviewer's second finding.** Four short Sweeps leave two edges sharp without saying so, on both builds. That is equal to `main` and no loss. The reason's words are queued as `chamferfew1`.
 - **An exact body with a face smaller than the single-precision grid at its place** falls to triangles on `main` for every feature. Queued as `farsliver1`.
 - **The changelog's words.** The reviewer wants both passages on the rolling-ball fallback qualified by its varying-angle gate. I word them at the merge.
-- **A merge with `main`.** The branch meets `shellwalls1` in three places of `mesh_engine.rs`. That merge comes as a go-on of its own when the first batch is in. Do not merge now.
+- **Round 4 of `shellwalls1`** (in review) changes the Shell cache's field again, to a `FinishSpread`, and touches two more places near your chain. That merge comes later, as a go-on of its own.
 
 ## Runs
 
@@ -68,4 +90,4 @@ Start a run of the app's tests only on a count of 0 or 1; a refusal is waited ou
 
 ## The hand-back
 
-Your last message, as before. First anything you found yourself. Then: the list of item 1 with what each exit builds; how item 3 is built and its words; the table's rows with the count red on `f8adcb64`; each take-out with its panic line; every run with its start from `date`, exit, counts and seconds; what you did not run; `git log --oneline f8adcb64..HEAD`; `git status --short`; and that nothing of yours is still running.
+Your last message, as before. First anything you found yourself. Then: the list of item 1 with what each exit builds; how item 3 is built and its words; the table's rows with the count red on `f8adcb64`; each take-out with its panic line; every run with its start from `date`, exit, counts and seconds; what you did not run; how you resolved the merge and what you checked beside it; `git log --oneline f8adcb64..HEAD`; `git status --short`; and that nothing of yours is still running.
