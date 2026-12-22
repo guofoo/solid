@@ -1,0 +1,15 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.06s
+     Running tests/review_cq5_probe.rs (target/release/build/solid-model/b5946dbc67c632e9/out/review_cq5_probe-b5946dbc67c632e9)
+
+running 1 test
+test posts ... BEGIN postM_0_262144
+ROW	postM_0_262144	false	3314.709075359516	3459.445594269254	[-1.8254536746973093e-9, 262143.9999999942, 11.481158104787415]	247.4391235552666	383.6298782518096	1000	1000	Some(3000.0)	Some(3000.0)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN postM_0_262160
+ROW	postM_0_262160	false	3314.7090709039894	3459.4459401937443	[1.978276153235705e-9, 262159.99999999744, 11.48115811781621]	247.37518124973982	394.7374043088722	1000	1000	Some(3000.0)	Some(3000.0)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN postM_0_500000
+ROW	postM_0_500000	false	3314.70886772141	3459.447554891732	[-7.830699720457846e-8, 499999.99999991735, 11.481158110638532]	247.3760069929207	394.7374477247669	1000	1000	Some(3000.0)	Some(3000.0)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.93s
+

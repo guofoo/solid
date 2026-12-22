@@ -496,13 +496,13 @@ pub fn check_solid(b: &Body, op: &str) -> Result<(), BrepError> {
     Ok(())
 }
 
-fn blend(k: &mut Kernel, b: &mut Body, edges: &[EdgeId], size: f64, generator: FilletSurfaceGeneratorType, bevel: bool) -> Result<(), BrepError> {
+fn blend(k: &mut Kernel, b: &mut Body, edges: &[EdgeId], radii: &[f64], size: f64, generator: FilletSurfaceGeneratorType, bevel: bool) -> Result<(), BrepError> {
     if edges.is_empty() {
         return Err(input("no edges selected"));
     }
     {
         let mut session = FilletSession::new(k, b)?;
-        session.prepare_per_edge_constant_radius(k, edges, &vec![size; edges.len()], &vec![generator; edges.len()], 1, 1.0)?;
+        session.prepare_per_edge_constant_radius(k, edges, radii, &vec![generator; edges.len()], 1, 1.0)?;
         let done = if bevel {
             session.create_corners(k, None).and_then(|()| {
                 for corner in session.fillet_corners()? {
@@ -608,22 +608,241 @@ fn corner_failure(k: &Kernel, b: &mut Body, edges: &[EdgeId], vertex: Option<Ver
     BrepError::Kernel(if note.is_empty() || note == "<no comment>" { why } else { format!("{why} ({note})") })
 }
 
+/// Largest dihedral-angle spread (radians, `0.001` degrees) accepted as constant along an
+/// edge for an exact Chamfer (N-445: constant-angle edges measure `<= 1.56e-13°`, while
+/// varying-angle edges measure `>= 23.165°` in the test cases and `0.2°` even at `0.1°` tilt).
+const CHAMFER_ANGLE_SPREAD_TOL: f64 = 1e-3 * std::f64::consts::PI / 180.0;
+
+const CHAMFER_VARYING_REFUSAL: &str =
+    "an exact chamfer needs an edge whose angle stays the same along its length";
+
+/// Largest rail-distance error `|d - size|` or midpoint face gap (mm) accepted on an
+/// exact Chamfer (N-477: across 775 right-by-hand edges the largest error is `4.74e-12` mm,
+/// while the smallest wrong edge is `3.70e-5` mm and curved-across-bevel cuts are
+/// `>= 1.95e-1` mm).
+const CHAMFER_RAIL_TOL: f64 = 1e-6;
+
+const CHAMFER_CURVED_FACE_REFUSAL: &str =
+    "an exact chamfer needs both faces to stay straight across the bevel";
+
+const CHAMFER_RAIL_SIZE_REFUSAL: &str =
+    "an exact chamfer could not keep the requested size along both faces";
+
+pub(crate) const CHAMFER_UNTARGETED_REFUSAL: &str =
+    "an exact chamfer needs an edge between two measurable faces";
+
+/// Running accumulator for the early-refusal dihedral-angle check (decision N-477 (b)).
+/// Stops as soon as convexity flips or the spread exceeds `CHAMFER_ANGLE_SPREAD_TOL`.
+#[derive(Default)]
+struct ChamferAngleAcc {
+    lo: Option<f64>,
+    hi: Option<f64>,
+    first_convex: Option<bool>,
+}
+
+impl ChamferAngleAcc {
+    fn push(&mut self, angle: f64, convex: Option<bool>) -> Result<(), BrepError> {
+        let lo = self.lo.map_or(angle, |v| v.min(angle));
+        let hi = self.hi.map_or(angle, |v| v.max(angle));
+        self.lo = Some(lo);
+        self.hi = Some(hi);
+        if let Some(c) = convex {
+            if let Some(prev) = self.first_convex {
+                if prev != c {
+                    return Err(BrepError::Kernel(CHAMFER_VARYING_REFUSAL.into()));
+                }
+            } else {
+                self.first_convex = Some(c);
+            }
+        }
+        if hi - lo > CHAMFER_ANGLE_SPREAD_TOL {
+            return Err(BrepError::Kernel(CHAMFER_VARYING_REFUSAL.into()));
+        }
+        Ok(())
+    }
+
+    fn finish(self, size: f64) -> f64 {
+        use std::f64::consts::{FRAC_PI_2, PI};
+        let (Some(lo), Some(hi)) = (self.lo, self.hi) else {
+            return size;
+        };
+        let angle = 0.5 * (lo + hi);
+        if angle <= 1e-6 || angle >= PI - 1e-6 || (angle - FRAC_PI_2).abs() < 1e-12 {
+            size
+        } else {
+            size * (0.5 * angle).tan()
+        }
+    }
+}
+
+/// Compute the rolling-ball radius `size * tan(a / 2)` for one edge from its sampled
+/// `(effective_angle_rad, is_convex)` pairs (N-412, N-445, N-465, N-477). Refuses when the
+/// angle varies by more than `CHAMFER_ANGLE_SPREAD_TOL` or when convexity flips along the edge.
+#[cfg_attr(not(test), allow(dead_code))]
+pub(crate) fn chamfer_radius_from_samples(samples: &[(f64, Option<bool>)], size: f64) -> Result<f64, BrepError> {
+    let mut acc = ChamferAngleAcc::default();
+    for &(angle, convex) in samples {
+        acc.push(angle, convex)?;
+    }
+    Ok(acc.finish(size))
+}
+
+/// Per-edge rolling-ball radii `size * tan(a / 2)` so each chamfer rail aims at `size`
+/// along its adjacent face (N-412, N-445, N-477 (b)), plus pre-blend edge/face snapshots for
+/// post-blend rail verification. Stops early on the first differing angle.
+fn chamfer_prepare(
+    k: &Kernel,
+    b: &mut Body,
+    edges: &[EdgeId],
+    size: f64,
+) -> Result<(Vec<f64>, Vec<crate::tess::ChamferTarget>), BrepError> {
+    let mut radii = Vec::with_capacity(edges.len());
+    let mut targets = Vec::with_capacity(edges.len());
+    for &e in edges {
+        let mut acc = ChamferAngleAcc::default();
+        let Some(t) = crate::tess::inspect_chamfer_edge(k, b, e, |a, c| acc.push(a, c))? else {
+            return Err(BrepError::Kernel(CHAMFER_UNTARGETED_REFUSAL.into()));
+        };
+        radii.push(acc.finish(size));
+        targets.push(t);
+    }
+    Ok((radii, targets))
+}
+
 /// Rounds these edges.
 pub fn fillet(k: &mut Kernel, b: &mut Body, edges: &[EdgeId], radius: f64) -> Result<(), BrepError> {
     if radius <= 0.0 {
         return Err(input("a fillet needs a positive radius"));
     }
-    blend(k, b, edges, radius, FilletSurfaceGeneratorType::Circular, false)?;
+    blend(k, b, edges, &vec![radius; edges.len()], radius, FilletSurfaceGeneratorType::Circular, false)?;
     check_solid(b, "fillet")
 }
 
-/// Bevels these edges by `size` on each side.
+/// Bevels these edges by `size` along each adjacent face (N-412, N-445, N-477, N-511).
 pub fn chamfer(k: &mut Kernel, b: &mut Body, edges: &[EdgeId], size: f64) -> Result<(), BrepError> {
+    chamfer_measured(k, b, edges, size).map(|_| ())
+}
+
+/// Bevels these edges and returns the count of targets whose built rails could not be
+/// fully measured (decision N-511 (d3): unmeasured targets do not refuse; only positive
+/// evidence of a measured rail off Size or a curved face across the bevel refuses).
+pub fn chamfer_measured(k: &mut Kernel, b: &mut Body, edges: &[EdgeId], size: f64) -> Result<usize, BrepError> {
     if size <= 0.0 {
         return Err(input("a chamfer needs a positive size"));
     }
-    blend(k, b, edges, size, FilletSurfaceGeneratorType::Linear, true)?;
-    check_solid(b, "chamfer")
+    if edges.is_empty() {
+        return Err(input("no edges selected"));
+    }
+    // Inspect and verify on private clones of `b` so lazy in-place edits made by kernel
+    // queries (`get_or_create_uv_trim_curve`, `face_internal_point`: UV trim curves, gap
+    // caches, tolerance growth) never perturb `blend` or subsequent volume integration of
+    // unrelated faces on `b` (decisions N-522, N-529).
+    let (radii, snap) = {
+        let mut pre = b.clone();
+        let (radii, targets) = chamfer_prepare(k, &mut pre, edges, size)?;
+        let snap = crate::tess::snapshot_chamfer_faces(k, &mut pre, targets)?;
+        (radii, snap)
+    };
+    blend(k, b, edges, &radii, size, FilletSurfaceGeneratorType::Linear, true)?;
+    check_solid(b, "chamfer")?;
+    verify_chamfer_rails(k, &mut b.clone(), &snap, size)
+}
+
+/// The angles inside the part along the edges of a Chamfer built by [`chamfer_as_before`],
+/// radians: the least and the most of the samples [`crate::tess::inspect_chamfer_edge`]
+/// takes on each edge (its two ends among them), as [`chamfer_prepare`] reads them.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ChamferAngles {
+    pub least: f64,
+    pub most: f64,
+}
+
+/// Bevels these edges as this kernel did before the exact Chamfer kept Size along each face
+/// (decision N-640): one rolling ball of radius `size` for every edge, which sets each rail
+/// back `size / tan(a / 2)` from the edge, `a` the angle inside the part, so the bevel is at
+/// Size only where the faces meet at a right angle. Nothing is refused for an angle that
+/// varies along an edge and nothing is measured on the built body: this is the build
+/// [`chamfer_measured`] stands in front of, asked for by name where it refuses. Returns the
+/// angles along the edges, sampled before the bevel, so that a caller can say how far the
+/// bevel stands from Size. It builds only when every edge was read whole: an edge without
+/// two faces to measure, or one whose samples end early at a zero-length normal, refuses the
+/// Chamfer before the bevel, in the words of [`CHAMFER_UNTARGETED_REFUSAL`] (the caller
+/// cannot say how far from Size a bevel is along an edge it has not read; decision N-640).
+pub fn chamfer_as_before(k: &mut Kernel, b: &mut Body, edges: &[EdgeId], size: f64) -> Result<ChamferAngles, BrepError> {
+    if size <= 0.0 {
+        return Err(input("a chamfer needs a positive size"));
+    }
+    if edges.is_empty() {
+        return Err(input("no edges selected"));
+    }
+    // On a private clone, as `chamfer_measured` does: the inspection's lazy trim curves never
+    // reach the body that is bevelled (decisions N-522, N-529).
+    let (mut least, mut most) = (f64::INFINITY, f64::NEG_INFINITY);
+    {
+        let mut pre = b.clone();
+        for &e in edges {
+            let target = crate::tess::inspect_chamfer_edge(k, &mut pre, e, |angle, _| {
+                least = least.min(angle);
+                most = most.max(angle);
+                Ok(())
+            })?;
+            if !target.is_some_and(|t| t.read_whole) {
+                return Err(BrepError::Kernel(CHAMFER_UNTARGETED_REFUSAL.into()));
+            }
+        }
+    }
+    if !(least.is_finite() && most.is_finite()) {
+        return Err(BrepError::Kernel(CHAMFER_UNTARGETED_REFUSAL.into()));
+    }
+    // `main`'s `chamfer`: the same radius on every edge, the bevel's generator, no rails measured.
+    blend(k, b, edges, &vec![size; edges.len()], size, FilletSurfaceGeneratorType::Linear, true)?;
+    check_solid(b, "chamfer")?;
+    Ok(ChamferAngles { least, most })
+}
+
+/// Evaluate measured rail stats against `size` and `CHAMFER_RAIL_TOL` (decisions N-477 (a),
+/// N-511 (d3)). Refuses only on positive measured evidence (a measured rail off Size or a
+/// midpoint gap exceeding tolerance). Returns the count of targets not fully measured.
+pub(crate) fn evaluate_chamfer_rail_stats(
+    stats: &[crate::tess::TargetRailStats],
+    size: f64,
+) -> Result<usize, BrepError> {
+    let mut size_mismatch = false;
+    let mut unmeasured_targets = 0usize;
+    for st in stats {
+        if !st.is_fully_measured() {
+            unmeasured_targets += 1;
+        }
+        for rail in [&st.rail1, &st.rail2] {
+            let Some(r) = &rail.stats else { continue };
+            if r.max_mid_gap.is_finite() && r.max_mid_gap > CHAMFER_RAIL_TOL {
+                return Err(BrepError::Kernel(CHAMFER_CURVED_FACE_REFUSAL.into()));
+            }
+            if r.min_d.is_finite() && r.max_d.is_finite() {
+                let err = (r.min_d - size).abs().max((r.max_d - size).abs());
+                if err > CHAMFER_RAIL_TOL {
+                    size_mismatch = true;
+                }
+            }
+        }
+    }
+    if size_mismatch {
+        return Err(BrepError::Kernel(CHAMFER_RAIL_SIZE_REFUSAL.into()));
+    }
+    Ok(unmeasured_targets)
+}
+
+/// Confirm on the built body that every measured rail of every chamfered edge stands at
+/// `size` from the pre-chamfer edge and that both faces stay straight across the bevel
+/// (decisions N-477 (a), N-511 (d)). Returns the count of targets not fully measured.
+fn verify_chamfer_rails(
+    k: &Kernel,
+    b: &mut Body,
+    snap: &crate::tess::ChamferSnapshot,
+    size: f64,
+) -> Result<usize, BrepError> {
+    let stats = crate::tess::measure_chamfer_rails(k, b, snap, size, CHAMFER_RAIL_TOL)?;
+    evaluate_chamfer_rail_stats(&stats, size)
 }
 
 /// Intersect offset planes at a re-entrant corner of flat stock (an L or
@@ -897,4 +1116,335 @@ fn crossing(k: &mut Kernel, b: &Body, open: &[FaceId], out: &mut Body, t: f64) -
         }
     }
     Ok(None)
+}
+
+#[cfg(test)]
+mod chamfer_verdict_tests {
+    use super::*;
+    use std::f64::consts::FRAC_PI_2;
+
+    #[test]
+    fn mixed_convexity_with_identical_angle_is_refused() {
+        let samples = [(FRAC_PI_2, Some(true)), (FRAC_PI_2, Some(false))];
+        let err = chamfer_radius_from_samples(&samples, 2.0)
+            .expect_err("flipping from convex to concave must be refused even at equal bevel angle");
+        assert!(err.to_string().contains(CHAMFER_VARYING_REFUSAL), "err = {err}");
+
+        // With identical convexity at the same angle, it is accepted at exact Size.
+        let ok = chamfer_radius_from_samples(&[(FRAC_PI_2, Some(true)), (FRAC_PI_2, Some(true))], 2.0)
+            .expect("constant convex right angle");
+        assert_eq!(ok, 2.0);
+    }
+
+    #[test]
+    fn constant_non_right_angles_scale_by_tan_half_and_spread_above_tol_is_refused() {
+        let a60 = 60.0_f64.to_radians();
+        let r60 = chamfer_radius_from_samples(&[(a60, Some(true)), (a60, Some(true))], 2.0).unwrap();
+        assert!((r60 - 2.0 / 3.0_f64.sqrt()).abs() < 1e-12);
+
+        let a120 = 120.0_f64.to_radians();
+        let r120 = chamfer_radius_from_samples(&[(a120, Some(false)), (a120, Some(false))], 2.0).unwrap();
+        assert!((r120 - 2.0 * 3.0_f64.sqrt()).abs() < 1e-12);
+
+        let err = chamfer_radius_from_samples(
+            &[(FRAC_PI_2, Some(true)), (FRAC_PI_2 + 2.0 * CHAMFER_ANGLE_SPREAD_TOL, Some(true))],
+            2.0,
+        )
+        .expect_err("spread above tolerance must be refused");
+        assert!(err.to_string().contains(CHAMFER_VARYING_REFUSAL), "err = {err}");
+    }
+
+    /// `chamfer_as_before` builds only on edges read whole (decision N-640): beside an edge
+    /// read whole (90 degrees), an edge whose samples end at the first, at a face whose normal
+    /// vanishes there, refuses the Chamfer before the bevel, in plain words.
+    #[test]
+    fn a_chamfer_as_before_refuses_an_edge_read_in_part() {
+        use makepad_csg_brep::nurbs::b_spline_surface::{BSplineSurface, CanonicalSurfaceData};
+        use makepad_csg_brep::surface::surface::Surface;
+        use makepad_csg_brep::topology::brep;
+
+        let mut k = new_kernel();
+        let mut b = make_box(&mut k, [20.0, 20.0, 20.0]).unwrap();
+        let edges = brep::p1::edges(&b, None).unwrap();
+        let e = edges[0];
+        // The degenerate face of `zero_normal_sample_keeps_target_and_unmeasured_face_is_refused`.
+        let mut warmup = ChamferAngleAcc::default();
+        assert!(crate::tess::inspect_chamfer_edge(&k, &mut b, e, |a, c| warmup.push(a, c)).unwrap().is_some());
+        let f = crate::names::edge_faces(&b, e).unwrap()[0];
+        let uv = b.face(f).unwrap().uv_domain;
+        let p0 = b.face(f).unwrap().surface.as_ref().unwrap().evaluate_point(&k, uv.mid()).unwrap();
+        let p1 = Point3::new(p0.x + 10.0, p0.y, p0.z);
+        let p2 = Point3::new(p0.x + 20.0, p0.y, p0.z);
+        let ctrl = [p0, p1, p1, p2];
+        let degen = BSplineSurface::create_canonical(&CanonicalSurfaceData {
+            u_degree: 1,
+            v_degree: 1,
+            control_points: &ctrl,
+            form: Default::default(),
+            u_multiplicities: &[2, 2],
+            v_multiplicities: &[2, 2],
+            u_knots: &[-1e4, 1e4],
+            v_knots: &[-1e4, 1e4],
+            knot_type: Default::default(),
+            weights: None,
+            uv_domain: None,
+        })
+        .unwrap();
+        // An edge of neither face beside `e`, read whole.
+        let beside = crate::names::edge_faces(&b, e).unwrap();
+        let other = edges
+            .iter()
+            .copied()
+            .find(|&o| o != e && crate::names::edge_faces(&b, o).unwrap().iter().all(|g| !beside.contains(g)))
+            .expect("an edge away from the first");
+        b.face_mut(f).unwrap().surface = Some(Surface::from(degen));
+        let err = chamfer_as_before(&mut k, &mut b, &[other, e], 2.0).expect_err("an edge read in part is refused");
+        assert!(err.to_string().contains(CHAMFER_UNTARGETED_REFUSAL), "{err}");
+    }
+
+    #[test]
+    fn zero_normal_sample_keeps_target_and_unmeasured_face_is_refused() {
+        // Decision N-497 / N-501 (item 1): a face whose normal vanishes at one sample along
+        // the edge ends the early angle check without dropping the target, while a target
+        // whose face cannot be snapshotted is refused in plain words.
+        use makepad_csg_brep::nurbs::b_spline_surface::{BSplineSurface, CanonicalSurfaceData};
+        use makepad_csg_brep::surface::surface::Surface;
+        use makepad_csg_brep::topology::brep;
+
+        let mut k = new_kernel();
+        let mut b = make_box(&mut k, [20.0, 20.0, 20.0]).unwrap();
+        let e = brep::p1::edges(&b, None).unwrap()[0];
+        // Materialize the edge's UV trim curves on the clean box first, then replace one
+        // adjacent face's surface with a collapsed B-spline covering the UV domain so
+        // `du = dv = 0` (`l1 = 0 <= 1e-30`) at the first sample.
+        let mut warmup = ChamferAngleAcc::default();
+        assert!(crate::tess::inspect_chamfer_edge(&k, &mut b, e, |a, c| warmup.push(a, c))
+            .unwrap()
+            .is_some());
+        let f = crate::names::edge_faces(&b, e).unwrap()[0];
+        let uv = b.face(f).unwrap().uv_domain;
+        let p0 = b
+            .face(f)
+            .unwrap()
+            .surface
+            .as_ref()
+            .unwrap()
+            .evaluate_point(&k, uv.mid())
+            .unwrap();
+        let p1 = Point3::new(p0.x + 10.0, p0.y, p0.z);
+        let p2 = Point3::new(p0.x + 20.0, p0.y, p0.z);
+        // Nonzero parallel partial derivatives (`du || dv`) so evaluation succeeds while
+        // `du.cross(dv) = 0` (`l1 = 0 <= 1e-30`).
+        let ctrl = [p0, p1, p1, p2];
+        let degen = BSplineSurface::create_canonical(&CanonicalSurfaceData {
+            u_degree: 1,
+            v_degree: 1,
+            control_points: &ctrl,
+            form: Default::default(),
+            u_multiplicities: &[2, 2],
+            v_multiplicities: &[2, 2],
+            u_knots: &[-1e4, 1e4],
+            v_knots: &[-1e4, 1e4],
+            knot_type: Default::default(),
+            weights: None,
+            uv_domain: None,
+        })
+        .unwrap();
+        b.face_mut(f).unwrap().surface = Some(Surface::from(degen));
+        let mut acc = ChamferAngleAcc::default();
+        let mut sample_calls = 0usize;
+        let target = crate::tess::inspect_chamfer_edge(&k, &mut b, e, |a, c| {
+            sample_calls += 1;
+            acc.push(a, c)
+        })
+        .expect("inspect should not error on degenerate normal");
+        assert_eq!(sample_calls, 0, "zero-length normal at sample 0 must stop the early check");
+        assert!(
+            target.is_some(),
+            "zero-length normal at a sample must end early check only and keep the target"
+        );
+        // ... and says that it ended early (decision N-640).
+        assert!(!target.as_ref().unwrap().read_whole, "a target read in part must say so");
+        // Clear surface on face `f` after inspection: `snapshot_chamfer_faces` must refuse
+        // rather than silently dropping the target.
+        b.face_mut(f).unwrap().surface = None;
+        let err = crate::tess::snapshot_chamfer_faces(&k, &mut b, vec![target.unwrap()])
+            .err()
+            .expect("missing snapshotted face must be refused");
+        assert!(
+            err.to_string().contains(CHAMFER_UNTARGETED_REFUSAL),
+            "snapshot refusal err = {err}"
+        );
+    }
+
+    #[test]
+    fn rail_measure_never_merges_nan_and_unmeasured_does_not_refuse() {
+        // Decision N-511 (d3): a NaN is "not measured" and is never silently merged into a
+        // clean measurement; missing/unmeasured rails do not refuse and increment the returned
+        // unmeasured count; positive measured evidence off Size or curved still refuses.
+        use crate::tess::{merge_rail_measure, RailMeasure, RailStats, TargetRailStats};
+
+        let clean = RailMeasure {
+            stats: Some(RailStats { min_d: 2.0, max_d: 2.0, max_mid_gap: 0.0 }),
+            has_unmeasured: false,
+        };
+        let nan_piece = RailMeasure {
+            stats: Some(RailStats { min_d: f64::NAN, max_d: f64::NAN, max_mid_gap: f64::NAN }),
+            has_unmeasured: false,
+        };
+        let merged_ab = merge_rail_measure(clean.clone(), nan_piece.clone());
+        assert!(merged_ab.has_unmeasured, "merging (2,2,0) with NaN must mark unmeasured");
+        assert!(!merged_ab.is_fully_measured());
+        let merged_ba = merge_rail_measure(nan_piece, clean.clone());
+        assert!(merged_ba.has_unmeasured, "merging NaN with (2,2,0) must mark unmeasured");
+
+        // Missing rail on target 1: does not refuse, reports 1 unmeasured target.
+        let unm = evaluate_chamfer_rail_stats(
+            &[
+                TargetRailStats { rail1: clean.clone(), rail2: clean.clone() },
+                TargetRailStats { rail1: clean.clone(), rail2: RailMeasure::default() },
+            ],
+            2.0,
+        )
+        .expect("missing rail must not refuse");
+        assert_eq!(unm, 1);
+
+        // Partial rail (NaN merged with clean 2.0): does not refuse, reports 1 unmeasured target.
+        let unm_partial = evaluate_chamfer_rail_stats(
+            &[TargetRailStats { rail1: merged_ab, rail2: clean.clone() }],
+            2.0,
+        )
+        .expect("partial unmeasured rail with good samples must not refuse");
+        assert_eq!(unm_partial, 1);
+
+        // Partial rail WITH a bad measured sample: positive evidence MUST still refuse.
+        let bad_partial = merge_rail_measure(
+            RailMeasure {
+                stats: Some(RailStats { min_d: 2.1, max_d: 2.1, max_mid_gap: 0.0 }),
+                has_unmeasured: false,
+            },
+            RailMeasure { stats: None, has_unmeasured: true },
+        );
+        let err_size = evaluate_chamfer_rail_stats(
+            &[TargetRailStats { rail1: bad_partial, rail2: clean.clone() }],
+            2.0,
+        )
+        .expect_err("measured rail off Size must refuse even alongside unmeasured piece");
+        assert!(err_size.to_string().contains(CHAMFER_RAIL_SIZE_REFUSAL), "err = {err_size}");
+
+        let bad_curve = RailMeasure {
+            stats: Some(RailStats { min_d: 2.0, max_d: 2.0, max_mid_gap: 0.01 }),
+            has_unmeasured: true,
+        };
+        let err_curve = evaluate_chamfer_rail_stats(
+            &[TargetRailStats { rail1: bad_curve, rail2: clean }],
+            2.0,
+        )
+        .expect_err("measured midpoint off face must refuse even alongside unmeasured piece");
+        assert!(err_curve.to_string().contains(CHAMFER_CURVED_FACE_REFUSAL), "err = {err_curve}");
+    }
+
+    #[test]
+    fn overhang_on_unknown_carrier_counts_unmeasured_without_refusing() {
+        // Decision N-511 (d3): a rail sample overhanging past the end of a curve whose carrier
+        // the measure does not know (e.g. a B-spline) must be recorded as unmeasured rather
+        // than falsely refusing with `d_bounded = hypot(size, overhang) > size`.
+        use crate::tess::{measure_sample_point, ChamferOldFace, ChamferTarget, RailMeasure, TargetRailStats};
+        use makepad_csg_brep::curve::curve::Curve;
+        use makepad_csg_brep::geom::extent1d::Extent1d;
+        use makepad_csg_brep::geom::extent2d::Extent2d;
+        use makepad_csg_brep::nurbs::b_spline_curve::{BSplineCurve, CanonicalData};
+        use makepad_csg_brep::surface::plane::Plane as BrepPlane;
+        use makepad_csg_brep::surface::surface::Surface;
+        use makepad_csg_brep::topology::FaceId;
+
+        let k = new_kernel();
+        let pts = [
+            Point3::new(0.0, 0.0, 0.0),
+            Point3::new(3.3333333333333335, 0.0, 0.0),
+            Point3::new(6.666666666666667, 0.0, 0.0),
+            Point3::new(10.0, 0.0, 0.0),
+        ];
+        let bsp = BSplineCurve::create_canonical(&CanonicalData {
+            dim: 3,
+            degree: 3,
+            control_points: &pts,
+            form: Default::default(),
+            knot_multiplicities: &[4, 4],
+            knots: &[0.0, 1.0],
+            knot_type: Default::default(),
+            weights: None,
+            trim: None,
+        })
+        .unwrap();
+        let curve = Curve::from(bsp);
+        let target = ChamferTarget {
+            curve,
+            interval: Extent1d::from_min_max(0.0, 1.0),
+            knots: Vec::new(),
+            v_start: None,
+            v_end: None,
+            p_start: pts[0],
+            p_end: pts[3],
+            tan_start: Some(Vec3::new(1.0, 0.0, 0.0)),
+            tan_end: Some(Vec3::new(1.0, 0.0, 0.0)),
+            f1_id: FaceId::from_index(0),
+            f2_id: FaceId::from_index(1),
+            f1_idx: 0,
+            f2_idx: 1,
+            read_whole: true,
+        };
+        let plane = BrepPlane::from_normal(Point3::new(0.0, 0.0, 0.0), Vec3::new(0.0, 0.0, 1.0));
+        let old_face = ChamferOldFace {
+            surface: Surface::from(plane),
+            uv_domain: Extent2d::from_bounds(-100.0, -100.0, 100.0, 100.0),
+            outward: true,
+            plane: Some((Point3::new(0.0, 0.0, 0.0), Vec3::new(0.0, 0.0, 1.0))),
+            p_int: Point3::new(5.0, 5.0, 0.0),
+            bbox_min: [0.0, 0.0, 0.0],
+            bbox_max: [10.0, 10.0, 0.0],
+        };
+
+        // 1) Overhang past x=10 on the B-spline carrier: marked unmeasured, does not refuse.
+        let mut out = RailMeasure::default();
+        let (mut prev_t, mut prev_uv) = (None, None);
+        measure_sample_point(
+            &k,
+            Point3::new(12.0, 2.0, 0.0),
+            &target,
+            &old_face,
+            2.0,
+            CHAMFER_RAIL_TOL,
+            &mut prev_t,
+            &mut prev_uv,
+            &mut out,
+        )
+        .unwrap();
+        assert!(out.has_unmeasured, "overhang on unknown carrier must mark unmeasured");
+        assert!(out.stats.is_none(), "overhang distance must not be treated as a rail error");
+        let unm = evaluate_chamfer_rail_stats(
+            &[TargetRailStats { rail1: out, rail2: RailMeasure::default() }],
+            2.0,
+        )
+        .expect("unknown-carrier overhang must not refuse");
+        assert_eq!(unm, 1);
+
+        // 2) Non-overhanging endpoint (x=10, y=2, z=0) still measures exactly 2.0.
+        let mut out_end = RailMeasure::default();
+        let (mut prev_t2, mut prev_uv2) = (None, None);
+        measure_sample_point(
+            &k,
+            Point3::new(10.0, 2.0, 0.0),
+            &target,
+            &old_face,
+            2.0,
+            CHAMFER_RAIL_TOL,
+            &mut prev_t2,
+            &mut prev_uv2,
+            &mut out_end,
+        )
+        .unwrap();
+        assert!(out_end.is_fully_measured(), "perpendicular end sample must be measured");
+        assert!((out_end.stats.as_ref().unwrap().max_d - 2.0).abs() < 1e-9);
+    }
 }

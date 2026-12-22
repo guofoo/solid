@@ -1,0 +1,388 @@
+{
+  "density": {
+    "unchanged": {
+      "before_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "tab_focus": "button  color0",
+      "tab_bar": "Width 70 mm",
+      "tab_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "bs_rows": [
+        "Roll Back"
+      ],
+      "bs_bar": "Deleted Part 1 (Box 1)",
+      "bs_deleted_doc": true,
+      "undo_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "undo_restored": true
+    },
+    "refused": {
+      "before_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "tab_focus": "button  color0",
+      "tab_bar": "Density must be greater than zero",
+      "tab_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "bs_rows": [
+        "Roll Back"
+      ],
+      "bs_bar": "Deleted Part 1 (Box 1)",
+      "bs_deleted_doc": true,
+      "undo_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "undo_restored": true
+    }
+  },
+  "section_offset": {
+    "unchanged": {
+      "before_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "tab_focus": "check_box Flip section_flip",
+      "tab_bar": "Section on",
+      "tab_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "bs_rows": [
+        "Roll Back"
+      ],
+      "bs_bar": "Deleted Part 1 (Box 1)",
+      "bs_deleted_doc": true,
+      "undo_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "undo_restored": true
+    },
+    "refused": {
+      "before_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "tab_focus": "check_box Flip section_flip",
+      "tab_bar": "Section Offset must be a number",
+      "tab_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "bs_rows": [
+        "Roll Back"
+      ],
+      "bs_bar": "Deleted Part 1 (Box 1)",
+      "bs_deleted_doc": true,
+      "undo_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "undo_restored": true
+    }
+  },
+  "circ_param5": {
+    "unchanged": {
+      "before_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1",
+        "Circular Pattern 1"
+      ],
+      "tab_focus": "check_box Suppressed suppressed",
+      "tab_bar": "Selected Circular Pattern 1",
+      "tab_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1",
+        "Circular Pattern 1"
+      ],
+      "bs_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "bs_bar": "Removed Circular Pattern 1. Shift+Delete removes the whole part",
+      "bs_deleted_doc": true,
+      "undo_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1",
+        "Circular Pattern 1"
+      ],
+      "undo_restored": true
+    },
+    "refused": {
+      "before_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1",
+        "Circular Pattern 1"
+      ],
+      "tab_focus": "check_box Suppressed suppressed",
+      "tab_bar": "Count must be a whole number from 2 to 200",
+      "tab_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1",
+        "Circular Pattern 1"
+      ],
+      "bs_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "bs_bar": "Removed Circular Pattern 1. Shift+Delete removes the whole part",
+      "bs_deleted_doc": true,
+      "undo_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1",
+        "Circular Pattern 1"
+      ],
+      "undo_restored": true
+    }
+  },
+  "conflict_name": {
+    "unchanged": {
+      "before_rows": [
+        "Overwrite",
+        "Save Under Another Name",
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "tab_focus": "button Roll Back roll_back",
+      "tab_bar": "Enter a new filename or a full path",
+      "tab_rows": [
+        "Overwrite",
+        "Save Under Another Name",
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "bs_rows": [
+        "Overwrite",
+        "Save Under Another Name",
+        "Roll Back"
+      ],
+      "bs_bar": "Deleted Part 1 (Box 1)",
+      "bs_deleted_doc": true,
+      "undo_rows": [
+        "Overwrite",
+        "Save Under Another Name",
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "undo_restored": true
+    },
+    "refused": {
+      "before_rows": [
+        "Overwrite",
+        "Save Under Another Name",
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "tab_focus": "button Roll Back roll_back",
+      "tab_bar": "Enter a new filename or a full path",
+      "tab_rows": [
+        "Overwrite",
+        "Save Under Another Name",
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "bs_rows": [
+        "Overwrite",
+        "Save Under Another Name",
+        "Roll Back"
+      ],
+      "bs_bar": "Deleted Part 1 (Box 1)",
+      "bs_deleted_doc": true,
+      "undo_rows": [
+        "Overwrite",
+        "Save Under Another Name",
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "undo_restored": true
+    }
+  },
+  "fillet_value": {
+    "unchanged": {
+      "before_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "tab_focus": "button Apply feature_pick_apply",
+      "tab_bar": "Picked: Box 1. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.",
+      "tab_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "bs_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "bs_bar": "Select something to delete. Fillet cancelled",
+      "bs_deleted_doc": false,
+      "undo_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "undo_restored": true
+    },
+    "refused": {
+      "before_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "tab_focus": "button Apply feature_pick_apply",
+      "tab_bar": "Picked: Box 1. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.",
+      "tab_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "bs_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "bs_bar": "Select something to delete. Fillet cancelled",
+      "bs_deleted_doc": false,
+      "undo_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "undo_restored": true
+    }
+  },
+  "sketch_size": {
+    "unchanged": {
+      "before_rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "tab_focus": "button Finish Sketch finish_sketch",
+      "tab_bar": "Line: click the corners. Return closes the outline",
+      "tab_rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "bs_rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "bs_bar": "Line: click the corners. Return closes the outline",
+      "bs_deleted_doc": false,
+      "undo_rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "undo_restored": true
+    },
+    "refused": {
+      "before_rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "tab_focus": "button Finish Sketch finish_sketch",
+      "tab_bar": "Line: click the corners. Return closes the outline",
+      "tab_rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "bs_rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "bs_bar": "Line: click the corners. Return closes the outline",
+      "bs_deleted_doc": false,
+      "undo_rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "undo_restored": true
+    }
+  },
+  "row_direction": {
+    "unchanged": {
+      "before_rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "tab_focus": "button Offset sketch_offset",
+      "tab_bar": "Pick curves to copy or free-standing points, then choose Apply Row. For Line, pick the direction line last",
+      "tab_rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "bs_rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "bs_bar": "Deleted Circle 1. The outline is open at 6 points",
+      "bs_deleted_doc": false,
+      "undo_rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "undo_restored": true
+    },
+    "refused": {
+      "before_rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "tab_focus": "button Offset sketch_offset",
+      "tab_bar": "Finish the sketch first",
+      "tab_rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "bs_rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "bs_bar": "Deleted Circle 1. The outline is open at 6 points",
+      "bs_deleted_doc": false,
+      "undo_rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "undo_restored": true
+    }
+  }
+}

@@ -831,3 +831,7 @@ fn no_volume_or_mass_when_the_precision_leaves_no_significant_digit() {
 
 #[cfg(test)]
 mod about;
+#[cfg(test)]
+mod settle;
+#[cfg(test)]
+mod wrap;

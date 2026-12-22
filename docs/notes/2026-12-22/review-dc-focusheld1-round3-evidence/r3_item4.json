@@ -1,0 +1,470 @@
+{
+  "2b_64circles_diameter": {
+    "before": {
+      "focus": "canvas 3D view viewport",
+      "bar": "Selected Circle 1. Press Delete to remove it",
+      "fields": {
+        "sketch_size": "",
+        "name": "Sketch 1",
+        "param0": "15",
+        "param1": "10",
+        "param2": "16"
+      },
+      "rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    },
+    "after_25": {
+      "focus": "text_field  param2",
+      "bar": "Diameter 1 stays 16 mm. \"\" is not a number. Sketch 1 has 194 degrees of freedom left. Circle 2 can still change radius",
+      "fields": {
+        "sketch_size": "",
+        "name": "Sketch 1",
+        "param0": "15",
+        "param1": "10",
+        "param2": "25"
+      },
+      "rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    },
+    "after_bs": {
+      "focus": "text_field  param2",
+      "bar": "Diameter 1 stays 16 mm. \"\" is not a number. Sketch 1 has 194 degrees of freedom left. Circle 2 can still change radius",
+      "fields": {
+        "sketch_size": "",
+        "name": "Sketch 1",
+        "param0": "15",
+        "param1": "10",
+        "param2": "2"
+      },
+      "rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    }
+  },
+  "4b_untested_texts": {
+    "empty": {
+      "ret_focus": "text_field  param0",
+      "ret_p0": "70",
+      "ret_bar": "\"\" is not a number",
+      "bs_focus": "text_field  param0",
+      "bs_p0": "",
+      "bs_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ]
+    },
+    "spaces": {
+      "ret_focus": "text_field  param0",
+      "ret_p0": "70",
+      "ret_bar": "\"\" is not a number",
+      "bs_focus": "text_field  param0",
+      "bs_p0": "",
+      "bs_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ]
+    },
+    "zero": {
+      "ret_focus": "text_field  param0",
+      "ret_p0": "70",
+      "ret_bar": "Width cannot be \"0\"; it stays 70",
+      "bs_focus": "text_field  param0",
+      "bs_p0": "",
+      "bs_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ]
+    },
+    "neg_huge": {
+      "ret_focus": "text_field  param0",
+      "ret_p0": "70",
+      "ret_bar": "Width cannot be \"-999999\"; it stays 70",
+      "bs_focus": "text_field  param0",
+      "bs_p0": "",
+      "bs_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ]
+    },
+    "very_long": {
+      "ret_focus": "text_field  param0",
+      "ret_p0": "70",
+      "ret_bar": "\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\" is not a number",
+      "bs_focus": "text_field  param0",
+      "bs_p0": "",
+      "bs_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ]
+    },
+    "second_refusal": {
+      "ret_focus": "text_field  param0",
+      "ret_p0": "70",
+      "ret_bar": "\"stillbad\" is not a number",
+      "bs_focus": "text_field  param0",
+      "bs_p0": "",
+      "bs_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ]
+    },
+    "name_spaces": {
+      "ret_focus": "text_field  name",
+      "ret_name": "Box 1",
+      "ret_bar": "Name cannot be empty. Kept Box 1",
+      "bs_focus": "text_field  name",
+      "bs_name": "",
+      "bs_rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ]
+    }
+  },
+  "4b_circ_count_201_and_second": {
+    "201_ret": {
+      "focus": "text_field  param5",
+      "p5": "3",
+      "bar": "Count must be a whole number from 2 to 200"
+    },
+    "201_bs": {
+      "focus": "text_field  param5",
+      "p5": "",
+      "rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1",
+        "Circular Pattern 1"
+      ]
+    },
+    "0_ret": {
+      "focus": "text_field  param5",
+      "p5": "3",
+      "bar": "Count must be a whole number from 2 to 200"
+    },
+    "0_del": {
+      "focus": "text_field  param5",
+      "p5": "",
+      "rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1",
+        "Circular Pattern 1"
+      ]
+    }
+  },
+  "4d_narrow_wrap": {
+    "w720_ret": {
+      "focus": "text_field  param0",
+      "p0": "70",
+      "bar": "\"abc\" is not a number"
+    },
+    "w720_typed_85": {
+      "focus": "text_field  param0",
+      "p0": "85"
+    },
+    "w720_applied": {
+      "p0": "85",
+      "bar": "Width 85 mm"
+    },
+    "w580_ret": {
+      "focus": "text_field  param0",
+      "p0": "85",
+      "bar": "Width cannot be \"-5\"; it stays 85"
+    },
+    "w580_bs": {
+      "focus": "text_field  param0",
+      "p0": "",
+      "rows": [
+        "Extrude",
+        "Extrude Cut",
+        "Revolve",
+        "Revolve Cut",
+        "Fillet",
+        "Chamfer",
+        "Shell",
+        "Hole",
+        "Linear Pattern",
+        "Union",
+        "Cut",
+        "Intersect",
+        "Plane",
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ]
+    }
+  },
+  "4e_escape_after_refusal": {
+    "param0_esc": {
+      "focus": "canvas 3D view viewport",
+      "p0": "70",
+      "rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "bar": "Edit cancelled"
+    },
+    "section_offset_esc": {
+      "focus": "canvas 3D view viewport",
+      "so": "0",
+      "rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ]
+    },
+    "driving_esc": {
+      "focus": "canvas 3D view viewport",
+      "dv": null,
+      "rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ]
+    }
+  },
+  "4e_undo_redo_refused": {
+    "param0_z": {
+      "focus": "text_field  param0",
+      "p0": "70",
+      "bar": "\"abc\" is not a number"
+    },
+    "param0_sz": {
+      "focus": "text_field  param0",
+      "p0": "70"
+    },
+    "conflict_ref": {
+      "focus": "text_field  conflict_name",
+      "cn": "taken.solid",
+      "bar": "taken.solid already exists. Choose its full name to replace it."
+    },
+    "conflict_z": {
+      "focus": "text_field  conflict_name",
+      "cn": "good.solid"
+    },
+    "conflict_sz": {
+      "focus": "text_field  conflict_name",
+      "cn": "taken.solid"
+    }
+  },
+  "4e_sketch_size_undo_redo_esc": {
+    "ref": {
+      "focus": "text_field  sketch_size",
+      "sz": "abc",
+      "bar": "Enter a positive length, or a length and angle from the horizontal axis, such as 20 45"
+    },
+    "z": {
+      "focus": "text_field  sketch_size",
+      "sz": "7"
+    },
+    "sz": {
+      "focus": "text_field  sketch_size",
+      "sz": "abc"
+    },
+    "esc": {
+      "focus": "canvas 3D view viewport",
+      "sz": "",
+      "bar": "1 corner. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length"
+    }
+  },
+  "4e_choice_refusal_and_dup_name": {
+    "open": {
+      "focus": "text_field  param0",
+      "menus": [
+        "X",
+        "Y",
+        "Z",
+        "Use Pick"
+      ]
+    },
+    "typed": {
+      "focus": "text_field  param0",
+      "menus": [
+        "X",
+        "Y",
+        "Z",
+        "Use Pick"
+      ],
+      "p0": "abc"
+    },
+    "ret": {
+      "focus": "text_field  param0",
+      "menus": [],
+      "p0": "Y",
+      "bar": "Axis must be X, Y or Z"
+    },
+    "bs": {
+      "focus": "text_field  param0",
+      "p0": "",
+      "rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1",
+        "Circular Pattern 1"
+      ]
+    },
+    "dup_ret": {
+      "focus": "text_field  name",
+      "name": "Circular Pattern 1",
+      "bar": "Another row is named Box 1. Each row needs a name of its own. Kept Circular Pattern 1"
+    },
+    "dup_bs": {
+      "focus": "text_field  name",
+      "name": "",
+      "rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1",
+        "Circular Pattern 1"
+      ]
+    }
+  },
+  "4e_section_plane_click2_and_refusal": {
+    "click1": {
+      "focus": "text_field  section_plane",
+      "menus": [
+        "Front",
+        "Top",
+        "Right"
+      ]
+    },
+    "click2": {
+      "focus": "text_field  section_plane",
+      "menus": [
+        "Front",
+        "Top",
+        "Right"
+      ]
+    },
+    "ref_ret": {
+      "focus": "text_field  section_plane",
+      "menus": [],
+      "sp": "Front",
+      "bar": "Section Plane must be Front, Top or Right"
+    },
+    "ref_bs": {
+      "focus": "text_field  section_plane",
+      "sp": "",
+      "rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ]
+    }
+  },
+  "4f_row_1d_1_and_2": {
+    "list_open": {
+      "focus": "text_field  copy_direction",
+      "menus": [
+        "X",
+        "Y",
+        "Line"
+      ]
+    },
+    "apply_clk1": {
+      "focus": "none",
+      "menus": [],
+      "bar": "Pick curves to copy or free-standing points, then choose Apply Row. For Line, pick the direction line last"
+    },
+    "apply_clk2": {
+      "focus": "canvas 3D view viewport",
+      "menus": [],
+      "bar": "Created 1 linked sketch curve"
+    },
+    "repick": {
+      "flds": {},
+      "bar": "Selected Point 8"
+    },
+    "edit_apply": {
+      "note": "copy_direction not shown on repick"
+    }
+  },
+  "4f_revolve_space_1d3": {
+    "open": {
+      "menus": [
+        "Line 1",
+        "Line 2",
+        "Line 3",
+        "Vertical axis",
+        "Horizontal axis"
+      ]
+    },
+    "rc1": {
+      "menus": []
+    },
+    "rc2": {
+      "menus": [
+        "Fit",
+        "Front",
+        "Back",
+        "Top",
+        "Bottom",
+        "Right",
+        "Left",
+        "Iso",
+        "Perspective"
+      ]
+    },
+    "fit": {
+      "menus": [],
+      "bar": "Revolve needs an axis: Sketch 1 has 3 centrelines. Choose one from the list, or Vertical axis or Horizontal axis"
+    },
+    "rev2": {
+      "menus": [
+        "Line 1",
+        "Line 2",
+        "Line 3",
+        "Vertical axis",
+        "Horizontal axis"
+      ],
+      "bar": "Revolve needs an axis: Sketch 1 has 3 centrelines. Choose one from the list, or Vertical axis or Horizontal axis. Revolve cancelled"
+    },
+    "created": {
+      "rows": [
+        "Roll Back",
+        "Part 1",
+        "Revolve 1",
+        "Sketch 1"
+      ],
+      "bar": "Created Revolve 1 about Line 1"
+    }
+  },
+  "4f_revolve_space_1d4": {
+    "fit": {
+      "menus": [],
+      "bar": "Revolve needs an axis: Sketch 1 has 3 centrelines. Choose one from the list, or Vertical axis or Horizontal axis"
+    },
+    "del": {
+      "rows": [
+        "Roll Back"
+      ],
+      "bar": "Deleted Sketch 1. Revolve cancelled"
+    },
+    "undo": {
+      "rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "bar": "Undo deletion of Sketch 1. Selected Sketch 1"
+    }
+  }
+}

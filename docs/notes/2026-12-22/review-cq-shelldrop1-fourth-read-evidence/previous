@@ -1,0 +1,12 @@
+set -e
+a=crates/engine/src/exact/recipe.rs
+trap 'git checkout -- "$a";if [ "$1" = words ];then git checkout -- "$S";fi; git status --short' EXIT
+if [ "$1" = words ];then git show 2b5a1f4e -- "$S"|git apply -R;fi
+TABLE=1 bash $D/model prior_$1 prior
+bash $D/model default_$1 arc
+EXTRA=1 bash $D/model extra_$1 arc
+for ch in 0.2 0.01;do
+ git show HEAD:"$a" |sed "s/CHORD: f64 = 0.05;/CHORD: f64 = $ch;/" > "$a"
+ bash $D/model chord${ch}_$1 arc
+ git checkout -- "$a"
+done

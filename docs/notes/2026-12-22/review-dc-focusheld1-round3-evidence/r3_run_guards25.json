@@ -1,0 +1,162 @@
+{
+  "which": "guards25",
+  "start": "2026-12-22 09:20:29 PST",
+  "end": "2026-12-22 09:27:43 PST",
+  "ps": "0",
+  "exit": 0,
+  "summary": "test result: ok. 138 passed; 0 failed; 0 ignored; 0 measured; 1572 filtered out; finished in 425.82s",
+  "total_parsed": 132,
+  "per_filter": {
+    "tests::seam::": {
+      "total": 6,
+      "passed": 6,
+      "ignored": 0,
+      "failed": []
+    },
+    "tests::clocks::": {
+      "total": 2,
+      "passed": 2,
+      "ignored": 0,
+      "failed": []
+    },
+    "tests::temp_places::": {
+      "total": 7,
+      "passed": 7,
+      "ignored": 0,
+      "failed": []
+    },
+    "tests::sources::": {
+      "total": 23,
+      "passed": 23,
+      "ignored": 0,
+      "failed": []
+    },
+    "tests::new_features::": {
+      "total": 5,
+      "passed": 5,
+      "ignored": 0,
+      "failed": []
+    },
+    "tests::window::": {
+      "total": 5,
+      "passed": 5,
+      "ignored": 0,
+      "failed": []
+    },
+    "tests::demo_lines::": {
+      "total": 2,
+      "passed": 2,
+      "ignored": 0,
+      "failed": []
+    },
+    "refresh::tests::approx1::routes_come_from_the_code_s_list": {
+      "total": 1,
+      "passed": 1,
+      "ignored": 0,
+      "failed": []
+    },
+    "edit_gate::tests::the_table_holds_every_input": {
+      "total": 1,
+      "passed": 1,
+      "ignored": 0,
+      "failed": []
+    },
+    "refresh::tests::meanings::": {
+      "total": 14,
+      "passed": 14,
+      "ignored": 0,
+      "failed": []
+    },
+    "refresh::tests::seed_off::table::the_table_holds_every_entry": {
+      "total": 1,
+      "passed": 1,
+      "ignored": 0,
+      "failed": []
+    },
+    "tests::toolbar_wrap::every_toolbar_button_is_whole": {
+      "total": 4,
+      "passed": 4,
+      "ignored": 0,
+      "failed": []
+    },
+    "visit::tests::savehand::first_save_without_a_path": {
+      "total": 1,
+      "passed": 1,
+      "ignored": 0,
+      "failed": []
+    },
+    "visit::tests::savehand::save_with_work_in_hand": {
+      "total": 1,
+      "passed": 1,
+      "ignored": 0,
+      "failed": []
+    },
+    "visit::tests::savehand::size_of_the_inventory": {
+      "total": 1,
+      "passed": 1,
+      "ignored": 0,
+      "failed": []
+    },
+    "editor_entry::tests::transition::support_replies_keep_the_tool_ending": {
+      "total": 1,
+      "passed": 1,
+      "ignored": 0,
+      "failed": []
+    },
+    "editor_entry::tests::endings::every_end_as_shown": {
+      "total": 1,
+      "passed": 1,
+      "ignored": 0,
+      "failed": []
+    },
+    "editor_entry::tests::endings::every_end_with_every_bar_reply": {
+      "total": 1,
+      "passed": 1,
+      "ignored": 0,
+      "failed": []
+    },
+    "refresh::tests::field_numbers::intent::operations::text_input_operations_stay_in_the_table": {
+      "total": 1,
+      "passed": 1,
+      "ignored": 0,
+      "failed": []
+    },
+    "senders::field_exits": {
+      "total": 1,
+      "passed": 1,
+      "ignored": 0,
+      "failed": []
+    },
+    "senders::saves": {
+      "total": 1,
+      "passed": 1,
+      "ignored": 0,
+      "failed": []
+    },
+    "senders::held": {
+      "total": 2,
+      "passed": 2,
+      "ignored": 0,
+      "failed": []
+    },
+    "senders::replies": {
+      "total": 1,
+      "passed": 1,
+      "ignored": 0,
+      "failed": []
+    },
+    "sketch_tools::relations::close_tests::worker::exits::": {
+      "total": 29,
+      "passed": 29,
+      "ignored": 0,
+      "failed": []
+    },
+    "refresh::tests::field_numbers::intent::operations::visits::unheld::": {
+      "total": 20,
+      "passed": 20,
+      "ignored": 0,
+      "failed": []
+    }
+  },
+  "log": "/private/tmp/claude-501/s/283008210176/scratchpad/agy/review-dc/r3_run_guards25.log"
+}

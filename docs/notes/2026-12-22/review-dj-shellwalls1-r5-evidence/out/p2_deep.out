@@ -1,0 +1,75 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+warning: unused variable: `box_truth`
+  --> crates/model/tests/zz_dj_p2_deep.rs:85:9
+   |
+85 |     let box_truth = [5760000., 201600., 0., 0., 0.];
+   |         ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_box_truth`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "zz_dj_p2_deep") generated 1 warning (run `cargo fix --test "zz_dj_p2_deep" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.89s
+     Running tests/zz_dj_p2_deep.rs (target/release/build/solid-model/f01d80c348421a29/out/zz_dj_p2_deep-f01d80c348421a29)
+
+running 2 tests
+OK   SWEEP_TILTED p=1e9 [new] exact=true V=5759999.998528 (step 0.001 err 1.305e-7) A=201600.000 (step 0.001)
+BAD  SWEEP_TILTED p=1e9 [mesh] exact=false: V written 5759999.997 vs 5760000 step 0.001 (3.0x, raw=5759999.997056276, err=8.072e-5)
+OK   SWEEP_TILTED p=3e9 [new] exact=true V=5759999.998528 (step 0.001 err 1.305e-7) A=201600.000 (step 0.001)
+BAD  SWEEP_TILTED p=3e9 [mesh] exact=false: V written 5759999.997 vs 5760000 step 0.001 (3.0x, raw=5759999.997056276, err=8.072e-5)
+OK   SWEEP_TILTED p=1e10 [new] exact=true V=5759999.998528 (step 0.001 err 1.305e-7) A=201600.000 (step 0.001)
+BAD  SWEEP_TILTED p=1e10 [mesh] exact=false: V written 5759999.997 vs 5760000 step 0.001 (3.0x, raw=5759999.997056276, err=8.072e-5)
+OK   SWEEP_TILTED p=4.5848969577067345e10 [new] exact=true V=5759999.998528 (step 0.001 err 1.305e-7) A=201600.000 (step 0.001)
+BAD  SWEEP_TILTED p=4.5848969577067345e10 [mesh] exact=false: V written 5759999.997 vs 5760000 step 0.001 (3.0x, raw=5759999.997056276, err=8.072e-5)
+OK   SWEEP_TILTED p=1e11 [new] exact=true V=5759999.998528 (step 0.001 err 1.305e-7) A=201600.000 (step 0.001)
+BAD  SWEEP_TILTED p=1e11 [mesh] exact=false: V written 5759999.997 vs 5760000 step 0.001 (3.0x, raw=5759999.997056276, err=8.072e-5)
+BAD  SWEEP_TILTED p=5.5e12 [new] exact=true: V written 5759981.354 vs 5760000 step 0.001 (18646.0x, raw=5759981.354111058, err=1.305e-7) | A written 201599.658 vs 201600 step 0.001 (342.0x, raw=201599.658158703, err=2.016e-4)
+BAD  SWEEP_TILTED p=5.5e12 [mesh] exact=false: V written 5759962.708 vs 5760000 step 0.001 (37292.0x, raw=5759962.708282471, err=8.072e-5) | A written 201599.192 vs 201600 step 0.001 (808.0x, raw=201599.192011982, err=8.064e-5)
+REF  SWEEP_LBEND p=0e0: Sketch 2 has more than one path
+REF  SWEEP_LBEND p=1e8: Sketch 2 has more than one path
+REF  SWEEP_LBEND p=3.35e8: Sketch 2 has more than one path
+REF  SWEEP_LBEND p=1e9: Sketch 2 has more than one path
+REF  SWEEP_LBEND p=1e10: Sketch 2 has more than one path
+REF  SWEEP_LBEND p=4.5848969577067345e10: Sketch 2 has more than one path
+REF  SWEEP_LBEND p=5.5e12: Sketch 2 has more than one path
+REF  SWEEP_THIN_LBEND p=0e0: Sketch 2 has more than one path
+REF  SWEEP_THIN_LBEND p=1e8: Sketch 2 has more than one path
+REF  SWEEP_THIN_LBEND p=3.35e8: Sketch 2 has more than one path
+REF  SWEEP_THIN_LBEND p=1e9: Sketch 2 has more than one path
+REF  SWEEP_THIN_LBEND p=1e10: Sketch 2 has more than one path
+REF  SWEEP_THIN_LBEND p=4.5848969577067345e10: Sketch 2 has more than one path
+OK   LOFT3_CLEAN p=1e8 [new] exact=false V=9600000.000000 (step 0.001 err 1.010e-4) A=272000.000 (step 0.001)
+OK   LOFT3_CLEAN p=1e8 [mesh] exact=false V=9600000.000000 (step 0.001 err 1.010e-4) A=272000.000 (step 0.001)
+OK   LOFT3_CLEAN p=3.35e8 [new] exact=false V=9600000.000000 (step 0.001 err 1.010e-4) A=272000.000 (step 0.001)
+OK   LOFT3_CLEAN p=3.35e8 [mesh] exact=false V=9600000.000000 (step 0.001 err 1.010e-4) A=272000.000 (step 0.001)
+OK   LOFT3_CLEAN p=1e9 [new] exact=false V=9600000.000000 (step 0.001 err 1.010e-4) A=272000.000 (step 0.001)
+OK   LOFT3_CLEAN p=1e9 [mesh] exact=false V=9600000.000000 (step 0.001 err 1.010e-4) A=272000.000 (step 0.001)
+OK   LOFT3_CLEAN p=5e9 [new] exact=false V=9600000.000000 (step 0.001 err 1.010e-4) A=272000.000 (step 0.001)
+OK   LOFT3_CLEAN p=5e9 [mesh] exact=false V=9600000.000000 (step 0.001 err 1.010e-4) A=272000.000 (step 0.001)
+OK   LOFT3_CLEAN p=1e10 [new] exact=false V=9600000.000000 (step 0.001 err 1.010e-4) A=272000.000 (step 0.001)
+OK   LOFT3_CLEAN p=1e10 [mesh] exact=false V=9600000.000000 (step 0.001 err 1.010e-4) A=272000.000 (step 0.001)
+REF  RIB p=0e0: Rib needs one open, unbranched chain of sketch lines.
+REF  RIB p=1e8: Rib needs one open, unbranched chain of sketch lines.
+REF  RIB p=1e10: Rib needs one open, unbranched chain of sketch lines.
+test deep_sweep_and_loft_and_rib ... ok
+OK   F2_EXACT p=1e8 [new] exact=true V=7677.599714 (step 0.001 err 1.208e-7) A=307167.980 (step 0.001)
+OK   F2_EXACT p=1e8 [mesh] exact=false V=7677.599543 (step 1 err 6.513e-2) A=307167.980 (step 0.1)
+OK   F2_EXACT p=3.35e8 [new] exact=false V=7677.601830 (step 1 err 2.180e-1) A=307167.980 (step 0.1)
+OK   F2_EXACT p=3.35e8 [mesh] exact=false V=7677.601830 (step 1 err 2.180e-1) A=307167.980 (step 0.1)
+OK   F2_EXACT p=5e8 [new] exact=false V=7677.601830 (step 1 err 3.253e-1) A=307167.980 (step 0.1)
+OK   F2_EXACT p=5e8 [mesh] exact=false V=7677.601830 (step 1 err 3.253e-1) A=307167.980 (step 0.1)
+OK   F2_EXACT p=1e9 [new] exact=true V=7677.601144 (step 0.001 err 1.208e-7) A=307167.980 (step 0.001)
+OK   F2_EXACT p=1e9 [mesh] exact=false V=7677.592680 (step 10 err 6.507e-1) A=307167.980 (step 1)
+BAD  F2_EXACT p=2e9 [new] exact=true: V written 7677.595 vs 7677.599999999999 step 0.001 (5.0x, raw=7677.595424653, err=1.208e-7)
+OK   F2_EXACT p=2e9 [mesh] exact=false V=7677.592680 (step 10 err 1.303e0) A=307167.980 (step 1)
+BAD  F2_EXACT p=2.5e9 [new] exact=true: V written 7677.595 vs 7677.599999999999 step 0.001 (5.0x, raw=7677.595424653, err=1.208e-7)
+OK   F2_EXACT p=2.5e9 [mesh] exact=false V=7677.629279 (step 10 err 1.629e0) A=307167.980 (step 1)
+OK   F2_EXACT p=3e9 [new] exact=false V=7677.629279 (step 10 err 1.956e0) A=307167.980 (step 1)
+OK   F2_EXACT p=3e9 [mesh] exact=false V=7677.629279 (step 10 err 1.956e0) A=307167.980 (step 1)
+OK   F2_EXACT p=5e9 [new] exact=false V=7677.629279 (step 10 err 3.270e0) A=307167.980 (step 1)
+OK   F2_EXACT p=5e9 [mesh] exact=false V=7677.629279 (step 10 err 3.270e0) A=307167.980 (step 1)
+OK   F2_EXACT p=1e10 [new] exact=false V=7677.482886 (step 100 err 6.613e0) A=307167.980 (step 10)
+OK   F2_EXACT p=1e10 [mesh] exact=false V=7677.482886 (step 100 err 6.613e0) A=307167.980 (step 10)
+test deep_f2_bool_exact ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+

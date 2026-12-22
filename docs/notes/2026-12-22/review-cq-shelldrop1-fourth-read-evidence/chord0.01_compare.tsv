@@ -1,0 +1,73 @@
+case	before	after	reason0	reason1	route_changed	words_changed	identical
+200_-1e-2_1	exact	exact	None	None	False	False	True
+200_-1e-2_2	exact	exact	None	None	False	False	True
+200_-1e-2_3	exact	exact	None	None	False	False	True
+200_-1e-3_1	exact	exact	None	None	False	False	True
+200_-1e-3_2	exact	exact	None	None	False	False	True
+200_-1e-3_3	exact	exact	None	None	False	False	True
+200_-1e-4_1	exact	exact	None	None	False	False	True
+200_-1e-4_2	exact	exact	None	None	False	False	True
+200_-1e-4_3	exact	exact	None	None	False	False	True
+200_1e-2_1	exact	exact	None	None	False	False	True
+200_1e-2_2	exact	exact	None	None	False	False	True
+200_1e-2_3	triangles	triangles	"Some(""the exact kernel could not offset the shell walls inward by 5 mm"")"	"Some(""the exact kernel could not offset the shell walls inward by 5 mm"")"	False	False	True
+200_1e-3_1	exact	exact	None	None	False	False	True
+200_1e-3_2	exact	exact	None	None	False	False	True
+200_1e-3_3	triangles	triangles	"Some(""the exact kernel could not offset the shell walls inward by 5 mm"")"	"Some(""the exact kernel could not offset the shell walls inward by 5 mm"")"	False	False	True
+200_1e-4_1	exact	exact	None	None	False	False	True
+200_1e-4_2	exact	exact	None	None	False	False	True
+200_1e-4_3	exact	exact	None	None	False	False	True
+20_-1e-3_1	exact	exact	None	None	False	False	True
+20_-1e-3_2	exact	exact	None	None	False	False	True
+20_-1e-3_3	exact	exact	None	None	False	False	True
+20_-1e-4_1	exact	exact	None	None	False	False	True
+20_-1e-4_2	exact	exact	None	None	False	False	True
+20_-1e-4_3	exact	exact	None	None	False	False	True
+20_-1e-5_1	exact	exact	None	None	False	False	True
+20_-1e-5_2	exact	exact	None	None	False	False	True
+20_-1e-5_3	exact	exact	None	None	False	False	True
+20_1e-3_1	exact	exact	None	None	False	False	True
+20_1e-3_2	exact	exact	None	None	False	False	True
+20_1e-3_3	triangles	triangles	"Some(""the exact kernel could not offset the shell walls inward by 1 mm"")"	"Some(""the exact kernel could not offset the shell walls inward by 1 mm"")"	False	False	True
+20_1e-4_1	exact	exact	None	None	False	False	True
+20_1e-4_2	exact	exact	None	None	False	False	True
+20_1e-4_3	triangles	triangles	"Some(""the exact kernel could not offset the shell walls inward by 1 mm"")"	"Some(""the exact kernel could not offset the shell walls inward by 1 mm"")"	False	False	True
+20_1e-5_1	exact	exact	None	None	False	False	True
+20_1e-5_2	exact	exact	None	None	False	False	True
+20_1e-5_3	exact	exact	None	None	False	False	True
+40_-1e-3_1	exact	exact	None	None	False	False	True
+40_-1e-3_2	exact	exact	None	None	False	False	True
+40_-1e-3_3	exact	exact	None	None	False	False	True
+40_-1e-4_1	exact	exact	None	None	False	False	True
+40_-1e-4_2	exact	exact	None	None	False	False	True
+40_-1e-4_3	triangles	triangles	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	False	False	True
+40_-1e-5_1	exact	exact	None	None	False	False	True
+40_-1e-5_2	exact	exact	None	None	False	False	True
+40_-1e-5_3	exact	exact	None	None	False	False	True
+40_1e-3_1	exact	exact	None	None	False	False	True
+40_1e-3_2	exact	exact	None	None	False	False	True
+40_1e-3_3	triangles	triangles	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	False	False	True
+40_1e-4_1	exact	exact	None	None	False	False	True
+40_1e-4_2	exact	exact	None	None	False	False	True
+40_1e-4_3	triangles	triangles	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	"Some(""the exact kernel could not offset the shell walls inward by 2 mm"")"	False	False	True
+40_1e-5_1	exact	exact	None	None	False	False	True
+40_1e-5_2	exact	exact	None	None	False	False	True
+40_1e-5_3	exact	exact	None	None	False	False	True
+5_-1e-3_1	exact	exact	None	None	False	False	True
+5_-1e-3_2	exact	exact	None	None	False	False	True
+5_-1e-3_3	exact	exact	None	None	False	False	True
+5_-1e-4_1	exact	exact	None	None	False	False	True
+5_-1e-4_2	exact	exact	None	None	False	False	True
+5_-1e-4_3	exact	exact	None	None	False	False	True
+5_-1e-5_1	exact	exact	None	None	False	False	True
+5_-1e-5_2	exact	exact	None	None	False	False	True
+5_-1e-5_3	exact	exact	None	None	False	False	True
+5_1e-3_1	exact	exact	None	None	False	False	True
+5_1e-3_2	exact	exact	None	None	False	False	True
+5_1e-3_3	triangles	triangles	"Some(""the exact kernel could not offset the shell walls inward by 0.5 mm"")"	"Some(""the exact kernel could not offset the shell walls inward by 0.5 mm"")"	False	False	True
+5_1e-4_1	exact	exact	None	None	False	False	True
+5_1e-4_2	exact	exact	None	None	False	False	True
+5_1e-4_3	triangles	triangles	"Some(""the exact kernel could not offset the shell walls inward by 0.5 mm"")"	"Some(""the exact kernel could not offset the shell walls inward by 0.5 mm"")"	False	False	True
+5_1e-5_1	exact	exact	None	None	False	False	True
+5_1e-5_2	exact	exact	None	None	False	False	True
+5_1e-5_3	exact	exact	None	None	False	False	True

@@ -1,0 +1,482 @@
+{
+  "param0_abc_neg": {
+    "abc_ret": {
+      "focus": "text_field  param0",
+      "bar": "\"abc\" is not a number",
+      "fields": {
+        "name": "Box 1",
+        "param0": "70",
+        "param1": "10",
+        "param2": "40",
+        "pos_x": "0",
+        "pos_y": "0",
+        "pos_z": "0",
+        "rot_x": "0",
+        "rot_y": "0"
+      },
+      "rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    },
+    "abc_bs": {
+      "focus": "text_field  param0",
+      "bar": "\"abc\" is not a number",
+      "fields": {
+        "name": "Box 1",
+        "param0": "",
+        "param1": "10",
+        "param2": "40",
+        "pos_x": "0",
+        "pos_y": "0",
+        "pos_z": "0",
+        "rot_x": "0",
+        "rot_y": "0"
+      },
+      "rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    },
+    "neg_ret": {
+      "focus": "text_field  param0",
+      "bar": "Width cannot be \"-5\"; it stays 70",
+      "fields": {
+        "name": "Box 1",
+        "param0": "70",
+        "param1": "10",
+        "param2": "40",
+        "pos_x": "0",
+        "pos_y": "0",
+        "pos_z": "0",
+        "rot_x": "0",
+        "rot_y": "0"
+      },
+      "rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    },
+    "neg_del": {
+      "focus": "text_field  param0",
+      "bar": "Width cannot be \"-5\"; it stays 70",
+      "fields": {
+        "name": "Box 1",
+        "param0": "",
+        "param1": "10",
+        "param2": "40",
+        "pos_x": "0",
+        "pos_y": "0",
+        "pos_z": "0",
+        "rot_x": "0",
+        "rot_y": "0"
+      },
+      "rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    }
+  },
+  "driving_abc": {
+    "open": {
+      "focus": "text_field  driving_value",
+      "bar": "Box 1: click a dimension to edit it. Escape closes the dimensions",
+      "fields": {
+        "name": "Box 1",
+        "driving_value": "70",
+        "param0": "70",
+        "param1": "10",
+        "param2": "40",
+        "pos_x": "0",
+        "pos_y": "0",
+        "pos_z": "0",
+        "rot_x": "0"
+      },
+      "rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    },
+    "ret": {
+      "focus": "text_field  driving_value",
+      "bar": "\"abc\" is not a number",
+      "fields": {
+        "name": "Box 1",
+        "driving_value": "70",
+        "param0": "70",
+        "param1": "10",
+        "param2": "40",
+        "pos_x": "0",
+        "pos_y": "0",
+        "pos_z": "0",
+        "rot_x": "0"
+      },
+      "rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    },
+    "bs": {
+      "focus": "text_field  driving_value",
+      "bar": "\"abc\" is not a number",
+      "fields": {
+        "name": "Box 1",
+        "driving_value": "",
+        "param0": "70",
+        "param1": "10",
+        "param2": "40",
+        "pos_x": "0",
+        "pos_y": "0",
+        "pos_z": "0",
+        "rot_x": "0"
+      },
+      "rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    },
+    "ret2": {
+      "focus": "text_field  driving_value",
+      "bar": "\"abc\" is not a number",
+      "fields": {
+        "name": "Box 1",
+        "driving_value": "70",
+        "param0": "70",
+        "param1": "10",
+        "param2": "40",
+        "pos_x": "0",
+        "pos_y": "0",
+        "pos_z": "0",
+        "rot_x": "0"
+      },
+      "rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    },
+    "del": {
+      "focus": "text_field  driving_value",
+      "bar": "\"abc\" is not a number",
+      "fields": {
+        "name": "Box 1",
+        "driving_value": "",
+        "param0": "70",
+        "param1": "10",
+        "param2": "40",
+        "pos_x": "0",
+        "pos_y": "0",
+        "pos_z": "0",
+        "rot_x": "0"
+      },
+      "rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    }
+  },
+  "circ_count1": {
+    "ret": {
+      "focus": "text_field  param5",
+      "bar": "Count must be a whole number from 2 to 200",
+      "fields": {
+        "name": "Circular Pattern 1",
+        "param0": "Y",
+        "param1": "0",
+        "param2": "0",
+        "param3": "0",
+        "param4": "360",
+        "param5": "3"
+      },
+      "rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1",
+        "Circular Pattern 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    },
+    "bs": {
+      "focus": "text_field  param5",
+      "bar": "Count must be a whole number from 2 to 200",
+      "fields": {
+        "name": "Circular Pattern 1",
+        "param0": "Y",
+        "param1": "0",
+        "param2": "0",
+        "param3": "0",
+        "param4": "360",
+        "param5": ""
+      },
+      "rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1",
+        "Circular Pattern 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    },
+    "ret2": {
+      "focus": "text_field  param5",
+      "bar": "Count must be a whole number from 2 to 200",
+      "fields": {
+        "name": "Circular Pattern 1",
+        "param0": "Y",
+        "param1": "0",
+        "param2": "0",
+        "param3": "0",
+        "param4": "360",
+        "param5": "3"
+      },
+      "rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1",
+        "Circular Pattern 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    },
+    "del": {
+      "focus": "text_field  param5",
+      "bar": "Count must be a whole number from 2 to 200",
+      "fields": {
+        "name": "Circular Pattern 1",
+        "param0": "Y",
+        "param1": "0",
+        "param2": "0",
+        "param3": "0",
+        "param4": "360",
+        "param5": ""
+      },
+      "rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1",
+        "Circular Pattern 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    }
+  },
+  "section_offset_abc": {
+    "ret": {
+      "focus": "text_field  section_offset",
+      "bar": "Section Offset must be a number",
+      "fields": {
+        "section_plane": "Front",
+        "section_offset": "0",
+        "name": "Box 1",
+        "param0": "70",
+        "param1": "10",
+        "param2": "40",
+        "pos_x": "0",
+        "pos_y": "0",
+        "pos_z": "0",
+        "rot_x": "0"
+      },
+      "rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    },
+    "bs": {
+      "focus": "text_field  section_offset",
+      "bar": "Section Offset must be a number",
+      "fields": {
+        "section_plane": "Front",
+        "section_offset": "",
+        "name": "Box 1",
+        "param0": "70",
+        "param1": "10",
+        "param2": "40",
+        "pos_x": "0",
+        "pos_y": "0",
+        "pos_z": "0",
+        "rot_x": "0"
+      },
+      "rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    },
+    "ret2": {
+      "focus": "text_field  section_offset",
+      "bar": "Section Offset must be a number",
+      "fields": {
+        "section_plane": "Front",
+        "section_offset": "0",
+        "name": "Box 1",
+        "param0": "70",
+        "param1": "10",
+        "param2": "40",
+        "pos_x": "0",
+        "pos_y": "0",
+        "pos_z": "0",
+        "rot_x": "0"
+      },
+      "rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    },
+    "del": {
+      "focus": "text_field  section_offset",
+      "bar": "Section Offset must be a number",
+      "fields": {
+        "section_plane": "Front",
+        "section_offset": "",
+        "name": "Box 1",
+        "param0": "70",
+        "param1": "10",
+        "param2": "40",
+        "pos_x": "0",
+        "pos_y": "0",
+        "pos_z": "0",
+        "rot_x": "0"
+      },
+      "rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    }
+  },
+  "click_other_field": {
+    "open": {
+      "focus": "text_field  section_plane",
+      "bar": "Section on",
+      "fields": {
+        "section_plane": "Front",
+        "section_offset": "0",
+        "name": "Box 1",
+        "param0": "70",
+        "param1": "10",
+        "param2": "40",
+        "pos_x": "0",
+        "pos_y": "0",
+        "pos_z": "0",
+        "rot_x": "0"
+      },
+      "rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "selected_rows": [],
+      "menus": [
+        "Front",
+        "Top",
+        "Right"
+      ]
+    },
+    "clk": {
+      "focus": "text_field  section_offset",
+      "bar": "Section on",
+      "fields": {
+        "section_plane": "Front",
+        "section_offset": "0",
+        "name": "Box 1",
+        "param0": "70",
+        "param1": "10",
+        "param2": "40",
+        "pos_x": "0",
+        "pos_y": "0",
+        "pos_z": "0",
+        "rot_x": "0"
+      },
+      "rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    },
+    "bs": {
+      "focus": "text_field  section_offset",
+      "bar": "Section on",
+      "fields": {
+        "section_plane": "Front",
+        "section_offset": "",
+        "name": "Box 1",
+        "param0": "70",
+        "param1": "10",
+        "param2": "40",
+        "pos_x": "0",
+        "pos_y": "0",
+        "pos_z": "0",
+        "rot_x": "0"
+      },
+      "rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    },
+    "del": {
+      "focus": "text_field  section_offset",
+      "bar": "Section on",
+      "fields": {
+        "section_plane": "Front",
+        "section_offset": "1",
+        "name": "Box 1",
+        "param0": "70",
+        "param1": "10",
+        "param2": "40",
+        "pos_x": "0",
+        "pos_y": "0",
+        "pos_z": "0",
+        "rot_x": "0"
+      },
+      "rows": [
+        "Roll Back",
+        "Part 1",
+        "Box 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    }
+  }
+}

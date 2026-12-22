@@ -1,0 +1,11 @@
+run	start	exit	seconds	stdout_lines	command
+libraries	2026-12-22 08:29:49 PST	0	16	0	cargo build --release --offline -p solid-engine -p solid-model
+compile	2026-12-22 08:30:50 PST	1	0	0	bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/compile.sh
+probe_build	2026-12-22 08:31:02 PST	0	188	0	cargo build --release --offline --manifest-path /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/Cargo.toml
+planes	2026-12-22 08:34:13 PST	0	0	103	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/planes.py
+sweep	2026-12-22 08:34:13 PST	0	0	11	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/sweep.py
+tracked	2026-12-22 08:34:13 PST	0	1	1	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/tracked.py
+engine	2026-12-22 08:34:14 PST	0	67	418	/private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/target/release/probe
+compare	2026-12-22 08:35:27 PST	0	0	21	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/compare.py
+witness	2026-12-22 08:35:27 PST	0	15	457	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/witness.py
+audit	2026-12-22 08:36:13 PST	0	0	12	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/audit.py

@@ -115,6 +115,12 @@ a second, and its volume, 103661401.55 mm³, is the figure by hand.
   the Hole the cavity stops square at the neck (4104 mm³ by hand, built from
   triangles); with the Hole it is rounded there (4296.002 mm³, where square corners
   would give 4298.779). One rule is owed.
+- **Still open** (`fartriangles1`, decision N-668) — Far from the origin a Shell that
+  is rebuilt from triangles can carry a wrong volume. A post of radius 12 mm and height
+  20 mm with a 1.5 mm chamfer on its top edge, sketched 10 km (10,000,000 mm) from the
+  origin and given a 2 mm Shell open at the bottom, is rebuilt from triangles at
+  3942.54 mm³ where the body by hand is 3314.98 mm³, 19% over. Up to 100 m out the same
+  post is exact. Where it starts and what else it touches is being measured.
 - **Still open** — A selected opening can stay covered. On an L with
   a 20 × 40 × 20 mm leg and a 20 × 3 × 20 mm arm, pick the end of the
   arm and ask for 2 mm walls. Shell leaves a sealed cavity in the leg.
@@ -234,10 +240,6 @@ and “about 8000 mm3” where the part by hand is 7906.643 mm³).
   of 6996.076 mm² can read “about 10000 mm2” and a volume of 5750 mm³
   can read “about 5800 mm3”. A face uses the whole body's allowance
   and often has no area figure left.
-- At an edge other than a right angle, an approximate Chamfer sets Size
-  back along each face. An exact Chamfer sets back Size / tan(α/2), where
-  α is the angle inside the part. The same file can change shape when
-  the exact build finishes. Tracked as `chamfersize1`.
 - A Fillet or Chamfer on an approximate body can stop short where the
   body widens at the end of the edge, leaving a corner uncut.
 - A Shell on a round approximate body can be thicker at the open rim.
@@ -274,6 +276,138 @@ and “about 8000 mm3” where the part by hand is 7906.643 mm³).
   The figure shown is true to the digits written. No part within 100 m
   of the origin is known on which a person sees the difference
   (`spreadplace1`).
+
+**Chamfer cuts Size along each face where both faces stay straight across the bevel** (`chamfersize1`, decisions N-412, N-445, N-465, N-477, N-497, N-501, N-511, N-522, N-529, N-609, N-628)
+
+A Chamfer's Size is the distance from the edge along each adjacent face on both
+the exact and triangle builds. Previously the exact build used the rolling-ball
+radius Size without checking the built rails, so on a non-right-angle edge it
+cut more than Size on an acute edge and less on an obtuse one, and on a face
+curving across the bevel it moved both rails away from Size even at a right
+angle. Now the exact Chamfer scales the rolling-ball radius to `Size * tan(a/2)`
+after an early dihedral-angle check (refusing edges whose sampled angle varies
+by more than 0.001°, flips between outside and inside, or does not separate two
+measurable faces with surfaces), and then measures the built rails against the
+pre-chamfer edge and faces: 33 samples per knot span plus the original edge's
+interior knots on each built rail edge, the vertex distance where a rail shrinks
+to a vertex (such as a Chamfer at a neighbouring Fillet's radius), and merged
+bevels built from smooth-connected picks (such as an edge split by a vertex).
+Any measured rail sample more than 1e-6 mm off Size, or whose midpoint between
+rail and edge stands more than 1e-6 mm off the pre-chamfer face, refuses the
+exact Chamfer in plain words. Where a rail cannot be found or measured (such as
+a face completely consumed when Size equals its width, a sample that cannot be
+dropped onto the edge or face, or a rail overhanging the end of a non-line,
+non-circular carrier), the measure does not refuse and the exact Chamfer stands
+as it does on `main`. Flat or planar faces meeting at any constant angle (convex
+or concave), cylinder rims, and cone rims build exact where the chamfer fits
+and the kernel builds them (a 60° edge whose face is 3 mm wide now takes a 2 mm
+Chamfer exact instead of failing for lack of room). Right-angle edges between
+flat faces and on cylinder rims keep the same cut and volume to the last digit.
+
+A saved part with an exact Chamfer on a non-right-angle edge between straight
+faces — such as the rim of a tapered Loft or a Cone — now builds to the new
+equal-distance size when it is opened (cutting less than before on an acute
+edge or rim, and more on an obtuse one); no tracked part has one. The window
+gives no word of the change on opening (the title gets no star, and Properties
+shows the new exact figures with no "about"), and Save rewrites the same bytes
+once the file is in the writer's own form (a hand-authored file may still be
+normalised on its first save), so an older build opens the same file as the old
+shape. A saved part whose Chamfer bordered a face curving across the bevel (such as a
+flat cut along a cylinder) or ran on round a Fillet on a leaning wall (where the
+angle between the faces changes along the Fillet's arc, such as a Chamfer on the
+side edge of a Loft that widens, after a Fillet on its bottom edge) now opens as
+"about", with the reason in Properties. Where the exact kernel builds the body
+before the Chamfer, the Chamfer is cut in triangles on that body's own triangles,
+at Size along each face, where that cut closes and cuts every edge of the run round
+the Fillet's arc (decision N-630). Where the faces meet at more than a right angle
+that removes more than the build before this version, which set back less than Size
+there, and where they meet at less it removes less. Where that cut does not close,
+as near the size that just fits (on the Loft below, a Chamfer from about 1.95 mm to
+just under the Fillet's 2 mm), the exact kernel builds the Chamfer as it did before
+this version, by its rolling ball, and Properties says that it is set back by less
+than its size where its faces meet at more than a right angle and by more where they
+meet at less (decision N-640). Either way the pick runs on round the Fillet's arc as
+it did before this version and every edge the build before this version cut is cut;
+on the Lofts measured (16 × 8 to 30 × 15, leaning, tapered, steep; Sizes 1 to 1.999,
+four scales, three places, every pick) the Chamfer fails only where the build before
+this version failed. For example, a Loft from 16 × 8 mm to 30 × 15 mm
+over 40 mm with a 2 mm Fillet on its bottom +Z edge and a 1 mm Chamfer picked on its
+side edge, the Fillet's arc or its bottom +X edge was built exact at 10873.374 mm³
+before this version and reads "about 10900 mm3" here, where the run cut at Size is
+10871.676 mm³ by hand; with a 5 mm hole through it as well
+(`docs/notes/2026-12-15/review-bq-evidence/parts/m-rect-top-together.solid.unchecked`)
+it read "volume 10126.35 mm3" and reads "about 10100 mm3", where the run cut at
+Size is 10124.649 mm³.
+
+**Still open**
+
+- A Chamfer on an edge where either face curves across the bevel (such as a
+  flat cut along a cylinder, a cut sphere or torus, a bent Sweep's cap, or a
+  one-sided bumped Loft) or where the bevel cannot stay at Size along its whole
+  length (such as an edge whose angle varies along its length — including a
+  side-edge Chamfer that runs on round a Fillet on a leaning Loft wall — turns
+  from an outside to an inside corner, or has a hidden single-span bump) has no
+  exact equal-distance cut yet. The exact kernel refuses it in plain words and
+  Solid builds it, "about", by the first of these that can be made. Where the
+  kernel builds the body before the Chamfer: in triangles on that body's own
+  triangles, where that cut closes and cuts the whole run round a Fillet's arc,
+  at Size along each face, wherever it was picked, with the kernel's sentence;
+  else by the kernel as before this version, by its rolling ball, with a sentence
+  that says it is set back by less or more than its size where the faces do not
+  meet at a right angle. Else by the triangle route alone. The allowance of a cut
+  at Size is the whole of what the Chamfer removed: the Loft of the saved-part
+  passage above reads "about 10900 mm3", to the hundred, where the exact build
+  before this version read 10873.374. That of a Chamfer built as before is what it
+  removed, times one and a half of the most the angles along its edges let the cut
+  at Size remove, less one, and never less than what it removed: past about 109.5
+  degrees the cut at Size removes more than twice what the rolling ball does.
+  Where the kernel makes the Chamfer at Size but its body is not taken (its
+  triangles, its volume or its finish fail their check: a drafted circle's rim
+  at (237, −145, 119) mm bevelled at 5.9994 of the 6 mm that fit leaves a top
+  disc 0.0006 mm across, too small for the window's triangles that far from the
+  origin), the same chain builds it, with words that say why the exact body was
+  not taken and how it was built instead (decision N-663): the rim is cut at
+  Size in triangles, and its figure holds the cut at Size, 1640.752 mm3. Only an exact build that runs out
+  of time, or whose worker could not start or stopped, is not taken by the chain:
+  Rebuild may finish it, as on `main`. The chain is entered whatever feature of the
+  part ended the exact build: on the shaft of by-hand session 13, whose Linear
+  Pattern of holes is set to a spacing of 5 mm where the holes touch, the kernel
+  cannot verify the Pattern and the body is shown "about 28000 mm3 (approximate:
+  The exact body was not taken (the exact kernel could not verify this shape), so
+  the Chamfer is cut at its size in triangles on the exact body before it.)"; its
+  figure, 28279.143 ± 50.291 mm3, holds the 28279.782 by hand. The
+  kernel's build as before this version is shown only where its triangles, in the
+  window's single precision, close and agree with its volume, as `main` held it:
+  where they do not, `main` did not build it either, and neither does this version.
+  Where the chamfer does not fit, or neither the cut on the kernel's triangles nor
+  the kernel's build as before this version can be made, the build is the triangle
+  route's alone, as on `main` where its exact build fails: where it
+  makes a closed body the Chamfer changed, that body is shown "about" with the
+  kernel's sentence, and on a run round a Fillet it can leave edges of the run
+  uncut (a 3 mm Chamfer picked on the side edge of that Loft cuts the side edge,
+  part of the Fillet's arc and not the bottom edge); where it does not, the
+  Chamfer fails with the kernel's sentence (a 1.5 mm Chamfer on the top edge of
+  a 20 mm cube after a 1 mm Fillet on the edge beside it). On a Loft the kernel does not build (one of three sections, for
+  example), the triangle route's own Fillet on a leaning wall ends in the plane
+  of the bottom edge, so there is no run round its arc to follow: a Chamfer
+  picked on the side edge cuts that edge and part of the arc and leaves the
+  bottom edge sharp, and one picked on the arc is refused ("could not verify"),
+  as on `main`. (A twisted Loft is already built approximately upstream before
+  Chamfer runs.)
+- **Triangle route limits (`chamferabout1`, decision N-511)** — On a curved
+  face, an approximate Chamfer built by the triangle route can miss its own
+  written doubt and step (for example a cut cylinder of radius 20 at `h = 5`,
+  Size 8 shows about `31890` mm³ against `31694.236` mm³ by hand), and on a
+  tangent chain the triangle route does not follow tangent edges and can leave
+  an unchamfered corner.
+- **Midpoint aliasing across the bevel (`chamfermid1`, decision N-511)** —
+  Straightness across the bevel is checked at the midpoint between each rail
+  sample and its dropped point on the edge (and at 33 samples per rail span,
+  so variation strictly between samples at the 1e-6 mm boundary is bounded by
+  the sampling density). An imported curved wall that bumps between the edge
+  and the rail and returns to the tangent plane at both the midpoint and the
+  rail passes as exact (for example `ac0.05`, written exact at `19960` mm³
+  against `19960.215` mm³ by hand), as on `main`.
 
 **The December 10 platform update**
 

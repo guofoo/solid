@@ -1,0 +1,31 @@
+merge6	2026-12-22 07:04:03 PST	git merge --no-edit shellwalls1	0	1
+base6	2026-12-22 07:04:04 PST	cargo test --release --offline -p solid-engine --lib --test crossing_bores --test shell_flat -p solid-model --test shell_documents --no-fail-fast -- digits::tests crossing_bores flat_stock_is_written exact_volume_at_the_body_coordinates a_moved_exact_body --nocapture	101	72
+union6	2026-12-22 07:05:28 PST	cargo run --release --offline --manifest-path /private/tmp/claude-501/s/283008210176/scratchpad/codex/exactdoubt1/probe6/Cargo.toml --target-dir target -- full	101	32
+both6	2026-12-22 07:06:06 PST	cargo run --release --offline --manifest-path /private/tmp/claude-501/s/283008210176/scratchpad/codex/exactdoubt1/probe6/Cargo.toml --target-dir target -- full	101	0
+measured6	2026-12-22 07:06:15 PST	cargo run --release --offline --manifest-path /private/tmp/claude-501/s/283008210176/scratchpad/codex/exactdoubt1/probe6/Cargo.toml --target-dir target -- full	0	1483
+margin6	2026-12-22 07:31:09 PST	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/exactdoubt1/score6.py	0	0
+wallsout6	2026-12-22 07:31:09 PST	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/exactdoubt1/writer6.py removed	1	0
+wallsback6	2026-12-22 07:31:09 PST	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/exactdoubt1/writer6.py restored	0	0
+s4cost6	2026-12-22 07:31:10 PST	cargo run --release --offline --manifest-path /private/tmp/claude-501/s/283008210176/scratchpad/codex/exactdoubt1/probe6/Cargo.toml --target-dir target -- sweep	0	19
+r5cost6	2026-12-22 07:31:30 PST	cargo run --release --offline --manifest-path /private/tmp/claude-501/s/283008210176/scratchpad/codex/exactdoubt1/probe6/Cargo.toml --target-dir target -- allcost	0	255
+score6	2026-12-22 07:35:51 PST	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/exactdoubt1/score6.py	0	1
+verify6	2026-12-22 07:35:52 PST	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/exactdoubt1/verify6.py	0	0
+focus6	2026-12-22 07:35:52 PST	cargo test --release --offline -p solid-engine --test shell_flat -p solid-model --test shell_documents --no-fail-fast -- exact_volume_at_the_body_coordinates a_moved_exact_body	0	32
+exact_size6	2026-12-22 07:36:32 PST	cargo test --release --offline --no-fail-fast -p solid-model --test shell_documents -- a_moved_exact_body_pays_for_its_move_and_not_for_its_size	101	8
+exact_path6	2026-12-22 07:36:41 PST	cargo test --release --offline --no-fail-fast -p solid-model --test shell_documents -- a_moved_exact_body_pays_for_its_move_and_not_for_its_size	101	6
+reach6	2026-12-22 07:36:47 PST	cargo test --release --offline --no-fail-fast -p solid-engine --test shell_flat --test crossing_bores -- exact_volume_at_the_body_coordinates flat_stock_is_written	101	33
+factor6	2026-12-22 07:37:21 PST	cargo test --release --offline --no-fail-fast -p solid-engine --test shell_flat --test crossing_bores -- exact_volume_at_the_body_coordinates flat_stock_is_written	101	36
+centre6	2026-12-22 07:37:57 PST	cargo test --release --offline --no-fail-fast -p solid-engine --test shell_flat --lib -- digits::tests exact_volume_at_the_body_coordinates	101	35
+standing6	2026-12-22 07:38:33 PST	cargo test --release --offline --no-fail-fast -p solid-engine --test shell_flat -p solid-model --test shell_documents -- exact_volume_at_the_body_coordinates moves::	101	165
+pattern6	2026-12-22 07:41:18 PST	cargo test --release --offline --no-fail-fast -p solid-model --test shell_documents -- bodies_patterned_out_and_back	101	106
+stock_frame6	2026-12-22 07:43:05 PST	cargo test --release --offline --no-fail-fast -p solid-model --test shell_documents -- bodies_taken_to_the_stock_frame	101	13
+audit6	2026-12-22 07:43:25 PST	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/exactdoubt1/audit6.py	0	0
+model6	2026-12-22 07:43:25 PST	cargo test --release --offline -p solid-model --test shell_documents --test shell_walls --no-fail-fast	0	274
+engine6	2026-12-22 07:48:00 PST	cargo test --release --offline -p solid-engine --no-fail-fast	0	1678
+volumes6	2026-12-22 08:15:57 PST	tools/gate/volumes.sh	0	71
+end6	2026-12-22 08:17:43 PST	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/exactdoubt1/end6.py	1	0
+final6	2026-12-22 08:17:48 PST	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/exactdoubt1/end6.py	0	1
+ordinary6	2026-12-22 08:18:14 PST	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/exactdoubt1/end6.py	0	0
+exact_sizeagain6	2026-12-22 08:18:15 PST	cargo test --release --offline --no-fail-fast -p solid-model --test shell_documents -- a_moved_exact_body_pays_for_its_move_and_not_for_its_size	101	5
+exact_pathagain6	2026-12-22 08:18:21 PST	cargo test --release --offline --no-fail-fast -p solid-model --test shell_documents -- a_moved_exact_body_pays_for_its_move_and_not_for_its_size	101	4
+lastmodel6	2026-12-22 08:18:25 PST	cargo test --release --offline -p solid-model --test shell_documents --test shell_walls --no-fail-fast	0	265

@@ -1,0 +1,18 @@
+
+running 1 test
+test steps::step_walls_meet_the_shoulder_at_their_own_planes ... FAILED
+
+failures:
+
+---- steps::step_walls_meet_the_shoulder_at_their_own_planes stdout ----
+
+thread 'steps::step_walls_meet_the_shoulder_at_their_own_planes' (334956217) panicked at crates/model/tests/shell_documents/../../../engine/tests/shell_flat/table.rs:30:9:
+FineChamfer Pocket wall=2 both=false route=0 raw volume 32347.529003981017 expected 32364
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    steps::step_walls_meet_the_shoulder_at_their_own_planes
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 33.02s
+

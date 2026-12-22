@@ -1,0 +1,1 @@
+rustc --edition=2021 -O -C codegen-units=4 -L dependency=target/release/deps --extern solid_engine=target/release/libsolid_engine.rlib --extern solid_model=target/release/libsolid_model.rlib "$P/probe.rs" -o "$P/probe"

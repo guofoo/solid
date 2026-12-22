@@ -1,0 +1,4 @@
+set -e
+trap 'git checkout -- "$S";git status --short' EXIT
+sed -i '' 's/let q_round = ROUND_OPS/let q_round = 0.0 * ROUND_OPS/g' "$S"
+bash $D/model q0_$1 q0

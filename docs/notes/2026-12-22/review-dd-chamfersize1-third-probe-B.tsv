@@ -1,0 +1,26 @@
+tree	case	route	triangles	zero	open	overused	unbalanced	words
+reviewSm	step-true-false	L4	40	0	0	0	0	a sketch detail is smaller than the exact surface tolerance
+reviewSm	step-true-true	L4	40	4	0	4	2	a sketch detail is smaller than the exact surface tolerance
+reviewSm	step-false-false	L4	40	0	0	0	0	a sketch detail is smaller than the exact surface tolerance
+reviewSm	step-false-true	L4	40	8	0	6	4	a sketch detail is smaller than the exact surface tolerance
+reviewSm	bevel-1.49625-false	exact	40	0	0	0	0	-
+reviewSm	bevel-1.49625-true	L4	56	12	0	8	4	the exact surface failed its triangle check
+reviewSm	bevel-1.49-false	exact	40	0	0	0	0	-
+reviewSm	bevel-1.49-true	exact	40	0	0	0	0	-
+reviewSm	bevel-1.499-false	exact	40	0	0	0	0	-
+reviewSm	bevel-1.499-true	L4	56	18	0	14	6	the exact surface failed its triangle check
+reviewSm	fillet-false	failed	-	-	-	-	-	failed -1.0000000000 None The exact kernel reports that the 1.99 mm chamfer cannot close the corner at (8.000, 10.000, 12.000), where 2 of the selected edges meet.
+reviewSm	fillet-true	failed	-	-	-	-	-	failed -1.0000000000 None The exact kernel reports that the 1.99 mm chamfer cannot close the corner at (8.000, 10.000, 12.000), where 2 of the selected edges meet.
+reviewS	step-true-false	L4	40	0	0	0	0	a sketch detail is smaller than the exact surface tolerance
+reviewS	step-true-true	L4	40	4	0	4	2	a sketch detail is smaller than the exact surface tolerance
+reviewS	step-false-false	L4	40	0	0	0	0	a sketch detail is smaller than the exact surface tolerance
+reviewS	step-false-true	L4	40	8	0	6	4	a sketch detail is smaller than the exact surface tolerance
+reviewS	origin-loft	L3	640	0	0	0	0	The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.
+reviewS	bevel-1.49625-false	exact	40	0	0	0	0	-
+reviewS	bevel-1.49625-true	L2	56	12	0	8	4	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+reviewS	bevel-1.49-false	exact	40	0	0	0	0	-
+reviewS	bevel-1.49-true	exact	40	0	0	0	0	-
+reviewS	bevel-1.499-false	exact	40	0	0	0	0	-
+reviewS	bevel-1.499-true	L2	56	18	0	14	6	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+reviewS	fillet-false	failed	-	-	-	-	-	failed -1.0000000000 None The exact kernel reports that the 1.99 mm chamfer cannot close the corner at (8.000, 10.000, 12.000), where 2 of the selected edges meet.
+reviewS	fillet-true	failed	-	-	-	-	-	failed -1.0000000000 None The exact kernel reports that the 1.99 mm chamfer cannot close the corner at (8.000, 10.000, 12.000), where 2 of the selected edges meet.

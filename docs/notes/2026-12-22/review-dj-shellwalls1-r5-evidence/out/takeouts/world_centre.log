@@ -1,0 +1,80 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:122:1
+    |
+122 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused import: `show_number`
+ --> app/src/mass_properties.rs:2:35
+  |
+2 | use crate::{fields::measure_text, show_number, State};
+  |                                   ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `reach`
+  --> app/src/mass_properties.rs:90:13
+   |
+90 |         let reach = self.centre.0.iter().fold(0., |r: f64, c| r.max(c.ab...
+   |             ^^^^^ help: if this is intentional, prefix it with an underscore: `_reach`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 5 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 2 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 8.01s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 1 test
+test mass_properties::about::walls::a_shell_placed_far_and_turned_is_written_within_its_step_where_it_stands ... FAILED
+
+failures:
+
+---- mass_properties::about::walls::a_shell_placed_far_and_turned_is_written_within_its_step_where_it_stands stdout ----
+
+thread 'mass_properties::about::walls::a_shell_placed_far_and_turned_is_written_within_its_step_where_it_stands' (334566268) panicked at app/src/mass_properties/about/walls.rs:574:5:
+placed 10000000000000 turned 0 forced false: centre X written 9999999999976.943 vs 9999999999976.943 step 0.001, doubles 0.001953125 apart: area 249627.99 mm2, centre (9999999999976.943, 10000000000000, 10000000000000)
+placed 10000000000000 turned 0 forced false: centre Y written 10000000000000 vs 10000000000000 step 0.001, doubles 0.001953125 apart: area 249627.99 mm2, centre (9999999999976.943, 10000000000000, 10000000000000)
+placed 10000000000000 turned 0 forced false: centre Z written 10000000000000 vs 10000000000000 step 0.001, doubles 0.001953125 apart: area 249627.99 mm2, centre (9999999999976.943, 10000000000000, 10000000000000)
+placed 10000000000000 turned 0 forced true: centre X written 9999999999976.943 vs 9999999999976.943 step 0.001, doubles 0.001953125 apart: about 249627.99 mm2, centre (9999999999976.943, 10000000000000, 10000000000000) (approximate)
+placed 10000000000000 turned 0 forced true: centre Y written 10000000000000 vs 10000000000000 step 0.001, doubles 0.001953125 apart: about 249627.99 mm2, centre (9999999999976.943, 10000000000000, 10000000000000) (approximate)
+placed 10000000000000 turned 0 forced true: centre Z written 10000000000000 vs 10000000000000 step 0.001, doubles 0.001953125 apart: about 249627.99 mm2, centre (9999999999976.943, 10000000000000, 10000000000000) (approximate)
+placed 10000000000000 turned 90 forced false: centre X written 10000000000000 vs 10000000000000 step 0.001, doubles 0.001953125 apart: area 249627.99 mm2, centre (10000000000000, 9999999999976.943, 10000000000000)
+placed 10000000000000 turned 90 forced false: centre Y written 9999999999976.943 vs 9999999999976.943 step 0.001, doubles 0.001953125 apart: area 249627.99 mm2, centre (10000000000000, 9999999999976.943, 10000000000000)
+placed 10000000000000 turned 90 forced false: centre Z written 10000000000000 vs 10000000000000 step 0.001, doubles 0.001953125 apart: area 249627.99 mm2, centre (10000000000000, 9999999999976.943, 10000000000000)
+placed 10000000000000 turned 90 forced true: centre X written 10000000000000 vs 10000000000000 step 0.001, doubles 0.001953125 apart: about 249627.99 mm2, centre (10000000000000, 9999999999976.943, 10000000000000) (approximate)
+placed 10000000000000 turned 90 forced true: centre Y written 9999999999976.943 vs 9999999999976.943 step 0.001, doubles 0.001953125 apart: about 249627.99 mm2, centre (10000000000000, 9999999999976.943, 10000000000000) (approximate)
+placed 10000000000000 turned 90 forced true: centre Z written 10000000000000 vs 10000000000000 step 0.001, doubles 0.001953125 apart: about 249627.99 mm2, centre (10000000000000, 9999999999976.943, 10000000000000) (approximate)
+placed -30000000000000 turned 30 forced false: centre X written -30000000000019.97 vs -30000000000019.97 step 0.001, doubles 0.00390625 apart: area 249627.99 mm2, centre (-30000000000019.969, -30000000000011.527, -30000000000000)
+placed -30000000000000 turned 30 forced false: centre Y written -30000000000011.527 vs -30000000000011.527 step 0.001, doubles 0.00390625 apart: area 249627.99 mm2, centre (-30000000000019.969, -30000000000011.527, -30000000000000)
+placed -30000000000000 turned 30 forced false: centre Z written -30000000000000 vs -30000000000000 step 0.001, doubles 0.00390625 apart: area 249627.99 mm2, centre (-30000000000019.969, -30000000000011.527, -30000000000000)
+placed -30000000000000 turned 30 forced true: centre X written -30000000000019.97 vs -30000000000019.97 step 0.001, doubles 0.00390625 apart: about 249627.99 mm2, centre (-30000000000019.969, -30000000000011.527, -30000000000000) (approximate)
+placed -30000000000000 turned 30 forced true: centre Y written -30000000000011.527 vs -30000000000011.527 step 0.001, doubles 0.00390625 apart: about 249627.99 mm2, centre (-30000000000019.969, -30000000000011.527, -30000000000000) (approximate)
+placed -30000000000000 turned 30 forced true: centre Z written -30000000000000 vs -30000000000000 step 0.001, doubles 0.00390625 apart: about 249627.99 mm2, centre (-30000000000019.969, -30000000000011.527, -30000000000000) (approximate)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    mass_properties::about::walls::a_shell_placed_far_and_turned_is_written_within_its_step_where_it_stands
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1684 filtered out; finished in 0.10s
+
+error: test failed, to rerun pass `-p solid --bin solid`

@@ -1,0 +1,62 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+warning: variable does not need to be mutable
+    --> crates/engine/src/mesh_engine.rs:1057:29
+     |
+1057 |                         let mut turned = Default::default();
+     |                             ----^^^^^^
+     |                             |
+     |                             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `moves` is never read
+   --> crates/engine/src/finish.rs:312:16
+    |
+306 | pub(super) struct Blend {
+    |                   ----- field in this struct
+...
+312 |     pub(super) moves: Vec<Moved>,
+    |                ^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+warning: `solid-engine` (lib) generated 2 warnings (run `cargo fix --lib -p solid-engine` to apply 1 suggestion)
+warning: unused import: `Mesh`
+ --> crates/model/tests/zz_dj_p3.rs:3:43
+  |
+3 |     rounded_within, shown_step, FacePick, Mesh, MeshEngine, Outline, Plan...
+  |                                           ^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "zz_dj_p3") generated 1 warning (run `cargo fix --test "zz_dj_p3" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.31s
+     Running tests/zz_dj_p3.rs (target/release/build/solid-model/8b3dac8a604bef7b/out/zz_dj_p3-8b3dac8a604bef7b)
+
+running 1 test
+OK   S3_REV_9.9e7_vert [new] exact=false V_raw=395840.625353 V_err=1.720e1 V_step=100 A_err=1.420e1 C_err=1.335e-2
+OK   S3_REV_9.9e7_vert [mesh] exact=false V_raw=395840.625353 V_err=1.720e1 V_step=100 A_err=1.420e1 C_err=1.335e-2
+OK   S3_REV_9.9e7_tilt37 [new] exact=false V_raw=395840.625180 V_err=1.720e1 V_step=100 A_err=1.420e1 C_err=1.629e-2
+OK   S3_REV_9.9e7_tilt37 [mesh] exact=false V_raw=395840.625180 V_err=1.720e1 V_step=100 A_err=1.420e1 C_err=1.629e-2
+OK   S3_REV_washer [new] exact=false V_raw=392699081587400.062500 V_err=2.224e12 V_step=10000000000000 A_err=2.379e12 C_err=1.602e6
+OK   S3_REV_washer [mesh] exact=false V_raw=392699081587400.062500 V_err=2.224e12 V_step=10000000000000 A_err=2.379e12 C_err=1.602e6
+OK   S3_HOLE_span_1e8 [new] exact=false V_raw=319999987457.072937 V_err=6.406e6 V_step=100000000 A_err=6.406e6 C_err=8.008e3
+OK   S3_HOLE_span_1e8 [mesh] exact=false V_raw=319999987457.072937 V_err=6.406e6 V_step=100000000 A_err=6.406e6 C_err=8.008e3
+OK   S3_HOLE_span_1e10 [new] exact=false V_raw=31999999967814.628906 V_err=6.406e10 V_step=1000000000000 A_err=6.402e10 C_err=8.008e7
+OK   S3_HOLE_span_1e10 [mesh] exact=false V_raw=31999999967814.628906 V_err=6.406e10 V_step=1000000000000 A_err=6.402e10 C_err=8.008e7
+[solid-engine] fillet refused by the exact kernel: fillet: the 0.05 mm fillet cannot close the corner at (99000100.000, -120.000, -60.000), where 3 of the selected edges meet (Fillet Corner Error: Corner Geometry Computation Failure)
+OK   S3_BLEND_rbox_r0.05 [new] exact=false V_raw=5760177.163721 V_err=1.784e2 V_step=1000 A_err=1.296e4 C_err=2.073e-2
+OK   S3_BLEND_rbox_r0.05 [mesh] exact=false V_raw=5760177.163721 V_err=1.784e2 V_step=1000 A_err=1.296e4 C_err=2.073e-2
+OK   S3_BLEND_rbox_r10 [new] exact=false V_raw=5738156.937615 V_err=2.501e4 V_step=100000 A_err=1.054e4 C_err=2.917e0
+OK   S3_BLEND_rbox_r10 [mesh] exact=false V_raw=5738156.937615 V_err=2.501e4 V_step=100000 A_err=1.054e4 C_err=2.917e0
+OK   S3_BLEND_chamf_s0.05 [new] exact=false V_raw=5759999.850000 V_err=1.538e-1 V_step=1 A_err=1.200e1 C_err=1.787e-5
+OK   S3_BLEND_chamf_s0.05 [mesh] exact=false V_raw=5759999.850000 V_err=1.538e-1 V_step=1 A_err=1.200e1 C_err=1.787e-5
+OK   S3_BLEND_chamf_s1 [new] exact=false V_raw=5759940.000000 V_err=6.000e1 V_step=1000 A_err=2.410e2 C_err=6.973e-3
+OK   S3_BLEND_chamf_s1 [mesh] exact=false V_raw=5759940.000000 V_err=6.000e1 V_step=1000 A_err=2.410e2 C_err=6.973e-3
+OK   S3_SHELLTURN_9.9e7 [new] exact=false V_raw=19306.245281 V_err=2.403e1 V_step=100 A_err=1.302e1 C_err=3.078e-1
+OK   S3_SHELLTURN_9.9e7 [mesh] exact=false V_raw=19306.245281 V_err=2.403e1 V_step=100 A_err=1.302e1 C_err=3.078e-1
+test step3_four_counts_alone ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.93s
+

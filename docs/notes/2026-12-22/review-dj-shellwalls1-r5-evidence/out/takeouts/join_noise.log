@@ -1,0 +1,28 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.79s
+     Running tests/shell_documents/main.rs (target/release/build/solid-model/948bbb671cdf35d5/out/shell_documents-948bbb671cdf35d5)
+
+running 1 test
+test moves::bodies_put_elsewhere_are_written_within_their_step_where_they_land has been running for over 60 seconds
+test moves::bodies_put_elsewhere_are_written_within_their_step_where_they_land ... FAILED
+
+failures:
+
+---- moves::bodies_put_elsewhere_are_written_within_their_step_where_they_land stdout ----
+
+thread 'moves::bodies_put_elsewhere_are_written_within_their_step_where_they_land' (334274812) panicked at crates/model/tests/shell_documents/moves.rs:141:5:
+4 of 400 rows:
+Shell 0.05 open 2 scale 10 patterned at 5500000000000 (exact): refused, The approximate result of this join could not be trusted: it holds 15,360 mm3, where this stock and tool allow 7,678 to 15,359 mm3
+Shell 0.05 open 2 scale 10 patterned at 5500000000000 (mesh): refused, The approximate result of this join could not be trusted: it holds 15,360 mm3, where this stock and tool allow 7,678 to 15,359 mm3
+Shell 0.5 open 3 scale 10 patterned at 5500000000000 (exact): refused, The approximate result of this join could not be trusted: it holds 124,608 mm3, where this stock and tool allow 62,302 to 124,607 mm3
+Shell 0.5 open 3 scale 10 patterned at 5500000000000 (mesh): refused, The approximate result of this join could not be trusted: it holds 124,608 mm3, where this stock and tool allow 62,302 to 124,607 mm3
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    moves::bodies_put_elsewhere_are_written_within_their_step_where_they_land
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 21 filtered out; finished in 87.53s
+
+error: test failed, to rerun pass `-p solid-model --test shell_documents`

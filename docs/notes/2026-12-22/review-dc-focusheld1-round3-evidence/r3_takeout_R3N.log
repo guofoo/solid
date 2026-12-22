@@ -1,0 +1,266 @@
+
+running 1 test
+test visit::tests::menus::every_row_and_face_menu_command_runs_on_its_menu_target_after_leaving_each_tool has been running for over 60 seconds
+test visit::tests::menus::every_row_and_face_menu_command_runs_on_its_menu_target_after_leaving_each_tool ... FAILED
+
+failures:
+
+---- visit::tests::menus::every_row_and_face_menu_command_runs_on_its_menu_target_after_leaving_each_tool stdout ----
+[bar-longest] 95 chars, 1 lines at 1320: Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+[bar-longest] 131 chars, 1 lines at 1320: Picked: Box 1 edge (front / right). Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+Tool(Fillet)/row/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Fillet)/row/Rename/Escape: Rename then Escape: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Fillet)/row/Rename/Delete: Rename then Delete: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Fillet)/heading/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Fillet)/heading/Rename/Escape: Rename then Escape: renaming true/true, the name "Part 2" then "Part 2"
+[bar-longest] 146 chars, 1 lines at 1320: Removed Box 1 edge (front / right) from the picks. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+[bar-longest] 148 chars, 1 lines at 1320: Fillet 1: 1 edge. Checking its edges on the exact body; click when the part is drawn exactly. Hole tool closed. Click a part or sketch to select it.
+[bar-longest] 152 chars, 1 lines at 1320: Revolve needs an axis: Sketch 2 has no centreline. Choose Vertical axis or Horizontal axis from the list, or pick a line in the sketch and press Revolve
+[bar-longest] 170 chars, 2 lines at 1320: Picked: Sketch 2. Revolve needs an axis: Sketch 2 has no centreline. Choose Vertical axis or Horizontal axis from the list, or pick a line in the sketch and press Revolve
+[bar-longest] 178 chars, 2 lines at 1320: Picked: Sketch 2. Revolve Cut needs an axis: Sketch 2 has no centreline. Choose Vertical axis or Horizontal axis from the list, or pick a line in the sketch and press Revolve Cut
+[bar-longest] 182 chars, 2 lines at 1320: Pick one or two flat faces for a plane. Plane: click a flat face, Shift-click two parallel faces for a plane midway between them, or choose Front, Top or Right plane. Escape cancels.
+[bar-longest] 214 chars, 2 lines at 1320: Click a round face, a round edge or a straight edge for the pattern axis. Circular Pattern of Hole 1: click a round face or a round edge to turn about its axis, a straight edge to turn about it, or choose X, Y or Z
+menu table: 2997 cells
+
+thread 'visit::tests::menus::every_row_and_face_menu_command_runs_on_its_menu_target_after_leaving_each_tool' (334415754) panicked at app/src/visit/tests/menus.rs:54:5:
+180 failures in 2997 cells:
+Tool(Fillet)/row/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Fillet)/row/Rename/Escape: Rename then Escape: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Fillet)/row/Rename/Delete: Rename then Delete: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Fillet)/heading/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Fillet)/heading/Rename/Escape: Rename then Escape: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Fillet)/heading/Rename/Delete: Rename then Delete: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Fillet)/body/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Fillet)/body/Rename/Escape: Rename then Escape: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Fillet)/body/Rename/Delete: Rename then Delete: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Chamfer)/row/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Chamfer)/row/Rename/Escape: Rename then Escape: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Chamfer)/row/Rename/Delete: Rename then Delete: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Chamfer)/heading/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Chamfer)/heading/Rename/Escape: Rename then Escape: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Chamfer)/heading/Rename/Delete: Rename then Delete: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Chamfer)/body/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Chamfer)/body/Rename/Escape: Rename then Escape: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Chamfer)/body/Rename/Delete: Rename then Delete: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Shell)/row/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Shell)/row/Rename/Escape: Rename then Escape: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Shell)/row/Rename/Delete: Rename then Delete: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Shell)/heading/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Shell)/heading/Rename/Escape: Rename then Escape: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Shell)/heading/Rename/Delete: Rename then Delete: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Shell)/body/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Shell)/body/Rename/Escape: Rename then Escape: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Shell)/body/Rename/Delete: Rename then Delete: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Hole)/row/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Hole)/row/Rename/Escape: Rename then Escape: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Hole)/row/Rename/Delete: Rename then Delete: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Hole)/heading/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Hole)/heading/Rename/Escape: Rename then Escape: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Hole)/heading/Rename/Delete: Rename then Delete: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Hole)/body/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Hole)/body/Rename/Escape: Rename then Escape: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Hole)/body/Rename/Delete: Rename then Delete: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Mirror)/row/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Mirror)/row/Rename/Escape: Rename then Escape: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Mirror)/row/Rename/Delete: Rename then Delete: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Mirror)/heading/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Mirror)/heading/Rename/Escape: Rename then Escape: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Mirror)/heading/Rename/Delete: Rename then Delete: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Mirror)/body/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Mirror)/body/Rename/Escape: Rename then Escape: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Mirror)/body/Rename/Delete: Rename then Delete: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Linear)/row/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Linear)/row/Rename/Escape: Rename then Escape: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Linear)/row/Rename/Delete: Rename then Delete: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Linear)/heading/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Linear)/heading/Rename/Escape: Rename then Escape: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Linear)/heading/Rename/Delete: Rename then Delete: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Linear)/body/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Linear)/body/Rename/Escape: Rename then Escape: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Linear)/body/Rename/Delete: Rename then Delete: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Circular)/row/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Circular)/row/Rename/Escape: Rename then Escape: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Circular)/row/Rename/Delete: Rename then Delete: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Circular)/heading/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Circular)/heading/Rename/Escape: Rename then Escape: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Circular)/heading/Rename/Delete: Rename then Delete: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Circular)/body/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Circular)/body/Rename/Escape: Rename then Escape: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Circular)/body/Rename/Delete: Rename then Delete: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Rib)/row/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Rib)/row/Rename/Escape: Rename then Escape: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Rib)/row/Rename/Delete: Rename then Delete: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Rib)/heading/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Rib)/heading/Rename/Escape: Rename then Escape: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Rib)/heading/Rename/Delete: Rename then Delete: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Rib)/body/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Rib)/body/Rename/Escape: Rename then Escape: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Rib)/body/Rename/Delete: Rename then Delete: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Cut)/row/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Cut)/row/Rename/Escape: Rename then Escape: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Cut)/row/Rename/Delete: Rename then Delete: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Cut)/heading/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Cut)/heading/Rename/Escape: Rename then Escape: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Cut)/heading/Rename/Delete: Rename then Delete: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Cut)/body/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Cut)/body/Rename/Escape: Rename then Escape: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Cut)/body/Rename/Delete: Rename then Delete: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Revolve)/row/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Revolve)/row/Rename/Escape: Rename then Escape: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Revolve)/row/Rename/Delete: Rename then Delete: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Revolve)/heading/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Revolve)/heading/Rename/Escape: Rename then Escape: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Revolve)/heading/Rename/Delete: Rename then Delete: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Revolve)/body/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Revolve)/body/Rename/Escape: Rename then Escape: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Revolve)/body/Rename/Delete: Rename then Delete: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(RevolveCut)/row/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(RevolveCut)/row/Rename/Escape: Rename then Escape: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(RevolveCut)/row/Rename/Delete: Rename then Delete: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(RevolveCut)/heading/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Part 2" then "Part 2"
+Tool(RevolveCut)/heading/Rename/Escape: Rename then Escape: renaming true/true, the name "Part 2" then "Part 2"
+Tool(RevolveCut)/heading/Rename/Delete: Rename then Delete: renaming true/true, the name "Part 2" then "Part 2"
+Tool(RevolveCut)/body/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(RevolveCut)/body/Rename/Escape: Rename then Escape: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(RevolveCut)/body/Rename/Delete: Rename then Delete: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Sweep)/row/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Sweep)/row/Rename/Escape: Rename then Escape: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Sweep)/row/Rename/Delete: Rename then Delete: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Sweep)/heading/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Sweep)/heading/Rename/Escape: Rename then Escape: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Sweep)/heading/Rename/Delete: Rename then Delete: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Sweep)/body/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Sweep)/body/Rename/Escape: Rename then Escape: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Sweep)/body/Rename/Delete: Rename then Delete: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Loft)/row/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Loft)/row/Rename/Escape: Rename then Escape: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Loft)/row/Rename/Delete: Rename then Delete: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Loft)/heading/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Loft)/heading/Rename/Escape: Rename then Escape: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Loft)/heading/Rename/Delete: Rename then Delete: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Loft)/body/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Loft)/body/Rename/Escape: Rename then Escape: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Loft)/body/Rename/Delete: Rename then Delete: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Plane)/row/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Plane)/row/Rename/Escape: Rename then Escape: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Plane)/row/Rename/Delete: Rename then Delete: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Plane)/heading/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Plane)/heading/Rename/Escape: Rename then Escape: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Plane)/heading/Rename/Delete: Rename then Delete: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Plane)/body/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Plane)/body/Rename/Escape: Rename then Escape: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Plane)/body/Rename/Delete: Rename then Delete: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(UsePick)/row/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(UsePick)/row/Rename/Escape: Rename then Escape: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(UsePick)/row/Rename/Delete: Rename then Delete: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(UsePick)/heading/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Part 2" then "Part 2"
+Tool(UsePick)/heading/Rename/Escape: Rename then Escape: renaming true/true, the name "Part 2" then "Part 2"
+Tool(UsePick)/heading/Rename/Delete: Rename then Delete: renaming true/true, the name "Part 2" then "Part 2"
+Tool(UsePick)/body/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(UsePick)/body/Rename/Escape: Rename then Escape: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(UsePick)/body/Rename/Delete: Rename then Delete: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Edges)/row/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Edges)/row/Rename/Escape: Rename then Escape: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Edges)/row/Rename/Delete: Rename then Delete: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(Edges)/heading/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Edges)/heading/Rename/Escape: Rename then Escape: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Edges)/heading/Rename/Delete: Rename then Delete: renaming true/true, the name "Part 2" then "Part 2"
+Tool(Edges)/body/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Edges)/body/Rename/Escape: Rename then Escape: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(Edges)/body/Rename/Delete: Rename then Delete: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(HoleEdges)/row/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(HoleEdges)/row/Rename/Escape: Rename then Escape: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(HoleEdges)/row/Rename/Delete: Rename then Delete: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Tool(HoleEdges)/heading/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Part 2" then "Part 2"
+Tool(HoleEdges)/heading/Rename/Escape: Rename then Escape: renaming true/true, the name "Part 2" then "Part 2"
+Tool(HoleEdges)/heading/Rename/Delete: Rename then Delete: renaming true/true, the name "Part 2" then "Part 2"
+Tool(HoleEdges)/body/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(HoleEdges)/body/Rename/Escape: Rename then Escape: renaming true/true, the name "Hole 1" then "Hole 1"
+Tool(HoleEdges)/body/Rename/Delete: Rename then Delete: renaming true/true, the name "Hole 1" then "Hole 1"
+Question(Mirror)/row/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Question(Mirror)/row/Rename/Escape: Rename then Escape: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Question(Mirror)/row/Rename/Delete: Rename then Delete: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Question(Mirror)/heading/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Part 2" then "Part 2"
+Question(Mirror)/heading/Rename/Escape: Rename then Escape: renaming true/true, the name "Part 2" then "Part 2"
+Question(Mirror)/heading/Rename/Delete: Rename then Delete: renaming true/true, the name "Part 2" then "Part 2"
+Question(Mirror)/body/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Hole 1" then "Hole 1"
+Question(Mirror)/body/Rename/Escape: Rename then Escape: renaming true/true, the name "Hole 1" then "Hole 1"
+Question(Mirror)/body/Rename/Delete: Rename then Delete: renaming true/true, the name "Hole 1" then "Hole 1"
+Question(Circular)/row/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Question(Circular)/row/Rename/Escape: Rename then Escape: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Question(Circular)/row/Rename/Delete: Rename then Delete: renaming true/true, the name "Fillet 1" then "Fillet 1"
+Question(Circular)/heading/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Part 2" then "Part 2"
+Question(Circular)/heading/Rename/Escape: Rename then Escape: renaming true/true, the name "Part 2" then "Part 2"
+Question(Circular)/heading/Rename/Delete: Rename then Delete: renaming true/true, the name "Part 2" then "Part 2"
+Question(Circular)/body/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Hole 1" then "Hole 1"
+Question(Circular)/body/Rename/Escape: Rename then Escape: renaming true/true, the name "Hole 1" then "Hole 1"
+Question(Circular)/body/Rename/Delete: Rename then Delete: renaming true/true, the name "Hole 1" then "Hole 1"
+End/row/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Fillet 1" then "Fillet 1"
+End/row/Rename/Escape: Rename then Escape: renaming true/true, the name "Fillet 1" then "Fillet 1"
+End/row/Rename/Delete: Rename then Delete: renaming true/true, the name "Fillet 1" then "Fillet 1"
+End/heading/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Part 2" then "Part 2"
+End/heading/Rename/Escape: Rename then Escape: renaming true/true, the name "Part 2" then "Part 2"
+End/heading/Rename/Delete: Rename then Delete: renaming true/true, the name "Part 2" then "Part 2"
+End/body/Rename/ReturnKey: Rename then ReturnKey: renaming true/true, the name "Hole 1" then "Hole 1"
+End/body/Rename/Escape: Rename then Escape: renaming true/true, the name "Hole 1" then "Hole 1"
+End/body/Rename/Delete: Rename then Delete: renaming true/true, the name "Hole 1" then "Hole 1"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    visit::tests::menus::every_row_and_face_menu_command_runs_on_its_menu_target_after_leaving_each_tool
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1709 filtered out; finished in 409.50s
+
+
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialC/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:124:1
+    |
+124 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:124:1
+    |
+124 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused import: `show_number`
+ --> app/src/mass_properties.rs:2:35
+  |
+2 | use crate::{fields::measure_text, show_number, State};
+  |                                   ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `press_down` and `press_up` are never used
+   --> app/src/tests/focus_held/win.rs:128:19
+    |
+ 20 | impl Win {
+    | -------- methods in this implementation
+...
+128 |     pub(super) fn press_down(&mut self, abs: DVec2) {
+    |                   ^^^^^^^^^^
+...
+133 |     pub(super) fn press_up(&mut self, abs: DVec2) {
+    |                   ^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 5 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.72s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+error: test failed, to rerun pass `-p solid --bin solid`

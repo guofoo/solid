@@ -1,0 +1,78 @@
+Not clean
+
+**The trial accepts newly exact posts whose inner bevel exceeds the normal tolerance.** A person can make them with ordinary commands. The volume, area and wall distance are right. The normal of the stored surface differs from the parent normal by more than 1e−10 rad. Removing only `7cd8c452` restores the refusals. I found no lost work.
+
+## 1. Replay
+
+I compared ready14a `eafff479` with ready17 `e21806fb`. All ten regressions from read 3 are exact again with the earlier figures. Places below are X in millions of mm. Figures are mm³ and mm².
+
+| XY sketch, Extrude 64 | X | Volume | Area |
+|---|---|---:|---:|
+| 128 × 96, top open, wall 4 | 35.2, 36, 50 | 152832 | 78208 |
+| Same, wall 8 | 35.2, 36, 50, 100 | 284672 | 74752 |
+| 96 × 128, Fillet 16 along X at Y = −64, Z = 64, +X open, wall 8 | 35, 36, 50 | 309278.583 | 80336.708 |
+
+`repeat.tsv` and `reopened.tsv` include neighbours. All 119 results matched, with 48 exact, 43 triangles and 28 rejected sketches. The model limits sketch coordinates to ±1e8. I reopened `wide_wide_trial.solid.unchecked` at X = 36 million, wall 8. Both builds had a 3328 rim and an 8960 floor. Both STEP writers included the body and returned 11,594 bytes.
+
+## 2. Plane count
+
+I used exact fractions of the stored doubles for the plane and cross product, with square roots for the final norms. Across 12,960 evaluations the worst distance was 1.403917e−9 / 2.220470e−9 = **0.632261** of its bound. The worst normal error used **0.166164** of 11u. `precision.tsv` covers X, Y, Z and (X,X,−X), 1e5 to 1e9, aligned and oblique axes, with origins displaced along the plane by 0, X or 2X.
+
+In `syn_after2_far.tsv` all 144 floors requested at 1.001–1.3e−6 excess were refused. Both trims contained the station. Five Z translations rounded inside tolerance there. Of the 139 measured outside, ready14a passed 86. The 0.97e−6 controls with tilt amplitude 0.48e−6 failed even at zero because the box diagonal raises the bound. With amplitude 0.02e−6 they passed through 2e7 on all axes and failed at 3e7. The slightly curved spline passed through 1e5 and failed at 1e7. A flat spline passed through 5e5 and failed at 1e6 (`controls_after.tsv`). These are hand-made inputs.
+
+For reach 100 the direct plane check passed at 1.125e9 and failed at 1.126e9 with the origin on the face, and passed at 1.60e8 and failed at 1.61e8 with the origin opposite. For the plain wall-8 engine body the last sampled exact X was 134217664. Even 134217663 failed the triangle check. The verifier still cleared 1125800000, then at 1125899000 reported “the exact kernel could not verify a normal offset of 8 mm on every shell face (one is on its offset at its middle and not proven over the whole face)”. Both gave triangles at 284672 / 74752. Those large centres are engine-only probes (`special_after.log`).
+
+## 3. Cone reference and the finding
+
+Sketch a circle of radius 12 at (0,Y) on XY, Extrude 20, Chamfer 1.5 on the top rim, Shell 2 with the bottom open. Hand volume and area are 3314.982918 / 3462.309258. All rows below were triangles before, exact on trial at 3314.983 / 3462.309. Parameters are fractions of the inner bevel's knot intervals.
+
+| Y | Before raw volume | u, v | Angle to parent, rad |
+|---:|---:|---|---:|
+| 262144 | 3314.709075 | 17/64, 1/16 | 1.179096e−10 |
+| 262160 | 3314.709071 | 17/64, 15/16 | 1.179107e−10 |
+| 500000 | 3314.708868 | 53/64, 1/16 | 1.605365e−10 |
+MORE
+
+`spot_in.log` and `spot_out.log` show both points strictly inside their trims for the first three, no candidate carrier and bounded acceptance changing to refusal. At Y = 500000 the cavity point is (4.58351813, 499991.13539347, 17.69209957). Its foot is (5.23305877, 499989.87917018, 19.10631313). I evaluated the two stored rational nets at 60 decimal digits and solved for the perpendicular foot. I independently used rational de Casteljau evaluation and compared squared cross products to 1e−20 times the squared normal lengths. The residual transverse to the parent normal was below 2e−33 mm (`witness.tsv`, `morewitness.tsv`). These witnesses avoid knots and do not depend on noisy floating-point derivatives.
+
+There is one reference. Both callers use the same projected origin, signed axis, radius and slope and subtract the parent's bounds. The gap is between the generator that `rev_bound_against_cone` proves and the rounded rational surface that `Surface::evaluate` uses in `vendor/csg_brep/src/surface/surface/p2.rs`. For example, projecting the recognised axis at Y = 500000 removes a 3.88e−11 tilt. The bound on the generator then passes. It does not cover the stored surface's normals.
+
+In 124 post positions, exact / triangles / error changed from 21 / 102 / 1 to 28 / 95 / 1. The gains were X = 250000, Y = 200000, 225000, 262144, 262160, 500000 and X = Y = 130000. No loss. X = 131072 passed and 131073 failed on both. X = 140000 passed again. The first sampled Y failure was 262130 before and after. Both refused X = Y = 120000. There is no monotone cutoff (`sweep_*.tsv`, `bracket_*.tsv`).
+
+In `syn_after2_rev.tsv` both reversals and both stops failed, straight controls passed, and X/Y shifts of 1e−8 and 2.5e−7 at radii 12, 4 and 2.6 failed with centred controls passing. The half-turn tilts from 5.25e−11 to 9e−11 failed. The conservative rejection of 2e−11 remains. Moving or tilting the real parent alone failed 19/19, the unchanged pair passed. Of 80 deliberately bad recognitions, all 32 with radius error 0 or 1e−8 passed after correcting the axis of a right pair. The 48 at 0.8e−6, 1.6e−6 and 1e−3 failed the combined proof or the parent proof. These mutations require hand-made inputs.
+
+## 4. Words
+
+WORDS
+
+I also offered a closed cavity with the top selected. Alone it said “the inward offset does not reach the selected shell opening”. With another floor right in the middle and raised 1.5e−6 at its corners, the new whole-face sentence took precedence. It is true and leaves the real opening problem unmentioned. The code sets `unproved` only inside an already unverified branch.
+
+## 5. Guard and base turn
+
+Two production calls pass ANGLE. The third subtracts a nonnegative bound. Rounding can return ANGLE but cannot increase it. The guard requires a positive budget at most ANGLE and rejects NaN. In my R12 closed post a 1.5e−10 X shift passed. At 3.3e−10 the measured angle was 2.37245335e−11 and the bound refused. T9 isolates the term.
+
+## 6. The 54 rows
+
+I wrote `hand` before reading the test figures. For the fillet the outer section loses (1 − π/4)16² from 128 × 64 and the inner loses (1 − π/4)8² from 112 × 48. Their perimeters lose (2 − π/2) times each radius. With A, B the areas and P, Q the perimeters, V = 96A − 88B = 309278.582807 and S = 2A + 96P + 88Q = 80336.707632. For the turned stock V = π(100×24 − 64×22) = 3116.459912 and S = π(200 + 480 + 352) = 3242.123619.
+
+The largest plain-4 allowance is 0.00347414. Wall 4.0001 changes V by 3.551993 and area by −0.089600. A 0.0001 floor error across 120 × 88 changes V by 1.056. Leaving only 0.0001 instead of 4 changes it by 42238.944. None passes an exact row. The test cannot exclude local errors or check triangle figures.
+
+Both trees gave 35 exact, 13 triangles and six refusals (`stocks.tsv`, counting the origin post twice). Plain4 at ±1e8 failed the triangle check. Both post directions used triangles at 1e6, 1e7 and 3.5e7 and refused at 5e7 and ±1e8. Turn used triangles at 1e7, 3.5e7, 5e7 and ±1e8. Only the X post at 1e7 changed words. These are genuine failures of checks or construction. “The shell walls do not close” does not establish that the requested shape is impossible. At X = 1e6 I measured 7.77538e−10 rad against the parent at (13/32,15/16), above the reported 6.9e−10 and well outside ANGLE. Turn at 1e7 had a 1.19735e−10 floor tilt difference (`angles.log`, `generator.tsv`).
+
+`routes_after.tsv` and `routes_before.tsv` include negative and two-axis translations. All 134 unique outcomes agreed, 74 exact, 54 triangles, six refusals. At ±1e5 posts on X, Y and both were exact. At ±1e6 all were triangles near 3314.703 / 3459.449. The revolved cylinder was exact at both distances. A rectangular revolution at positive radius X and Y = ±X gives a ring, V = 216π(X + 5), S = 224π(X + 5). Both trees returned triangles within the stated doubt at 1e5 and 1e6.
+
+## 7. Other findings
+
+OTHER
+
+## 8. Take-outs and runs
+
+Each change was removed alone and restored. All five failed on content and passed restored.
+
+- T5, `shell_far.rs:242` — `35 of 54 far rows wrong:`
+- T6, same line — `3 of 54 far rows wrong:` including Chamfer2V at 1e5.
+- T7, `shell_check.rs:4257` in the shortened file — `raised_corners: the inward offset does not reach the selected shell opening`
+- T8, line 4315 — `an angle budget of 1.0000000010000001e-10 must be refused`
+- T9, line 4333 — `X shift 3.3e-10: the bound with base_turn must refuse (measured 2.372453353161677e-11), verify passed`
+
+RUNS

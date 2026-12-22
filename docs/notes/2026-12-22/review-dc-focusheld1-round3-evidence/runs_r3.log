@@ -1,0 +1,45 @@
+=== RUN: r3_item1_menus | start=2026-12-22 08:16:23 PST | ps=1 ===
+=== END: r3_item1_menus | end=2026-12-22 08:23:52 PST | exit=0 ===
+=== RUN: r3_R3P | start=2026-12-22 08:24:42 PST | ps=0 ===
+CMD: CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4 cargo test --release --offline -p solid --bin solid -- tests::focus_held::refusals::a_refusal_in_the_panel_keeps_the_keys
+=== END: r3_R3P | end=2026-12-22 08:24:54 PST | exit=101 ===
+=== RUN: r3_R3S | start=2026-12-22 08:24:54 PST | ps=1 ===
+CMD: CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4 cargo test --release --offline -p solid --bin solid -- tests::focus_held::refusals::a_refusal_in_a_form_keeps_the_keys
+=== END: r3_R3S | end=2026-12-22 08:25:06 PST | exit=101 ===
+=== RUN: r3_R3C | start=2026-12-22 08:25:07 PST | ps=1 ===
+CMD: CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4 cargo test --release --offline -p solid --bin solid -- tests::focus_held::lists::an_open_list_keeps_the_keys_from_the_part_and_closes_with_its_turn
+=== END: r3_R3C | end=2026-12-22 08:25:42 PST | exit=101 ===
+=== RUN: r3_R3H | start=2026-12-22 08:25:42 PST | ps=1 ===
+CMD: CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4 cargo test --release --offline -p solid --bin solid -- tests::focus_held::refusals::a_refusal_in_a_sketch_keeps_the_keys
+=== END: r3_R3H | end=2026-12-22 08:25:56 PST | exit=101 ===
+=== RUN: r3_R3W | start=2026-12-22 08:25:56 PST | ps=1 ===
+CMD: CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4 cargo test --release --offline -p solid --bin solid -- tests::focus_held::refusals::a_refusal_in_a_sketch_keeps_the_keys
+=== END: r3_R3W | end=2026-12-22 08:26:09 PST | exit=101 ===
+=== RUN: r3_LA | start=2026-12-22 08:26:09 PST | ps=1 ===
+CMD: CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4 cargo test --release --offline -p solid --bin solid -- tests::focus_held::lists::an_open_list_keeps_the_keys_from_the_part_and_closes_with_its_turn
+=== END: r3_LA | end=2026-12-22 08:26:51 PST | exit=101 ===
+=== RUN: r3_LD2 | start=2026-12-22 08:26:51 PST | ps=1 ===
+CMD: CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4 cargo test --release --offline -p solid --bin solid -- tests::focus_held::a_refused_name_keeps_the_keys
+=== END: r3_LD2 | end=2026-12-22 08:27:01 PST | exit=101 ===
+=== RUN: r3_restored_refusals | start=2026-12-22 08:27:01 PST | ps=1 ===
+CMD: CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4 cargo test --release --offline -p solid --bin solid -- tests::focus_held::refusals::
+=== END: r3_restored_refusals | end=2026-12-22 08:27:26 PST | exit=0 ===
+=== RUN: r3_restored_lists | start=2026-12-22 08:27:26 PST | ps=1 ===
+CMD: CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4 cargo test --release --offline -p solid --bin solid -- tests::focus_held::lists::
+=== END: r3_restored_lists | end=2026-12-22 08:28:16 PST | exit=0 ===
+=== RUN: r3_restored_refused_name | start=2026-12-22 08:28:16 PST | ps=1 ===
+CMD: CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4 cargo test --release --offline -p solid --bin solid -- tests::focus_held::a_refused_name_keeps_the_keys
+=== END: r3_restored_refused_name | end=2026-12-22 08:28:17 PST | exit=0 ===
+=== RUN: r3_R3N | start=2026-12-22 08:29:00 PST | ps=1 ===
+CMD: CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4 cargo test --release --offline -p solid --bin solid -- visit::tests::menus::every_row_and_face_menu_command_runs_on_its_menu_target_after_leaving_each_tool
+=== END: r3_R3N | end=2026-12-22 08:35:57 PST | exit=101 ===
+=== RUN: build_ee569082 | start=2026-12-22 08:36:33 PST | ps=n/a ===
+=== END: build_ee569082 | end=2026-12-22 08:36:43 PST | exit=0 ===
+=== RUN: build_head_restore | start=2026-12-22 08:36:53 PST | ps=n/a ===
+=== END: build_head_restore | end=2026-12-22 08:37:02 PST | exit=0 ===
+=== RUN: r3_item9 | start=2026-12-22 08:37:59 PST | ps=0 ===
+CMD: CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4 cargo test --release --offline -p solid --bin solid -- visit::tests:: tests::focus_held:: field_choices:: refresh::tests::field_numbers:: dimension_edit:: edit_gate:: commands::tests:: inspect_view::tests:: tree_menu::tests:: dimensions::
+=== END: r3_item9 | end=2026-12-22 09:19:09 PST | exit=0 ===
+=== RUN: r3_guards25 | start=2026-12-22 09:20:29 PST | ps=0 ===
+CMD: CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4 cargo test --release --offline -p solid --bin solid -- tests::seam:: tests::clocks:: tests::temp_places:: tests::sources:: tests::new_features:: tests::window:: tests::demo_lines:: refresh::tests::approx1::routes_come_from_the_code_s_list edit_gate::tests::the_table_holds_every_input refresh::tests::meanings:: refresh::tests::seed_off::table::the_table_holds_every_entry tests::toolbar_wrap::every_toolbar_button_is_whole visit::tests::savehand::first_save_without_a_path visit::tests::savehand::save_with_work_in_hand visit::tests::savehand::size_of_the_inventory editor_entry::tests::transition::support_replies_keep_the_tool_ending editor_entry::tests::endings::every_end_as_shown editor_entry::tests::endings::every_end_with_every_bar_reply refresh::tests::field_numbers::intent::operations::text_input_operations_stay_in_the_table senders::field_exits senders::saves senders::held senders::replies sketch_tools::relations::close_tests::worker::exits:: refresh::tests::field_numbers::intent::operations::visits::unheld::
+=== END: r3_guards25 | end=2026-12-22 09:27:43 PST | exit=0 ===

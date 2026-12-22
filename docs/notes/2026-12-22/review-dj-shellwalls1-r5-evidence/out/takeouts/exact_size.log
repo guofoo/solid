@@ -1,0 +1,23 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.33s
+     Running tests/shell_documents/main.rs (target/release/build/solid-model/948bbb671cdf35d5/out/shell_documents-948bbb671cdf35d5)
+
+running 1 test
+test moves::a_moved_exact_body_pays_for_its_move_and_not_for_its_size ... FAILED
+
+failures:
+
+---- moves::a_moved_exact_body_pays_for_its_move_and_not_for_its_size stdout ----
+
+thread 'moves::a_moved_exact_body_pays_for_its_move_and_not_for_its_size' (334251779) panicked at crates/model/tests/shell_documents/moves.rs:180:5:
+32 Boxes 3 m apart: exact true written 184320000 step 0.01 where it wrote step 0.001 (hand 184320000, error 0.0006025450632511537)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    moves::a_moved_exact_body_pays_for_its_move_and_not_for_its_size
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.36s
+
+error: test failed, to rerun pass `-p solid-model --test shell_documents`

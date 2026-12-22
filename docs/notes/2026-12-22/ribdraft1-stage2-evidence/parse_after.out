@@ -1,0 +1,29 @@
+after 600 Counter({'ok': 600})
+Chamfer Boss Counter({'ok': 30}) Counter({('true', 0): 20, ('false', 0): 10})
+Chamfer Pocket Counter({'ok': 30}) Counter({('true', 0): 20, ('false', 0): 10})
+Chamfer RibXZ Counter({'ok': 30}) Counter({('true', 0): 20, ('false', 0): 10})
+Chamfer RibYZ Counter({'ok': 30}) Counter({('true', 0): 20, ('false', 0): 10})
+FineChamfer Boss Counter({'ok': 30}) Counter({('false', 0): 18, ('true', 0): 12})
+FineChamfer Pocket Counter({'ok': 30}) Counter({('false', 0): 18, ('true', 0): 12})
+FineChamfer RibXZ Counter({'ok': 30}) Counter({('false', 0): 18, ('true', 0): 12})
+FineChamfer RibYZ Counter({'ok': 30}) Counter({('false', 0): 18, ('true', 0): 12})
+Inward Boss Counter({'ok': 30}) Counter({('false', 0): 30})
+Inward Pocket Counter({'ok': 30}) Counter({('false', 0): 30})
+Inward RibXZ Counter({'ok': 30}) Counter({('false', 0): 30})
+Inward RibYZ Counter({'ok': 30}) Counter({('false', 0): 30})
+Loft Boss Counter({'ok': 30}) Counter({('true', 0): 20, ('false', 0): 10})
+Loft Pocket Counter({'ok': 30}) Counter({('true', 0): 20, ('false', 0): 10})
+Loft RibXZ Counter({'ok': 30}) Counter({('true', 0): 20, ('false', 0): 10})
+Loft RibYZ Counter({'ok': 30}) Counter({('true', 0): 20, ('false', 0): 10})
+Outward Boss Counter({'ok': 30}) Counter({('false', 0): 30})
+Outward Pocket Counter({'ok': 30}) Counter({('false', 0): 30})
+Outward RibXZ Counter({'ok': 30}) Counter({('false', 0): 30})
+Outward RibYZ Counter({'ok': 30}) Counter({('false', 0): 30})
+15 0 0 0
+16 0 0 0
+17 600 1 1
+18 600 1 1
+19 0 0 0
+20 0 0 0
+21 0 0 0
+22 0 0 0

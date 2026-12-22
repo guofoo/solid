@@ -1,0 +1,36 @@
+{
+  "format": "solid-document",
+  "version": 10,
+  "units": "mm",
+  "next_id": 4,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {"plane": "xy", "next_ids": [8, 7, 1], "points": [{"id": 1, "at": [0.0, 0.0]}, {"id": 2, "at": [20.0, 0.0]}, {"id": 3, "at": [20.095, 1.497]}, {"id": 4, "at": [15.094999999999999, 6.497]}, {"id": 5, "at": [15.094999999999999, 10.0]}, {"id": 6, "at": [0.0, 10.0]}, {"id": 7, "at": [15.094999999999999, 1.4970000000000008]}], "curves": [{"id": 1, "number": 1, "type": "line", "a": 1, "b": 2}, {"id": 2, "number": 2, "type": "line", "a": 2, "b": 3}, {"id": 3, "number": 1, "type": "arc", "center": 7, "start": 3, "end": 4, "clockwise": false, "through": [18.630533905932737, 5.032533905932738]}, {"id": 4, "number": 3, "type": "line", "a": 4, "b": 5}, {"id": 5, "number": 4, "type": "line", "a": 5, "b": 6}, {"id": 6, "number": 5, "type": "line", "a": 6, "b": 1}], "constraints": [], "outlines": [{"id": 1, "curves": [1, 2, 3, 4, 5, 6], "explicit_close": true}]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Extrude 1",
+      "extrude": {"sketch": 1, "height": 200.0, "both": false, "draft": 0.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Chamfer 1",
+      "chamfer": {"source": 2, "size": 1.5001, "edges": [[20.0, 0.0, 5.0]]},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    }
+  ]
+}

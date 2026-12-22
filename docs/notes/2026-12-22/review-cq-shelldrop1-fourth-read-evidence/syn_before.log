@@ -1,0 +1,2059 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/vendor/csg_brep_model)
+warning: unused import: `knots::Side`
+ --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read5/common.rs:1:81
+  |
+1 | use makepad_csg_brep::{curve::curve::Curve,nurbs::{b_spline_curve::BSplineCurve,knots::Side},primitive::api_primitives as prim};
+  |                                                                                 ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `knots::Side` and `primitive::api_primitives as prim`
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read5/allbefore.rs:99:81
+   |
+99 | use makepad_csg_brep::{curve::curve::Curve,nurbs::{b_spline_curve::BSplineCurve,knots::Side},primitive::api_primitives as prim};
+   |                                                                                 ^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused variable: `y`
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read5/rev.rs:27:6
+   |
+27 |  let y=z.cross(x);
+   |      ^ help: if this is intentional, prefix it with an underscore: `_y`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `n`
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read5/rev.rs:30:6
+   |
+30 |  let n=(x-tang*x.dot(tang)).unitize()?;
+   |      ^ help: if this is intentional, prefix it with an underscore: `_n`
+
+warning: unused variable: `y`
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read5/minimum.rs:27:6
+   |
+27 |  let y=z.cross(x);
+   |      ^ help: if this is intentional, prefix it with an underscore: `_y`
+
+warning: unused variable: `n`
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read5/minimum.rs:30:6
+   |
+30 |  let n=(x-tang*x.dot(tang)).unitize()?;
+   |      ^ help: if this is intentional, prefix it with an underscore: `_n`
+
+warning: unused variable: `y`
+   --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read5/allbefore.rs:120:6
+    |
+120 |  let y=z.cross(x);
+    |      ^ help: if this is intentional, prefix it with an underscore: `_y`
+
+warning: variable does not need to be mutable
+   --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read5/allbefore.rs:211:17
+    |
+211 |             let mut bumped_tested = 0usize;
+    |                 ----^^^^^^^^^^^^^
+    |                 |
+    |                 help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read5/allbefore.rs:212:17
+    |
+212 |             let mut control_tested = 0usize;
+    |                 ----^^^^^^^^^^^^^^
+    |                 |
+    |                 help: remove this `mut`
+
+warning: unused variable: `bumped_tested`
+   --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read5/allbefore.rs:211:17
+    |
+211 |             let mut bumped_tested = 0usize;
+    |                 ^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_bumped_tested`
+
+warning: unused variable: `control_tested`
+   --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read5/allbefore.rs:212:17
+    |
+212 |             let mut control_tested = 0usize;
+    |                 ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_control_tested`
+
+warning: variable does not need to be mutable
+   --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read5/allbefore.rs:514:17
+    |
+514 |             let mut bumped_tested = 0usize;
+    |                 ----^^^^^^^^^^^^^
+    |                 |
+    |                 help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read5/allbefore.rs:515:17
+    |
+515 |             let mut control_tested = 0usize;
+    |                 ----^^^^^^^^^^^^^^
+    |                 |
+    |                 help: remove this `mut`
+
+warning: unused variable: `bumped_tested`
+   --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read5/allbefore.rs:514:17
+    |
+514 |             let mut bumped_tested = 0usize;
+    |                 ^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_bumped_tested`
+
+warning: unused variable: `control_tested`
+   --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read5/allbefore.rs:515:17
+    |
+515 |             let mut control_tested = 0usize;
+    |                 ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_control_tested`
+
+warning: function `face_at_z` is never used
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read5/helpers.rs:14:8
+   |
+14 |     fn face_at_z(k: &Kernel, body: &mut Body, z: f64) -> Result<FaceId, BrepError> {
+   |        ^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `makepad-csg-brep-model` (lib test) generated 16 warnings (run `cargo fix --lib -p makepad-csg-brep-model --tests` to apply 15 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.86s
+     Running unittests src/lib.rs (target/release/build/makepad-csg-brep-model/c7a2a8346f875b34/out/makepad_csg_brep_model-c7a2a8346f875b34)
+
+running 17 tests
+test ops::shell_check::tests::cq5::farfloors ... BEGIN tilt 0 0 0.97
+VERDICT	Ok(None)
+FAR	tilt	0	0	0.97	0.000000970000000322102	true	Some(Plane)	None
+BEGIN tilt 0 0 1.001
+VERDICT	Ok(None)
+FAR	tilt	0	0	1.001	0.0000010010000002225183	true	Some(Plane)	None
+BEGIN tilt 0 0 1.01
+VERDICT	Ok(None)
+FAR	tilt	0	0	1.01	0.0000010100000000790033	true	Some(Plane)	None
+BEGIN tilt 0 0 1.1
+VERDICT	Ok(None)
+FAR	tilt	0	0	1.1	0.0000011000000004202093	true	Some(Plane)	None
+BEGIN tilt 0 0 1.3
+VERDICT	Ok(None)
+FAR	tilt	0	0	1.3	0.0000013000000000928935	true	Some(Plane)	None
+BEGIN tilt 0 100000 0.97
+VERDICT	Ok(None)
+FAR	tilt	0	100000	0.97	0.000000970000000322102	true	Some(Plane)	None
+BEGIN tilt 0 100000 1.001
+VERDICT	Ok(None)
+FAR	tilt	0	100000	1.001	0.0000010010000002225183	true	Some(Plane)	None
+BEGIN tilt 0 100000 1.01
+VERDICT	Ok(None)
+FAR	tilt	0	100000	1.01	0.0000010100000000790033	true	Some(Plane)	None
+BEGIN tilt 0 100000 1.1
+VERDICT	Ok(None)
+FAR	tilt	0	100000	1.1	0.0000011000000004202093	true	Some(Plane)	None
+BEGIN tilt 0 100000 1.3
+VERDICT	Ok(None)
+FAR	tilt	0	100000	1.3	0.0000013000000000928935	true	Some(Plane)	None
+BEGIN tilt 0 10000000 0.97
+VERDICT	Ok(None)
+FAR	tilt	0	10000000	0.97	0.000000970000000322102	true	Some(Plane)	None
+BEGIN tilt 0 10000000 1.001
+VERDICT	Ok(None)
+FAR	tilt	0	10000000	1.001	0.0000010010000002225183	true	Some(Plane)	None
+BEGIN tilt 0 10000000 1.01
+VERDICT	Ok(None)
+FAR	tilt	0	10000000	1.01	0.0000010100000000790033	true	Some(Plane)	None
+BEGIN tilt 0 10000000 1.1
+VERDICT	Ok(None)
+FAR	tilt	0	10000000	1.1	0.0000011000000004202093	true	Some(Plane)	None
+BEGIN tilt 0 10000000 1.3
+VERDICT	Ok(None)
+FAR	tilt	0	10000000	1.3	0.0000013000000000928935	true	Some(Plane)	None
+BEGIN tilt 0 100000000 0.97
+VERDICT	Ok(None)
+FAR	tilt	0	100000000	0.97	0.000000970000000322102	true	Some(Plane)	None
+BEGIN tilt 0 100000000 1.001
+VERDICT	Ok(None)
+FAR	tilt	0	100000000	1.001	0.0000010010000002225183	true	Some(Plane)	None
+BEGIN tilt 0 100000000 1.01
+VERDICT	Ok(None)
+FAR	tilt	0	100000000	1.01	0.0000010100000000790033	true	Some(Plane)	None
+BEGIN tilt 0 100000000 1.1
+VERDICT	Ok(None)
+FAR	tilt	0	100000000	1.1	0.0000011000000004202093	true	Some(Plane)	None
+BEGIN tilt 0 100000000 1.3
+VERDICT	Ok(None)
+FAR	tilt	0	100000000	1.3	0.0000013000000000928935	true	Some(Plane)	None
+BEGIN tilt 0 500000000 0.97
+VERDICT	Ok(None)
+FAR	tilt	0	500000000	0.97	0.000000970000000322102	true	Some(Plane)	None
+BEGIN tilt 0 500000000 1.001
+VERDICT	Ok(None)
+FAR	tilt	0	500000000	1.001	0.0000010010000002225183	true	Some(Plane)	None
+BEGIN tilt 0 500000000 1.01
+VERDICT	Ok(None)
+FAR	tilt	0	500000000	1.01	0.0000010100000000790033	true	Some(Plane)	None
+BEGIN tilt 0 500000000 1.1
+VERDICT	Ok(None)
+FAR	tilt	0	500000000	1.1	0.0000011000000004202093	true	Some(Plane)	None
+BEGIN tilt 0 500000000 1.3
+VERDICT	Ok(None)
+FAR	tilt	0	500000000	1.3	0.0000013000000000928935	true	Some(Plane)	None
+BEGIN tilt 0 1000000000 0.97
+VERDICT	Ok(None)
+FAR	tilt	0	1000000000	0.97	0.000000970000000322102	true	Some(Plane)	None
+BEGIN tilt 0 1000000000 1.001
+VERDICT	Ok(None)
+FAR	tilt	0	1000000000	1.001	0.0000010010000002225183	true	Some(Plane)	None
+BEGIN tilt 0 1000000000 1.01
+VERDICT	Ok(None)
+FAR	tilt	0	1000000000	1.01	0.0000010100000000790033	true	Some(Plane)	None
+BEGIN tilt 0 1000000000 1.1
+VERDICT	Ok(None)
+FAR	tilt	0	1000000000	1.1	0.0000011000000004202093	true	Some(Plane)	None
+BEGIN tilt 0 1000000000 1.3
+VERDICT	Ok(None)
+FAR	tilt	0	1000000000	1.3	0.0000013000000000928935	true	Some(Plane)	None
+BEGIN tilt 1 0 0.97
+VERDICT	Ok(None)
+FAR	tilt	1	0	0.97	0.000000970000000322102	true	Some(Plane)	None
+BEGIN tilt 1 0 1.001
+VERDICT	Ok(None)
+FAR	tilt	1	0	1.001	0.0000010010000002225183	true	Some(Plane)	None
+BEGIN tilt 1 0 1.01
+VERDICT	Ok(None)
+FAR	tilt	1	0	1.01	0.0000010100000000790033	true	Some(Plane)	None
+BEGIN tilt 1 0 1.1
+VERDICT	Ok(None)
+FAR	tilt	1	0	1.1	0.0000011000000004202093	true	Some(Plane)	None
+BEGIN tilt 1 0 1.3
+VERDICT	Ok(None)
+FAR	tilt	1	0	1.3	0.0000013000000000928935	true	Some(Plane)	None
+BEGIN tilt 1 100000 0.97
+VERDICT	Ok(None)
+FAR	tilt	1	100000	0.97	0.000000970000000322102	true	Some(Plane)	None
+BEGIN tilt 1 100000 1.001
+VERDICT	Ok(None)
+FAR	tilt	1	100000	1.001	0.0000010010000002225183	true	Some(Plane)	None
+BEGIN tilt 1 100000 1.01
+VERDICT	Ok(None)
+FAR	tilt	1	100000	1.01	0.0000010100000000790033	true	Some(Plane)	None
+BEGIN tilt 1 100000 1.1
+VERDICT	Ok(None)
+FAR	tilt	1	100000	1.1	0.0000011000000004202093	true	Some(Plane)	None
+BEGIN tilt 1 100000 1.3
+VERDICT	Ok(None)
+FAR	tilt	1	100000	1.3	0.0000013000000000928935	true	Some(Plane)	None
+BEGIN tilt 1 10000000 0.97
+VERDICT	Ok(None)
+FAR	tilt	1	10000000	0.97	0.000000970000000322102	true	Some(Plane)	None
+BEGIN tilt 1 10000000 1.001
+VERDICT	Ok(None)
+FAR	tilt	1	10000000	1.001	0.0000010010000002225183	true	Some(Plane)	None
+BEGIN tilt 1 10000000 1.01
+VERDICT	Ok(None)
+FAR	tilt	1	10000000	1.01	0.0000010100000000790033	true	Some(Plane)	None
+BEGIN tilt 1 10000000 1.1
+VERDICT	Ok(None)
+FAR	tilt	1	10000000	1.1	0.0000011000000004202093	true	Some(Plane)	None
+BEGIN tilt 1 10000000 1.3
+VERDICT	Ok(None)
+FAR	tilt	1	10000000	1.3	0.0000013000000000928935	true	Some(Plane)	None
+BEGIN tilt 1 100000000 0.97
+VERDICT	Ok(None)
+FAR	tilt	1	100000000	0.97	0.000000970000000322102	true	Some(Plane)	None
+BEGIN tilt 1 100000000 1.001
+VERDICT	Ok(None)
+FAR	tilt	1	100000000	1.001	0.0000010010000002225183	true	Some(Plane)	None
+BEGIN tilt 1 100000000 1.01
+VERDICT	Ok(None)
+FAR	tilt	1	100000000	1.01	0.0000010100000000790033	true	Some(Plane)	None
+BEGIN tilt 1 100000000 1.1
+VERDICT	Ok(None)
+FAR	tilt	1	100000000	1.1	0.0000011000000004202093	true	Some(Plane)	None
+BEGIN tilt 1 100000000 1.3
+VERDICT	Ok(None)
+FAR	tilt	1	100000000	1.3	0.0000013000000000928935	true	Some(Plane)	None
+BEGIN tilt 1 500000000 0.97
+VERDICT	Ok(None)
+FAR	tilt	1	500000000	0.97	0.000000970000000322102	true	Some(Plane)	None
+BEGIN tilt 1 500000000 1.001
+VERDICT	Ok(None)
+FAR	tilt	1	500000000	1.001	0.0000010010000002225183	true	Some(Plane)	None
+BEGIN tilt 1 500000000 1.01
+VERDICT	Ok(None)
+FAR	tilt	1	500000000	1.01	0.0000010100000000790033	true	Some(Plane)	None
+BEGIN tilt 1 500000000 1.1
+VERDICT	Ok(None)
+FAR	tilt	1	500000000	1.1	0.0000011000000004202093	true	Some(Plane)	None
+BEGIN tilt 1 500000000 1.3
+VERDICT	Ok(None)
+FAR	tilt	1	500000000	1.3	0.0000013000000000928935	true	Some(Plane)	None
+BEGIN tilt 1 1000000000 0.97
+VERDICT	Ok(None)
+FAR	tilt	1	1000000000	0.97	0.000000970000000322102	true	Some(Plane)	None
+BEGIN tilt 1 1000000000 1.001
+VERDICT	Ok(None)
+FAR	tilt	1	1000000000	1.001	0.0000010010000002225183	true	Some(Plane)	None
+BEGIN tilt 1 1000000000 1.01
+VERDICT	Ok(None)
+FAR	tilt	1	1000000000	1.01	0.0000010100000000790033	true	Some(Plane)	None
+BEGIN tilt 1 1000000000 1.1
+VERDICT	Ok(None)
+FAR	tilt	1	1000000000	1.1	0.0000011000000004202093	true	Some(Plane)	None
+BEGIN tilt 1 1000000000 1.3
+VERDICT	Ok(None)
+FAR	tilt	1	1000000000	1.3	0.0000013000000000928935	true	Some(Plane)	None
+BEGIN tilt 2 0 0.97
+VERDICT	Ok(None)
+FAR	tilt	2	0	0.97	0.000000970000000322102	true	Some(Plane)	None
+BEGIN tilt 2 0 1.001
+VERDICT	Ok(None)
+FAR	tilt	2	0	1.001	0.0000010010000002225183	true	Some(Plane)	None
+BEGIN tilt 2 0 1.01
+VERDICT	Ok(None)
+FAR	tilt	2	0	1.01	0.0000010100000000790033	true	Some(Plane)	None
+BEGIN tilt 2 0 1.1
+VERDICT	Ok(None)
+FAR	tilt	2	0	1.1	0.0000011000000004202093	true	Some(Plane)	None
+BEGIN tilt 2 0 1.3
+VERDICT	Ok(None)
+FAR	tilt	2	0	1.3	0.0000013000000000928935	true	Some(Plane)	None
+BEGIN tilt 2 100000 0.97
+VERDICT	Ok(None)
+FAR	tilt	2	100000	0.97	0.0000009700015652924776	true	Some(Plane)	None
+BEGIN tilt 2 100000 1.001
+VERDICT	Ok(None)
+FAR	tilt	2	100000	1.001	0.000001000997144728899	true	Some(Plane)	None
+BEGIN tilt 2 100000 1.01
+VERDICT	Ok(None)
+FAR	tilt	2	100000	1.01	0.000001010004780255258	true	Some(Plane)	None
+BEGIN tilt 2 100000 1.1
+VERDICT	Ok(None)
+FAR	tilt	2	100000	1.1	0.0000010999938240274787	true	Some(Plane)	None
+BEGIN tilt 2 100000 1.3
+VERDICT	Ok(None)
+FAR	tilt	2	100000	1.3	0.0000012999953469261527	true	Some(Plane)	None
+BEGIN tilt 2 10000000 0.97
+VERDICT	Ok(None)
+FAR	tilt	2	10000000	0.97	0.0000009685754776000977	true	Some(Plane)	None
+BEGIN tilt 2 10000000 1.001
+VERDICT	Ok(None)
+FAR	tilt	2	10000000	1.001	0.000001000240445137024	true	Some(Plane)	None
+BEGIN tilt 2 10000000 1.01
+VERDICT	Ok(None)
+FAR	tilt	2	10000000	1.01	0.0000010095536708831787	true	Some(Plane)	None
+BEGIN tilt 2 10000000 1.1
+VERDICT	Ok(None)
+FAR	tilt	2	10000000	1.1	0.0000010989606380462646	true	Some(Plane)	None
+BEGIN tilt 2 10000000 1.3
+VERDICT	Ok(None)
+FAR	tilt	2	10000000	1.3	0.000001300126314163208	true	Some(Plane)	None
+BEGIN tilt 2 100000000 0.97
+VERDICT	Ok(None)
+FAR	tilt	2	100000000	0.97	0.0000009685754776000977	true	Some(Plane)	None
+BEGIN tilt 2 100000000 1.001
+VERDICT	Ok(None)
+FAR	tilt	2	100000000	1.001	0.000000998377799987793	true	Some(Plane)	None
+BEGIN tilt 2 100000000 1.01
+VERDICT	Ok(None)
+FAR	tilt	2	100000000	1.01	0.0000010132789611816406	true	Some(Plane)	None
+BEGIN tilt 2 100000000 1.1
+VERDICT	Ok(None)
+FAR	tilt	2	100000000	1.1	0.0000011026859283447266	true	Some(Plane)	None
+BEGIN tilt 2 100000000 1.3
+VERDICT	Ok(None)
+FAR	tilt	2	100000000	1.3	0.0000013113021850585938	true	Some(Plane)	None
+BEGIN tilt 2 500000000 0.97
+VERDICT	Ok(None)
+FAR	tilt	2	500000000	0.97	0.00000095367431640625	true	Some(Plane)	None
+BEGIN tilt 2 500000000 1.001
+VERDICT	Ok(None)
+FAR	tilt	2	500000000	1.001	0.0000010132789611816406	true	Some(Plane)	None
+BEGIN tilt 2 500000000 1.01
+VERDICT	Ok(None)
+FAR	tilt	2	500000000	1.01	0.0000010132789611816406	true	Some(Plane)	None
+BEGIN tilt 2 500000000 1.1
+VERDICT	Ok(None)
+FAR	tilt	2	500000000	1.1	0.0000011324882507324219	true	Some(Plane)	None
+BEGIN tilt 2 500000000 1.3
+VERDICT	Ok(None)
+FAR	tilt	2	500000000	1.3	0.0000013113021850585938	true	Some(Plane)	None
+BEGIN tilt 2 1000000000 0.97
+VERDICT	Ok(None)
+FAR	tilt	2	1000000000	0.97	0.00000095367431640625	true	Some(Plane)	None
+BEGIN tilt 2 1000000000 1.001
+VERDICT	Ok(None)
+FAR	tilt	2	1000000000	1.001	0.00000095367431640625	true	Some(Plane)	None
+BEGIN tilt 2 1000000000 1.01
+VERDICT	Ok(None)
+FAR	tilt	2	1000000000	1.01	0.0000010728836059570313	true	Some(Plane)	None
+BEGIN tilt 2 1000000000 1.1
+VERDICT	Ok(None)
+FAR	tilt	2	1000000000	1.1	0.0000010728836059570313	true	Some(Plane)	None
+BEGIN tilt 2 1000000000 1.3
+VERDICT	Ok(None)
+FAR	tilt	2	1000000000	1.3	0.0000013113021850585938	true	Some(Plane)	None
+BEGIN spline 0 0 0.97
+VERDICT	Ok(None)
+FAR	spline	0	0	0.97	0.0000009699303498145184	true	Some(Plane)	None
+BEGIN spline 0 0 1.001
+VERDICT	Ok(None)
+FAR	spline	0	0	1.001	0.0000010009303501590239	true	Some(Plane)	None
+BEGIN spline 0 0 1.01
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	0	0	1.01	0.0000010099303500155088	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 0 0 1.1
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	0	0	1.1	0.0000010999303499126256	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 0 0 1.3
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	0	0	1.3	0.000001299930350029399	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 0 100000 0.97
+VERDICT	Ok(None)
+FAR	spline	0	100000	0.97	0.0000009699303498145184	true	Some(Plane)	None
+BEGIN spline 0 100000 1.001
+VERDICT	Ok(None)
+FAR	spline	0	100000	1.001	0.0000010009303501590239	true	Some(Plane)	None
+BEGIN spline 0 100000 1.01
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	0	100000	1.01	0.0000010099303500155088	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 0 100000 1.1
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	0	100000	1.1	0.0000010999303499126256	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 0 100000 1.3
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	0	100000	1.3	0.000001299930350029399	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 0 10000000 0.97
+VERDICT	Ok(None)
+FAR	spline	0	10000000	0.97	0.0000009699303498145184	true	Some(Plane)	None
+BEGIN spline 0 10000000 1.001
+VERDICT	Ok(None)
+FAR	spline	0	10000000	1.001	0.0000010009303501590239	true	Some(Plane)	None
+BEGIN spline 0 10000000 1.01
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	0	10000000	1.01	0.0000010099303500155088	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 0 10000000 1.1
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	0	10000000	1.1	0.0000010999303499126256	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 0 10000000 1.3
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	0	10000000	1.3	0.000001299930350029399	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 0 100000000 0.97
+VERDICT	Ok(None)
+FAR	spline	0	100000000	0.97	0.0000009699303498145184	true	Some(Plane)	None
+BEGIN spline 0 100000000 1.001
+VERDICT	Ok(None)
+FAR	spline	0	100000000	1.001	0.0000010009303501590239	true	Some(Plane)	None
+BEGIN spline 0 100000000 1.01
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	0	100000000	1.01	0.0000010099303500155088	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 0 100000000 1.1
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	0	100000000	1.1	0.0000010999303499126256	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 0 100000000 1.3
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	0	100000000	1.3	0.000001299930350029399	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 0 500000000 0.97
+VERDICT	Ok(None)
+FAR	spline	0	500000000	0.97	0.0000009699303498145184	true	Some(Plane)	None
+BEGIN spline 0 500000000 1.001
+VERDICT	Ok(None)
+FAR	spline	0	500000000	1.001	0.0000010009303501590239	true	Some(Plane)	None
+BEGIN spline 0 500000000 1.01
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	0	500000000	1.01	0.0000010099303500155088	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 0 500000000 1.1
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	0	500000000	1.1	0.0000010999303499126256	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 0 500000000 1.3
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	0	500000000	1.3	0.000001299930350029399	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 0 1000000000 0.97
+VERDICT	Ok(None)
+FAR	spline	0	1000000000	0.97	0.0000009699303502586076	true	Some(Plane)	None
+BEGIN spline 0 1000000000 1.001
+VERDICT	Ok(None)
+FAR	spline	0	1000000000	1.001	0.0000010009303501590239	true	Some(Plane)	None
+BEGIN spline 0 1000000000 1.01
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	0	1000000000	1.01	0.0000010099303500155088	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 0 1000000000 1.1
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	0	1000000000	1.1	0.0000010999303503567148	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 0 1000000000 1.3
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	0	1000000000	1.3	0.000001299930350029399	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 1 0 0.97
+VERDICT	Ok(None)
+FAR	spline	1	0	0.97	0.0000009699303498145184	true	Some(Plane)	None
+BEGIN spline 1 0 1.001
+VERDICT	Ok(None)
+FAR	spline	1	0	1.001	0.0000010009303501590239	true	Some(Plane)	None
+BEGIN spline 1 0 1.01
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	1	0	1.01	0.0000010099303500155088	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 1 0 1.1
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	1	0	1.1	0.0000010999303499126256	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 1 0 1.3
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	1	0	1.3	0.000001299930350029399	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 1 100000 0.97
+VERDICT	Ok(None)
+FAR	spline	1	100000	0.97	0.0000009699303498145184	true	Some(Plane)	None
+BEGIN spline 1 100000 1.001
+VERDICT	Ok(None)
+FAR	spline	1	100000	1.001	0.0000010009303497149347	true	Some(Plane)	None
+BEGIN spline 1 100000 1.01
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	1	100000	1.01	0.0000010099303500155088	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 1 100000 1.1
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	1	100000	1.1	0.0000010999303499126256	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 1 100000 1.3
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	1	100000	1.3	0.000001299930350029399	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 1 10000000 0.97
+VERDICT	Ok(None)
+FAR	spline	1	10000000	0.97	0.0000009699303498145184	true	Some(Plane)	None
+BEGIN spline 1 10000000 1.001
+VERDICT	Ok(None)
+FAR	spline	1	10000000	1.001	0.0000010009303497149347	true	Some(Plane)	None
+BEGIN spline 1 10000000 1.01
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	1	10000000	1.01	0.000001009930350459598	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 1 10000000 1.1
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	1	10000000	1.1	0.0000010999303499126256	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 1 10000000 1.3
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	1	10000000	1.3	0.000001299930350029399	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 1 100000000 0.97
+VERDICT	Ok(None)
+FAR	spline	1	100000000	0.97	0.0000009699303498145184	true	Some(Plane)	None
+BEGIN spline 1 100000000 1.001
+VERDICT	Ok(None)
+FAR	spline	1	100000000	1.001	0.0000010009303492708455	true	Some(Plane)	None
+BEGIN spline 1 100000000 1.01
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	1	100000000	1.01	0.0000010099303500155088	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 1 100000000 1.1
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	1	100000000	1.1	0.0000010999303499126256	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 1 100000000 1.3
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	1	100000000	1.3	0.000001299930350029399	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 1 500000000 0.97
+VERDICT	Ok(None)
+FAR	spline	1	500000000	0.97	0.0000009699303498145184	true	Some(Plane)	None
+BEGIN spline 1 500000000 1.001
+VERDICT	Ok(None)
+FAR	spline	1	500000000	1.001	0.0000010009303497149347	true	Some(Plane)	None
+BEGIN spline 1 500000000 1.01
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	1	500000000	1.01	0.0000010099303495714196	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 1 500000000 1.1
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	1	500000000	1.1	0.0000010999303499126256	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 1 500000000 1.3
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	1	500000000	1.3	0.000001299930350029399	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 1 1000000000 0.97
+VERDICT	Ok(None)
+FAR	spline	1	1000000000	0.97	0.0000009699303498145184	true	Some(Plane)	None
+BEGIN spline 1 1000000000 1.001
+VERDICT	Ok(None)
+FAR	spline	1	1000000000	1.001	0.0000010009303497149347	true	Some(Plane)	None
+BEGIN spline 1 1000000000 1.01
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	1	1000000000	1.01	0.0000010099303495714196	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 1 1000000000 1.1
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	1	1000000000	1.1	0.0000010999303499126256	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 1 1000000000 1.3
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	1	1000000000	1.3	0.000001299930350029399	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 2 0 0.97
+VERDICT	Ok(None)
+FAR	spline	2	0	0.97	0.0000009699303498145184	true	Some(Plane)	None
+BEGIN spline 2 0 1.001
+VERDICT	Ok(None)
+FAR	spline	2	0	1.001	0.0000010009303501590239	true	Some(Plane)	None
+BEGIN spline 2 0 1.01
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	2	0	1.01	0.0000010099303500155088	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 2 0 1.1
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	2	0	1.1	0.0000010999303499126256	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 2 0 1.3
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	2	0	1.3	0.000001299930350029399	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 2 100000 0.97
+VERDICT	Ok(None)
+FAR	spline	2	100000	0.97	0.0000009699288057163358	true	Some(Plane)	None
+BEGIN spline 2 100000 1.001
+VERDICT	Ok(None)
+FAR	spline	2	100000	1.001	0.0000010009243851527572	true	Some(Plane)	None
+BEGIN spline 2 100000 1.01
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	2	100000	1.01	0.0000010099174687638879	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 2 100000 1.1
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	2	100000	1.1	0.0000010999210644513369	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 2 100000 1.3
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	2	100000	1.3	0.0000012999225873500109	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 2 10000000 0.97
+VERDICT	Ok(None)
+FAR	spline	2	10000000	0.97	0.0000009704381227493286	true	Some(Plane)	None
+BEGIN spline 2 10000000 1.001
+VERDICT	Ok(None)
+FAR	spline	2	10000000	1.001	0.0000010021030902862549	true	Some(Plane)	None
+BEGIN spline 2 10000000 1.01
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	2	10000000	1.01	0.0000010095536708831787	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 2 10000000 1.1
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	2	10000000	1.1	0.0000011008232831954956	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 2 10000000 1.3
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	2	10000000	1.3	0.000001298263669013977	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 2 100000000 0.97
+VERDICT	Ok(None)
+FAR	spline	2	100000000	0.97	0.0000009685754776000977	true	Some(Plane)	None
+BEGIN spline 2 100000000 1.001
+VERDICT	Ok(None)
+FAR	spline	2	100000000	1.001	0.000000998377799987793	true	Some(Plane)	None
+BEGIN spline 2 100000000 1.01
+VERDICT	Ok(None)
+FAR	spline	2	100000000	1.01	0.0000010281801223754883	true	Some(Plane)	None
+BEGIN spline 2 100000000 1.1
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	2	100000000	1.1	0.0000011026859283447266	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 2 100000000 1.3
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	2	100000000	1.3	0.0000013113021850585938	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 2 500000000 0.97
+VERDICT	Ok(None)
+FAR	spline	2	500000000	0.97	0.00000095367431640625	true	Some(Plane)	None
+BEGIN spline 2 500000000 1.001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	2	500000000	1.001	0.0000010132789611816406	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 2 500000000 1.01
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	2	500000000	1.01	0.0000010132789611816406	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 2 500000000 1.1
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	2	500000000	1.1	0.0000011324882507324219	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 2 500000000 1.3
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	2	500000000	1.3	0.0000013113021850585938	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 2 1000000000 0.97
+VERDICT	Ok(None)
+FAR	spline	2	1000000000	0.97	0.0000008344650268554688	true	Some(Plane)	None
+BEGIN spline 2 1000000000 1.001
+VERDICT	Ok(None)
+FAR	spline	2	1000000000	1.001	0.0000008344650268554688	true	Some(Plane)	None
+BEGIN spline 2 1000000000 1.01
+VERDICT	Ok(None)
+FAR	spline	2	1000000000	1.01	0.0000008344650268554688	true	Some(Plane)	None
+BEGIN spline 2 1000000000 1.1
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	2	1000000000	1.1	0.0000010728836059570313	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+BEGIN spline 2 1000000000 1.3
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FAR	spline	2	1000000000	1.3	0.0000013113021850585938	true	Some(Plane)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+ok
+test ops::shell_check::tests::cq5::gap ... BEGIN gap 10000 1
+VERDICT	Err(Kernel("topology::face::p2: upstream status 1001"))
+
+thread 'ops::shell_check::tests::cq5::gap' (331921426) panicked at vendor/csg_brep_model/src/ops/shell_check.rs:1953:14:
+called `Result::unwrap()` on an `Err` value: Kernel("topology::face::p2: upstream status 1001")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test ops::shell_check::tests::cq5::guesses ... BEGIN guess 0.000000001 0.00000001 0
+GUESS	0.000000001	0.00000001	0	false	false	0	0
+BEGIN guess 0.000000001 0.00000001 0.00000001
+GUESS	0.000000001	0.00000001	0.00000001	false	false	0	0
+BEGIN guess 0.000000001 0.00000001 0.0000008
+GUESS	0.000000001	0.00000001	0.0000008	false	false	0	0
+BEGIN guess 0.000000001 0.00000001 0.0000016
+GUESS	0.000000001	0.00000001	0.0000016	false	false	0	0
+BEGIN guess 0.000000001 0.00000001 0.001
+GUESS	0.000000001	0.00000001	0.001	false	false	0	0
+BEGIN guess 0.000000001 0.000001 0
+GUESS	0.000000001	0.000001	0	false	false	0	0
+BEGIN guess 0.000000001 0.000001 0.00000001
+GUESS	0.000000001	0.000001	0.00000001	false	false	0	0
+BEGIN guess 0.000000001 0.000001 0.0000008
+GUESS	0.000000001	0.000001	0.0000008	false	false	0	0
+BEGIN guess 0.000000001 0.000001 0.0000016
+GUESS	0.000000001	0.000001	0.0000016	false	false	0	0
+BEGIN guess 0.000000001 0.000001 0.001
+GUESS	0.000000001	0.000001	0.001	false	false	0	0
+BEGIN guess 0.000000001 0.0001 0
+GUESS	0.000000001	0.0001	0	false	false	0	0
+BEGIN guess 0.000000001 0.0001 0.00000001
+GUESS	0.000000001	0.0001	0.00000001	false	false	0	0
+BEGIN guess 0.000000001 0.0001 0.0000008
+GUESS	0.000000001	0.0001	0.0000008	false	false	0	0
+BEGIN guess 0.000000001 0.0001 0.0000016
+GUESS	0.000000001	0.0001	0.0000016	false	false	0	0
+BEGIN guess 0.000000001 0.0001 0.001
+GUESS	0.000000001	0.0001	0.001	false	false	0	0
+BEGIN guess 0.000000001 0.001 0
+GUESS	0.000000001	0.001	0	false	false	0	0
+BEGIN guess 0.000000001 0.001 0.00000001
+GUESS	0.000000001	0.001	0.00000001	false	false	0	0
+BEGIN guess 0.000000001 0.001 0.0000008
+GUESS	0.000000001	0.001	0.0000008	false	false	0	0
+BEGIN guess 0.000000001 0.001 0.0000016
+GUESS	0.000000001	0.001	0.0000016	false	false	0	0
+BEGIN guess 0.000000001 0.001 0.001
+GUESS	0.000000001	0.001	0.001	false	false	0	0
+BEGIN guess 0.00000001 0.00000001 0
+GUESS	0.00000001	0.00000001	0	false	false	0	0
+BEGIN guess 0.00000001 0.00000001 0.00000001
+GUESS	0.00000001	0.00000001	0.00000001	false	false	0	0
+BEGIN guess 0.00000001 0.00000001 0.0000008
+GUESS	0.00000001	0.00000001	0.0000008	false	false	0	0
+BEGIN guess 0.00000001 0.00000001 0.0000016
+GUESS	0.00000001	0.00000001	0.0000016	false	false	0	0
+BEGIN guess 0.00000001 0.00000001 0.001
+GUESS	0.00000001	0.00000001	0.001	false	false	0	0
+BEGIN guess 0.00000001 0.000001 0
+GUESS	0.00000001	0.000001	0	false	false	0	0
+BEGIN guess 0.00000001 0.000001 0.00000001
+GUESS	0.00000001	0.000001	0.00000001	false	false	0	0
+BEGIN guess 0.00000001 0.000001 0.0000008
+GUESS	0.00000001	0.000001	0.0000008	false	false	0	0
+BEGIN guess 0.00000001 0.000001 0.0000016
+GUESS	0.00000001	0.000001	0.0000016	false	false	0	0
+BEGIN guess 0.00000001 0.000001 0.001
+GUESS	0.00000001	0.000001	0.001	false	false	0	0
+BEGIN guess 0.00000001 0.0001 0
+GUESS	0.00000001	0.0001	0	false	false	0	0
+BEGIN guess 0.00000001 0.0001 0.00000001
+GUESS	0.00000001	0.0001	0.00000001	false	false	0	0
+BEGIN guess 0.00000001 0.0001 0.0000008
+GUESS	0.00000001	0.0001	0.0000008	false	false	0	0
+BEGIN guess 0.00000001 0.0001 0.0000016
+GUESS	0.00000001	0.0001	0.0000016	false	false	0	0
+BEGIN guess 0.00000001 0.0001 0.001
+GUESS	0.00000001	0.0001	0.001	false	false	0	0
+BEGIN guess 0.00000001 0.001 0
+GUESS	0.00000001	0.001	0	false	false	0	0
+BEGIN guess 0.00000001 0.001 0.00000001
+GUESS	0.00000001	0.001	0.00000001	false	false	0	0
+BEGIN guess 0.00000001 0.001 0.0000008
+GUESS	0.00000001	0.001	0.0000008	false	false	0	0
+BEGIN guess 0.00000001 0.001 0.0000016
+GUESS	0.00000001	0.001	0.0000016	false	false	0	0
+BEGIN guess 0.00000001 0.001 0.001
+GUESS	0.00000001	0.001	0.001	false	false	0	0
+BEGIN guess 0.0000001 0.00000001 0
+GUESS	0.0000001	0.00000001	0	false	false	0	0
+BEGIN guess 0.0000001 0.00000001 0.00000001
+GUESS	0.0000001	0.00000001	0.00000001	false	false	0	0
+BEGIN guess 0.0000001 0.00000001 0.0000008
+GUESS	0.0000001	0.00000001	0.0000008	false	false	0	0
+BEGIN guess 0.0000001 0.00000001 0.0000016
+GUESS	0.0000001	0.00000001	0.0000016	false	false	0	0
+BEGIN guess 0.0000001 0.00000001 0.001
+GUESS	0.0000001	0.00000001	0.001	false	false	0	0
+BEGIN guess 0.0000001 0.000001 0
+GUESS	0.0000001	0.000001	0	false	false	0	0
+BEGIN guess 0.0000001 0.000001 0.00000001
+GUESS	0.0000001	0.000001	0.00000001	false	false	0	0
+BEGIN guess 0.0000001 0.000001 0.0000008
+GUESS	0.0000001	0.000001	0.0000008	false	false	0	0
+BEGIN guess 0.0000001 0.000001 0.0000016
+GUESS	0.0000001	0.000001	0.0000016	false	false	0	0
+BEGIN guess 0.0000001 0.000001 0.001
+GUESS	0.0000001	0.000001	0.001	false	false	0	0
+BEGIN guess 0.0000001 0.0001 0
+GUESS	0.0000001	0.0001	0	false	false	0	0
+BEGIN guess 0.0000001 0.0001 0.00000001
+GUESS	0.0000001	0.0001	0.00000001	false	false	0	0
+BEGIN guess 0.0000001 0.0001 0.0000008
+GUESS	0.0000001	0.0001	0.0000008	false	false	0	0
+BEGIN guess 0.0000001 0.0001 0.0000016
+GUESS	0.0000001	0.0001	0.0000016	false	false	0	0
+BEGIN guess 0.0000001 0.0001 0.001
+GUESS	0.0000001	0.0001	0.001	false	false	0	0
+BEGIN guess 0.0000001 0.001 0
+GUESS	0.0000001	0.001	0	false	false	0	0
+BEGIN guess 0.0000001 0.001 0.00000001
+GUESS	0.0000001	0.001	0.00000001	false	false	0	0
+BEGIN guess 0.0000001 0.001 0.0000008
+GUESS	0.0000001	0.001	0.0000008	false	false	0	0
+BEGIN guess 0.0000001 0.001 0.0000016
+GUESS	0.0000001	0.001	0.0000016	false	false	0	0
+BEGIN guess 0.0000001 0.001 0.001
+GUESS	0.0000001	0.001	0.001	false	false	0	0
+BEGIN guess 0.000001 0.00000001 0
+GUESS	0.000001	0.00000001	0	false	false	0	0
+BEGIN guess 0.000001 0.00000001 0.00000001
+GUESS	0.000001	0.00000001	0.00000001	false	false	0	0
+BEGIN guess 0.000001 0.00000001 0.0000008
+GUESS	0.000001	0.00000001	0.0000008	false	false	0	0
+BEGIN guess 0.000001 0.00000001 0.0000016
+GUESS	0.000001	0.00000001	0.0000016	false	false	0	0
+BEGIN guess 0.000001 0.00000001 0.001
+GUESS	0.000001	0.00000001	0.001	false	false	0	0
+BEGIN guess 0.000001 0.000001 0
+GUESS	0.000001	0.000001	0	false	false	0	0
+BEGIN guess 0.000001 0.000001 0.00000001
+GUESS	0.000001	0.000001	0.00000001	false	false	0	0
+BEGIN guess 0.000001 0.000001 0.0000008
+GUESS	0.000001	0.000001	0.0000008	false	false	0	0
+BEGIN guess 0.000001 0.000001 0.0000016
+GUESS	0.000001	0.000001	0.0000016	false	false	0	0
+BEGIN guess 0.000001 0.000001 0.001
+GUESS	0.000001	0.000001	0.001	false	false	0	0
+BEGIN guess 0.000001 0.0001 0
+GUESS	0.000001	0.0001	0	false	false	0	0
+BEGIN guess 0.000001 0.0001 0.00000001
+GUESS	0.000001	0.0001	0.00000001	false	false	0	0
+BEGIN guess 0.000001 0.0001 0.0000008
+GUESS	0.000001	0.0001	0.0000008	false	false	0	0
+BEGIN guess 0.000001 0.0001 0.0000016
+GUESS	0.000001	0.0001	0.0000016	false	false	0	0
+BEGIN guess 0.000001 0.0001 0.001
+GUESS	0.000001	0.0001	0.001	false	false	0	0
+BEGIN guess 0.000001 0.001 0
+GUESS	0.000001	0.001	0	false	false	0	0
+BEGIN guess 0.000001 0.001 0.00000001
+GUESS	0.000001	0.001	0.00000001	false	false	0	0
+BEGIN guess 0.000001 0.001 0.0000008
+GUESS	0.000001	0.001	0.0000008	false	false	0	0
+BEGIN guess 0.000001 0.001 0.0000016
+GUESS	0.000001	0.001	0.0000016	false	false	0	0
+BEGIN guess 0.000001 0.001 0.001
+GUESS	0.000001	0.001	0.001	false	false	0	0
+ok
+test ops::shell_check::tests::cq5::min::minimum ... START closedX parent=false degree=4 height=12 shift=0.00000001 tilt=0
+MINIMUM	closedX	12	1e-8	0	10.000000010000004	7.071068136886593e-10
+MINIMUM	closedX	12	1e-8	0.0001	9.999967167287528	7.071091408608376e-10
+MINIMUM	closedX	12	1e-8	0.5	9.83578644762691	7.189127181665995e-10
+MINIMUM	closedX	12	1e-8	0.9999	9.67160572796629	7.311163042907765e-10
+MINIMUM	closedX	12	1e-8	1	9.671572885253815	7.311187873113928e-10
+VERDICT	Ok(None)
+REV	closedX	false	4	1.2e1	1.7763568394002505e-15	1e-8	0e0	false	true	Some((2.7071871134616724e-8, 3.920808497950897e-13))	7.311187873113928e-10	7.071073060416211e-9	290	true	3943.3014484960613	12
+START closedY parent=false degree=4 height=12 shift=0.00000001 tilt=0
+MINIMUM	closedY	12	1e-8	0	10.000000000000004	7.071058307692909e-10
+MINIMUM	closedY	12	1e-8	0.0001	9.999967157287529	7.07108237512067e-10
+MINIMUM	closedY	12	1e-8	0.5	9.835786437626908	7.189118304358019e-10
+MINIMUM	closedY	12	1e-8	0.9999	9.67160571796629	7.311153410715886e-10
+MINIMUM	closedY	12	1e-8	1	9.671572875253814	7.31117824066048e-10
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	closedY	false	4	1.2e1	0e0	1e-8	0e0	false	true	None	7.31117824066048e-10	7.071063734542804e-9	295	false	0	12
+START closedX parent=false degree=4 height=4 shift=0.00000001 tilt=0
+MINIMUM	closedX	4	1e-8	0	2.00000001	3.5355338429087453e-9
+MINIMUM	closedX	4	1e-8	0.0001	1.999967167287525	3.535591962730679e-9
+MINIMUM	closedX	4	1e-8	0.5	1.8357864476269046	3.851794393776859e-9
+MINIMUM	closedX	4	1e-8	0.9999	1.6716057279662846	4.230105091526791e-9
+MINIMUM	closedX	4	1e-8	1	1.6715728852538096	4.230188088460724e-9
+VERDICT	Ok(None)
+REV	closedX	false	4	4e0	2.220446049250313e-16	1e-8	0e0	false	true	Some((2.7071683840955655e-8, 1.2078160515703267e-13))	4.230188088460724e-9	7.0710712840593715e-9	310	true	780.1483114585526	4
+START closedY parent=false degree=4 height=4 shift=0.00000001 tilt=0
+MINIMUM	closedY	4	1e-8	0	1.9999999999999998	3.5355326992506953e-9
+MINIMUM	closedY	4	1e-8	0.0001	1.999967157287525	3.5355907324812258e-9
+MINIMUM	closedY	4	1e-8	0.5	1.8357864376269044	3.8517932532392465e-9
+MINIMUM	closedY	4	1e-8	0.9999	1.6716057179662844	4.230103954721069e-9
+MINIMUM	closedY	4	1e-8	1	1.6715728752538097	4.230186934085558e-9
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	closedY	false	4	4e0	2.220446049250313e-16	1e-8	0e0	false	true	None	4.230186934085558e-9	7.071069063613322e-9	315	false	0	4
+START closedX parent=false degree=4 height=2.6 shift=0.00000001 tilt=0
+MINIMUM	closedX	2.6	1e-8	0	0.6000000099999996	1.1785111379793477e-8
+MINIMUM	closedX	2.6	1e-8	0.0001	0.5999671672875249	1.1785756530901938e-8
+MINIMUM	closedX	2.6	1e-8	0.5	0.4357864476269049	1.6226000415939353e-8
+MINIMUM	closedX	2.6	1e-8	0.9999	0.27160572796628507	2.6034310017759223e-8
+MINIMUM	closedX	2.6	1e-8	1	0.2715728852538104	2.603745848178584e-8
+VERDICT	Ok(None)
+REV	closedX	false	4	2.6e0	1.1102230246251565e-16	1e-8	0e0	false	true	Some((2.7071661564924545e-8, 1.1058381147219521e-13))	2.603745848178584e-8	7.071069285657927e-9	310	true	391.96994976929733	2.6
+START closedY parent=false degree=4 height=2.6 shift=0.00000001 tilt=0
+MINIMUM	closedY	2.6	1e-8	0	0.5999999999999996	1.1785112404226751e-8
+MINIMUM	closedY	2.6	1e-8	0.0001	0.599967157287525	1.1785757495669747e-8
+MINIMUM	closedY	2.6	1e-8	0.5	0.43578643762690505	1.622600115774789e-8
+MINIMUM	closedY	2.6	1e-8	0.9999	0.2716057179662852	2.6034310048748824e-8
+MINIMUM	closedY	2.6	1e-8	1	0.2715728752538106	2.6037458512574938e-8
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	closedY	false	4	2.6e0	5.551115123125785e-17	1e-8	0e0	false	true	None	2.6037458512574938e-8	7.071069285657927e-9	315	false	0	2.6
+START closedX parent=false degree=4 height=2.34 shift=0.00000001 tilt=0
+MINIMUM	closedX	2.34	1e-8	0	0.3400000099999997	2.079725802487172e-8
+MINIMUM	closedX	2.34	1e-8	0.0001	0.3399671672875251	2.0799267220713065e-8
+MINIMUM	closedX	2.34	1e-8	0.5	0.17578644762690482	4.022535326960058e-8
+MINIMUM	closedX	2.34	1e-8	0.9999	0.011605727966284594	6.092744743640084e-7
+MINIMUM	closedX	2.34	1e-8	1	0.011572885253809978	6.110035371156343e-7
+VERDICT	Ok(None)
+REV	closedX	false	4	2.34e0	5.551115123125783e-17	1e-8	0e0	false	true	Some((2.707165591093051e-8, 1.1072829135468558e-13))	6.110035371156343e-7	7.071070395880952e-9	310	true	325.30332815608045	2.34
+START closedY parent=false degree=4 height=2.34 shift=0.00000001 tilt=0
+MINIMUM	closedY	2.34	1e-8	0	0.3399999999999999	2.0797257087793638e-8
+MINIMUM	closedY	2.34	1e-8	0.0001	0.3399671572875252	2.0799266152753808e-8
+MINIMUM	closedY	2.34	1e-8	0.5	0.17578643762690513	4.022535128271116e-8
+MINIMUM	closedY	2.34	1e-8	0.9999	0.011605717966288908	6.092744437387349e-7
+MINIMUM	closedY	2.34	1e-8	1	0.011572875253814303	6.110035063046911e-7
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	closedY	false	4	2.34e0	5.551115123125793e-17	1e-8	0e0	false	true	None	6.110035063046911e-7	7.071070395880952e-9	315	false	0	2.34
+ok
+test ops::shell_check::tests::cq5::mixed ... BEGIN mixed 0
+VERDICT	Ok(Some("the inward offset does not reach the selected shell opening"))
+MIX 0 Some("the inward offset does not reach the selected shell opening")
+BEGIN mixed 0.0000015
+VERDICT	Ok(Some("the inward offset does not reach the selected shell opening"))
+MIX 0.0000015 Some("the inward offset does not reach the selected shell opening")
+ok
+test ops::shell_check::tests::cq5::review_cq2_repeat ... START reverse parent=false degree=4 height=0 shift=0 tilt=0
+VERDICT	Ok(None)
+DETAIL reverse false 0 0 0 None
+REV	reverse	false	4	0e0	1.3005050633886944e-2	0e0	0e0	false	true	Some((8.03972076612061e-13, 1.2203831993382846e-13))	4.800114759564588e-14	1.7541523789077473e-14	65	true	3314.982917760018	0
+START stop parent=false degree=4 height=0 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+DETAIL stop false 0 0 0 Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+REV	stop	false	4	0e0	8.708739263747205e-4	0e0	0e0	false	true	None	2.1348359356769887e-14	1.4210854715202004e-14	0	false	0	0
+START straight parent=false degree=4 height=0 shift=0 tilt=0
+VERDICT	Ok(None)
+DETAIL straight false 0 0 0 None
+REV	straight	false	4	0e0	1.7763568394002505e-15	0e0	0e0	false	true	Some((8.03972076612061e-13, 3.900047002866402e-13))	2.1348359356769887e-14	1.4210854715202004e-14	0	true	3314.982917760012	0
+START reverse parent=true degree=4 height=0 shift=0 tilt=0
+VERDICT	Ok(None)
+DETAIL reverse true 0 0 0 None
+REV	reverse	true	4	0e0	5.939696961966847e-2	0e0	0e0	false	true	Some((7.643942993479171e-13, 4.075903551417407e-14))	2.030898436096786e-14	4.440892098500626e-15	0	true	3314.982917760012	0
+START stop parent=true degree=4 height=0 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+DETAIL stop true 0 0 0 Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+REV	stop	true	4	0e0	3.977475644175737e-3	0e0	0e0	false	false	None	0e0	0e0	0	false	0	0
+START straight parent=true degree=4 height=0 shift=0 tilt=0
+VERDICT	Ok(None)
+DETAIL straight true 0 0 0 None
+REV	straight	true	4	0e0	5.0242958677880805e-15	0e0	0e0	false	true	Some((7.643942993479171e-13, 4.075903551417407e-14))	7.770817683893851e-15	6.217248937900877e-15	0	true	3314.982917760012	0
+START closedX parent=false degree=4 height=12 shift=0 tilt=0
+VERDICT	Ok(None)
+DETAIL closedX false 12 0 0 None
+REV	closedX	false	4	1.2e1	3.944304526105059e-31	0e0	0e0	false	true	Some((8.020749036709696e-13, 3.9208084979511565e-13))	2.9465292144147034e-14	1.4654943925052066e-14	0	true	3943.3014484960613	12
+START closedX parent=false degree=4 height=12 shift=0.00000001 tilt=0
+VERDICT	Ok(None)
+DETAIL closedX false 12 0.00000001 0 None
+REV	closedX	false	4	1.2e1	1.7763568394002505e-15	1e-8	0e0	false	true	Some((2.7071871134616724e-8, 3.920808497950897e-13))	7.189127181665995e-10	7.071070173836347e-9	58	true	3943.3014484960613	12
+START closedX parent=false degree=4 height=12 shift=0.00000025 tilt=0
+VERDICT	Ok(None)
+DETAIL closedX false 12 0.00000025 0 None
+REV	closedX	false	4	1.2e1	3.944304526105059e-31	2.5e-7	0e0	false	true	Some((6.767774975750941e-7, 3.9208084979446805e-13))	1.7972807824630775e-8	1.7677669550408837e-7	62	true	3943.3014484960613	12
+START closedY parent=false degree=4 height=12 shift=0 tilt=0
+VERDICT	Ok(None)
+DETAIL closedY false 12 0 0 None
+REV	closedY	false	4	1.2e1	3.944304526105059e-31	0e0	0e0	false	true	Some((8.020749036709696e-13, 3.9208084979511565e-13))	2.9465292144147034e-14	1.4654943925052066e-14	0	true	3943.3014484960613	12
+START closedY parent=false degree=4 height=12 shift=0.00000001 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+DETAIL closedY false 12 0.00000001 0 Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+REV	closedY	false	4	1.2e1	0e0	1e-8	0e0	false	true	None	7.189118304358019e-10	7.0710595156953104e-9	59	false	0	12
+START closedY parent=false degree=4 height=12 shift=0.00000025 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+DETAIL closedY false 12 0.00000025 0 Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+REV	closedY	false	4	1.2e1	5.293955920339377e-23	2.5e-7	0e0	false	true	None	1.797280693687994e-8	1.7677668484594733e-7	63	false	0	12
+START closedX parent=false degree=4 height=4 shift=0 tilt=0
+VERDICT	Ok(None)
+DETAIL closedX false 4 0 0 None
+REV	closedX	false	4	4e0	2.220446049250313e-16	0e0	0e0	false	true	Some((6.230076372001456e-13, 1.207816051608798e-13))	1.970670301283206e-14	8.881784197001252e-15	0	true	780.1483114585526	4
+START closedX parent=false degree=4 height=4 shift=0.00000001 tilt=0
+VERDICT	Ok(None)
+DETAIL closedX false 4 0.00000001 0 None
+REV	closedX	false	4	4e0	2.220446049250313e-16	1e-8	0e0	false	true	Some((2.7071683840955655e-8, 1.2078160515703267e-13))	3.851794393776859e-9	7.071070839970162e-9	62	true	780.1483114585526	4
+START closedX parent=false degree=4 height=4 shift=0.00000025 tilt=0
+VERDICT	Ok(None)
+DETAIL closedX false 4 0.00000025 0 None
+REV	closedX	false	4	4e0	0e0	2.5e-7	0e0	false	true	Some((6.767773113916542e-7, 1.207816050647016e-13))	9.629480628580436e-8	1.7677669861271283e-7	62	true	780.1483114585527	4
+START closedY parent=false degree=4 height=4 shift=0 tilt=0
+VERDICT	Ok(None)
+DETAIL closedY false 4 0 0 None
+REV	closedY	false	4	4e0	2.220446049250313e-16	0e0	0e0	false	true	Some((6.230076372001456e-13, 1.207816051608798e-13))	1.970670301283206e-14	8.881784197001252e-15	0	true	780.1483114585526	4
+START closedY parent=false degree=4 height=4 shift=0.00000001 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+DETAIL closedY false 4 0.00000001 0 Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+REV	closedY	false	4	4e0	2.220446049250313e-16	1e-8	0e0	false	true	None	3.8517932532392465e-9	7.071068619524112e-9	63	false	0	4
+START closedY parent=false degree=4 height=4 shift=0.00000025 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+DETAIL closedY false 4 0.00000025 0 Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+REV	closedY	false	4	4e0	2.220446049250313e-16	2.5e-7	0e0	false	true	None	9.629480514526612e-8	1.7677669639226679e-7	63	false	0	4
+START closedX parent=false degree=4 height=2.6 shift=0 tilt=0
+VERDICT	Ok(None)
+DETAIL closedX false 2.6 0 0 None
+REV	closedX	false	4	2.6e0	5.551115123125783e-17	0e0	0e0	false	true	Some((5.967355523420052e-13, 1.2185189240187858e-13))	2.0943715322715373e-14	4.884981308350689e-15	0	true	391.96994976929733	2.6
+START closedX parent=false degree=4 height=2.6 shift=0.00000001 tilt=0
+VERDICT	Ok(None)
+DETAIL closedX false 2.6 0.00000001 0 None
+REV	closedX	false	4	2.6e0	1.1102230246251565e-16	1e-8	0e0	false	true	Some((2.7071661564924545e-8, 1.1058381147219521e-13))	1.6226000415939353e-8	7.0710681754349025e-9	62	true	391.96994976929733	2.6
+START closedX parent=false degree=4 height=2.6 shift=0.00000025 tilt=0
+VERDICT	Ok(None)
+DETAIL closedX false 2.6 0.00000025 0 None
+REV	closedX	false	4	2.6e0	1.1102230246251565e-16	2.5e-7	0e0	false	true	Some((6.767772891156233e-7, 1.1058381105381806e-13))	4.0564983932401915e-7	1.7677669594817758e-7	62	true	391.96994976929733	2.6
+START closedY parent=false degree=4 height=2.6 shift=0 tilt=0
+VERDICT	Ok(None)
+DETAIL closedY false 2.6 0 0 None
+REV	closedY	false	4	2.6e0	5.551115123125783e-17	0e0	0e0	false	true	Some((5.967355523420052e-13, 1.2185189240187858e-13))	2.0943715322715373e-14	4.884981308350689e-15	0	true	391.96994976929733	2.6
+START closedY parent=false degree=4 height=2.6 shift=0.00000001 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+DETAIL closedY false 2.6 0.00000001 0 Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+REV	closedY	false	4	2.6e0	5.551115123125785e-17	1e-8	0e0	false	true	None	1.622600115774789e-8	7.071068619524112e-9	63	false	0	2.6
+START closedY parent=false degree=4 height=2.6 shift=0.00000025 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+DETAIL closedY false 2.6 0.00000025 0 Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+REV	closedY	false	4	2.6e0	5.551115123128307e-17	2.5e-7	0e0	false	true	None	4.056498400658284e-7	1.7677669594817758e-7	63	false	0	2.6
+START closedX parent=false degree=4 height=12 shift=0.00000000015 tilt=0
+VERDICT	Ok(None)
+DETAIL closedX false 12 0.00000000015 0 None
+REV	closedX	false	4	1.2e1	3.944304526105059e-31	1.5e-10	0e0	false	true	Some((4.068681158393609e-10, 3.920808497951153e-13))	1.0784109068103432e-11	1.060658227913791e-10	0	true	3943.3014484960613	12
+START closedX parent=false degree=4 height=12 shift=0.00000000033 tilt=0
+VERDICT	Ok(None)
+DETAIL closedX false 12 0.00000000033 0 None
+REV	closedX	false	4	1.2e1	1.7763568394002505e-15	3.3e-10	0e0	false	true	Some((8.941471920068188e-10, 3.920808497951148e-13))	2.3724528995330285e-11	2.3334534304808585e-10	0	true	3943.3014484960613	12
+START closedX parent=false degree=4 height=12 shift=0.00000000049 tilt=0
+VERDICT	Ok(None)
+DETAIL closedX false 12 0.00000000049 0 None
+REV	closedX	false	4	1.2e1	3.944304526105059e-31	4.9e-10	0e0	false	true	Some((1.3272831370636061e-9, 3.920808497951144e-13))	3.522712532892586e-11	3.464832865063272e-10	0	true	3943.3014484960613	12
+START actual parent=true degree=4 height=0 shift=0 tilt=0
+VERDICT	Ok(None)
+DETAIL actual true 0 0 0 None
+REV	actual	true	4	0e0	5.0242958677880805e-15	0e0	0e0	false	true	Some((7.643942993479171e-13, 4.075903551417407e-14))	7.770817683893851e-15	6.217248937900877e-15	0	true	3314.982917760012	0
+START actual parent=true degree=4 height=0 shift=0.00000001 tilt=0
+VERDICT	Ok(None)
+DETAIL actual true 0 0.00000001 0 None
+REV	actual	true	4	0e0	9.999997274690662e-9	1e-8	0e0	false	true	Some((2.707183079337741e-8, 4.075903551436492e-14))	7.18912350888844e-10	7.071069729747137e-9	58	true	3314.982917760012	0
+START actual parent=true degree=4 height=0 shift=0.000001 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+DETAIL actual true 0 0.000001 0 Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+REV	actual	true	4	0e0	9.999999956988859e-7	1e-6	0e0	false	true	None	7.189122966517536e-8	7.071067820163535e-7	62	false	0	0
+START actual parent=true degree=4 height=0 shift=0.001 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+DETAIL actual true 0 0.001 0 Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+REV	actual	true	4	0e0	9.999999999976694e-4	1e-3	0e0	false	true	None	7.18912292853665e-5	7.07106781187461e-4	65	false	0	0
+START actual parent=true degree=4 height=0 shift=0 tilt=0.000000001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+DETAIL actual true 0 0 0.000000001 Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+REV	actual	true	4	0e0	1.1512778680099794e-8	0e0	1e-9	false	true	None	1.000006522033919e-9	7.424623360563487e-9	65	false	0	0
+START actual parent=true degree=4 height=0 shift=0.00000001 tilt=0.000000001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+DETAIL actual true 0 0.00000001 0.000000001 Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+REV	actual	true	4	0e0	1.557253921043751e-8	1e-8	1e-9	false	true	None	1.000006522033919e-9	3.535549630839796e-10	59	false	0	0
+START actual parent=true degree=4 height=0 shift=0.000001 tilt=0.000000001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+DETAIL actual true 0 0.000001 0.000000001 Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+REV	actual	true	4	0e0	1.000564110264712e-6	1e-6	1e-9	false	true	None	7.113637175426585e-8	6.996821606541914e-7	65	false	0	0
+START actual parent=true degree=4 height=0 shift=0.001 tilt=0.000000001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+DETAIL actual true 0 0.001 0.000000001 Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+REV	actual	true	4	0e0	1.000000498063681e-3	1e-3	1e-9	false	true	None	7.189047442745855e-5	7.070993572697581e-4	65	false	0	0
+START actual parent=true degree=4 height=0 shift=0 tilt=0.00000001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+DETAIL actual true 0 0 0.00000001 Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+REV	actual	true	4	0e0	1.151277626468251e-7	0e0	1e-8	false	true	None	1.0000008432431429e-8	7.42462125113974e-8	65	false	0	0
+START actual parent=true degree=4 height=0 shift=0.00000001 tilt=0.00000001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+DETAIL actual true 0 0.00000001 0.00000001 Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+REV	actual	true	4	0e0	1.1599138583360447e-7	1e-8	1e-8	false	true	None	1.0000008432431429e-8	6.71751441139179e-8	65	false	0	0
+START actual parent=true degree=4 height=0 shift=0.000001 tilt=0.00000001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+DETAIL actual true 0 0.000001 0.00000001 Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+REV	actual	true	4	0e0	1.0115406042005805e-6	1e-6	1e-8	false	true	None	6.434265055608091e-8	6.328605755001604e-7	65	false	0	0
+START actual parent=true degree=4 height=0 shift=0.001 tilt=0.00000001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+DETAIL actual true 0 0.001 0.00000001 Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+REV	actual	true	4	0e0	1.0000049866110729e-3	1e-3	1e-8	false	true	None	7.18836807062867e-5	7.070325420448498e-4	65	false	0	0
+START actual parent=true degree=4 height=0 shift=0 tilt=0.0000001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+DETAIL actual true 0 0 0.0000001 Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+REV	actual	true	4	0e0	1.151277587487006e-6	0e0	1e-7	false	true	None	1.0000000760790329e-7	7.42462150427059e-7	65	false	0	0
+START actual parent=true degree=4 height=0 shift=0.00000001 tilt=0.0000001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+DETAIL actual true 0 0.00000001 0.0000001 Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+REV	actual	true	4	0e0	1.151753482468383e-6	1e-8	1e-7	false	true	None	1.0000000760790329e-7	7.353910826957133e-7	65	false	0	0
+START actual parent=true degree=4 height=0 shift=0.000001 tilt=0.0000001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+DETAIL actual true 0 0.000001 0.0000001 Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+REV	actual	true	4	0e0	1.557254054344508e-6	1e-6	1e-7	false	true	None	1.0000000760790329e-7	3.535544079724673e-8	65	false	0	0
+START actual parent=true degree=4 height=0 shift=0.001 tilt=0.0000001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+DETAIL actual true 0 0.001 0.0000001 Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+REV	actual	true	4	0e0	1.0000504615001644e-3	1e-3	1e-7	false	true	None	7.181574349456827e-5	7.063643898064242e-4	65	false	0	0
+START actual parent=true degree=4 height=0 shift=0 tilt=0.000001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+DETAIL actual true 0 0 0.000001 Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+REV	actual	true	4	0e0	1.1512775863198497e-5	0e0	1e-6	false	true	None	1.000000007134183e-6	7.424624441920713e-6	65	false	0	0
+START actual parent=true degree=4 height=0 shift=0.00000001 tilt=0.000001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+DETAIL actual true 0 0.00000001 0.000001 Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+REV	actual	true	4	0e0	1.1513212765550724e-5	1e-8	1e-6	false	true	None	1.000000007134183e-6	7.417553380406616e-6	65	false	0	0
+START actual parent=true degree=4 height=0 shift=0.000001 tilt=0.000001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+DETAIL actual true 0 0.000001 0.000001 Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+REV	actual	true	4	0e0	1.1599138742422223e-5	1e-6	1e-6	false	true	None	1.000000007134183e-6	6.717518368226649e-6	65	false	0	0
+START actual parent=true degree=4 height=0 shift=0.001 tilt=0.000001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+DETAIL actual true 0 0.001 0.000001 Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+REV	actual	true	4	0e0	1.0005641186354283e-3	1e-3	1e-6	false	true	None	7.113637137734533e-5	6.99682870330065e-4	65	false	0	0
+START tip parent=false degree=4 height=0 shift=0 tilt=0
+TIP 0 32 0.000000000000015553857272992057
+TIP 0 62 0.00000000000003009127645893242
+VERDICT	Ok(None)
+DETAIL tip false 0 0 0 None
+REV	tip	false	4	0e0	1.7763568394002505e-15	0e0	0e0	false	true	Some((8.03972076612061e-13, 3.900047002866402e-13))	3.009127645893242e-14	1.4654943925052066e-14	0	true	3314.982917760012	0
+START tip parent=false degree=4 height=0 shift=0 tilt=0.00000000002
+TIP 0.00000000002 32 0.000000000025950641992166106
+TIP 0.00000000002 62 0.00000000003995606482333886
+VERDICT	Ok(None)
+DETAIL tip false 0 0 0.00000000002 None
+REV	tip	false	4	0e0	3.9668234910909085e-10	0e0	2e-11	false	true	Some((4.339147765003207e-10, 2.0388791201509867e-11))	3.9987202140442436e-11	2.9695357284253987e-10	0	true	3314.982917752624	0
+START tip parent=false degree=4 height=0 shift=0 tilt=0.0000000000525
+TIP 0.0000000000525 32 0.00000000006815305485387206
+TIP 0.0000000000525 62 0.00000000010495128012896846
+VERDICT	Ok(None)
+DETAIL tip false 0 0 0.0000000000525 None
+REV	tip	false	4	0e0	1.0412937756062099e-9	0e0	5.25e-11	false	true	Some((1.137762538874399e-9, 5.288879116759789e-11))	1.0497801859425536e-10	7.794969114627293e-10	13	true	3314.9829177406177	0
+START tip parent=false degree=4 height=0 shift=0 tilt=0.00000000006
+TIP 0.00000000006 32 0.00000000007788253634845835
+TIP 0.00000000006 62 0.00000000011995391013919106
+VERDICT	Ok(None)
+DETAIL tip false 0 0 0.00000000006 None
+REV	tip	false	4	0e0	1.1900505906814558e-9	0e0	6e-11	false	true	Some((1.3001889456890975e-9, 6.038879116498926e-11))	1.199794547004922e-10	8.908502824311881e-10	22	true	3314.9829177378474	0
+START tip parent=false degree=4 height=0 shift=0 tilt=0.00000000007
+TIP 0.00000000007 32 0.00000000009087442296917357
+TIP 0.00000000007 62 0.00000000013995739819874277
+VERDICT	Ok(None)
+DETAIL tip false 0 0 0.00000000007 None
+REV	tip	false	4	0e0	1.3883953730183423e-9	0e0	7e-11	false	true	Some((1.5167574881275272e-9, 7.038879116238062e-11))	1.3997339485448118e-10	1.0393321758783713e-9	29	true	3314.982917734154	0
+START tip parent=false degree=4 height=0 shift=0 tilt=0.00000000008
+TIP 0.00000000008 32 0.0000000001038640627270487
+TIP 0.00000000008 62 0.00000000015997693068686012
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+DETAIL tip false 0 0 0.00000000008 Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+REV	tip	false	4	0e0	1.5867363542899935e-9	0e0	8e-11	false	true	None	1.6000509496262172e-10	1.1878062977643822e-9	34	false	0	0
+START tip parent=false degree=4 height=0 shift=0 tilt=0.00000000009
+TIP 0.00000000009 32 0.00000000011682415566550867
+TIP 0.00000000009 62 0.00000000017994827118022037
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+DETAIL tip false 0 0 0.00000000009 Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+REV	tip	false	4	0e0	1.785074049917266e-9	0e0	9e-11	false	true	None	1.7998182348427745e-10	1.3362817519180226e-9	37	false	0	0
+ok
+test ops::shell_check::tests::cq5::review_cq3_wedge ... BEGIN wedge false 0 0.7 0.04
+CHECK Vec3 { x: 0.0, y: -18000.0, z: -5.000000007600001 } 1.9999999975369938
+CHECK Vec3 { x: 0.0, y: 18000.0, z: -5.0000000076 } 2.000001257663006
+VERDICT	Ok(None)
+WEDGE	40000	6.2e-7	7e-7	4e-8	true	false	Vec3 { x: 0.0, y: 18000.0, z: -5.0000000076 }	2.000001257663006	(false, 0.0)	None	3202560892.2460585	3202560892.2460537	3202559872	Some(ParentRef { surface: Plane { origin: Vec3 { x: 0.0, y: 0.0, z: -5.00000004 }, normal: Vec3 { x: 0.0, y: 0.0, z: -1.0 } }, dist_bound: 1.216079169576842e-7, ang_bound: 1.1353902860154034e-11 })
+BEGIN wedge false 0 0 0.04
+CHECK Vec3 { x: 0.0, y: -18000.0, z: -5.000000007600001 } 2.0000006276000004
+CHECK Vec3 { x: 0.0, y: 18000.0, z: -5.0000000076 } 2.0000006275999995
+VERDICT	Ok(None)
+WEDGE	40000	6.2e-7	0e0	4e-8	true	false	Vec3 { x: 0.0, y: -18000.0, z: -5.000000007600001 }	2.0000006276000004	(false, 0.0)	None	3202560892.2460575	3202560892.2460537	3202559872	Some(ParentRef { surface: Plane { origin: Vec3 { x: 0.0, y: 0.0, z: -5.00000004 }, normal: Vec3 { x: 0.0, y: 0.0, z: -1.0 } }, dist_bound: 1.216079169576842e-7, ang_bound: 1.1353902860154034e-11 })
+BEGIN wedge false 0 0.7 0
+CHECK Vec3 { x: 0.0, y: -18000.0, z: -5.0 } 1.9999999899369931
+CHECK Vec3 { x: 0.0, y: 18000.0, z: -5.0 } 2.0000012500630064
+VERDICT	Ok(None)
+WEDGE	40000	6.2e-7	7e-7	0e0	true	true	Vec3 { x: 0.0, y: 18000.0, z: -5.0 }	2.0000012500630064	(false, 0.0)	None	3202560863.801614	3202560863.801609	3202559872	Some(ParentRef { surface: Plane { origin: Vec3 { x: 0.0, y: 0.0, z: -5.0 }, normal: Vec3 { x: 0.0, y: 0.0, z: -1.0 } }, dist_bound: 1.6079167988000914e-9, ang_bound: 4.0194366942305856e-14 })
+BEGIN wedge false 100000 0.7 0.04
+CHECK Vec3 { x: 100000.0, y: 82000.0, z: 99994.9999999924 } 1.9999999975261744
+CHECK Vec3 { x: 100000.0, y: 118000.0, z: 99994.9999999924 } 2.0000012576638255
+VERDICT	Ok(None)
+WEDGE	40000	6.2e-7	7e-7	4e-8	true	false	Vec3 { x: 100000.0, y: 118000.0, z: 99994.9999999924 }	2.0000012576638255	(false, 100000.0)	None	3202560892.233898	3202560892.2460537	3202559872	Some(ParentRef { surface: Plane { origin: Vec3 { x: 100000.0, y: 100000.0, z: 99994.99999996 }, normal: Vec3 { x: 0.0, y: 0.0, z: -1.0 } }, dist_bound: 1.31320038093996e-7, ang_bound: 1.1353783219108678e-11 })
+BEGIN wedge false 100000 0 0.04
+CHECK Vec3 { x: 100000.0, y: 82000.0, z: 99994.9999999924 } 2.000000627595
+CHECK Vec3 { x: 100000.0, y: 118000.0, z: 99994.9999999924 } 2.000000627595
+VERDICT	Ok(None)
+WEDGE	40000	6.2e-7	0e0	4e-8	true	false	Vec3 { x: 100000.0, y: 82000.0, z: 99994.9999999924 }	2.000000627595	(false, 100000.0)	None	3202560892.2300634	3202560892.2460537	3202559872	Some(ParentRef { surface: Plane { origin: Vec3 { x: 100000.0, y: 100000.0, z: 99994.99999996 }, normal: Vec3 { x: 0.0, y: 0.0, z: -1.0 } }, dist_bound: 1.31320038093996e-7, ang_bound: 1.1353783219108678e-11 })
+BEGIN wedge false 100000 0.7 0
+CHECK Vec3 { x: 100000.0, y: 82000.0, z: 99995.0 } 1.9999999899300747
+CHECK Vec3 { x: 100000.0, y: 118000.0, z: 99995.0 } 2.0000012500677258
+VERDICT	Ok(None)
+WEDGE	40000	6.2e-7	7e-7	0e0	true	true	Vec3 { x: 100000.0, y: 118000.0, z: 99995.0 }	2.0000012500677258	(false, 100000.0)	None	3202560863.7900124	3202560863.801609	3202559872	Some(ParentRef { surface: Plane { origin: Vec3 { x: 100000.0, y: 100000.0, z: 99995.0 }, normal: Vec3 { x: 0.0, y: 0.0, z: -1.0 } }, dist_bound: 1.132494512088255e-8, ang_bound: 4.0194366942305856e-14 })
+BEGIN wedge false 10000000 0.7 0.04
+CHECK Vec3 { x: 10000000.0, y: 9982000.0, z: 9999994.999999993 } 1.9999999981373549
+CHECK Vec3 { x: 10000000.0, y: 10018000.0, z: 9999994.99999999 } 2.000001259148121
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+WEDGE	40000	6.2e-7	7e-7	4e-8	true	false	Vec3 { x: 10000000.0, y: 10018000.0, z: 9999994.99999999 }	2.000001259148121	(false, 10000000.0)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")	3202560891.2055244	3202560892.2460537	3202559872	None
+BEGIN wedge false 10000000 0 0.04
+CHECK Vec3 { x: 10000000.0, y: 9982000.0, z: 9999994.999999993 } 2.0000006277114153
+CHECK Vec3 { x: 10000000.0, y: 10018000.0, z: 9999994.99999999 } 2.0000006295740604
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+WEDGE	40000	6.2e-7	0e0	4e-8	true	false	Vec3 { x: 10000000.0, y: 10018000.0, z: 9999994.99999999 }	2.0000006295740604	(false, 10000000.0)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")	3202560891.6962385	3202560892.2460537	3202559872	None
+BEGIN wedge false 10000000 0.7 0
+CHECK Vec3 { x: 10000000.0, y: 9982000.0, z: 9999995.0 } 1.9999999906867743
+CHECK Vec3 { x: 10000000.0, y: 10018000.0, z: 9999994.999999998 } 2.0000012516975403
+VERDICT	Ok(None)
+WEDGE	40000	6.2e-7	7e-7	0e0	true	true	Vec3 { x: 10000000.0, y: 10018000.0, z: 9999994.999999998 }	2.0000012516975403	(false, 10000000.0)	None	3202560862.752055	3202560863.801609	3202559872	Some(ParentRef { surface: Plane { origin: Vec3 { x: 10000000.0, y: 10000000.0, z: 9999995.0 }, normal: Vec3 { x: 0.0, y: -7.105427357601002e-15, z: -1.0 } }, dist_bound: 9.861593170935483e-7, ang_bound: 4.549693413077478e-14 })
+BEGIN wedge true 0 0.7 0.04
+CHECK Vec3 { x: 18000.0, y: 0.0, z: -5.000000007600001 } 1.9999999975369938
+CHECK Vec3 { x: -18000.0, y: 0.0, z: -5.0000000076 } 2.000001257663006
+VERDICT	Ok(None)
+WEDGE	40000	6.2e-7	7e-7	4e-8	true	false	Vec3 { x: -18000.0, y: 0.0, z: -5.0000000076 }	2.000001257663006	(true, 0.0)	None	3202560892.2460585	3202560892.2460537	3202559872	Some(ParentRef { surface: Plane { origin: Vec3 { x: 0.0, y: 0.0, z: -5.00000004 }, normal: Vec3 { x: 0.0, y: 0.0, z: -1.0 } }, dist_bound: 1.216079169576842e-7, ang_bound: 1.1353902860154034e-11 })
+BEGIN wedge true 0 0 0.04
+CHECK Vec3 { x: 18000.0, y: 0.0, z: -5.000000007600001 } 2.0000006276000004
+CHECK Vec3 { x: -18000.0, y: 0.0, z: -5.0000000076 } 2.0000006275999995
+VERDICT	Ok(None)
+WEDGE	40000	6.2e-7	0e0	4e-8	true	false	Vec3 { x: 18000.0, y: 0.0, z: -5.000000007600001 }	2.0000006276000004	(true, 0.0)	None	3202560892.2460575	3202560892.2460537	3202559872	Some(ParentRef { surface: Plane { origin: Vec3 { x: 0.0, y: 0.0, z: -5.00000004 }, normal: Vec3 { x: 0.0, y: 0.0, z: -1.0 } }, dist_bound: 1.216079169576842e-7, ang_bound: 1.1353902860154034e-11 })
+BEGIN wedge true 0 0.7 0
+CHECK Vec3 { x: 18000.0, y: 0.0, z: -5.0 } 1.9999999899369931
+CHECK Vec3 { x: -18000.0, y: 0.0, z: -5.0 } 2.0000012500630064
+VERDICT	Ok(None)
+WEDGE	40000	6.2e-7	7e-7	0e0	true	true	Vec3 { x: -18000.0, y: 0.0, z: -5.0 }	2.0000012500630064	(true, 0.0)	None	3202560863.801614	3202560863.801609	3202559872	Some(ParentRef { surface: Plane { origin: Vec3 { x: 0.0, y: 0.0, z: -5.0 }, normal: Vec3 { x: 0.0, y: 0.0, z: -1.0 } }, dist_bound: 1.6079167988000914e-9, ang_bound: 4.0194366942305856e-14 })
+BEGIN wedge true 100000 0.7 0.04
+CHECK Vec3 { x: 118000.0, y: 100000.0, z: 99994.9999999924 } 1.9999999975261744
+CHECK Vec3 { x: 82000.0, y: 100000.0, z: 99994.9999999924 } 2.0000012576638255
+VERDICT	Ok(None)
+WEDGE	40000	6.2e-7	7e-7	4e-8	true	false	Vec3 { x: 82000.0, y: 100000.0, z: 99994.9999999924 }	2.0000012576638255	(true, 100000.0)	None	3202560892.2338963	3202560892.2460537	3202559872	Some(ParentRef { surface: Plane { origin: Vec3 { x: 100000.0, y: 100000.0, z: 99994.99999996 }, normal: Vec3 { x: 0.0, y: 0.0, z: -1.0 } }, dist_bound: 1.31320038093996e-7, ang_bound: 1.1353783219108678e-11 })
+BEGIN wedge true 100000 0 0.04
+CHECK Vec3 { x: 118000.0, y: 100000.0, z: 99994.9999999924 } 2.000000627595
+CHECK Vec3 { x: 82000.0, y: 100000.0, z: 99994.9999999924 } 2.000000627595
+VERDICT	Ok(None)
+WEDGE	40000	6.2e-7	0e0	4e-8	true	false	Vec3 { x: 118000.0, y: 100000.0, z: 99994.9999999924 }	2.000000627595	(true, 100000.0)	None	3202560892.2300615	3202560892.2460537	3202559872	Some(ParentRef { surface: Plane { origin: Vec3 { x: 100000.0, y: 100000.0, z: 99994.99999996 }, normal: Vec3 { x: 0.0, y: 0.0, z: -1.0 } }, dist_bound: 1.31320038093996e-7, ang_bound: 1.1353783219108678e-11 })
+BEGIN wedge true 100000 0.7 0
+CHECK Vec3 { x: 118000.0, y: 100000.0, z: 99995.0 } 1.9999999899300747
+CHECK Vec3 { x: 82000.0, y: 100000.0, z: 99995.0 } 2.0000012500677258
+VERDICT	Ok(None)
+WEDGE	40000	6.2e-7	7e-7	0e0	true	true	Vec3 { x: 82000.0, y: 100000.0, z: 99995.0 }	2.0000012500677258	(true, 100000.0)	None	3202560863.7900114	3202560863.801609	3202559872	Some(ParentRef { surface: Plane { origin: Vec3 { x: 100000.0, y: 100000.0, z: 99995.0 }, normal: Vec3 { x: 0.0, y: 0.0, z: -1.0 } }, dist_bound: 1.132494512088255e-8, ang_bound: 4.0194366942305856e-14 })
+BEGIN wedge true 10000000 0.7 0.04
+CHECK Vec3 { x: 10018000.0, y: 10000000.0, z: 9999994.999999993 } 1.9999999981373549
+CHECK Vec3 { x: 9982000.0, y: 10000000.0, z: 9999994.99999999 } 2.000001259148121
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+WEDGE	40000	6.2e-7	7e-7	4e-8	true	false	Vec3 { x: 9982000.0, y: 10000000.0, z: 9999994.99999999 }	2.000001259148121	(true, 10000000.0)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")	3202560891.205269	3202560892.2460537	3202559872	None
+BEGIN wedge true 10000000 0 0.04
+CHECK Vec3 { x: 10018000.0, y: 10000000.0, z: 9999994.999999993 } 2.0000006277114153
+CHECK Vec3 { x: 9982000.0, y: 10000000.0, z: 9999994.99999999 } 2.0000006295740604
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+WEDGE	40000	6.2e-7	0e0	4e-8	true	false	Vec3 { x: 9982000.0, y: 10000000.0, z: 9999994.99999999 }	2.0000006295740604	(true, 10000000.0)	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")	3202560891.695983	3202560892.2460537	3202559872	None
+BEGIN wedge true 10000000 0.7 0
+CHECK Vec3 { x: 10018000.0, y: 10000000.0, z: 9999995.0 } 1.9999999906867743
+CHECK Vec3 { x: 9982000.0, y: 10000000.0, z: 9999994.999999998 } 2.0000012516975403
+VERDICT	Ok(None)
+WEDGE	40000	6.2e-7	7e-7	0e0	true	true	Vec3 { x: 9982000.0, y: 10000000.0, z: 9999994.999999998 }	2.0000012516975403	(true, 10000000.0)	None	3202560862.7518005	3202560863.801609	3202559872	Some(ParentRef { surface: Plane { origin: Vec3 { x: 10000000.0, y: 10000000.0, z: 9999995.0 }, normal: Vec3 { x: 7.105427357601002e-15, y: 0.0, z: -1.0 } }, dist_bound: 9.861593170935483e-7, ang_bound: 4.549693413077478e-14 })
+ok
+test ops::shell_check::tests::cq5::sarms::arms ... BEGIN cone 0 0
+VERDICT	Ok(None)
+ARM	cone	0e0	0e0	2145	3.1086244689504383e-15	1.3982344706078775e-15	None
+BEGIN cone 0.0000008 0
+VERDICT	Ok(None)
+ARM	cone	8e-7	0e0	2145	7.960297541131922e-7	7.811852890381156e-8	None
+BEGIN cone 0.0000008 0.0000008
+VERDICT	Ok(None)
+ARM	cone	8e-7	8e-7	2145	1.5960297541361967e-6	7.811853506893445e-8	None
+BEGIN sphere 0 0
+VERDICT	Ok(None)
+ARM	sphere	0e0	0e0	2145	3.552713678800501e-15	3.4510486983288808e-15	None
+BEGIN sphere 0.0000008 0
+VERDICT	Ok(None)
+ARM	sphere	8e-7	0e0	2145	8.000000004670937e-7	8.00000030623345e-8	None
+BEGIN sphere 0.0000008 0.0000008
+VERDICT	Ok(None)
+ARM	sphere	8e-7	8e-7	2145	1.6000000009341875e-6	8.00000094466343e-8	None
+BEGIN torus 0 0
+VERDICT	Ok(None)
+ARM	torus	0e0	0e0	2145	1.4210854715202004e-14	1.5321554669379517e-15	None
+BEGIN torus 0.0000008 0
+VERDICT	Ok(None)
+ARM	torus	8e-7	0e0	2145	8.000000093488779e-7	8.00000002243449e-8	None
+BEGIN torus 0.0000008 0.0000008
+VERDICT	Ok(None)
+ARM	torus	8e-7	8e-7	2145	1.6000000044869012e-6	8.000000662434543e-8	None
+ok
+test ops::shell_check::tests::cq5::scyl::law_v_cylinder_class_refuses_hidden_bumps ... START mid_40_1e-3 candidate native_deg 0
+VERDICT	Ok(None)
+CYL	mid_40_1e-3	candidate	2	0e0	-3.8053116411103106e-11	true
+START mid_40_1e-3 candidate native_deg 0.000002
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	candidate	2	2e-6	1.999961946301288e-6	false
+START mid_40_1e-3 candidate native_deg 0.00001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	candidate	2	1e-5	9.999961947524583e-6	false
+START mid_40_1e-3 candidate native_deg 0.001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	candidate	2	1e-3	9.999999619505961e-4	false
+START mid_40_1e-3 candidate native_deg 0.08
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	candidate	2	8e-2	7.999999996194904e-2	false
+START mid_40_1e-3 candidate deg4 0
+VERDICT	Ok(None)
+CYL	mid_40_1e-3	candidate	4	0e0	-3.805311651853824e-11	true
+START mid_40_1e-3 candidate deg4 0.000002
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	candidate	4	2e-6	1.9999619463011805e-6	false
+START mid_40_1e-3 candidate deg4 0.00001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	candidate	4	1e-5	9.999961943971762e-6	false
+START mid_40_1e-3 candidate deg4 0.001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	candidate	4	1e-3	9.999999619470434e-4	false
+START mid_40_1e-3 candidate deg4 0.08
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	candidate	4	8e-2	7.999999996194548e-2	false
+START mid_40_1e-3 candidate cap 0
+VERDICT	Ok(None)
+CYL	mid_40_1e-3	candidate	8	0e0	-3.8060222053327734e-11	true
+START mid_40_1e-3 candidate cap 0.000002
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	candidate	8	2e-6	1.9999619391955384e-6	false
+START mid_40_1e-3 candidate cap 0.00001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	candidate	8	1e-5	9.999961940419049e-6	false
+START mid_40_1e-3 candidate cap 0.001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	candidate	8	1e-3	9.999999619434905e-4	false
+START mid_40_1e-3 candidate cap 0.08
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	candidate	8	8e-2	7.999999996194193e-2	false
+START mid_40_1e-3 candidate past 0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	candidate	9	0e0	-3.8056669339650556e-11	false
+START mid_40_1e-3 candidate past 0.000002
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	candidate	9	2e-6	1.999961946301073e-6	false
+START mid_40_1e-3 candidate past 0.00001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	candidate	9	1e-5	9.99996194397187e-6	false
+START mid_40_1e-3 candidate past 0.001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	candidate	9	1e-3	9.999999619470434e-4	false
+START mid_40_1e-3 candidate past 0.08
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	candidate	9	8e-2	7.999999996194548e-2	false
+START mid_40_1e-3 parent native_deg 0
+VERDICT	Ok(None)
+CYL	mid_40_1e-3	parent	2	0e0	0e0	true
+START mid_40_1e-3 parent native_deg 0.000002
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	parent	2	2e-6	2.000000003184858e-6	false
+START mid_40_1e-3 parent native_deg 0.00001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	parent	2	1e-5	9.999999998160725e-6	false
+START mid_40_1e-3 parent native_deg 0.001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	parent	2	1e-3	1.0000000000043733e-3	false
+START mid_40_1e-3 parent native_deg 0.08
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	parent	2	8e-2	8.00000000000017e-2	false
+START mid_40_1e-3 parent deg4 0
+VERDICT	Ok(None)
+CYL	mid_40_1e-3	parent	4	0e0	0e0	true
+START mid_40_1e-3 parent deg4 0.000002
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	parent	4	2e-6	1.9999999996321445e-6	false
+START mid_40_1e-3 parent deg4 0.00001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	parent	4	1e-5	9.999999998160725e-6	false
+START mid_40_1e-3 parent deg4 0.001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	parent	4	1e-3	1.0000000000008205e-3	false
+START mid_40_1e-3 parent deg4 0.08
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	parent	4	8e-2	7.999999999999814e-2	false
+START mid_40_1e-3 parent cap 0
+VERDICT	Ok(None)
+CYL	mid_40_1e-3	parent	8	0e0	3.552594305615822e-15	true
+START mid_40_1e-3 parent cap 0.000002
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	parent	8	2e-6	2.000000003184858e-6	false
+START mid_40_1e-3 parent cap 0.00001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	parent	8	1e-5	1.0000000001713438e-5	false
+START mid_40_1e-3 parent cap 0.001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	parent	8	1e-3	1.0000000000008205e-3	false
+START mid_40_1e-3 parent cap 0.08
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	parent	8	8e-2	8.00000000000017e-2	false
+START mid_40_1e-3 parent past 0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	parent	9	0e0	-1.1937117924299907e-19	false
+START mid_40_1e-3 parent past 0.000002
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	parent	9	2e-6	1.9999999996320255e-6	false
+START mid_40_1e-3 parent past 0.00001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	parent	9	1e-5	9.999999998160604e-6	false
+START mid_40_1e-3 parent past 0.001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	parent	9	1e-3	9.999999999972676e-4	false
+START mid_40_1e-3 parent past 0.08
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	mid_40_1e-3	parent	9	8e-2	7.999999999999814e-2	false
+START shallowest_40_1e-5 candidate native_deg 0
+VERDICT	Ok(None)
+CYL	shallowest_40_1e-5	candidate	2	0e0	-2.14880071916319e-21	true
+START shallowest_40_1e-5 candidate native_deg 0.000002
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	candidate	2	2e-6	2.0000000020560013e-6	false
+START shallowest_40_1e-5 candidate native_deg 0.00001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	candidate	2	1e-5	9.999999996069161e-6	false
+START shallowest_40_1e-5 candidate native_deg 0.001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	candidate	2	1e-3	9.999999999977152e-4	false
+START shallowest_40_1e-5 candidate native_deg 0.08
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	candidate	2	8e-2	8.000000000000194e-2	false
+START shallowest_40_1e-5 candidate deg4 0
+VERDICT	Ok(None)
+CYL	shallowest_40_1e-5	candidate	4	0e0	-2.14880071916319e-21	true
+START shallowest_40_1e-5 candidate deg4 0.000002
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	candidate	4	2e-6	1.9999999985032876e-6	false
+START shallowest_40_1e-5 candidate deg4 0.00001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	candidate	4	1e-5	9.999999999621875e-6	false
+START shallowest_40_1e-5 candidate deg4 0.001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	candidate	4	1e-3	9.999999999977152e-4	false
+START shallowest_40_1e-5 candidate deg4 0.08
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	candidate	4	8e-2	7.999999999999839e-2	false
+START shallowest_40_1e-5 candidate cap 0
+VERDICT	Ok(None)
+CYL	shallowest_40_1e-5	candidate	8	0e0	-4.29760143832638e-21	true
+START shallowest_40_1e-5 candidate cap 0.000002
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	candidate	8	2e-6	1.9999999985032868e-6	false
+START shallowest_40_1e-5 candidate cap 0.00001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	candidate	8	1e-5	9.999999999621875e-6	false
+START shallowest_40_1e-5 candidate cap 0.001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	candidate	8	1e-3	1.0000000000012679e-3	false
+START shallowest_40_1e-5 candidate cap 0.08
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	candidate	8	8e-2	7.999999999999839e-2	false
+START shallowest_40_1e-5 candidate past 0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	candidate	9	0e0	-3.552717976401776e-15	false
+START shallowest_40_1e-5 candidate past 0.000002
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	candidate	9	2e-6	1.9999999985032855e-6	false
+START shallowest_40_1e-5 candidate past 0.00001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	candidate	9	1e-5	9.999999996069161e-6	false
+START shallowest_40_1e-5 candidate past 0.001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	candidate	9	1e-3	9.999999999977152e-4	false
+START shallowest_40_1e-5 candidate past 0.08
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	candidate	9	8e-2	7.999999999999839e-2	false
+START shallowest_40_1e-5 parent native_deg 0
+VERDICT	Ok(None)
+CYL	shallowest_40_1e-5	parent	2	0e0	-1.1937780581072797e-21	true
+START shallowest_40_1e-5 parent native_deg 0.000002
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	parent	2	2e-6	2.000000002056026e-6	false
+START shallowest_40_1e-5 parent native_deg 0.00001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	parent	2	1e-5	9.999999999621987e-6	false
+START shallowest_40_1e-5 parent native_deg 0.001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	parent	2	1e-3	9.99999999997726e-4	false
+START shallowest_40_1e-5 parent native_deg 0.08
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	parent	2	8e-2	7.999999999999927e-2	false
+START shallowest_40_1e-5 parent deg4 0
+VERDICT	Ok(None)
+CYL	shallowest_40_1e-5	parent	4	0e0	-7.105429745156717e-15	true
+START shallowest_40_1e-5 parent deg4 0.000002
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	parent	4	2e-6	1.9999999913978823e-6	false
+START shallowest_40_1e-5 parent deg4 0.00001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	parent	4	1e-5	9.999999992516558e-6	false
+START shallowest_40_1e-5 parent deg4 0.001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	parent	4	1e-3	9.999999999941733e-4	false
+START shallowest_40_1e-5 parent deg4 0.08
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	parent	4	8e-2	7.999999999999216e-2	false
+START shallowest_40_1e-5 parent cap 0
+VERDICT	Ok(None)
+CYL	shallowest_40_1e-5	parent	8	0e0	-7.10542855137866e-15	true
+START shallowest_40_1e-5 parent cap 0.000002
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	parent	8	2e-6	1.9999999913978835e-6	false
+START shallowest_40_1e-5 parent cap 0.00001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	parent	8	1e-5	9.999999992516558e-6	false
+START shallowest_40_1e-5 parent cap 0.001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	parent	8	1e-3	9.999999999941733e-4	false
+START shallowest_40_1e-5 parent cap 0.08
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	parent	8	8e-2	7.999999999999216e-2	false
+START shallowest_40_1e-5 parent past 0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	parent	9	0e0	-7.105429745156717e-15	false
+START shallowest_40_1e-5 parent past 0.000002
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	parent	9	2e-6	1.9999999913978823e-6	false
+START shallowest_40_1e-5 parent past 0.00001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	parent	9	1e-5	9.999999992516558e-6	false
+START shallowest_40_1e-5 parent past 0.001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	parent	9	1e-3	9.999999999906206e-4	false
+START shallowest_40_1e-5 parent past 0.08
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+CYL	shallowest_40_1e-5	parent	9	8e-2	7.999999999999216e-2	false
+ok
+test ops::shell_check::tests::cq5::scyl::review_cq2_depth ... START depth 0.99
+VERDICT	Ok(None)
+DEPTH	0.99	7.395300016810324e-8	3	true	true
+DEPTH	0.99	7.395300016810324e-8	4	true	true
+DEPTH	0.99	7.395300016810324e-8	5	true	true
+DEPTH	0.99	7.395300016810324e-8	6	true	true
+START depth 0.994
+VERDICT	Ok(None)
+DEPTH	0.994	7.425179981979113e-8	3	false	true
+DEPTH	0.994	7.425179981979113e-8	4	true	true
+DEPTH	0.994	7.425179981979113e-8	5	true	true
+DEPTH	0.994	7.425179981979113e-8	6	true	true
+START depth 0.998
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+DEPTH	0.998	7.455059991556823e-8	3	false	false
+DEPTH	0.998	7.455059991556823e-8	4	false	false
+DEPTH	0.998	7.455059991556823e-8	5	true	false
+DEPTH	0.998	7.455059991556823e-8	6	true	false
+START depth 1.002
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+DEPTH	1.002	7.484940001134532e-8	3	false	false
+DEPTH	1.002	7.484940001134532e-8	4	false	false
+DEPTH	1.002	7.484940001134532e-8	5	false	false
+DEPTH	1.002	7.484940001134532e-8	6	false	false
+ok
+test ops::shell_check::tests::cq5::sd::review_cq2_trim ... START trim 10 100 false
+TRIM	10	100	10	false	9.999999999999993	1105.8406140636068	Ok(1105.840614082219)
+START trim 10 100 true
+TRIM	10	100	10	true	9.999999999999993	851.3716091228334	Ok(851.3716091400331)
+START trim 10.00001 100 false
+TRIM	10.00001	100	10	false	9.999999999999986	1105.8414937097098	Ok(1105.8414937283178)
+START trim 10.00001 100 true
+TRIM	10.00001	100	10	true	9.999999999999986	851.3721805786045	Ok(851.372180595801)
+START trim 30 100 false
+TRIM	30	100	10	false	10	3517.4650996863074	Ok(3517.46509976008)
+START trim 30 100 true
+TRIM	30	100	10	true	10	2275.827477499808	Ok(2275.827477547051)
+START trim 10 10000 false
+TRIM	10	10000	10	false	1000.000000000091	1105.8406140636068	Ok(1105.840614082219)
+START trim 10 10000 true
+TRIM	10	10000	10	true	1000.000000000091	851.3716091228334	Ok(851.3716091400331)
+START trim 10.00001 10000 false
+TRIM	10.00001	10000	10	false	1000.000000000091	1105.8414937097073	Ok(1105.841493728314)
+START trim 10.00001 10000 true
+TRIM	10.00001	10000	10	true	1000.000000000091	851.3722057710474	Ok(851.372205788244)
+START trim 30 10000 false
+TRIM	30	10000	10	false	999.999999999909	3493.4534519105764	Ok(3493.4534519699564)
+START trim 30 10000 true
+TRIM	30	10000	10	true	999.999999999909	2358.2640626348184	Ok(2358.264062665272)
+START trim 10 1000000 false
+TRIM	10	1000000	10	false	99999.99999883585	1105.8406140636068	Ok(1105.840614082219)
+START trim 10 1000000 true
+TRIM	10	1000000	10	true	99999.99999883585	851.3716091228334	Ok(851.3716091400332)
+START trim 10.00001 1000000 false
+TRIM	10.00001	1000000	10	false	99999.99999883585	1105.8414937097082	Ok(1105.8414937283133)
+START trim 10.00001 1000000 true
+TRIM	10.00001	1000000	10	true	99999.99999883585	851.3722060229729	Ok(851.3722060401669)
+START trim 30 1000000 false
+TRIM	30	1000000	10	false	99999.99999825377	3493.451031033961	Ok(3493.451031093139)
+START trim 30 1000000 true
+TRIM	30	1000000	10	true	99999.99999825377	2359.325338839495	Ok(2359.3253387378127)
+ok
+test ops::shell_check::tests::cq5::sext::review_cq2_extruded ... START mid_40_1e-3 candidate native_deg 0
+VERDICT	Ok(None)
+EXT	mid_40_1e-3	candidate	2	0e0	-3.8053116411103106e-11	true
+START mid_40_1e-3 candidate native_deg 0.000002
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	candidate	2	2e-6	1.999961946301288e-6	false
+START mid_40_1e-3 candidate native_deg 0.00001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	candidate	2	1e-5	9.999961947524583e-6	false
+START mid_40_1e-3 candidate native_deg 0.001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	candidate	2	1e-3	9.999999619505961e-4	false
+START mid_40_1e-3 candidate native_deg 0.08
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	candidate	2	8e-2	7.999999996194904e-2	false
+START mid_40_1e-3 candidate deg4 0
+VERDICT	Ok(None)
+EXT	mid_40_1e-3	candidate	4	0e0	-3.805311651853824e-11	true
+START mid_40_1e-3 candidate deg4 0.000002
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	candidate	4	2e-6	1.9999619463011805e-6	false
+START mid_40_1e-3 candidate deg4 0.00001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	candidate	4	1e-5	9.999961943971762e-6	false
+START mid_40_1e-3 candidate deg4 0.001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	candidate	4	1e-3	9.999999619470434e-4	false
+START mid_40_1e-3 candidate deg4 0.08
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	candidate	4	8e-2	7.999999996194548e-2	false
+START mid_40_1e-3 candidate cap 0
+VERDICT	Ok(None)
+EXT	mid_40_1e-3	candidate	8	0e0	-3.8060222053327734e-11	true
+START mid_40_1e-3 candidate cap 0.000002
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	candidate	8	2e-6	1.9999619391955384e-6	false
+START mid_40_1e-3 candidate cap 0.00001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	candidate	8	1e-5	9.999961940419049e-6	false
+START mid_40_1e-3 candidate cap 0.001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	candidate	8	1e-3	9.999999619434905e-4	false
+START mid_40_1e-3 candidate cap 0.08
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	candidate	8	8e-2	7.999999996194193e-2	false
+START mid_40_1e-3 candidate past 0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	candidate	9	0e0	-3.8056669339650556e-11	false
+START mid_40_1e-3 candidate past 0.000002
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	candidate	9	2e-6	1.999961946301073e-6	false
+START mid_40_1e-3 candidate past 0.00001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	candidate	9	1e-5	9.99996194397187e-6	false
+START mid_40_1e-3 candidate past 0.001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	candidate	9	1e-3	9.999999619470434e-4	false
+START mid_40_1e-3 candidate past 0.08
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	candidate	9	8e-2	7.999999996194548e-2	false
+START mid_40_1e-3 parent native_deg 0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	parent	2	0e0	0e0	false
+START mid_40_1e-3 parent native_deg 0.000002
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	parent	2	2e-6	2.000000003184858e-6	false
+START mid_40_1e-3 parent native_deg 0.00001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	parent	2	1e-5	9.999999998160725e-6	false
+START mid_40_1e-3 parent native_deg 0.001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	parent	2	1e-3	1.0000000000043733e-3	false
+START mid_40_1e-3 parent native_deg 0.08
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	parent	2	8e-2	8.00000000000017e-2	false
+START mid_40_1e-3 parent deg4 0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	parent	4	0e0	0e0	false
+START mid_40_1e-3 parent deg4 0.000002
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	parent	4	2e-6	1.9999999996321445e-6	false
+START mid_40_1e-3 parent deg4 0.00001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	parent	4	1e-5	9.999999998160725e-6	false
+START mid_40_1e-3 parent deg4 0.001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	parent	4	1e-3	1.0000000000008205e-3	false
+START mid_40_1e-3 parent deg4 0.08
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	parent	4	8e-2	7.999999999999814e-2	false
+START mid_40_1e-3 parent cap 0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	parent	8	0e0	3.552594305615822e-15	false
+START mid_40_1e-3 parent cap 0.000002
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	parent	8	2e-6	2.000000003184858e-6	false
+START mid_40_1e-3 parent cap 0.00001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	parent	8	1e-5	1.0000000001713438e-5	false
+START mid_40_1e-3 parent cap 0.001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	parent	8	1e-3	1.0000000000008205e-3	false
+START mid_40_1e-3 parent cap 0.08
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	parent	8	8e-2	8.00000000000017e-2	false
+START mid_40_1e-3 parent past 0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	parent	9	0e0	-1.1937117924299907e-19	false
+START mid_40_1e-3 parent past 0.000002
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	parent	9	2e-6	1.9999999996320255e-6	false
+START mid_40_1e-3 parent past 0.00001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	parent	9	1e-5	9.999999998160604e-6	false
+START mid_40_1e-3 parent past 0.001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	parent	9	1e-3	9.999999999972676e-4	false
+START mid_40_1e-3 parent past 0.08
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	mid_40_1e-3	parent	9	8e-2	7.999999999999814e-2	false
+START shallowest_40_1e-5 candidate native_deg 0
+VERDICT	Ok(None)
+EXT	shallowest_40_1e-5	candidate	2	0e0	-2.14880071916319e-21	true
+START shallowest_40_1e-5 candidate native_deg 0.000002
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	candidate	2	2e-6	2.0000000020560013e-6	false
+START shallowest_40_1e-5 candidate native_deg 0.00001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	candidate	2	1e-5	9.999999996069161e-6	false
+START shallowest_40_1e-5 candidate native_deg 0.001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	candidate	2	1e-3	9.999999999977152e-4	false
+START shallowest_40_1e-5 candidate native_deg 0.08
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	candidate	2	8e-2	8.000000000000194e-2	false
+START shallowest_40_1e-5 candidate deg4 0
+VERDICT	Ok(None)
+EXT	shallowest_40_1e-5	candidate	4	0e0	-2.14880071916319e-21	true
+START shallowest_40_1e-5 candidate deg4 0.000002
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	candidate	4	2e-6	1.9999999985032876e-6	false
+START shallowest_40_1e-5 candidate deg4 0.00001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	candidate	4	1e-5	9.999999999621875e-6	false
+START shallowest_40_1e-5 candidate deg4 0.001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	candidate	4	1e-3	9.999999999977152e-4	false
+START shallowest_40_1e-5 candidate deg4 0.08
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	candidate	4	8e-2	7.999999999999839e-2	false
+START shallowest_40_1e-5 candidate cap 0
+VERDICT	Ok(None)
+EXT	shallowest_40_1e-5	candidate	8	0e0	-4.29760143832638e-21	true
+START shallowest_40_1e-5 candidate cap 0.000002
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	candidate	8	2e-6	1.9999999985032868e-6	false
+START shallowest_40_1e-5 candidate cap 0.00001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	candidate	8	1e-5	9.999999999621875e-6	false
+START shallowest_40_1e-5 candidate cap 0.001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	candidate	8	1e-3	1.0000000000012679e-3	false
+START shallowest_40_1e-5 candidate cap 0.08
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	candidate	8	8e-2	7.999999999999839e-2	false
+START shallowest_40_1e-5 candidate past 0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	candidate	9	0e0	-3.552717976401776e-15	false
+START shallowest_40_1e-5 candidate past 0.000002
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	candidate	9	2e-6	1.9999999985032855e-6	false
+START shallowest_40_1e-5 candidate past 0.00001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	candidate	9	1e-5	9.999999996069161e-6	false
+START shallowest_40_1e-5 candidate past 0.001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	candidate	9	1e-3	9.999999999977152e-4	false
+START shallowest_40_1e-5 candidate past 0.08
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	candidate	9	8e-2	7.999999999999839e-2	false
+START shallowest_40_1e-5 parent native_deg 0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	parent	2	0e0	-1.1937780581072797e-21	false
+START shallowest_40_1e-5 parent native_deg 0.000002
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	parent	2	2e-6	2.000000002056026e-6	false
+START shallowest_40_1e-5 parent native_deg 0.00001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	parent	2	1e-5	9.999999999621987e-6	false
+START shallowest_40_1e-5 parent native_deg 0.001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	parent	2	1e-3	9.99999999997726e-4	false
+START shallowest_40_1e-5 parent native_deg 0.08
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	parent	2	8e-2	7.999999999999927e-2	false
+START shallowest_40_1e-5 parent deg4 0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	parent	4	0e0	-7.105429745156717e-15	false
+START shallowest_40_1e-5 parent deg4 0.000002
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	parent	4	2e-6	1.9999999913978823e-6	false
+START shallowest_40_1e-5 parent deg4 0.00001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	parent	4	1e-5	9.999999992516558e-6	false
+START shallowest_40_1e-5 parent deg4 0.001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	parent	4	1e-3	9.999999999941733e-4	false
+START shallowest_40_1e-5 parent deg4 0.08
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	parent	4	8e-2	7.999999999999216e-2	false
+START shallowest_40_1e-5 parent cap 0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	parent	8	0e0	-7.10542855137866e-15	false
+START shallowest_40_1e-5 parent cap 0.000002
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	parent	8	2e-6	1.9999999913978835e-6	false
+START shallowest_40_1e-5 parent cap 0.00001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	parent	8	1e-5	9.999999992516558e-6	false
+START shallowest_40_1e-5 parent cap 0.001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	parent	8	1e-3	9.999999999941733e-4	false
+START shallowest_40_1e-5 parent cap 0.08
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	parent	8	8e-2	7.999999999999216e-2	false
+START shallowest_40_1e-5 parent past 0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	parent	9	0e0	-7.105429745156717e-15	false
+START shallowest_40_1e-5 parent past 0.000002
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	parent	9	2e-6	1.9999999913978823e-6	false
+START shallowest_40_1e-5 parent past 0.00001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	parent	9	1e-5	9.999999992516558e-6	false
+START shallowest_40_1e-5 parent past 0.001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	parent	9	1e-3	9.999999999906206e-4	false
+START shallowest_40_1e-5 parent past 0.08
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+EXT	shallowest_40_1e-5	parent	9	8e-2	7.999999999999216e-2	false
+ok
+test ops::shell_check::tests::cq5::sfeet::review_cq2_feet ... START foot -0.1
+FOOT	-0.1	Some("the shell wall measures 1 mm at [39.9 -2.0 19.0], thinner than 2 mm")
+START foot 0
+FOOT	0	None
+START foot 0.1
+FOOT	0.1	None
+START open 1
+LIP	1	5	None	Some("the shell wall measures 0 mm at [-38.0 28.0 20.0], thinner than 2 mm")
+START open 2
+LIP	2	4	None	Some("the shell wall measures 0 mm at [-38.0 28.0 20.0], thinner than 2 mm")
+START open 3
+LIP	3	3	None	Some("the shell wall measures 1.905 mm at [38.0 -2.8 -18.1], thinner than 2 mm")
+ok
+test ops::shell_check::tests::cq5::shallow_floor ... BEGIN shallow 0.00000097 0.0000000038
+VERDICT	Ok(None)
+FLAT	9.7e-7	3.8e-9	9.662000000076887e-7	9.698495202492552e-7	Some(Plane)	true
+BEGIN shallow 0.000001002 0.0000000038
+VERDICT	Ok(None)
+FLAT	1.002e-6	3.8e-9	9.981999999908453e-7	1.0018495202324118e-6	Some(Plane)	true
+BEGIN shallow 0.000001003 0.0000000044
+VERDICT	Ok(None)
+FLAT	1.003e-6	4.4e-9	9.986000000239414e-7	1.0028257602101576e-6	Some(Plane)	true
+BEGIN shallow 0.000001015 0.0000000044
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+FLAT	1.015e-6	4.4e-9	1.0106000001286475e-6	1.0148257603148636e-6	Some(Plane)	false
+ok
+test ops::shell_check::tests::cq5::soldsyn::cq_synthetic ... CASE false 0.125 false false
+VERDICT	Ok(None)
+DOMAIN Vec3 { x: -18.0, y: -18.0, z: -3.0 } Vec3 { x: 18.0, y: 18.0, z: -3.0 } interior Vec3 { x: -16.285714285714285, y: -1.8000000000000007, z: -3.0 } before None
+INTERIOR Vec3 { x: -16.285714285714292, y: -1.800000000000001, z: -3.0000000000000004 }
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+INTEGRAL Ok(5632.073728)
+RESULT hole=false centre=0.125 edge=false parent=false carrier=None peak=Vec3 { x: -13.499999999999996, y: -13.499999999999996, z: -2.9199999999999995 } class=Face grid=25 verdict=Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+CASE false 0.25 false false
+VERDICT	Ok(None)
+DOMAIN Vec3 { x: -18.0, y: -18.0, z: -3.0 } Vec3 { x: 18.0, y: 18.0, z: -3.0 } interior Vec3 { x: -16.285714285714285, y: -1.8000000000000007, z: -3.0 } before None
+INTERIOR Vec3 { x: -16.285714285714285, y: -1.800000000000001, z: -2.999999999999999 }
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+INTEGRAL Ok(5632.073728000006)
+RESULT hole=false centre=0.25 edge=false parent=false carrier=None peak=Vec3 { x: -9.0, y: -8.999999999999998, z: -2.92 } class=Face grid=25 verdict=Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+CASE true 0.125 false false
+VERDICT	Ok(None)
+DOMAIN Vec3 { x: -18.0, y: -18.0, z: -3.0 } Vec3 { x: 18.0, y: 18.0, z: -3.0 } interior Vec3 { x: -16.285714285714285, y: -12.782302172973285, z: -3.0 } before None
+INTERIOR Vec3 { x: -16.285714285714285, y: -12.782302172973285, z: -2.999999999999999 }
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+INTEGRAL Ok(5781.29937899865)
+RESULT hole=true centre=0.125 edge=false parent=false carrier=None peak=Vec3 { x: -13.499999999999996, y: -13.499999999999996, z: -2.9199999999999995 } class=Face grid=16 verdict=Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+CASE false 0.125 true false
+VERDICT	Ok(None)
+DOMAIN Vec3 { x: -18.0, y: -18.0, z: -3.0 } Vec3 { x: 18.0, y: 18.0, z: -3.0 } interior Vec3 { x: -16.285714285714285, y: -1.8000000000000007, z: -3.0 } before None
+INTERIOR Vec3 { x: -16.285714285714292, y: -1.800000000000001, z: -3.0000000000000004 }
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+INTEGRAL Ok(5634.764800000001)
+RESULT hole=false centre=0.125 edge=true parent=false carrier=None peak=Vec3 { x: -13.499999999999996, y: -13.499999999999996, z: -2.9199999999999995 } class=Face grid=25 verdict=Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+CASE false 0.25 true false
+VERDICT	Ok(None)
+DOMAIN Vec3 { x: -18.0, y: -18.0, z: -3.0 } Vec3 { x: 18.0, y: 18.0, z: -3.0 } interior Vec3 { x: -16.285714285714285, y: -1.8000000000000007, z: -3.0 } before None
+INTERIOR Vec3 { x: -16.285714285714285, y: -1.800000000000001, z: -2.999999999999999 }
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+INTEGRAL Ok(5634.7648000000045)
+RESULT hole=false centre=0.25 edge=true parent=false carrier=None peak=Vec3 { x: -9.0, y: -8.999999999999998, z: -2.92 } class=Face grid=25 verdict=Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+CASE false 0.125 false true
+VERDICT	Ok(None)
+DOMAIN Vec3 { x: -20.0, y: -20.0, z: -5.0 } Vec3 { x: 20.0, y: 20.0, z: -5.0 } interior Vec3 { x: -18.095238095238095, y: -2.0, z: -5.0 } before None
+INTERIOR Vec3 { x: -18.0952380952381, y: -2.0, z: -5.000000000000002 }
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+INTEGRAL Ok(5632.000000000002)
+RESULT hole=false centre=0.125 edge=false parent=true carrier=None peak=Vec3 { x: -15.0, y: -15.0, z: -4.92 } class=Face grid=25 verdict=Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+ok
+test ops::shell_check::tests::cq5::splane::review_cq2_plane ... START plane 40000 0.65 0.65 0.1
+VERDICT	Ok(None)
+PLANE	40000	0.65	0.65	0.1	Vec3 { x: 0.0, y: -18000.0, z: -5.0000013160000005 }	Face	Face	2.0000013160000005	false	Some(ParentRef { surface: Plane { origin: Vec3 { x: 0.0, y: 0.0, z: -5.0000006500000005 }, normal: Vec3 { x: 0.0, y: 3.250000000566168e-11, z: -1.0 } }, dist_bound: 1.016079170792508e-7, ang_bound: 1.0028461993837272e-11 })	false	None
+START plane 40000 0.65 0 0.1
+VERDICT	Ok(None)
+PLANE	40000	0.65	0	0.1	Vec3 { x: 0.0, y: -18000.0, z: -5.000000731 }	Face	Face	2.000000731	false	Some(ParentRef { surface: Plane { origin: Vec3 { x: 0.0, y: 0.0, z: -5.00000065 }, normal: Vec3 { x: 0.0, y: 0.0, z: -1.0 } }, dist_bound: 1.016079170792508e-7, ang_bound: 1.0028461968293572e-11 })	false	None
+START plane 100000 0.6 0.9 0.18
+VERDICT	Ok(None)
+PLANE	100000	0.6	0.9	0.18	Vec3 { x: 0.0, y: -45000.0, z: -5.0000015558 }	Face	Face	2.0000015558	false	Some(ParentRef { surface: Plane { origin: Vec3 { x: 0.0, y: 0.0, z: -5.000000599999999 }, normal: Vec3 { x: 0.0, y: 1.7999999995838185e-11, z: -1.0 } }, dist_bound: 1.8401957955767e-7, ang_bound: 7.2284775785911615e-12 })	false	None
+START plane 40000 0.4 0.9 0.12
+VERDICT	Ok(None)
+PLANE	40000	0.4	0.9	0.12	Vec3 { x: 0.0, y: -18000.0, z: -5.0000013072 }	Face	Face	2.0000013072	false	Some(ParentRef { surface: Plane { origin: Vec3 { x: 0.0, y: 0.0, z: -5.000000399999999 }, normal: Vec3 { x: 0.0, y: 4.500000003702931e-11, z: -1.0 } }, dist_bound: 1.2160791783893397e-7, ang_bound: 1.2028455303604614e-11 })	false	None
+START plane 40000 0.65 0.65 0
+VERDICT	Ok(None)
+PLANE	40000	0.65	0.65	0	Vec3 { x: 0.0, y: -18000.0, z: -5.000001235 }	Face	Face	2.000001235	true	Some(ParentRef { surface: Plane { origin: Vec3 { x: 0.0, y: 0.0, z: -5.00000065 }, normal: Vec3 { x: 0.0, y: 3.250000000566168e-11, z: -1.0 } }, dist_bound: 1.607917309694636e-9, ang_bound: 4.019438500450636e-14 })	false	None
+ok
+test ops::shell_check::tests::cq5::ssecond::review_cq2_rev ... START shift parent=false degree=4 height=0 shift=0.00000025 tilt=0
+VERDICT	Ok(None)
+REV	shift	false	4	0e0	2.500000011451675e-7	2.5e-7	0e0	false	true	Some((6.767774982539969e-7, 3.9000470028661257e-13))	1.797280779957891e-8	1.7677669794657902e-7	30	true	3314.982917760012	false
+START tilt parent=false degree=4 height=0 shift=0 tilt=0.00000000005
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	tilt	false	4	0e0	4.95854611423337e-10	0e0	5e-11	false	true	None	5.001588035558139e-11	3.7123482066192537e-10	0	false	0	false
+START both parent=false degree=4 height=0 shift=0.00000025 tilt=0.00000000005
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	both	false	4	0e0	2.49964522698032e-7	2.5e-7	5e-11	false	true	None	1.7935064628297937e-8	1.7640546912112143e-7	30	false	0	false
+START shift parent=false degree=4 height=0 shift=0.00000045 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	shift	false	4	0e0	4.5000000170603016e-7	4.5e-7	0e0	false	true	None	3.235105372166366e-8	3.1819805590416195e-7	30	false	0	false
+START tilt parent=false degree=4 height=0 shift=0 tilt=0.00000000009
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	tilt	false	4	0e0	8.92540503886089e-10	0e0	9e-11	false	true	None	9.000628021717284e-11	6.682197017937597e-10	0	false	0	false
+START both parent=false degree=4 height=0 shift=0.00000045 tilt=0.00000000009
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	both	false	4	0e0	4.4993613766323895e-7	4.5e-7	9e-11	false	true	None	3.228311651967703e-8	3.1752983953303726e-7	30	false	0	false
+START shift parent=false degree=4 height=0 shift=0.0000005 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	shift	false	4	0e0	5.00000002290335e-7	5e-7	0e0	false	true	None	3.594561520218488e-8	3.535533941168012e-7	30	false	0	false
+START tilt parent=false degree=4 height=0 shift=0 tilt=0.0000000001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	tilt	false	4	0e0	9.917093516993773e-10	0e0	1e-10	false	true	None	1.00007446769669e-10	7.424663106547769e-10	3	false	0	false
+START both parent=false degree=4 height=0 shift=0.0000005 tilt=0.0000000001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	both	false	4	0e0	4.99929040067004e-7	5e-7	1e-10	false	true	None	3.587012944763603e-8	3.5281093380135076e-7	33	false	0	false
+START shift parent=false degree=4 height=0 shift=0.00000055 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	shift	false	4	0e0	5.500000028746399e-7	5.5e-7	0e0	false	true	None	3.9540176682706125e-8	3.8890873232944045e-7	30	false	0	false
+START tilt parent=false degree=4 height=0 shift=0 tilt=0.00000000011000000000000001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	tilt	false	4	0e0	1.0908781995131452e-9	0e0	1.1000000000000001e-10	false	true	None	1.1001538569899183e-10	8.167126974711891e-10	15	false	0	false
+START both parent=false degree=4 height=0 shift=0.00000055 tilt=0.00000000011000000000000001
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	both	false	4	0e0	5.499219460234756e-7	5.5e-7	1.1000000000000001e-10	false	true	None	3.9457142081413306e-8	3.8809202429490597e-7	33	false	0	false
+START reverse parent=false degree=4 height=0 shift=0 tilt=0
+VERDICT	Ok(None)
+REV	reverse	false	4	0e0	1.3005050633886944e-2	0e0	0e0	false	true	Some((8.03972076612061e-13, 1.2203831993382846e-13))	4.7684108251061285e-14	1.7541523789077473e-14	33	true	3314.982917760018	false
+START reverse parent=true degree=4 height=0 shift=0 tilt=0
+VERDICT	Ok(None)
+REV	reverse	true	4	0e0	5.939696961966847e-2	0e0	0e0	false	true	Some((7.643942993479171e-13, 4.075903551417407e-14))	1.647409738915086e-14	4.440892098500626e-15	0	true	3314.982917760012	false
+START level parent=true degree=4 height=0 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	level	true	4	0e0	4.9799983399999803e-1	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START middle parent=true degree=4 height=0.01 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	middle	true	4	1e-2	1.0000000000000986e-2	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START fold parent=true degree=4 height=0 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	fold	true	4	0e0	2.4e1	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START cone parent=false degree=2 height=0 shift=0 tilt=0
+VERDICT	Ok(None)
+REV	cone	false	2	0e0	3.552713678800501e-15	0e0	0e0	false	true	Some((8.036169628272586e-13, 2.0971540569048927e-13))	1.8041748381128972e-14	1.6653345369377348e-14	0	true	3314.982917760012	false
+START cone parent=false degree=2 height=0.000002 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	cone	false	2	2e-6	1.9999999998348975e-6	0e0	0e0	false	true	None	1.8041748381128972e-14	1.6653345369377348e-14	0	false	0	false
+START cone parent=false degree=2 height=0.00001 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	cone	false	2	1e-5	9.99999999917449e-6	0e0	0e0	false	true	None	1.8041748381128972e-14	1.6653345369377348e-14	0	false	0	false
+START cone parent=false degree=2 height=0.001 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	cone	false	2	1e-3	9.999999999978377e-4	0e0	0e0	false	true	None	1.8041748381128972e-14	1.6653345369377348e-14	0	false	0	false
+START cone parent=false degree=2 height=0.08 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	cone	false	2	8e-2	7.999999999999784e-2	0e0	0e0	false	true	None	1.8041748381128972e-14	1.6653345369377348e-14	0	false	0	false
+START curved_rev parent=false degree=4 height=0 shift=0 tilt=0
+VERDICT	Ok(None)
+REV	curved_rev	false	4	0e0	1.7763568394002505e-15	0e0	0e0	false	true	Some((8.03972076612061e-13, 3.900047002866402e-13))	2.1348359356769887e-14	1.4210854715202004e-14	0	true	3314.982917760012	false
+START curved_rev parent=false degree=4 height=0.000002 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	curved_rev	false	4	2e-6	1.99999999732275e-6	0e0	0e0	false	true	None	2.1348359356769887e-14	1.4210854715202004e-14	0	false	0	false
+START curved_rev parent=false degree=4 height=0.00001 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	curved_rev	false	4	1e-5	9.99999999666234e-6	0e0	0e0	false	true	None	2.1348359356769887e-14	1.4210854715202004e-14	0	false	0	false
+START curved_rev parent=false degree=4 height=0.001 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	curved_rev	false	4	1e-3	9.999999999978377e-4	0e0	0e0	false	true	None	2.1348359356769887e-14	1.4210854715202004e-14	0	false	0	false
+START curved_rev parent=false degree=4 height=0.08 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	curved_rev	false	4	8e-2	7.999999999999784e-2	0e0	0e0	false	true	None	2.1348359356769887e-14	1.4210854715202004e-14	0	false	0	false
+START curved_rev parent=false degree=8 height=0 shift=0 tilt=0
+VERDICT	Ok(None)
+REV	curved_rev	false	8	0e0	1.7763568394002505e-15	0e0	0e0	false	true	Some((8.049492304568088e-13, 7.505832894792458e-13))	2.04465738792619e-14	1.532107773982716e-14	0	true	3314.982917760012	false
+START curved_rev parent=false degree=8 height=0.000002 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	curved_rev	false	8	2e-6	1.9999999998348975e-6	0e0	0e0	false	true	None	2.04465738792619e-14	1.532107773982716e-14	0	false	0	false
+START curved_rev parent=false degree=8 height=0.00001 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	curved_rev	false	8	1e-5	9.99999999917449e-6	0e0	0e0	false	true	None	2.04465738792619e-14	1.532107773982716e-14	0	false	0	false
+START curved_rev parent=false degree=8 height=0.001 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	curved_rev	false	8	1e-3	9.999999999990936e-4	0e0	0e0	false	true	None	2.04465738792619e-14	1.532107773982716e-14	0	false	0	false
+START curved_rev parent=false degree=8 height=0.08 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	curved_rev	false	8	8e-2	7.999999999999657e-2	0e0	0e0	false	true	None	2.04465738792619e-14	1.532107773982716e-14	0	false	0	false
+START curved_rev parent=false degree=9 height=0 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	curved_rev	false	9	0e0	1.7763568394002505e-15	0e0	0e0	false	true	None	4.713106109859081e-14	1.532107773982716e-14	0	false	0	false
+START curved_rev parent=false degree=9 height=0.000002 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	curved_rev	false	9	2e-6	1.9999999998348975e-6	0e0	0e0	false	true	None	4.713106109859081e-14	1.532107773982716e-14	0	false	0	false
+START curved_rev parent=false degree=9 height=0.00001 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	curved_rev	false	9	1e-5	9.99999999917449e-6	0e0	0e0	false	true	None	4.713106109859081e-14	1.532107773982716e-14	0	false	0	false
+START curved_rev parent=false degree=9 height=0.001 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	curved_rev	false	9	1e-3	1.0000000000003498e-3	0e0	0e0	false	true	None	4.713106109859081e-14	1.532107773982716e-14	0	false	0	false
+START curved_rev parent=false degree=9 height=0.08 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	curved_rev	false	9	8e-2	8.000000000000035e-2	0e0	0e0	false	true	None	4.713106109859081e-14	1.532107773982716e-14	0	false	0	false
+START cone parent=true degree=2 height=0 shift=0 tilt=0
+VERDICT	Ok(None)
+REV	cone	true	2	0e0	3.552713678800501e-15	0e0	0e0	false	true	Some((7.643942993479171e-13, 4.075903551417407e-14))	7.107923247722526e-15	5.10702591327572e-15	0	true	3314.982917760012	false
+START cone parent=true degree=2 height=0.000002 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	cone	true	2	2e-6	1.999999998578824e-6	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START cone parent=true degree=2 height=0.00001 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	cone	true	2	1e-5	9.99999999917449e-6	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START cone parent=true degree=2 height=0.001 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	cone	true	2	1e-3	9.999999999990936e-4	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START cone parent=true degree=2 height=0.08 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	cone	true	2	8e-2	7.999999999999909e-2	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START curved_rev parent=true degree=4 height=0 shift=0 tilt=0
+VERDICT	Ok(None)
+REV	curved_rev	true	4	0e0	5.0242958677880805e-15	0e0	0e0	false	true	Some((7.643942993479171e-13, 4.075903551417407e-14))	7.107923247722526e-15	5.10702591327572e-15	0	true	3314.982917760012	false
+START curved_rev parent=true degree=4 height=0.000002 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	curved_rev	true	4	2e-6	2.0000000036031197e-6	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START curved_rev parent=true degree=4 height=0.00001 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	curved_rev	true	4	1e-5	1.0000000004198784e-5	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START curved_rev parent=true degree=4 height=0.001 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	curved_rev	true	4	1e-3	1.000000000004118e-3	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START curved_rev parent=true degree=4 height=0.08 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	curved_rev	true	4	8e-2	8.000000000000412e-2	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START curved_rev parent=true degree=8 height=0 shift=0 tilt=0
+VERDICT	Ok(None)
+REV	curved_rev	true	8	0e0	3.972054645195637e-15	0e0	0e0	false	true	Some((7.643942993479171e-13, 4.075903551417407e-14))	7.107923247722526e-15	5.10702591327572e-15	0	true	3314.982917760012	false
+START curved_rev parent=true degree=8 height=0.000002 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	curved_rev	true	8	2e-6	2.0000000010909716e-6	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START curved_rev parent=true degree=8 height=0.00001 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	curved_rev	true	8	1e-5	1.0000000000430563e-5	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START curved_rev parent=true degree=8 height=0.001 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	curved_rev	true	8	1e-3	9.999999999990936e-4	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START curved_rev parent=true degree=8 height=0.08 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	curved_rev	true	8	8e-2	7.999999999999909e-2	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START curved_rev parent=true degree=9 height=0 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	curved_rev	true	9	0e0	3.944304526105059e-31	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START curved_rev parent=true degree=9 height=0.000002 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	curved_rev	true	9	2e-6	2.0000000023470456e-6	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START curved_rev parent=true degree=9 height=0.00001 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	curved_rev	true	9	1e-5	1.0000000001686637e-5	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START curved_rev parent=true degree=9 height=0.001 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	curved_rev	true	9	1e-3	9.999999999990936e-4	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+START curved_rev parent=true degree=9 height=0.08 shift=0 tilt=0
+VERDICT	Ok(Some("the exact kernel could not verify a normal offset of 2 mm on every shell face"))
+REV	curved_rev	true	9	8e-2	7.999999999999909e-2	0e0	0e0	false	false	None	0e0	0e0	0	false	0	false
+ok
+
+failures:
+
+failures:
+    ops::shell_check::tests::cq5::gap
+
+test result: FAILED. 16 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 102.22s
+
+error: test failed, to rerun pass `-p makepad-csg-brep-model --lib`

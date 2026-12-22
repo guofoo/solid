@@ -1,0 +1,38 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/model)
+warning: variants `Inward`, `Outward`, and `Loft` are never constructed
+  --> crates/model/tests/shell_documents/steps.rs:8:5
+   |
+ 7 | enum Stock {
+   |      ----- variants in this enum
+ 8 |     Inward,
+   |     ^^^^^^
+ 9 |     Outward,
+   |     ^^^^^^^
+10 |     Loft,
+   |     ^^^^
+   |
+   = note: `Stock` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variants `RibXZ`, `RibYZ`, and `Boss` are never constructed
+  --> crates/model/tests/shell_documents/steps.rs:15:5
+   |
+14 | enum Step {
+   |      ---- variants in this enum
+15 |     RibXZ,
+   |     ^^^^^
+16 |     RibYZ,
+   |     ^^^^^
+17 |     Boss,
+   |     ^^^^
+   |
+   = note: `Step` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: `solid-model` (test "shell_documents") generated 2 warnings
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.18s
+     Running tests/shell_documents/main.rs (target/release/build/solid-model/948bbb671cdf35d5/out/shell_documents-948bbb671cdf35d5)
+error: test failed, to rerun pass `-p solid-model --test shell_documents`
+real 6.18
+user 5.95
+sys 1.35

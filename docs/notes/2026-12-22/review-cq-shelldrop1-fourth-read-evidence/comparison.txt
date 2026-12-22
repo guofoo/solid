@@ -1,0 +1,48 @@
+prior 434 434 434 Counter({'true': 298, 'false': 84, 'refused': 52})
+changed boxbev_0.4_0.5_0 false false Some("the shell wall measures 0.466 mm at [39.5 29.4 -17.6], thinner than 0.5 mm") Some("the shell wall measures 0.498 mm at [39.4 29.5 -19.5], thinner than 0.5 mm")
+changed boxbev_1.2_2_0 false false Some("the shell wall measures 1.999569 mm at [38.0 28.0 -18.0], thinner than 2 mm") Some("the shell wall measures 1.991 mm at [38.0 28.0 -16.3], thinner than 2 mm")
+changed boxbev_1.5_2_0 false false Some("the shell wall measures 1.895 mm at [38.0 27.8 -16.3], thinner than 2 mm") Some("the shell wall measures 1.989 mm at [37.7 28.0 -1.8], thinner than 2 mm")
+changed cylbev_0.8_1_0 false false Some("the shell wall measures 0.917 mm at [26.2 29.0 12.1], thinner than 1 mm") Some("the shell wall measures 0.993 mm at [-27.7 28.8 -8.5], thinner than 1 mm")
+changed post_10000000_0 false false Some("the exact kernel could not verify a normal offset of 2 mm on every shell face") Some("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")
+isolation 361 0 7 Counter({'post_10000000_0': 1, 'boxbev_1.5_2_0': 1, 'boxbev_1.2_2_0': 1, 'boxbev_0.4_0.5_0': 1, 'boxbev_0.8_1_0': 1, 'cylbev_1.5_2_0': 1, 'cylbev_0.8_1_0': 1})
+default 72 72 72 Counter({'exact': 63, 'triangles': 9})
+isolation 63 0 0 Counter()
+extra 312 312 312 Counter({'exact': 288, 'triangles': 24})
+changed 5_-3e-5_3 triangles triangles Some("the exact kernel could not verify a normal offset of 0.5 mm on every shell face") Some("the exact kernel could not verify a normal offset of 0.5 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")
+changed 5_-5e-5_1 triangles triangles Some("the exact kernel could not verify a normal offset of 0.5 mm on every shell face") Some("the exact kernel could not verify a normal offset of 0.5 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")
+changed 5_-5e-5_2 triangles triangles Some("the exact kernel could not verify a normal offset of 0.5 mm on every shell face") Some("the exact kernel could not verify a normal offset of 0.5 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")
+changed 5_-5e-5_3 triangles triangles Some("the exact kernel could not verify a normal offset of 0.5 mm on every shell face") Some("the exact kernel could not verify a normal offset of 0.5 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")
+changed 5_-7e-5_1 triangles triangles Some("the exact kernel could not verify a normal offset of 0.5 mm on every shell face") Some("the exact kernel could not verify a normal offset of 0.5 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")
+changed 5_-7e-5_2 triangles triangles Some("the exact kernel could not verify a normal offset of 0.5 mm on every shell face") Some("the exact kernel could not verify a normal offset of 0.5 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")
+changed 5_5e-5_1 triangles triangles Some("the exact kernel could not verify a normal offset of 0.5 mm on every shell face") Some("the exact kernel could not verify a normal offset of 0.5 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")
+changed 5_5e-5_2 triangles triangles Some("the exact kernel could not verify a normal offset of 0.5 mm on every shell face") Some("the exact kernel could not verify a normal offset of 0.5 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")
+isolation 306 0 8 Counter({'5_-3.00e-5_3': 1, '5_5.00e-5_1': 1, '5_5.00e-5_2': 1, '5_-5.00e-5_1': 1, '5_-5.00e-5_2': 1, '5_-5.00e-5_3': 1, '5_-7.00e-5_1': 1, '5_-7.00e-5_2': 1})
+chord0.2 72 72 72 Counter({'exact': 63, 'triangles': 9})
+isolation 63 0 0 Counter()
+chord0.01 72 72 72 Counter({'exact': 63, 'triangles': 9})
+isolation 63 0 0 Counter()
+special 59 59 59 Counter({'false': 34, 'true': 19, 'refused': 6})
+changed arc_10000000 false false Some("the exact kernel could not verify a normal offset of 2 mm on every shell face") Some("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")
+changed limit_1125899000_0 false false Some("the exact surface failed its triangle check") Some("the exact kernel could not verify a normal offset of 8 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")
+changed limit_1125900000_0 false false Some("the exact surface failed its triangle check") Some("the exact kernel could not verify a normal offset of 8 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")
+changed limit_1126000000_0 false false Some("the exact surface failed its triangle check") Some("the exact kernel could not verify a normal offset of 8 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")
+changed post_10000000_0 false false Some("the exact kernel could not verify a normal offset of 2 mm on every shell face") Some("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")
+isolation 0 0 0 Counter()
+sweep_before 0 exact [100000, 120000, 130000, 131060, 131071, 131072, 140000] bad [4000000, 4194291, 4194304, 4194317, 4500000, 5000000, 5500000, 6000000, 6500000, 7000000, 7500000, 8000000, 8388595, 8388607, 8388608, 8388609, 8388621, 8500000, 9000000, 9500000, 10000000, 11000000, 12000000, 15000000, 16000000, 16777216, 17000000]
+sweep_before 1 exact [100000, 120000, 130000, 131060, 131071, 131072, 131084, 140000, 150000, 175000, 250000, 350000] bad []
+sweep_before 2 exact [100000, 131060] bad []
+sweep_after 0 exact [100000, 120000, 130000, 131060, 131071, 131072, 140000, 250000] bad [4000000, 4194291, 4194304, 4194317, 4500000, 5000000, 5500000, 6000000, 6500000, 7000000, 7500000, 8000000, 8388595, 8388607, 8388608, 8388609, 8388621, 8500000, 9000000, 9500000, 10000000, 11000000, 12000000, 15000000, 16000000, 16777216, 17000000]
+sweep_after 1 exact [100000, 120000, 130000, 131060, 131071, 131072, 131084, 140000, 150000, 175000, 200000, 225000, 250000, 262144, 262160, 350000, 500000] bad []
+sweep_after 2 exact [100000, 130000, 131060] bad []
+move ('0', '250000') false true
+move ('1', '200000') false true
+move ('1', '225000') false true
+move ('1', '262144') false true
+move ('1', '262160') false true
+move ('1', '500000') false true
+move ('2', '130000') false true
+refine bracket_before ['10000000', '4000000', '10000000', '3500000', '10000000', '3500000', '4000000', '3750000', '3625000', '3593750', '3585937', '3583984', '3583007', '3582763', '3582641', '3582580', '3582579', '3582579', '3582580', '3582589'] rawdiff []
+refine bracket_after ['10000000', '4000000', '10000000', '10000000', '3500000', '4000000', '3750000', '3625000', '3593750', '3585937', '3583984', '3583007', '3582763', '3582641', '3582580', '3582579', '3582579', '3582580', '3582589'] rawdiff []
+move ('1', '3500000') false true
+move ('0', '250000') false true
+move ('1', '262144') false true

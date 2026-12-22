@@ -1,0 +1,42 @@
+warning: unused import: `std::io::BufRead`
+ --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/proof.rs:3:5
+  |
+3 | use std::io::BufRead;
+  |     ^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `ray` is never used
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/proof.rs:33:4
+   |
+33 | fn ray(m:&Mesh,f:FacePick,du:f64,dv:f64)->Vec<f64>{
+   |    ^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `read` is never used
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/proof.rs:44:4
+   |
+44 | fn read(key:&str)->String{
+   |    ^^^^
+
+warning: function `placement` is never used
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/direct/mod.rs:65:15
+   |
+65 | pub(super) fn placement(body: &TriMesh) -> [f64; 2] {
+   |               ^^^^^^^^^
+
+warning: function `rounding` is never used
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/direct/mod.rs:77:4
+   |
+77 | fn rounding(body: &TriMesh) -> f64 {
+   |    ^^^^^^^^
+
+warning: function `resolved` is never used
+  --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/direct/mod.rs:88:15
+   |
+88 | pub(super) fn resolved(stock: &TriMesh, t: f64) -> bool {
+   |               ^^^^^^^^
+
+warning: 6 warnings emitted
+

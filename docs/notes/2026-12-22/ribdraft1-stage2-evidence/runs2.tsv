@@ -1,0 +1,26 @@
+run	start	exit	seconds	stdout_lines	command
+engine_before	2026-12-22 08:48:07 PST	0	706	808	cargo test --release --offline -p solid-engine
+red	2026-12-22 09:00:00 PST	101	2	18	cargo test --release --offline -p solid-model --test shell_documents steps::
+rows_before	2026-12-22 09:00:02 PST	0	86	7	cargo test --release --offline -p solid-model --test shell_documents steps:: -- --nocapture
+flat_before	2026-12-22 09:01:28 PST	0	25	13	cargo test --release --offline -p solid-engine --test shell_flat -- --nocapture --test-threads=1
+tracked_before	2026-12-22 09:01:53 PST	0	35	6	cargo test --release --offline -p solid-model --test rdcounts -- --nocapture
+parse_before	2026-12-22 09:02:33 PST	0	0	25	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/readrows.py before
+trial	2026-12-22 09:02:34 PST	0	18	6	cargo test --release --offline -p solid-model --test shell_documents steps::
+wrong_cap	2026-12-22 09:03:18 PST	101	5	18	cargo test --release --offline -p solid-model --test shell_documents steps::
+vanish	2026-12-22 09:03:44 PST	101	6	18	cargo test --release --offline -p solid-model --test shell_documents steps::
+rows_base	2026-12-22 09:04:47 PST	0	168	7	cargo test --release --offline -p solid-model --test shell_documents steps:: -- --nocapture
+parse_base	2026-12-22 09:07:35 PST	0	0	29	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/readrows.py base
+trial2	2026-12-22 09:07:40 PST	0	34	6	cargo test --release --offline -p solid-model --test shell_documents steps::
+rows_after	2026-12-22 09:08:19 PST	0	34	6	cargo test --release --offline -p solid-model --test shell_documents steps:: -- --nocapture
+flat_after	2026-12-22 09:08:53 PST	0	35	13	cargo test --release --offline -p solid-engine --test shell_flat -- --nocapture --test-threads=1
+tracked_after	2026-12-22 09:09:28 PST	0	58	6	cargo test --release --offline -p solid-model --test rdcounts -- --nocapture
+parse_after	2026-12-22 09:10:26 PST	0	1	29	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/readrows.py after
+compare2	2026-12-22 09:10:27 PST	0	0	7	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/reportdata.py
+other	2026-12-22 09:10:30 PST	0	47	6	cargo test --release --offline -p solid-model --test shell_documents other_offsets -- --nocapture
+out2	2026-12-22 09:11:40 PST	101	15	18	cargo test --release --offline -p solid-model --test shell_documents steps::
+late_bevel	2026-12-22 09:11:55 PST	101	47	18	cargo test --release --offline -p solid-model --test shell_documents steps::
+model2	2026-12-22 09:12:42 PST	0	26	24	cargo test --release --offline -p solid-model --test shell_documents --test shell_walls
+files2	2026-12-22 09:13:08 PST	0	25	6	cargo test --release --offline -p solid-model --test sketch_file_roundtrip every_tracked_part_round_trips
+volumes2	2026-12-22 09:13:33 PST	0	110	21	tools/gate/volumes.sh
+engine_after	2026-12-22 09:15:23 PST	0	774	808	cargo test --release --offline -p solid-engine
+summary2	2026-12-22 09:28:27 PST	0	1	28	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/summary2.py

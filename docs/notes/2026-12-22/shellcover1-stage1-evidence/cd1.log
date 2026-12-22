@@ -1,0 +1,10 @@
+warning: unused variable: `bound`
+   --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/debug/classes.rs:106:13
+    |
+106 |         let bound = tolerance * candidate.normal_len;
+    |             ^^^^^ help: if this is intentional, prefix it with an underscore: `_bound`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+

@@ -1,0 +1,529 @@
+key	stage	error	reason	volume	cpu	stock	route	check	corner	match	sharp	rolled	rejected_volume	rejected_match	rejected_corner
+N_-2-1	shell_brep, nonmanifold inset	"Upstream { operation: ""offset::offset_executive::p2::shell_brep"", code: 1001, entity: None }"	a wall of 2 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)		0.0307171	8200.000000000	M	unreached			4104.0	4101.22313456			
+N_-2-0	shell_brep, nonmanifold inset	"Upstream { operation: ""offset::offset_executive::p2::shell_brep"", code: 1001, entity: None }"	a wall of 2 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)		0.0364793	8200.000000000	M	unreached			5128.0	5125.91735092			
+N_-2-2	shell_brep, nonmanifold inset	"Upstream { operation: ""offset::offset_executive::p2::shell_brep"", code: 1001, entity: None }"	a wall of 2 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)		0.0287845	8200.000000000	M	unreached			3080.0	3076.5289182			
+N_-0.5-1	shell_check::verify			1236.500000000	0.0354820	8200.000000000	M	pass	ssss	S	1236.5	1234.46128255			
+N_-0.5-0	shell_check::verify			1603.000000000	0.0385834	8200.000000000	M	pass	ssss	S	1603.0	1601.06858347			
+N_-0.5-2	shell_check::verify			870.000000000	0.0380723	8200.000000000	M	pass	ssss	S	870.0	867.85398163			
+N_-1-1	shell_brep, nonmanifold inset	"Upstream { operation: ""offset::offset_executive::p2::shell_brep"", code: 1001, entity: None }"	a wall of 1 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)		0.0272358	8200.000000000	M	unreached			2368.0	2360.27433388			
+N_-1-0	shell_brep, nonmanifold inset	"Upstream { operation: ""offset::offset_executive::p2::shell_brep"", code: 1001, entity: None }"	a wall of 1 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)		0.0336283	8200.000000000	M	unreached			3016.0	3009.13274123			
+N_-1-2	shell_brep, nonmanifold inset	"Upstream { operation: ""offset::offset_executive::p2::shell_brep"", code: 1001, entity: None }"	a wall of 1 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)		0.0276823	8200.000000000	M	unreached			1720.0	1711.41592654			
+N_-4.9-1	shell_brep, nonmanifold inset	"Upstream { operation: ""offset::offset_executive::p2::shell_brep"", code: 1001, entity: None }"	a wall of 4.9 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)		0.0287364	8200.000000000	M	unreached			7138.792	7138.0937217			
+N_-4.9-0	shell_brep, nonmanifold inset	"Upstream { operation: ""offset::offset_executive::p2::shell_brep"", code: 1001, entity: None }"	a wall of 4.9 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)		0.0412465	8200.000000000	M	unreached			8158.384	8158.35661654			
+N_-4.9-2	shell_brep, nonmanifold inset	"Upstream { operation: ""offset::offset_executive::p2::shell_brep"", code: 1001, entity: None }"	a wall of 4.9 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)		0.0300510	8200.000000000	M	unreached			6119.2	6117.83082687			
+NF-2-1	shell_check::verify			4296.001879089	0.2033239	8168.584073459	R	pass	rrrr	R	4298.77874452	4296.00187908			
+NF-2-0	shell_brep, nonmanifold inset	"Upstream { operation: ""offset::offset_executive::p2::shell_brep"", code: 1001, entity: None }"	a wall of 2 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)		0.1572120	8168.584073459	R	unreached			5266.23007676	5264.14742768			
+NF-2-2	shell_check::verify			3327.856330496	0.1567923	8168.584073459	R	pass	rrrr	R	3331.32741229	3327.85633049			
+NF-0.5-1	shell_check::verify			1270.196898989	0.1318696	8168.584073462	R	pass	rrrr	R	1272.23561643	1270.19689899			
+NF-0.5-0	shell_check::verify			1633.269908174	0.1508795	8168.584073462	R	pass	rrrr	R	1635.2013247	1633.26990817			
+NF-0.5-2	shell_check::verify			907.123889808	0.1119452	8168.584073462	R	pass	rrrr	R	909.26990817	907.1238898			
+NF-1-1	shell_check::verify			2441.955742883	0.1863618	8168.584073462	R	pass	rrrr	R	2449.68140899	2441.95574288			
+NF-1-0	shell_check::verify			3078.247779602	0.1642283	8168.584073462	R	pass	rrrr	R	3085.11503838	3078.24777961			
+NF-1-2	shell_check::verify			1805.663706154	0.1462254	8168.584073462	R	pass	rrrr	R	1814.24777961	1805.66370614			
+NF-4.9-1	piecewise_merge	"Upstream { operation: ""boolean::merge::p2::make_faceuse"", code: 1001, entity: None }"	a wall of 4.9 mm could not be made in this part (the kernel's inward offset failed: boolean::merge::p2::make_faceuse: upstream status 1001)		0.2205494	8168.584073462	R	unreached			7599.62617555	7599.2770364			
+NF-4.9-0	piecewise_merge	"Upstream { operation: ""boolean::merge::p2::make_faceuse"", code: 1001, entity: None }"	a wall of 4.9 mm could not be made in this part (the kernel's inward offset failed: boolean::merge::p2::make_faceuse: upstream status 1001)		0.1537399	8168.584073462	R	unreached			8146.27199904	8146.2583073			
+NF-4.9-2	piecewise_merge	"Upstream { operation: ""boolean::merge::p2::make_faceuse"", code: 1001, entity: None }"	a wall of 4.9 mm could not be made in this part (the kernel's inward offset failed: boolean::merge::p2::make_faceuse: upstream status 1001)		0.2426357	8168.584073462	R	unreached			7052.98035206	7052.2957655			
+NH-2-1	shell_check::verify			4193.885860452	0.2727092	8168.584073460	R	pass	--rr	R	4195.27429313	4193.88586041			
+NH-2-0	shell_brep, nonmanifold inset	"Upstream { operation: ""offset::offset_executive::p2::shell_brep"", code: 1001, entity: None }"	a wall of 2 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)		0.2487163	8168.584073460	R	unreached			5188.60173822	5187.56041368			
+NH-2-2	shell_check::verify			3200.211307185	0.2318281	8168.584073460	R	pass	--rr	R	3201.94684805	3200.21130715			
+NH-0.5-1	shell_check::verify			1261.561694012	0.2003936	8168.584073460	R	pass	-rrr	R	1263.09073209	1261.561694			
+NH-0.5-0	shell_check::verify			1625.089187671	0.2176898	8168.584073460	R	pass	-rrr	R	1626.53775006	1625.08918766			
+NH-0.5-2	shell_check::verify			898.034200357	0.1576103	8168.584073460	R	pass	-rrr	R	899.64371412	898.03420035			
+NH-1-1	shell_check::verify			2410.540186504	0.2552757	8168.584073460	R	pass	-rrr	R	2414.40422015	2410.54018649			
+NH-1-0	shell_brep, nonmanifold inset	"Upstream { operation: ""offset::offset_executive::p2::shell_brep"", code: 1001, entity: None }"	a wall of 1 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)		0.2095127	8168.584073460	R	unreached			3053.75753718	3050.3228406			
+NH-1-2	shell_check::verify			1770.757532393	0.2080175	8168.584073460	R	pass	-rrr	R	1775.05090311	1770.75753238			
+NH-4.9-1	shell_check::verify			7310.182952032	0.3006360	8168.584073460	R	pass	--rr	R	7310.53209119	7310.18295204			
+NH-4.9-0	piecewise_merge	"Upstream { operation: ""boolean::merge::p2::make_faceuse"", code: 1001, entity: None }"	a wall of 4.9 mm could not be made in this part (the kernel's inward offset failed: boolean::merge::p2::make_faceuse: upstream status 1001)		0.0866568	8168.584073460	R	unreached			8134.93497612	8134.92128439			
+NH-4.9-2	shell_check::verify			6485.444619676	0.2540458	8168.584073460	R	pass	--rr	R	6486.12920626	6485.44461969			
+NJ-2-1	shell_check::verify			4279.461336041	0.2856505	8168.584073460	R	pass	--rr	R	4280.84976872	4279.461336			
+NJ-2-0	shell_brep, nonmanifold inset	"Upstream { operation: ""offset::offset_executive::p2::shell_brep"", code: 1001, entity: None }"	a wall of 2 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)		0.2485032	8168.584073460	R	unreached			5252.78334491	5251.74202037			
+NJ-2-2	shell_wrong		a wall of 2 mm is thicker than the part allows at [18.7 9.4 4.5]: its inside faces would cross there		0.2470033	8168.584073460	R	unreached			3308.91619254	3307.18065164	3305.285090853	wrong	rrrr
+NJ-0.5-1	shell_check::verify			1268.763389193	0.2143176	8168.584073460	R	pass	rrrr	R	1270.45855947	1268.76338919			
+NJ-0.5-0	shell_brep, nonmanifold inset	"Upstream { operation: ""offset::offset_executive::p2::shell_brep"", code: 1001, entity: None }"	a wall of 0.5 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)		0.1601013	8168.584073460	R	unreached			1633.51779705	1631.91184625			
+NJ-0.5-2	shell_check::verify			905.614932124	0.1673797	8168.584073460	R	pass	rrrr	R	907.39932189	905.61493212			
+NJ-1-1	shell_check::verify			2437.315569789	0.2353557	8168.584073460	R	pass	rrrr	R	2443.79536908	2437.31556978			
+NJ-1-0	shell_brep, nonmanifold inset	"Upstream { operation: ""offset::offset_executive::p2::shell_brep"", code: 1001, entity: None }"	a wall of 1 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)		0.1755493	8168.584073460	R	unreached			3079.8830029	3074.1231813			
+NJ-1-2	shell_check::verify			1800.507958270	0.1828053	8168.584073460	R	pass	rrrr	R	1807.70773526	1800.50795826			
+NJ-4.9-1	piecewise_merge	"Upstream { operation: ""boolean::merge::p2::make_faceuse"", code: 1001, entity: None }"	a wall of 4.9 mm could not be made in this part (the kernel's inward offset failed: boolean::merge::p2::make_faceuse: upstream status 1001)		0.0920828	8168.584073462	R	unreached			7550.78150697	7550.43236782			
+NJ-4.9-0	piecewise_merge	"Upstream { operation: ""boolean::merge::p2::make_faceuse"", code: 1001, entity: None }"	a wall of 4.9 mm could not be made in this part (the kernel's inward offset failed: boolean::merge::p2::make_faceuse: upstream status 1001)		0.0864634	8168.584073462	R	unreached			8144.35652184	8144.34283011			
+NJ-4.9-2	piecewise_merge	"Upstream { operation: ""boolean::merge::p2::make_faceuse"", code: 1001, entity: None }"	a wall of 4.9 mm could not be made in this part (the kernel's inward offset failed: boolean::merge::p2::make_faceuse: upstream status 1001)		0.0842560	8168.584073462	R	unreached			6957.20649209	6956.52190553			
+NR-2-1	shell_check::verify			4051.435508533	0.2038534	8122.743338898	R	pass	rrrr	R	4054.21237391	4051.43550847			
+NR-2-0	shell_brep, nonmanifold inset	"Upstream { operation: ""offset::offset_executive::p2::shell_brep"", code: 1001, entity: None }"	a wall of 2 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)		0.1421219	8122.743338898	R	unreached			5071.34511514	5069.26246606			
+NR-2-2	shell_check::verify			3033.608550944	0.1755852	8122.743338898	R	pass	rrrr	R	3037.07963268	3033.60855088			
+NR-0.5-1	shell_check::verify			1218.875824238	0.1234905	8122.743338898	R	pass	rrrr	R	1220.91454162	1218.87582417			
+NR-0.5-0	shell_check::verify			1582.237272302	0.1491885	8122.743338898	R	pass	rrrr	R	1584.16868884	1582.23727231			
+NR-0.5-2	shell_check::verify			855.514376099	0.1074232	8122.743338898	R	pass	rrrr	R	857.6603944	855.51437603			
+NR-1-1	shell_check::verify			2331.303086006	0.1967473	8122.743338898	R	pass	rrrr	R	2339.02875206	2331.30308594			
+NR-1-0	shell_check::verify			2974.796447430	0.1582117	8122.743338898	R	pass	rrrr	R	2981.66370614	2974.79644737			
+NR-1-2	shell_check::verify			1687.809724575	0.1677680	8122.743338898	R	pass	rrrr	R	1696.39379797	1687.80972451			
+NR-4.9-1	shell_check::verify			7062.161368522	0.2205537	8122.743338898	R	pass	rrrr	R	7062.85964676	7062.16136846			
+NR-4.9-0	shell_check::verify			8081.151889080	0.1813769	8122.743338898	R	pass	rrrr	R	8081.17927247	8081.151889			
+NR-4.9-2	shell_check::verify			6043.170847976	0.1724053	8122.743338898	R	pass	rrrr	R	6044.54002105	6043.17084791			
+NB-2-1	shell_check::verify			5455.758669172	0.3878569	8840.947733202	R	pass	rrrrT	R	5476.70107659	5455.75866916			
+NB-2-0	shell_brep, nonmanifold inset	"Upstream { operation: ""offset::offset_executive::p2::shell_brep"", code: 1001, entity: None }"	a wall of 2 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)		0.2026311	8840.947733202	R	unreached			5535.15040791	5514.20800048			
+NB-2-2	shell_check::verify			4431.064452810	0.3623279	8840.947733202	R	pass	rrrrT	R	4452.70107659	4431.0644528			
+NB-0.5-1	shell_check::verify			1687.614896431	0.2486780	8840.947733202	R	pass	rrrrT	R	1691.11774694	1687.61489643			
+NB-0.5-0	shell_check::verify			1720.134307388	0.2503631	8840.947733202	R	pass	rrrrT	R	1723.6371579	1720.13430739			
+NB-0.5-2	shell_check::verify			1321.007595514	0.2294375	8840.947733202	R	pass	rrrrT	R	1324.61774694	1321.00759552			
+NB-1-1	shell_check::verify			3180.548575779	0.3351215	8840.947733202	R	pass	rrrrT	R	3193.17797168	3180.54857577			
+NB-1-0	shell_check::verify			3232.078549279	0.2970075	8840.947733202	R	pass	rrrrT	R	3244.70794518	3232.07854927			
+NB-1-2	shell_check::verify			2531.690168433	0.3079483	8840.947733202	R	pass	rrrrT	R	2545.17797168	2531.69016843			
+NB-4.9-1	shell_check::verify			8758.102121293	0.4288860	8840.947733202	R	pass	rrrrT	R	8798.41988592	8758.10212128			
+NB-4.9-0	shell_check::verify			8758.448481883	0.3855257	8840.947733202	R	pass	rrrrT	R	8798.76624651	8758.44848187			
+NB-4.9-2	shell_check::verify			7737.839226456	0.3846675	8840.947733202	R	pass	rrrrT	R	7778.82788592	7737.83922645			
+NE-2-1	shell_check::verify			4611.771742086	0.2187603	9770.796326810	R	pass	rrrr	R	4614.54860748	4611.77174204			
+NE-2-0	shell_brep, nonmanifold inset	"Upstream { operation: ""offset::offset_executive::p2::shell_brep"", code: 1001, entity: None }"	a wall of 2 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)		0.1669313	9770.796326810	R	unreached			5903.61053731	5901.52788823			
+NE-2-2	shell_check::verify			3322.015595906	0.1864450	9770.796326810	R	pass	rrrr	R	3325.48667765	3322.01559585			
+NE-0.5-1	shell_check::verify			1368.246108759	0.1513768	9770.796326810	R	pass	rrrr	R	1370.28482611	1368.24610866			
+NE-0.5-0	shell_check::verify			1810.485593817	0.1492368	9770.796326810	R	pass	rrrr	R	1812.41701036	1810.48559383			
+NE-0.5-2	shell_check::verify			926.006623595	0.1291166	9770.796326810	R	pass	rrrr	R	928.15264186	926.0066235			
+NE-1-1	shell_check::verify			2623.960138519	0.2070529	9770.796326810	R	pass	rrrr	R	2631.68580456	2623.96013844			
+NE-1-0	shell_check::verify			3418.053048261	0.1732906	9770.796326810	R	pass	rrrr	R	3424.92030703	3418.05304826			
+NE-1-2	shell_check::verify			1829.867228705	0.1587693	9770.796326810	R	pass	rrrr	R	1838.45130209	1829.86722863			
+NE-4.9-1	shell_check::verify			8245.624344991	0.1951709	9770.796326810	R	pass	rrrr	R	8246.32262325	8245.62434495			
+NE-4.9-0	shell_check::verify			9710.985660855	0.1725260	9770.796326810	R	pass	rrrr	R	9711.0130443	9710.98566084			
+NE-4.9-2	shell_check::verify			6780.263029110	0.1599289	9770.796326810	R	pass	rrrr	R	6781.6322022	6780.26302906			
+L_-2-1	shell_check::verify			4832.000000000	0.0188758	12000.000000000	M	pass	s	S	4832.0	4825.13274123			
+L_-2-0	shell_check::verify			6624.000000000	0.0187398	12000.000000000	M	pass	s	S	6624.0	6618.84955592			
+L_-2-2	shell_check::verify			3040.000000000	0.0196725	12000.000000000	M	pass	s	S	3040.0	3031.41592654			
+L_-0.5-1	shell_check::verify			1350.500000000	0.0182270	12000.000000000	M	pass	s	S	1350.5	1349.99032064			
+L_-0.5-0	shell_check::verify			1911.000000000	0.0195858	12000.000000000	M	pass	s	S	1911.0	1910.51714587			
+L_-0.5-2	shell_check::verify			790.000000000	0.0200560	12000.000000000	M	pass	s	S	790.0	789.46349541			
+L_-1-1	shell_check::verify			2604.000000000	0.0205894	12000.000000000	M	pass	s	S	2604.0	2602.06858347			
+L_-1-0	shell_check::verify			3648.000000000	0.0198072	12000.000000000	M	pass	s	S	3648.0	3646.28318531			
+L_-1-2	shell_check::verify			1560.000000000	0.0198646	12000.000000000	M	pass	s	S	1560.0	1557.85398163			
+L_-4.9-1	shell_check::verify			9388.596000000	0.0194205	12000.000000000	M	pass	s	S	9388.596	9362.31779051			
+L_-4.9-0	shell_check::verify			11897.592000000	0.0216166	12000.000000000	M	pass	s	S	11897.592	11896.56148198			
+L_-4.9-2	shell_check::verify			6879.600000000	0.0186715	12000.000000000	M	pass	s	S	6879.6	6828.07409903			
+LF-2-1	shell_check::verify			5019.911485765	0.0872963	11968.584073460	R	pass	r	R	5026.77874452	5019.91148575			
+LF-2-0	shell_check::verify			6757.079632700	0.0952911	11968.584073460	R	pass	r	R	6762.23007676	6757.07963268			
+LF-2-2	shell_check::verify			3282.743338835	0.0949577	11968.584073460	R	pass	r	R	3291.32741229	3282.74333882			
+LF-0.5-1	shell_check::verify			1385.725937076	0.1027898	11968.584073460	R	pass	r	R	1386.23561643	1385.72593707			
+LF-0.5-0	shell_check::verify			1942.718470571	0.0965233	11968.584073460	R	pass	r	R	1943.2013247	1942.71847057			
+LF-0.5-2	shell_check::verify			828.733403583	0.0854385	11968.584073460	R	pass	r	R	829.26990817	828.73340358			
+LF-1-1	shell_check::verify			2683.749992470	0.0941269	11968.584073460	R	pass	r	R	2685.68140899	2683.74999246			
+LF-1-0	shell_check::verify			3715.398223696	0.0939447	11968.584073460	R	pass	r	R	3717.11503838	3715.39822369			
+LF-1-2	shell_check::verify			1652.101761250	0.0831723	11968.584073460	R	pass	r	R	1654.24777961	1652.10176124			
+LF-4.9-1	shell_check::verify			9839.521961852	0.2279395	11968.584073460	R	pass	r	R	9865.80017137	9839.52196188			
+LF-4.9-0	check_solid		shell: the result is not a closed solid		0.1613098	11968.584073460	R	unreached			11886.12195966	11885.09144164	11863.847993189	wrong	r
+LF-4.9-2	shell_check::verify			7793.952482114	0.1883691	11968.584073460	R	pass	r	R	7845.47838309	7793.95248212			
+LH-2-1	shell_check::verify			4934.067779404	0.1384582	11968.584073460	R	pass	-	SR	4934.06777938	4934.06777938			
+LH-2-0	shell_check::verify			6692.696852921	0.1283565	11968.584073460	R	pass	-	SR	6692.6968529	6692.6968529			
+LH-2-2	shell_check::verify			3175.438705866	0.1119418	11968.584073460	R	pass	-	SR	3175.43870586	3175.43870586			
+LH-0.5-1	shell_check::verify			1377.090732101	0.1168599	11968.584073459	R	pass	-	SR	1377.09073209	1377.09073209			
+LH-0.5-0	shell_check::verify			1934.537750074	0.1217124	11968.584073459	R	pass	-	SR	1934.53775006	1934.53775006			
+LH-0.5-2	shell_check::verify			819.643714130	0.1084094	11968.584073459	R	pass	-	SR	819.64371412	819.64371412			
+LH-1-1	shell_check::verify			2656.223807993	0.1134556	11968.584073460	R	pass	-	SR	2656.22380798	2656.22380798			
+LH-1-0	shell_check::verify			3690.930504162	0.1221709	11968.584073460	R	pass	-	SR	3690.93050414	3690.93050414			
+LH-1-2	shell_check::verify			1621.517111820	0.1059632	11968.584073460	R	pass	-	SR	1621.51711181	1621.51711181			
+LH-4.9-1	shell_check::verify			9594.631573004	0.1236008	11968.584073459	R	pass	r	R	9594.67409083	9594.63157297			
+LH-4.9-0	shell_check::verify			11875.487896970	0.1309263	11968.584073459	R	pass	r	R	11875.48956434	11875.48789697			
+LH-4.9-2	shell_check::verify			7313.775248995	0.1079485	11968.584073459	R	pass	r	R	7313.85861731	7313.77524897			
+LJ-2-1	shell_check::verify			5005.206660675	0.1358600	11968.584073459	R	pass	r	R	5008.85551718	5005.20666065			
+LJ-2-0	shell_brep, nonmanifold inset	"Upstream { operation: ""offset::offset_executive::p2::shell_brep"", code: 1001, entity: None }"	a wall of 2 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)		0.0900356	11968.584073459	R	unreached			6748.78765625	6746.05101385			
+LJ-2-2	shell_check::verify			3264.362307471	0.1150615	11968.584073459	R	pass	r	R	3268.92337811	3264.36230744			
+LJ-0.5-1	shell_check::verify			1384.292427282	0.1512250	11968.584073460	R	pass	r	R	1384.45855947	1384.29242727			
+LJ-0.5-0	shell_brep, nonmanifold inset	"Upstream { operation: ""offset::offset_executive::p2::shell_brep"", code: 1001, entity: None }"	a wall of 0.5 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)		0.0956252	11968.584073460	R	unreached			1941.51779705	1941.36040865			
+LJ-0.5-2	shell_check::verify			827.224445898	0.1193595	11968.584073460	R	pass	r	R	827.39932189	827.22444589			
+LJ-1-1	shell_check::verify			2679.109819386	0.1392816	11968.584073459	R	pass	r	R	2679.91938244	2679.10981937			
+LJ-1-0	shell_brep, nonmanifold inset	"Upstream { operation: ""offset::offset_executive::p2::shell_brep"", code: 1001, entity: None }"	a wall of 1 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)		0.0955250	11968.584073459	R	unreached			3711.993237	3711.27362538			
+LJ-1-2	shell_check::verify			1646.946013366	0.1129311	11968.584073459	R	pass	r	R	1647.84552788	1646.94601336			
+LJ-4.9-1	shell_check::verify			9837.266400935	0.1444371	11968.584073459	R	pass	r	R	9854.10909371	9837.26640092			
+LJ-4.9-0	check_solid		shell: the result is not a closed solid		0.1124269	11968.584073459	R	unreached			11885.66348602	11885.00298827	11863.759538739	wrong	r
+LJ-4.9-2	shell_check::verify			7789.529813616	0.1266255	11968.584073459	R	pass	r	R	7822.5547014	7789.52981357			
+LR-2-1	shell_check::verify			4775.345115193	0.0627230	11922.743338878	R	pass	r	R	4782.21237391	4775.34511514			
+LR-2-0	shell_check::verify			6562.194671100	0.0674190	11922.743338878	R	pass	r	R	6567.34511514	6562.19467106			
+LR-2-2	shell_check::verify			2988.495559268	0.0584846	11922.743338878	R	pass	r	R	2997.07963268	2988.49555922			
+LR-0.5-1	shell_check::verify			1334.404862309	0.0679851	11922.743338878	R	pass	r	R	1334.91454162	1334.40486225			
+LR-0.5-0	shell_check::verify			1891.685834721	0.0732113	11922.743338878	R	pass	r	R	1892.16868884	1891.68583471			
+LR-0.5-2	shell_check::verify			777.123889856	0.0591901	11922.743338878	R	pass	r	R	777.6603944	777.1238898			
+LR-1-1	shell_check::verify			2573.097335582	0.0660653	11922.743338878	R	pass	r	R	2575.02875206	2573.09733553			
+LR-1-0	shell_check::verify			3611.946891478	0.0702898	11922.743338878	R	pass	r	R	3613.66370614	3611.94689145			
+LR-1-2	shell_check::verify			1534.247779658	0.0563378	11922.743338878	R	pass	r	R	1536.39379797	1534.24777961			
+LR-4.9-1	shell_check::verify			9286.385437318	0.0665628	11922.743338878	R	pass	r	R	9312.66364676	9286.38543726			
+LR-4.9-0	shell_check::verify			11819.356754504	0.0736250	11922.743338878	R	pass	r	R	11820.38727247	11819.35675445			
+LR-4.9-2	shell_check::verify			6753.414120135	0.0588200	11922.743338878	R	pass	r	R	6804.94002105	6753.41412008			
+LB-2-1	shell_check::verify			6948.690874189	0.2779539	12640.947733199	R	pass	rT	R	6972.70107659	6948.69087416			
+LB-2-0	shell_check::verify			7007.140205509	0.2735093	12640.947733199	R	pass	rT	R	7031.15040791	7007.14020548			
+LB-2-2	shell_check::verify			5154.974059482	0.2631043	12640.947733199	R	pass	rT	R	5180.70107659	5154.97405947			
+LB-0.5-1	shell_check::verify			1997.063458836	0.2062078	12640.947733199	R	pass	rT	R	1999.11774694	1997.06345883			
+LB-0.5-0	shell_check::verify			2029.582869792	0.2068840	12640.947733199	R	pass	rT	R	2031.6371579	2029.58286979			
+LB-0.5-2	shell_check::verify			1436.536633603	0.1919977	12640.947733199	R	pass	rT	R	1438.61774694	1436.5366336			
+LB-1-1	shell_check::verify			3817.699019866	0.2368930	12640.947733199	R	pass	rT	R	3825.17797168	3817.69901985			
+LB-1-0	shell_check::verify			3869.228993364	0.2235057	12640.947733199	R	pass	rT	R	3876.70794518	3869.22899335			
+LB-1-2	shell_check::verify			2773.484418022	0.2153095	12640.947733199	R	pass	rT	R	2781.17797168	2773.48441801			
+LB-4.9-1	shell_check::verify			12496.306986762	0.3097126	12640.947733199	R	pass	rT	R	12537.62788592	12496.30698673			
+LB-4.9-0	shell_check::verify			12496.653347352	0.3155562	12640.947733199	R	pass	rT	R	12537.97424651	12496.65334732			
+LB-4.9-2	shell_check::verify			9962.063295274	0.3049063	12640.947733199	R	pass	rT	R	10028.63188592	9962.06329525			
+LE-2-1	shell_check::verify			5335.681348778	0.0653866	13570.796326821	R	pass	r	R	5342.54860748	5335.6813487			
+LE-2-0	shell_check::verify			7394.460093271	0.0695412	13570.796326821	R	pass	r	R	7399.61053731	7394.46009323			
+LE-2-2	shell_check::verify			3276.902604257	0.0611588	13570.796326821	R	pass	r	R	3285.48667765	3276.90260418			
+LE-0.5-1	shell_check::verify			1483.775146814	0.0670639	13570.796326821	R	pass	r	R	1484.28482611	1483.77514675			
+LE-0.5-0	shell_check::verify			2119.934156243	0.0685945	13570.796326821	R	pass	r	R	2120.41701036	2119.93415622			
+LE-0.5-2	shell_check::verify			847.616137336	0.0607733	13570.796326821	R	pass	r	R	848.15264186	847.61613727			
+LE-1-1	shell_check::verify			2865.754388124	0.0657514	13570.796326821	R	pass	r	R	2867.68580456	2865.75438803			
+LE-1-0	shell_check::verify			4055.203492357	0.0675283	13570.796326821	R	pass	r	R	4056.92030703	4055.20349234			
+LE-1-2	shell_check::verify			1676.305283817	0.0611719	13570.796326821	R	pass	r	R	1678.45130209	1676.30528373			
+LE-4.9-1	shell_check::verify			10469.848413814	0.0681506	13570.796326821	R	pass	r	R	10496.12662325	10469.84841376			
+LE-4.9-0	shell_check::verify			13449.190526311	0.0724765	13570.796326821	R	pass	r	R	13450.2210443	13449.19052628			
+LE-4.9-2	shell_check::verify			7490.506301300	0.0610847	13570.796326821	R	pass	r	R	7542.0322022	7490.50630123			
+U_-2-1	shell_check::verify			7712.000000000	0.0294541	20000.000000000	M	pass	ss	S	7712.0	7698.26548246			
+U_-2-0	shell_check::verify			10784.000000000	0.0304013	20000.000000000	M	pass	ss	S	10784.0	10773.69911184			
+U_-2-2	shell_check::verify			4640.000000000	0.0300449	20000.000000000	M	pass	ss	S	4640.0	4622.83185307			
+U_-0.5-1	shell_check::verify			2130.500000000	0.0292286	20000.000000000	M	pass	ss	S	2130.5	2129.48064128			
+U_-0.5-0	shell_check::verify			3071.000000000	0.0313175	20000.000000000	M	pass	ss	S	3071.0	3070.03429174			
+U_-0.5-2	shell_check::verify			1190.000000000	0.0314485	20000.000000000	M	pass	ss	S	1190.0	1188.92699082			
+U_-1-1	shell_check::verify			4124.000000000	0.0300544	20000.000000000	M	pass	ss	S	4124.0	4120.13716694			
+U_-1-0	shell_check::verify			5888.000000000	0.0319479	20000.000000000	M	pass	ss	S	5888.0	5884.56637061			
+U_-1-2	shell_check::verify			2360.000000000	0.0300939	20000.000000000	M	pass	ss	S	2360.0	2355.70796327			
+U_-4.9-1	shell_check::verify			15307.796000000	0.0289815	20000.000000000	M	pass	ss	S	15307.796	15255.23958101			
+U_-4.9-0	shell_check::verify			19815.992000000	0.0310835	20000.000000000	M	pass	ss	S	19815.992	19813.93096396			
+U_-4.9-2	shell_check::verify			10799.600000000	0.0303925	20000.000000000	M	pass	ss	S	10799.6	10696.54819806			
+UF-2-1	shell_check::verify			7893.044226996	0.1032075	19968.584073462	R	pass	rr	R	7906.77874452	7893.04422698			
+UF-2-0	shell_check::verify			10911.929188633	0.1164820	19968.584073462	R	pass	rr	R	10922.23007676	10911.9291886			
+UF-2-2	shell_check::verify			4874.159265390	0.0887603	19968.584073462	R	pass	rr	R	4891.32741229	4874.15926536			
+UF-0.5-1	shell_check::verify			2165.216257712	0.1116338	19968.584073462	R	pass	rr	R	2166.23561643	2165.21625771			
+UF-0.5-0	shell_check::verify			3102.235616444	0.1218250	19968.584073462	R	pass	rr	R	3103.2013247	3102.23561643			
+UF-0.5-2	shell_check::verify			1228.196898986	0.0942218	19968.584073462	R	pass	rr	R	1229.26990817	1228.19689899			
+UF-1-1	shell_check::verify			4201.818575938	0.1095898	19968.584073462	R	pass	rr	R	4205.68140899	4201.81857593			
+UF-1-0	shell_check::verify			5953.681409009	0.1209031	19968.584073462	R	pass	rr	R	5957.11503838	5953.68140899			
+UF-1-2	shell_check::verify			2449.955742885	0.0907232	19968.584073462	R	pass	rr	R	2454.24777961	2449.95574288			
+UF-4.9-1	shell_check::verify			15732.443752339	0.2861105	19968.584073462	R	pass	rr	R	15785.00017137	15732.44375239			
+UF-4.9-0	check_solid		shell: the result is not a closed solid		0.2312815	19968.584073462	R	unreached			19804.52195966	19802.46092362	19781.217475173	wrong	rr
+UF-4.9-2	shell_check::verify			11662.426581157	0.2527965	19968.584073462	R	pass	rr	R	11765.47838309	11662.42658115			
+UH-2-1	shell_check::verify			7807.200520638	0.1690617	19968.584073458	R	pass	-r	R	7814.06777938	7807.20052061			
+UH-2-0	shell_check::verify			10847.546408854	0.1737564	19968.584073458	R	pass	-r	R	10852.6968529	10847.54640883			
+UH-2-2	shell_check::verify			4766.854632428	0.1322814	19968.584073458	R	pass	-r	R	4775.43870586	4766.8546324			
+UH-0.5-1	shell_check::verify			2156.581052743	0.1457524	19968.584073459	R	pass	-r	R	2157.09073209	2156.58105273			
+UH-0.5-0	shell_check::verify			3094.054895950	0.1607264	19968.584073459	R	pass	-r	R	3094.53775006	3094.05489593			
+UH-0.5-2	shell_check::verify			1219.107209534	0.1358553	19968.584073459	R	pass	-r	R	1219.64371412	1219.10720953			
+UH-1-1	shell_check::verify			4174.292391467	0.1459403	19968.584073459	R	pass	-r	R	4176.22380798	4174.29239145			
+UH-1-0	shell_check::verify			5929.213689481	0.1691430	19968.584073459	R	pass	-r	R	5930.93050414	5929.21368945			
+UH-1-2	shell_check::verify			2419.371093453	0.1343810	19968.584073459	R	pass	-r	R	2421.51711181	2419.37109344			
+UH-4.9-1	shell_check::verify			15487.553363506	0.1663027	19968.584073458	R	pass	rr	R	15513.87409083	15487.55336348			
+UH-4.9-0	shell_check::verify			19792.857378950	0.1882745	19968.584073458	R	pass	rr	R	19793.88956434	19792.85737895			
+UH-4.9-2	shell_check::verify			11182.249348048	0.1460959	19968.584073458	R	pass	rr	R	11233.85861731	11182.249348			
+UJ-2-1	shell_check::verify			7878.339401897	0.1908952	19968.584073458	R	pass	rr	R	7888.85551718	7878.33940188			
+UJ-2-0	shell_brep, nonmanifold inset	"Upstream { operation: ""offset::offset_executive::p2::shell_brep"", code: 1001, entity: None }"	a wall of 2 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)		0.1419818	19968.584073458	R	unreached			10908.78765625	10900.90056977			
+UJ-2-2	shell_check::verify			4855.778234010	0.1476390	19968.584073458	R	pass	rr	R	4868.92337811	4855.77823398			
+UJ-0.5-1	shell_check::verify			2163.782747918	0.1822520	19968.584073459	R	pass	rr	R	2164.45855947	2163.78274791			
+UJ-0.5-0	shell_brep, nonmanifold inset	"Upstream { operation: ""offset::offset_executive::p2::shell_brep"", code: 1001, entity: None }"	a wall of 0.5 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)		0.1363296	19968.584073459	R	unreached			3101.51779705	3100.87755452			
+UJ-0.5-2	shell_check::verify			1226.687941306	0.1386981	19968.584073459	R	pass	rr	R	1227.39932189	1226.6879413			
+UJ-1-1	shell_check::verify			4197.178402860	0.1790318	19968.584073458	R	pass	rr	R	4199.91938244	4197.17840284			
+UJ-1-0	shell_brep, nonmanifold inset	"Upstream { operation: ""offset::offset_executive::p2::shell_brep"", code: 1001, entity: None }"	a wall of 1 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)		0.1334619	19968.584073458	R	unreached			5951.993237	5949.55681069			
+UJ-1-2	shell_check::verify			2444.799995003	0.1345529	19968.584073458	R	pass	rr	R	2447.84552788	2444.799995			
+UJ-4.9-1	shell_check::verify			15730.188191493	0.1775700	19968.584073459	R	pass	rr	R	15773.30909371	15730.18819143			
+UJ-4.9-0	check_solid		shell: the result is not a closed solid		0.1492569	19968.584073459	R	unreached			19804.06348602	19802.37247025	19781.129020721	wrong	rr
+UJ-4.9-2	shell_check::verify			11658.003912712	0.1398430	19968.584073459	R	pass	rr	R	11742.5547014	11658.0039126			
+UR-2-1	shell_check::verify			7648.477856486	0.0911415	19922.743338942	R	pass	rr	R	7662.21237391	7648.47785637			
+UR-2-0	shell_check::verify			10717.044227079	0.0982849	19922.743338942	R	pass	rr	R	10727.34511514	10717.04422698			
+UR-2-2	shell_check::verify			4579.911485880	0.0799349	19922.743338942	R	pass	rr	R	4597.07963268	4579.91148575			
+UR-0.5-1	shell_check::verify			2113.895183004	0.0926246	19922.743338942	R	pass	rr	R	2114.91454162	2113.89518289			
+UR-0.5-0	shell_check::verify			3051.202980602	0.1013723	19922.743338942	R	pass	rr	R	3052.16868884	3051.20298057			
+UR-0.5-2	shell_check::verify			1176.587385323	0.0783670	19922.743338942	R	pass	rr	R	1177.6603944	1176.58738521			
+UR-1-1	shell_check::verify			4091.165919112	0.0974958	19922.743338942	R	pass	rr	R	4095.02875206	4091.165919			
+UR-1-0	shell_check::verify			5850.230076816	0.1089842	19922.743338942	R	pass	rr	R	5853.66370614	5850.23007676			
+UR-1-2	shell_check::verify			2332.101761356	0.0771555	19922.743338942	R	pass	rr	R	2336.39379797	2332.10176124			
+UR-4.9-1	shell_check::verify			15179.307227879	0.0910930	19922.743338942	R	pass	rr	R	15231.86364676	15179.30722777			
+UR-4.9-0	shell_check::verify			19736.726236549	0.1022562	19922.743338942	R	pass	rr	R	19738.78727247	19736.72623643			
+UR-4.9-2	shell_check::verify			10621.888219250	0.0816675	19922.743338942	R	pass	rr	R	10724.94002105	10621.88821911			
+UB-2-1	shell_check::verify			11103.540430104	0.2534938	20640.947733197	R	pass	rrT	R	11132.70107659	11103.54043008			
+UB-2-0	shell_check::verify			11161.989761419	0.2494144	20640.947733197	R	pass	rrT	R	11191.15040791	11161.9897614			
+UB-2-2	shell_check::verify			8028.106800728	0.2389923	20640.947733197	R	pass	rrT	R	8060.70107659	8028.1068007			
+UB-0.5-1	shell_check::verify			3156.580604696	0.2145402	20640.947733197	R	pass	rrT	R	3159.11774694	3156.5806047			
+UB-0.5-0	shell_check::verify			3189.100015649	0.1995830	20640.947733197	R	pass	rrT	R	3191.6371579	3189.10001565			
+UB-0.5-2	shell_check::verify			2216.026954236	0.1972505	20640.947733197	R	pass	rrT	R	2218.61774694	2216.02695424			
+UB-1-1	shell_check::verify			6055.982205165	0.2409648	20640.947733197	R	pass	rrT	R	6065.17797168	6055.98220516			
+UB-1-0	shell_check::verify			6107.512178664	0.2370944	20640.947733197	R	pass	rrT	R	6116.70794518	6107.51217866			
+UB-1-2	shell_check::verify			4291.553001494	0.2102888	20640.947733197	R	pass	rrT	R	4301.17797168	4291.55300148			
+UB-4.9-1	shell_check::verify			20413.676468709	0.2960547	20640.947733197	R	pass	rrT	R	20456.02788592	20413.67646871			
+UB-4.9-0	shell_check::verify			20414.022829299	0.2940611	20640.947733197	R	pass	rrT	R	20456.37424651	20414.0228293			
+UB-4.9-2	shell_check::verify			15854.985085797	0.2743651	20640.947733197	R	pass	rrT	R	15947.83188592	15854.98508576			
+UE-2-1	shell_check::verify			8208.814090038	0.0865699	21570.796326818	R	pass	rr	R	8222.54860748	8208.81408993			
+UE-2-0	shell_check::verify			11549.309649169	0.0924877	21570.796326818	R	pass	rr	R	11559.61053731	11549.30964915			
+UE-2-2	shell_check::verify			4868.318530836	0.0796363	21570.796326818	R	pass	rr	R	4885.48667765	4868.31853072			
+UE-0.5-1	shell_check::verify			2263.265467494	0.0865544	21570.796326818	R	pass	rr	R	2264.28482611	2263.26546739			
+UE-0.5-0	shell_check::verify			3279.451302080	0.0934223	21570.796326818	R	pass	rr	R	3280.41701036	3279.45130209			
+UE-0.5-2	shell_check::verify			1247.079632791	0.0788090	21570.796326818	R	pass	rr	R	1248.15264186	1247.07963268			
+UE-1-1	shell_check::verify			4383.822971609	0.0874408	21570.796326818	R	pass	rr	R	4387.68580456	4383.8229715			
+UE-1-0	shell_check::verify			6293.486677642	0.0908180	21570.796326818	R	pass	rr	R	6296.92030703	6293.48667765			
+UE-1-2	shell_check::verify			2474.159265471	0.0791002	21570.796326818	R	pass	rr	R	2478.45130209	2474.15926536			
+UE-4.9-1	shell_check::verify			16362.770204311	0.0869806	21570.796326818	R	pass	rr	R	16415.32662325	16362.77020426			
+UE-4.9-0	shell_check::verify			21366.560008288	0.0924725	21570.796326818	R	pass	rr	R	21368.6210443	21366.56000826			
+UE-4.9-2	shell_check::verify			11358.980400360	0.0788344	21570.796326818	R	pass	rr	R	11462.0322022	11358.98040026			
+T_-2-1	shell_check::verify			6272.000000000	0.0271073	16000.000000000	M	pass	ss	S	6272.0	6258.26548246			
+T_-2-0	shell_check::verify			8704.000000000	0.0299688	16000.000000000	M	pass	ss	S	8704.0	8693.69911184			
+T_-2-2	shell_check::verify			3840.000000000	0.0294734	16000.000000000	M	pass	ss	S	3840.0	3822.83185307			
+T_-0.5-1	shell_check::verify			1740.500000000	0.0285789	16000.000000000	M	pass	ss	S	1740.5	1739.48064128			
+T_-0.5-0	shell_check::verify			2491.000000000	0.0307530	16000.000000000	M	pass	ss	S	2491.0	2490.03429174			
+T_-0.5-2	shell_check::verify			990.000000000	0.0293901	16000.000000000	M	pass	ss	S	990.0	988.92699082			
+T_-1-1	shell_check::verify			3364.000000000	0.0288331	16000.000000000	M	pass	ss	S	3364.0	3360.13716694			
+T_-1-0	shell_check::verify			4768.000000000	0.0295808	16000.000000000	M	pass	ss	S	4768.0	4764.56637061			
+T_-1-2	shell_check::verify			1960.000000000	0.0295960	16000.000000000	M	pass	ss	S	1960.0	1955.70796327			
+T_-4.9-1	shell_check::verify			12348.196000000	0.0277086	16000.000000000	M	pass	ss	S	12348.196	12295.63958101			
+T_-4.9-0	shell_check::verify			15856.792000000	0.0319003	16000.000000000	M	pass	ss	S	15856.792	15854.73096396			
+T_-4.9-2	shell_check::verify			8839.600000000	0.0292612	16000.000000000	M	pass	ss	S	8839.6	8736.54819806			
+TF-2-1	shell_check::verify			6453.044226989	0.1013960	15968.584073461	R	pass	rr	R	6466.77874452	6453.04422698			
+TF-2-0	shell_check::verify			8831.929188619	0.1126633	15968.584073461	R	pass	rr	R	8842.23007676	8831.9291886			
+TF-2-2	shell_check::verify			4074.159265384	0.0866658	15968.584073461	R	pass	rr	R	4091.32741229	4074.15926536			
+TF-0.5-1	shell_check::verify			1775.216257707	0.1005658	15968.584073461	R	pass	rr	R	1776.23561643	1775.21625771			
+TF-0.5-0	shell_check::verify			2522.235616439	0.1134869	15968.584073461	R	pass	rr	R	2523.2013247	2522.23561643			
+TF-0.5-2	shell_check::verify			1028.196898981	0.0865819	15968.584073461	R	pass	rr	R	1029.26990817	1028.19689899			
+TF-1-1	shell_check::verify			3441.818575935	0.0999403	15968.584073461	R	pass	rr	R	3445.68140899	3441.81857593			
+TF-1-0	shell_check::verify			4833.681409001	0.1123413	15968.584073461	R	pass	rr	R	4837.11503838	4833.68140899			
+TF-1-2	shell_check::verify			2049.955742882	0.0877410	15968.584073461	R	pass	rr	R	2054.24777961	2049.95574288			
+TF-4.9-1	shell_check::verify			12772.843752316	0.2564151	15968.584073461	R	pass	rr	R	12825.40017137	12772.84375239			
+TF-4.9-0	check_solid		shell: the result is not a closed solid		0.2091009	15968.584073461	R	unreached			15845.32195966	15843.26092362	15822.017474631	wrong	rr
+TF-4.9-2	shell_check::verify			9702.426581134	0.2206373	15968.584073461	R	pass	rr	R	9805.47838309	9702.42658115			
+TH-2-1	shell_check::verify			6367.200520619	0.1533326	15968.584073459	R	pass	-r	R	6374.06777938	6367.20052061			
+TH-2-0	shell_check::verify			8767.546408837	0.1469012	15968.584073459	R	pass	-r	R	8772.6968529	8767.54640883			
+TH-2-2	shell_check::verify			3966.854632409	0.1194995	15968.584073459	R	pass	-r	R	3975.43870586	3966.8546324			
+TH-0.5-1	shell_check::verify			1766.581052735	0.1320139	15968.584073459	R	pass	-r	R	1767.09073209	1766.58105273			
+TH-0.5-0	shell_check::verify			2514.054895939	0.1327530	15968.584073459	R	pass	-r	R	2514.53775006	2514.05489593			
+TH-0.5-2	shell_check::verify			1019.107209526	0.1042988	15968.584073459	R	pass	-r	R	1019.64371412	1019.10720953			
+TH-1-1	shell_check::verify			3414.292391456	0.1104311	15968.584073459	R	pass	-r	R	3416.22380798	3414.29239145			
+TH-1-0	shell_check::verify			4809.213689467	0.1243625	15968.584073459	R	pass	-r	R	4810.93050414	4809.21368945			
+TH-1-2	shell_check::verify			2019.371093442	0.0983309	15968.584073459	R	pass	-r	R	2021.51711181	2019.37109344			
+TH-4.9-1	shell_check::verify			12527.953363469	0.1208713	15968.584073459	R	pass	rr	R	12554.27409083	12527.95336348			
+TH-4.9-0	shell_check::verify			15833.657378951	0.1435670	15968.584073459	R	pass	rr	R	15834.68956434	15833.65737895			
+TH-4.9-2	shell_check::verify			9222.249348011	0.1157441	15968.584073459	R	pass	rr	R	9273.85861731	9222.249348			
+TJ-2-1	shell_check::verify			6438.339401892	0.1625010	15968.584073459	R	pass	rr	R	6448.85551718	6438.33940188			
+TJ-2-0	shell_brep, nonmanifold inset	"Upstream { operation: ""offset::offset_executive::p2::shell_brep"", code: 1001, entity: None }"	a wall of 2 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)		0.1276970	15968.584073459	R	unreached			8828.78765625	8820.90056977			
+TJ-2-2	shell_check::verify			4055.778234005	0.1350318	15968.584073459	R	pass	rr	R	4068.92337811	4055.77823398			
+TJ-0.5-1	shell_check::verify			1773.782747914	0.1733871	15968.584073459	R	pass	rr	R	1774.45855947	1773.78274791			
+TJ-0.5-0	shell_brep, nonmanifold inset	"Upstream { operation: ""offset::offset_executive::p2::shell_brep"", code: 1001, entity: None }"	a wall of 0.5 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)		0.1350417	15968.584073459	R	unreached			2521.51779705	2520.87755452			
+TJ-0.5-2	shell_check::verify			1026.687941301	0.1373292	15968.584073459	R	pass	rr	R	1027.39932189	1026.6879413			
+TJ-1-1	shell_check::verify			3437.178402851	0.1784283	15968.584073459	R	pass	rr	R	3439.91938244	3437.17840284			
+TJ-1-0	shell_brep, nonmanifold inset	"Upstream { operation: ""offset::offset_executive::p2::shell_brep"", code: 1001, entity: None }"	a wall of 1 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)		0.1354667	15968.584073459	R	unreached			4831.993237	4829.55681069			
+TJ-1-2	shell_check::verify			2044.799994994	0.1384076	15968.584073459	R	pass	rr	R	2047.84552788	2044.799995			
+TJ-4.9-1	shell_check::verify			12770.588191391	0.1848744	15968.584073459	R	pass	rr	R	12813.70909371	12770.58819143			
+TJ-4.9-0	check_solid		shell: the result is not a closed solid		0.1518407	15968.584073459	R	unreached			15844.86348602	15843.17247025	15821.929020719	wrong	rr
+TJ-4.9-2	shell_check::verify			9698.003912610	0.1493760	15968.584073459	R	pass	rr	R	9782.5547014	9698.0039126			
+TR-2-1	shell_check::verify			6208.477856418	0.1020808	15922.743338879	R	pass	rr	R	6222.21237391	6208.47785637			
+TR-2-0	shell_check::verify			8637.044227019	0.1037555	15922.743338879	R	pass	rr	R	8647.34511514	8637.04422698			
+TR-2-2	shell_check::verify			3779.911485812	0.0826650	15922.743338879	R	pass	rr	R	3797.07963268	3779.91148575			
+TR-0.5-1	shell_check::verify			1723.895182938	0.0949922	15922.743338879	R	pass	rr	R	1724.91454162	1723.89518289			
+TR-0.5-0	shell_check::verify			2471.202980586	0.1067923	15922.743338879	R	pass	rr	R	2472.16868884	2471.20298057			
+TR-0.5-2	shell_check::verify			976.587385257	0.0838143	15922.743338879	R	pass	rr	R	977.6603944	976.58738521			
+TR-1-1	shell_check::verify			3331.165919047	0.0992701	15922.743338879	R	pass	rr	R	3335.02875206	3331.165919			
+TR-1-0	shell_check::verify			4730.230076781	0.1074588	15922.743338879	R	pass	rr	R	4733.66370614	4730.23007676			
+TR-1-2	shell_check::verify			1932.101761291	0.0803826	15922.743338879	R	pass	rr	R	1936.39379797	1932.10176124			
+TR-4.9-1	shell_check::verify			12219.707227785	0.0997128	15922.743338879	R	pass	rr	R	12272.26364676	12219.70722777			
+TR-4.9-0	shell_check::verify			15777.526236485	0.1081232	15922.743338879	R	pass	rr	R	15779.58727247	15777.52623643			
+TR-4.9-2	shell_check::verify			8661.888219155	0.0811397	15922.743338879	R	pass	rr	R	8764.94002105	8661.88821911			
+TB-2-1	shell_check::verify			9023.540430120	0.2599637	16640.947733205	R	pass	rrT	R	9052.70107659	9023.54043008			
+TB-2-0	shell_check::verify			9081.989761435	0.2569676	16640.947733205	R	pass	rrT	R	9111.15040791	9081.9897614			
+TB-2-2	shell_check::verify			6588.106800744	0.2437589	16640.947733205	R	pass	rrT	R	6620.70107659	6588.1068007			
+TB-0.5-1	shell_check::verify			2576.580604699	0.2172740	16640.947733205	R	pass	rrT	R	2579.11774694	2576.5806047			
+TB-0.5-0	shell_check::verify			2609.100015652	0.2166794	16640.947733205	R	pass	rrT	R	2611.6371579	2609.10001565			
+TB-0.5-2	shell_check::verify			1826.026954239	0.1957243	16640.947733205	R	pass	rrT	R	1828.61774694	1826.02695424			
+TB-1-1	shell_check::verify			4935.982205172	0.2321888	16640.947733205	R	pass	rrT	R	4945.17797168	4935.98220516			
+TB-1-0	shell_check::verify			4987.512178671	0.2344559	16640.947733205	R	pass	rrT	R	4996.70794518	4987.51217866			
+TB-1-2	shell_check::verify			3531.553001501	0.2174574	16640.947733205	R	pass	rrT	R	3541.17797168	3531.55300148			
+TB-4.9-1	shell_check::verify			16454.476468766	0.3145825	16640.947733205	R	pass	rrT	R	16496.82788592	16454.47646871			
+TB-4.9-0	shell_check::verify			16454.822829356	0.3147260	16640.947733205	R	pass	rrT	R	16497.17424651	16454.8228293			
+TB-4.9-2	shell_check::verify			12895.385085854	0.2975842	16640.947733205	R	pass	rrT	R	12988.23188592	12895.38508576			
+TE-2-1	shell_check::verify			6768.814089994	0.0976799	17570.796326819	R	pass	rr	R	6782.54860748	6768.81408993			
+TE-2-0	shell_check::verify			9469.309649178	0.1062388	17570.796326819	R	pass	rr	R	9479.61053731	9469.30964915			
+TE-2-2	shell_check::verify			4068.318530792	0.0892876	17570.796326819	R	pass	rr	R	4085.48667765	4068.31853072			
+TE-0.5-1	shell_check::verify			1873.265467434	0.1008774	17570.796326819	R	pass	rr	R	1874.28482611	1873.26546739			
+TE-0.5-0	shell_check::verify			2699.451302092	0.1073316	17570.796326819	R	pass	rr	R	2700.41701036	2699.45130209			
+TE-0.5-2	shell_check::verify			1047.079632731	0.0909128	17570.796326819	R	pass	rr	R	1048.15264186	1047.07963268			
+TE-1-1	shell_check::verify			3623.822971578	0.1035355	17570.796326819	R	pass	rr	R	3627.68580456	3623.8229715			
+TE-1-0	shell_check::verify			5173.486677661	0.0964861	17570.796326819	R	pass	rr	R	5176.92030703	5173.48667765			
+TE-1-2	shell_check::verify			2074.159265440	0.0834515	17570.796326819	R	pass	rr	R	2078.45130209	2074.15926536			
+TE-4.9-1	shell_check::verify			13403.170204271	0.0920476	17570.796326819	R	pass	rr	R	13455.72662325	13403.17020426			
+TE-4.9-0	shell_check::verify			17407.360008288	0.1005542	17570.796326819	R	pass	rr	R	17409.4210443	17407.36000826			
+TE-4.9-2	shell_check::verify			9398.980400320	0.0836308	17570.796326819	R	pass	rr	R	9502.0322022	9398.98040026			
+S_-2-1	shell_check::verify			8512.000000000	0.0289065	24000.000000000	M	pass	ss	S	8512.0	8498.26548246			
+S_-2-0	shell_check::verify			12384.000000000	0.0295080	24000.000000000	M	pass	ss	S	12384.0	12373.69911184			
+S_-2-2	shell_check::verify			4640.000000000	0.0291361	24000.000000000	M	pass	ss	S	4640.0	4622.83185307			
+S_-0.5-1	shell_check::verify			2330.500000000	0.0281574	24000.000000000	M	pass	ss	S	2330.5	2329.48064128			
+S_-0.5-0	shell_check::verify			3471.000000000	0.0297009	24000.000000000	M	pass	ss	S	3471.0	3470.03429174			
+S_-0.5-2	shell_check::verify			1190.000000000	0.0301500	24000.000000000	M	pass	ss	S	1190.0	1188.92699082			
+S_-1-1	shell_check::verify			4524.000000000	0.0265510	24000.000000000	M	pass	ss	S	4524.0	4520.13716694			
+S_-1-0	shell_check::verify			6688.000000000	0.0298532	24000.000000000	M	pass	ss	S	6688.0	6684.56637061			
+S_-1-2	shell_check::verify			2360.000000000	0.0301687	24000.000000000	M	pass	ss	S	2360.0	2355.70796327			
+S_-4.9-1	shell_check::verify			17267.796000000	0.0278539	24000.000000000	M	pass	ss	S	17267.796	17215.23958101			
+S_-4.9-0	shell_check::verify			23735.992000000	0.0311643	24000.000000000	M	pass	ss	S	23735.992	23733.93096396			
+S_-4.9-2	shell_check::verify			10799.600000000	0.0294132	24000.000000000	M	pass	ss	S	10799.6	10696.54819806			
+SF-2-1	shell_check::verify			8693.044227018	0.1014856	23968.584073462	R	pass	rr	R	8706.77874452	8693.04422698			
+SF-2-0	shell_check::verify			12511.929188655	0.1127096	23968.584073462	R	pass	rr	R	12522.23007676	12511.9291886			
+SF-2-2	shell_check::verify			4874.159265391	0.0866929	23968.584073462	R	pass	rr	R	4891.32741229	4874.15926536			
+SF-0.5-1	shell_check::verify			2365.216257715	0.1066235	23968.584073462	R	pass	rr	R	2366.23561643	2365.21625771			
+SF-0.5-0	shell_check::verify			3502.235616447	0.1114487	23968.584073462	R	pass	rr	R	3503.2013247	3502.23561643			
+SF-0.5-2	shell_check::verify			1228.196898986	0.0861177	23968.584073462	R	pass	rr	R	1229.26990817	1228.19689899			
+SF-1-1	shell_check::verify			4601.818575950	0.1009160	23968.584073462	R	pass	rr	R	4605.68140899	4601.81857593			
+SF-1-0	shell_check::verify			6753.681409021	0.1120628	23968.584073462	R	pass	rr	R	6757.11503838	6753.68140899			
+SF-1-2	shell_check::verify			2449.955742886	0.0840480	23968.584073462	R	pass	rr	R	2454.24777961	2449.95574288			
+SF-4.9-1	shell_check::verify			17692.443752361	0.2569710	23968.584073462	R	pass	rr	R	17745.00017137	17692.44375239			
+SF-4.9-0	check_solid		shell: the result is not a closed solid		0.2066820	23968.584073462	R	unreached			23724.52195966	23722.46092362	23701.217475174	wrong	rr
+SF-4.9-2	shell_check::verify			11662.426581163	0.2287409	23968.584073462	R	pass	rr	R	11765.47838309	11662.42658115			
+SH-2-1	shell_check::verify			8607.200520660	0.1470910	23968.584073458	R	pass	-r	R	8614.06777938	8607.20052061			
+SH-2-0	shell_check::verify			12447.546408876	0.1605541	23968.584073458	R	pass	-r	R	12452.6968529	12447.54640883			
+SH-2-2	shell_check::verify			4766.854632429	0.1286339	23968.584073458	R	pass	-r	R	4775.43870586	4766.8546324			
+SH-0.5-1	shell_check::verify			2356.581052746	0.1390504	23968.584073459	R	pass	-r	R	2357.09073209	2356.58105273			
+SH-0.5-0	shell_check::verify			3494.054895954	0.1547247	23968.584073459	R	pass	-r	R	3494.53775006	3494.05489593			
+SH-0.5-2	shell_check::verify			1219.107209533	0.1218435	23968.584073459	R	pass	-r	R	1219.64371412	1219.10720953			
+SH-1-1	shell_check::verify			4574.292391479	0.1344123	23968.584073459	R	pass	-r	R	4576.22380798	4574.29239145			
+SH-1-0	shell_check::verify			6729.213689493	0.1541529	23968.584073459	R	pass	-r	R	6730.93050414	6729.21368945			
+SH-1-2	shell_check::verify			2419.371093454	0.1212648	23968.584073459	R	pass	-r	R	2421.51711181	2419.37109344			
+SH-4.9-1	shell_check::verify			17447.553363528	0.1454048	23968.584073458	R	pass	rr	R	17473.87409083	17447.55336348			
+SH-4.9-0	shell_check::verify			23712.857378952	0.1523318	23968.584073458	R	pass	rr	R	23713.88956434	23712.85737895			
+SH-4.9-2	shell_check::verify			11182.249348054	0.1220655	23968.584073458	R	pass	rr	R	11233.85861731	11182.249348			
+SJ-2-1	shell_check::verify			8678.339401919	0.1647429	23968.584073458	R	pass	rr	R	8688.85551718	8678.33940188			
+SJ-2-0	shell_brep, nonmanifold inset	"Upstream { operation: ""offset::offset_executive::p2::shell_brep"", code: 1001, entity: None }"	a wall of 2 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)		0.1215467	23968.584073458	R	unreached			12508.78765625	12500.90056977			
+SJ-2-2	shell_check::verify			4855.778234011	0.1337254	23968.584073458	R	pass	rr	R	4868.92337811	4855.77823398			
+SJ-0.5-1	shell_check::verify			2363.782747921	0.1716682	23968.584073459	R	pass	rr	R	2364.45855947	2363.78274791			
+SJ-0.5-0	shell_brep, nonmanifold inset	"Upstream { operation: ""offset::offset_executive::p2::shell_brep"", code: 1001, entity: None }"	a wall of 0.5 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)		0.1280957	23968.584073459	R	unreached			3501.51779705	3500.87755452			
+SJ-0.5-2	shell_check::verify			1226.687941305	0.1403433	23968.584073459	R	pass	rr	R	1227.39932189	1226.6879413			
+SJ-1-1	shell_check::verify			4597.178402872	0.1693220	23968.584073458	R	pass	rr	R	4599.91938244	4597.17840284			
+SJ-1-0	shell_brep, nonmanifold inset	"Upstream { operation: ""offset::offset_executive::p2::shell_brep"", code: 1001, entity: None }"	a wall of 1 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)		0.1293414	23968.584073458	R	unreached			6751.993237	6749.55681069			
+SJ-1-2	shell_check::verify			2444.799995004	0.1304041	23968.584073458	R	pass	rr	R	2447.84552788	2444.799995			
+SJ-4.9-1	shell_check::verify			17690.188191516	0.1799569	23968.584073459	R	pass	rr	R	17733.30909371	17690.18819143			
+SJ-4.9-0	check_solid		shell: the result is not a closed solid		0.1484634	23968.584073459	R	unreached			23724.06348602	23722.37247025	23701.129020722	wrong	rr
+SJ-4.9-2	shell_check::verify			11658.003912718	0.1432621	23968.584073459	R	pass	rr	R	11742.5547014	11658.0039126			
+SR-2-1	shell_check::verify			8448.477856507	0.0924415	23922.743338942	R	pass	rr	R	8462.21237391	8448.47785637			
+SR-2-0	shell_check::verify			12317.044227101	0.1034087	23922.743338942	R	pass	rr	R	12327.34511514	12317.04422698			
+SR-2-2	shell_check::verify			4579.911485880	0.0814541	23922.743338942	R	pass	rr	R	4597.07963268	4579.91148575			
+SR-0.5-1	shell_check::verify			2313.895183007	0.1024670	23922.743338942	R	pass	rr	R	2314.91454162	2313.89518289			
+SR-0.5-0	shell_check::verify			3451.202980606	0.1095065	23922.743338942	R	pass	rr	R	3452.16868884	3451.20298057			
+SR-0.5-2	shell_check::verify			1176.587385322	0.0867475	23922.743338942	R	pass	rr	R	1177.6603944	1176.58738521			
+SR-1-1	shell_check::verify			4491.165919124	0.0992840	23922.743338942	R	pass	rr	R	4495.02875206	4491.165919			
+SR-1-0	shell_check::verify			6650.230076827	0.1072245	23922.743338942	R	pass	rr	R	6653.66370614	6650.23007676			
+SR-1-2	shell_check::verify			2332.101761357	0.0833723	23922.743338942	R	pass	rr	R	2336.39379797	2332.10176124			
+SR-4.9-1	shell_check::verify			17139.307227902	0.0956284	23922.743338942	R	pass	rr	R	17191.86364676	17139.30722777			
+SR-4.9-0	shell_check::verify			23656.726236550	0.1066581	23922.743338942	R	pass	rr	R	23658.78727247	23656.72623643			
+SR-4.9-2	shell_check::verify			10621.888219256	0.0818338	23922.743338942	R	pass	rr	R	10724.94002105	10621.88821911			
+SB-2-1	shell_check::verify			12703.540430130	0.2592317	24640.947733197	R	pass	rrT	R	12732.70107659	12703.54043008			
+SB-2-0	shell_check::verify			12761.989761446	0.2430094	24640.947733197	R	pass	rrT	R	12791.15040791	12761.9897614			
+SB-2-2	shell_check::verify			8828.106800710	0.2292355	24640.947733197	R	pass	rrT	R	8860.70107659	8828.1068007			
+SB-0.5-1	shell_check::verify			3556.580604700	0.1999065	24640.947733197	R	pass	rrT	R	3559.11774694	3556.5806047			
+SB-0.5-0	shell_check::verify			3589.100015653	0.2011414	24640.947733197	R	pass	rrT	R	3591.6371579	3589.10001565			
+SB-0.5-2	shell_check::verify			2416.026954234	0.2006564	24640.947733197	R	pass	rrT	R	2418.61774694	2416.02695424			
+SB-1-1	shell_check::verify			6855.982205180	0.2193461	24640.947733197	R	pass	rrT	R	6865.17797168	6855.98220516			
+SB-1-0	shell_check::verify			6907.512178679	0.2170236	24640.947733197	R	pass	rrT	R	6916.70794518	6907.51217866			
+SB-1-2	shell_check::verify			4691.553001488	0.2049160	24640.947733197	R	pass	rrT	R	4701.17797168	4691.55300148			
+SB-4.9-1	shell_check::verify			24333.676468722	0.2968373	24640.947733197	R	pass	rrT	R	24376.02788592	24333.67646871			
+SB-4.9-0	shell_check::verify			24334.022829312	0.3024193	24640.947733197	R	pass	rrT	R	24376.37424651	24334.0228293			
+SB-4.9-2	shell_check::verify			17814.985085744	0.2807644	24640.947733197	R	pass	rrT	R	17907.83188592	17814.98508576			
+SE-2-1	shell_check::verify			9008.814090036	0.0907189	25570.796326794	R	pass	rr	R	9022.54860748	9008.81408993			
+SE-2-0	shell_check::verify			13149.309649166	0.0935682	25570.796326794	R	pass	rr	R	13159.61053731	13149.30964915			
+SE-2-2	shell_check::verify			4868.318530804	0.0845394	25570.796326794	R	pass	rr	R	4885.48667765	4868.31853072			
+SE-0.5-1	shell_check::verify			2463.265467464	0.0893350	25570.796326794	R	pass	rr	R	2464.28482611	2463.26546739			
+SE-0.5-0	shell_check::verify			3679.451302071	0.0948628	25570.796326794	R	pass	rr	R	3680.41701036	3679.45130209			
+SE-0.5-2	shell_check::verify			1247.079632718	0.0853433	25570.796326794	R	pass	rr	R	1248.15264186	1247.07963268			
+SE-1-1	shell_check::verify			4783.822971602	0.0890880	25570.796326794	R	pass	rr	R	4787.68580456	4783.8229715			
+SE-1-0	shell_check::verify			7093.486677633	0.0908808	25570.796326794	R	pass	rr	R	7096.92030703	7093.48667765			
+SE-1-2	shell_check::verify			2474.159265450	0.0786725	25570.796326794	R	pass	rr	R	2478.45130209	2474.15926536			
+SE-4.9-1	shell_check::verify			18322.770204301	0.0825732	25570.796326794	R	pass	rr	R	18375.32662325	18322.77020426			
+SE-4.9-0	shell_check::verify			25286.560008266	0.0951823	25570.796326794	R	pass	rr	R	25288.6210443	25286.56000826			
+SE-4.9-2	shell_check::verify			11358.980400318	0.0841740	25570.796326794	R	pass	rr	R	11462.0322022	11358.98040026			
+X_-2-1	shell_check::verify			7712.000000000	0.0435427	20000.000000000	M	pass	ssss	S	7712.0	7684.53096491			
+X_-2-0	shell_check::verify			10784.000000000	0.0467688	20000.000000000	M	pass	ssss	S	10784.0	10763.39822369			
+X_-2-2	shell_check::verify			4640.000000000	0.0445478	20000.000000000	M	pass	ssss	S	4640.0	4605.66370614			
+X_-0.5-1	shell_check::verify			2130.500000000	0.0392620	20000.000000000	M	pass	ssss	S	2130.5	2128.46128255			
+X_-0.5-0	shell_check::verify			3071.000000000	0.0466464	20000.000000000	M	pass	ssss	S	3071.0	3069.06858347			
+X_-0.5-2	shell_check::verify			1190.000000000	0.0442599	20000.000000000	M	pass	ssss	S	1190.0	1187.85398163			
+X_-1-1	shell_check::verify			4124.000000000	0.0421576	20000.000000000	M	pass	ssss	S	4124.0	4116.27433388			
+X_-1-0	shell_check::verify			5888.000000000	0.0463240	20000.000000000	M	pass	ssss	S	5888.0	5881.13274123			
+X_-1-2	shell_check::verify			2360.000000000	0.0438219	20000.000000000	M	pass	ssss	S	2360.0	2351.41592654			
+X_-4.9-1	shell_check::verify			15307.796000000	0.0435248	20000.000000000	M	pass	ssss	S	15307.796	15202.68316202			
+X_-4.9-0	shell_check::verify			19815.992000000	0.0493105	20000.000000000	M	pass	ssss	S	19815.992	19811.86992792			
+X_-4.9-2	shell_check::verify			10799.600000000	0.0423655	20000.000000000	M	pass	ssss	S	10799.6	10593.49639613			
+XF-2-1	shell_check::verify			7879.309709447	0.1471722	19968.584073461	R	pass	rrrr	R	7906.77874452	7879.30970944			
+XF-2-0	shell_check::verify			10901.628300448	0.1607853	19968.584073461	R	pass	rrrr	R	10922.23007676	10901.62830044			
+XF-2-2	shell_check::verify			4856.991118451	0.1190479	19968.584073461	R	pass	rrrr	R	4891.32741229	4856.99111843			
+XF-0.5-1	shell_check::verify			2164.196898979	0.1467718	19968.584073461	R	pass	rrrr	R	2166.23561643	2164.19689899			
+XF-0.5-0	shell_check::verify			3101.269908165	0.1772572	19968.584073461	R	pass	rrrr	R	3103.2013247	3101.26990817			
+XF-0.5-2	shell_check::verify			1227.123889794	0.1323880	19968.584073461	R	pass	rrrr	R	1229.26990817	1227.1238898			
+XF-1-1	shell_check::verify			4197.955742870	0.1537872	19968.584073461	R	pass	rrrr	R	4205.68140899	4197.95574288			
+XF-1-0	shell_check::verify			5950.247779603	0.1777190	19968.584073461	R	pass	rrrr	R	5957.11503838	5950.24777961			
+XF-1-2	shell_check::verify			2445.663706141	0.1350138	19968.584073461	R	pass	rrrr	R	2454.24777961	2445.66370614			
+XF-4.9-1	shell_check::verify			15679.887333333	0.3556421	19968.584073461	R	pass	rrrr	R	15785.00017137	15679.8873334			
+XF-4.9-0	check_solid		shell: the result is not a closed solid		0.2751118	19968.584073461	R	unreached			19804.52195966	19800.39988758	19779.156438591	wrong	rrrr
+XF-4.9-2	shell_check::verify			11559.374779139	0.2608268	19968.584073461	R	pass	rrrr	R	11765.47838309	11559.37477922			
+XH-2-1	shell_check::verify			7793.466003077	0.1901871	19968.584073459	R	pass	-rrr	R	7814.06777938	7793.46600307			
+XH-2-0	shell_check::verify			10837.245520666	0.2097400	19968.584073459	R	pass	-rrr	R	10852.6968529	10837.24552067			
+XH-2-2	shell_check::verify			4749.686485476	0.1668543	19968.584073459	R	pass	-rrr	R	4775.43870586	4749.68648547			
+XH-0.5-1	shell_check::verify			2155.561694007	0.1913868	19968.584073459	R	pass	-rrr	R	2157.09073209	2155.561694			
+XH-0.5-0	shell_check::verify			3093.089187665	0.2262453	19968.584073459	R	pass	-rrr	R	3094.53775006	3093.08918766			
+XH-0.5-2	shell_check::verify			1218.034200338	0.1776447	19968.584073459	R	pass	-rrr	R	1219.64371412	1218.03420035			
+XH-1-1	shell_check::verify			4170.429558391	0.2044764	19968.584073459	R	pass	-rrr	R	4176.22380798	4170.42955839			
+XH-1-0	shell_check::verify			5925.780060069	0.2273862	19968.584073459	R	pass	-rrr	R	5930.93050414	5925.78006006			
+XH-1-2	shell_check::verify			2415.079056702	0.1606156	19968.584073459	R	pass	-rrr	R	2421.51711181	2415.07905671			
+XH-4.9-1	shell_check::verify			15434.996944485	0.1911790	19968.584073459	R	pass	rrrr	R	15513.87409083	15434.99694449			
+XH-4.9-0	shell_check::verify			19790.796342910	0.2154501	19968.584073459	R	pass	rrrr	R	19793.88956434	19790.79634292			
+XH-4.9-2	shell_check::verify			11079.197546016	0.1630267	19968.584073459	R	pass	rrrr	R	11233.85861731	11079.19754607			
+XJ-2-1	shell_check::verify			7864.604884350	0.2531280	19968.584073459	R	pass	rrrr	R	7888.85551718	7864.60488433			
+XJ-2-0	shell_brep, nonmanifold inset	"Upstream { operation: ""offset::offset_executive::p2::shell_brep"", code: 1001, entity: None }"	a wall of 2 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)		0.1904235	19968.584073459	R	unreached			10908.78765625	10890.59968162			
+XJ-2-2	shell_check::verify			4838.610087072	0.1998650	19968.584073459	R	pass	rrrr	R	4868.92337811	4838.61008705			
+XJ-0.5-1	shell_check::verify			2162.763389186	0.2627808	19968.584073459	R	pass	rrrr	R	2164.45855947	2162.76338919			
+XJ-0.5-0	shell_brep, nonmanifold inset	"Upstream { operation: ""offset::offset_executive::p2::shell_brep"", code: 1001, entity: None }"	a wall of 0.5 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)		0.2076713	19968.584073459	R	unreached			3101.51779705	3099.91184625			
+XJ-0.5-2	shell_check::verify			1225.614932114	0.2095908	19968.584073459	R	pass	rrrr	R	1227.39932189	1225.61493212			
+XJ-1-1	shell_check::verify			4193.315569786	0.2722814	19968.584073459	R	pass	rrrr	R	4199.91938244	4193.31556978			
+XJ-1-0	shell_brep, nonmanifold inset	"Upstream { operation: ""offset::offset_executive::p2::shell_brep"", code: 1001, entity: None }"	a wall of 1 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)		0.2101644	19968.584073459	R	unreached			5951.993237	5946.1231813			
+XJ-1-2	shell_check::verify			2440.507958254	0.2221661	19968.584073459	R	pass	rrrr	R	2447.84552788	2440.50795826			
+XJ-4.9-1	shell_check::verify			15677.631772408	0.2897982	19968.584073459	R	pass	rrrr	R	15773.30909371	15677.63177244			
+XJ-4.9-0	check_solid		shell: the result is not a closed solid		0.2303160	19968.584073459	R	unreached			19804.06348602	19800.31143421	19779.067984679	wrong	rrrr
+XJ-4.9-2	shell_check::verify			11554.952110614	0.2194288	19968.584073459	R	pass	rrrr	R	11742.5547014	11554.95211067			
+XR-2-1	shell_check::verify			7634.743338876	0.1645169	19922.743338879	R	pass	rrrr	R	7662.21237391	7634.74333882			
+XR-2-0	shell_check::verify			10706.743338848	0.1648101	19922.743338879	R	pass	rrrr	R	10727.34511514	10706.74333882			
+XR-2-2	shell_check::verify			4562.743338879	0.1233505	19922.743338879	R	pass	rrrr	R	4597.07963268	4562.74333882			
+XR-0.5-1	shell_check::verify			2112.875824211	0.1478580	19922.743338879	R	pass	rrrr	R	2114.91454162	2112.87582417			
+XR-0.5-0	shell_check::verify			3050.237272312	0.1598375	19922.743338879	R	pass	rrrr	R	3052.16868884	3050.23727231			
+XR-0.5-2	shell_check::verify			1175.514376069	0.1218581	19922.743338879	R	pass	rrrr	R	1177.6603944	1175.51437603			
+XR-1-1	shell_check::verify			4087.303085982	0.1331807	19922.743338879	R	pass	rrrr	R	4095.02875206	4087.30308594			
+XR-1-0	shell_check::verify			5846.796447383	0.1552950	19922.743338879	R	pass	rrrr	R	5853.66370614	5846.79644737			
+XR-1-2	shell_check::verify			2327.809724551	0.1147658	19922.743338879	R	pass	rrrr	R	2336.39379797	2327.80972451			
+XR-4.9-1	shell_check::verify			15126.750808802	0.1463975	19922.743338879	R	pass	rrrr	R	15231.86364676	15126.75080878			
+XR-4.9-0	shell_check::verify			19734.665200444	0.1624244	19922.743338879	R	pass	rrrr	R	19738.78727247	19734.66520039			
+XR-4.9-2	shell_check::verify			10518.836417160	0.1215086	19922.743338879	R	pass	rrrr	R	10724.94002105	10518.83641717			
+XB-2-1	shell_check::verify			11093.239541944	0.3122788	20640.947733205	R	pass	rrrrT	R	11132.70107659	11093.23954193			
+XB-2-0	shell_check::verify			11151.688873260	0.3067723	20640.947733205	R	pass	rrrrT	R	11191.15040791	11151.68887325			
+XB-2-2	shell_check::verify			8014.372283178	0.2714571	20640.947733205	R	pass	rrrrT	R	8060.70107659	8014.37228316			
+XB-0.5-1	shell_check::verify			3155.614896425	0.2695270	20640.947733205	R	pass	rrrrT	R	3159.11774694	3155.61489643			
+XB-0.5-0	shell_check::verify			3188.134307378	0.2696345	20640.947733205	R	pass	rrrrT	R	3191.6371579	3188.13430739			
+XB-0.5-2	shell_check::verify			2215.007595505	0.2519865	20640.947733205	R	pass	rrrrT	R	2218.61774694	2215.00759552			
+XB-1-1	shell_check::verify			6052.548575771	0.2882176	20640.947733205	R	pass	rrrrT	R	6065.17797168	6052.54857577			
+XB-1-0	shell_check::verify			6104.078549269	0.2864508	20640.947733205	R	pass	rrrrT	R	6116.70794518	6104.07854927			
+XB-1-2	shell_check::verify			4287.690168425	0.2615005	20640.947733205	R	pass	rrrrT	R	4301.17797168	4287.69016843			
+XB-4.9-1	shell_check::verify			20411.615432704	0.3685678	20640.947733205	R	pass	rrrrT	R	20456.02788592	20411.61543267			
+XB-4.9-0	shell_check::verify			20411.961793294	0.3717404	20640.947733205	R	pass	rrrrT	R	20456.37424651	20411.96179326			
+XB-4.9-2	shell_check::verify			15802.428666779	0.3484951	20640.947733205	R	pass	rrrrT	R	15947.83188592	15802.42866677			
+XE-2-1	shell_check::verify			8195.079572461	0.1514518	21570.796326824	R	pass	rrrr	R	8222.54860748	8195.07957239			
+XE-2-0	shell_check::verify			11539.008761010	0.1647184	21570.796326824	R	pass	rrrr	R	11559.61053731	11539.00876099			
+XE-2-2	shell_check::verify			4851.150383866	0.1372844	21570.796326824	R	pass	rrrr	R	4885.48667765	4851.15038379			
+XE-0.5-1	shell_check::verify			2262.246108725	0.1519175	21570.796326824	R	pass	rrrr	R	2264.28482611	2262.24610866			
+XE-0.5-0	shell_check::verify			3278.485593841	0.1654611	21570.796326824	R	pass	rrrr	R	3280.41701036	3278.48559383			
+XE-0.5-2	shell_check::verify			1246.006623523	0.1378952	21570.796326824	R	pass	rrrr	R	1248.15264186	1246.0066235			
+XE-1-1	shell_check::verify			4379.960138510	0.1510106	21570.796326824	R	pass	rrrr	R	4387.68580456	4379.96013844			
+XE-1-0	shell_check::verify			6290.053048266	0.1609451	21570.796326824	R	pass	rrrr	R	6296.92030703	6290.05304826			
+XE-1-2	shell_check::verify			2469.867228696	0.1324655	21570.796326824	R	pass	rrrr	R	2478.45130209	2469.86722863			
+XE-4.9-1	shell_check::verify			16310.213785295	0.1495753	21570.796326824	R	pass	rrrr	R	16415.32662325	16310.21378527			
+XE-4.9-0	shell_check::verify			21364.498972253	0.1651298	21570.796326824	R	pass	rrrr	R	21368.6210443	21364.49897223			
+XE-4.9-2	shell_check::verify			11255.928598340	0.1325890	21570.796326824	R	pass	rrrr	R	11462.0322022	11255.92859832			
+PB-2-1	shell_check::verify			2793.841318248	0.3430303	4640.947733199	R	pass	T	R	2812.70107659	2793.84131824			
+PB-2-0	shell_check::verify			2852.290649569	0.3412925	4640.947733199	R	pass	T	R	2871.15040791	2852.29064956			
+PB-2-2	shell_check::verify			2281.841318248	0.3412856	4640.947733199	R	pass	T	R	2300.70107659	2281.84131824			
+PB-0.5-1	shell_check::verify			837.546312967	0.2457503	4640.947733199	R	pass	T	R	839.11774694	837.54631296			
+PB-0.5-0	shell_check::verify			870.065723925	0.2557395	4640.947733199	R	pass	T	R	871.6371579	870.06572392			
+PB-0.5-2	shell_check::verify			657.046312967	0.2447240	4640.947733199	R	pass	T	R	658.61774694	657.04631296			
+PB-1-1	shell_check::verify			1579.415834548	0.3099181	4640.947733199	R	pass	T	R	1585.17797168	1579.41583454			
+PB-1-0	shell_check::verify			1630.945808049	0.3158920	4640.947733199	R	pass	T	R	1636.70794518	1630.94580804			
+PB-1-2	shell_check::verify			1255.415834548	0.3103792	4640.947733199	R	pass	T	R	1261.17797168	1255.41583454			
+PB-4.9-1	shell_check::verify			4578.937504752	0.4113180	4640.947733199	R	pass	T	R	4619.22788592	4578.93750475			
+PB-4.9-0	shell_check::verify			4579.283865343	0.4058237	4640.947733199	R	pass	T	R	4619.57424651	4579.28386534			
+PB-4.9-2	shell_check::verify			4069.141504752	0.3978890	4640.947733199	R	pass	T	R	4109.43188592	4069.14150475			
+C_-2-1	shell_check::verify			4450.064409465	0.1434472	12124.338460326	R	pass	rr	wrong	4458.36484472	4450.06226528			
+C_-2-0	shell_check::verify			6368.632922178	0.1862750	12124.338460326	R	pass	rr	wrong	6374.85824858	6368.631314			
+C_-2-2	shell_check::verify			2531.495896750	0.1322852	12124.338460326	R	pass	rr	wrong	2541.87144087	2531.49321656			
+C_-0.5-1	shell_check::verify			1229.833577242	0.1434761	12124.338460326	R	pass	rr	wrong	1230.35965689	1229.8304096			
+C_-0.5-0	shell_check::verify			1803.228571089	0.1709806	12124.338460326	R	pass	rr	wrong	1803.72696233	1803.22557015			
+C_-0.5-2	shell_check::verify			656.438583396	0.1291827	12124.338460326	R	pass	rr	wrong	656.99235146	656.43524904			
+C_-1-1	shell_check::verify			2379.882924901	0.1457931	12124.338460326	R	pass	rr	wrong	2381.98367544	2379.88012735			
+C_-1-0	shell_check::verify			3462.600206616	0.1938793	12124.338460326	R	pass	rr	wrong	3464.46754041	3462.59771988			
+C_-1-2	shell_check::verify			1297.165643186	0.1291113	12124.338460326	R	pass	rr	wrong	1299.49981047	1297.16253482			
+C_-4.9-1	shell_check::verify			8876.352258360	0.1190324	12124.338460326	R	pass	rr	R	8924.86012796	8876.35225837			
+C_-4.9-0	check_solid		shell: the result is not a closed solid		0.1283275	12124.338460326	R	unreached			11998.86872163	11996.96645223	11881.851691120	wrong	--
+C_-4.9-2	shell_check::verify			5755.738064328	0.1045445	12124.338460326	R	pass	rr	R	5850.85153429	5755.7380645			

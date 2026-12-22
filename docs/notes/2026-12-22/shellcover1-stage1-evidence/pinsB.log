@@ -1,0 +1,28 @@
+lip false 2176 1 1.2 1 Err("A picked face is still covered. Try a thinner wall or choose another opening.")
+lip false 2177 1 1.2 2 Err("A picked face is still covered. Try a thinner wall or choose another opening.")
+TOTAL lip false 30
+draft false 3525 1 2 2 Err("A picked face is still covered. Try a thinner wall or choose another opening.")
+draft false 3533 2 1 2 Err("A picked face is still covered. Try a thinner wall or choose another opening.")
+draft false 3535 2 1.1 2 Err("A picked face is still covered. Try a thinner wall or choose another opening.")
+draft false 3537 2 1.16 2 Err("A picked face is still covered. Try a thinner wall or choose another opening.")
+draft false 3539 2 1.18 2 Err("A picked face is still covered. Try a thinner wall or choose another opening.")
+draft false 3541 2 1.2 2 Err("A picked face is still covered. Try a thinner wall or choose another opening.")
+draft false 3543 2 1.4 2 Err("A picked face is still covered. Try a thinner wall or choose another opening.")
+draft false 3545 2 1.6 2 Err("A picked face is still covered. Try a thinner wall or choose another opening.")
+draft false 3547 2 2 2 Err("A picked face is still covered. Try a thinner wall or choose another opening.")
+draft false 3549 2 2.4 2 Err("A picked face is still covered. Try a thinner wall or choose another opening.")
+TOTAL draft false 55
+lip true 2176 1 1.2 1 Err("A picked face is still covered. Try a thinner wall or choose another opening.")
+lip true 2177 1 1.2 2 Err("A picked face is still covered. Try a thinner wall or choose another opening.")
+TOTAL lip true 30
+draft true 3525 1 2 2 Err("A picked face is still covered. Try a thinner wall or choose another opening.")
+draft true 3533 2 1 2 Err("A picked face is still covered. Try a thinner wall or choose another opening.")
+draft true 3535 2 1.1 2 Err("A picked face is still covered. Try a thinner wall or choose another opening.")
+draft true 3537 2 1.16 2 Err("A picked face is still covered. Try a thinner wall or choose another opening.")
+draft true 3539 2 1.18 2 Err("A picked face is still covered. Try a thinner wall or choose another opening.")
+draft true 3541 2 1.2 2 Err("A picked face is still covered. Try a thinner wall or choose another opening.")
+draft true 3543 2 1.4 2 Err("A picked face is still covered. Try a thinner wall or choose another opening.")
+draft true 3545 2 1.6 2 Err("A picked face is still covered. Try a thinner wall or choose another opening.")
+draft true 3547 2 2 2 Err("A picked face is still covered. Try a thinner wall or choose another opening.")
+draft true 3549 2 2.4 2 Err("A picked face is still covered. Try a thinner wall or choose another opening.")
+TOTAL draft true 55

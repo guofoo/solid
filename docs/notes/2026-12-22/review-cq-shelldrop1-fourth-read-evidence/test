@@ -1,0 +1,19 @@
+set -e
+trap 'git checkout -- "$S";git status --short' EXIT
+for n in "$@"; do
+ case "$n" in
+  5|6) args=(-p solid-engine --test shell_far);;
+  7) args=(-p makepad-csg-brep-model --lib -- a_face_not_proven_over_the_whole_face_is_not_an_unreached_opening);;
+  8) args=(-p makepad-csg-brep-model --lib -- the_cone_bound_refuses_an_angle_budget_above_angle);;
+  9) args=(-p makepad-csg-brep-model --lib -- law_v_cone_base_turn_is_in_the_angle_bound);;
+ esac
+ case "$n" in
+  6) git show 7cd8c452 -- "$S" |git apply -R;;
+  7) git show 2b5a1f4e -- "$S" |git apply -R;;
+  *) python3 "$D/undo.py" "$n";;
+ esac
+ git diff >"$D/t$n.diff"
+ bash "$D/run" "out$n" cargo test --release --offline "${args[@]}" || true
+ git checkout -- "$S"; git status --short
+ bash "$D/run" "in$n" cargo test --release --offline "${args[@]}"
+done

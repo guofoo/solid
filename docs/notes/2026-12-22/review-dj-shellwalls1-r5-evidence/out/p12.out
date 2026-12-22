@@ -1,0 +1,182 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+warning: unused import: `Solid`
+ --> crates/model/tests/zz_dj_p12.rs:3:94
+  |
+3 | ...utline, Plane, Plane3, Segment, Solid,
+  |                                    ^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `t`
+   --> crates/model/tests/zz_dj_p12.rs:268:17
+    |
+268 |             let t = 0.05;
+    |                 ^ help: if this is intentional, prefix it with an underscore: `_t`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "zz_dj_p12") generated 2 warnings (run `cargo fix --test "zz_dj_p12" -p solid-model` to apply 2 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.00s
+     Running tests/zz_dj_p12.rs (target/release/build/solid-model/81b3e68ff12ae34f/out/zz_dj_p12-81b3e68ff12ae34f)
+
+running 2 tests
+OK   2A_LOFT3_FRAME p=1e8 [new] exact=false V=5664000 (step 0.001 raw 5664000.000000 err 6.680e-5) A=199840 (step 0.001) C=(-0.0000,0.0000,-0.0000) (step 0.001)
+OK   2A_LOFT3_FRAME p=1e8 [mesh] exact=false V=5664000 (step 0.001 raw 5664000.000000 err 6.680e-5) A=199840 (step 0.001) C=(-0.0000,0.0000,-0.0000) (step 0.001)
+OK   2A_LOFT3_FRAME p=3.35e8 [new] exact=false V=5664000 (step 0.001 raw 5664000.000000 err 6.680e-5) A=199840 (step 0.001) C=(-0.0000,-0.0000,0.0000) (step 0.001)
+OK   2A_LOFT3_FRAME p=3.35e8 [mesh] exact=false V=5664000 (step 0.001 raw 5664000.000000 err 6.680e-5) A=199840 (step 0.001) C=(-0.0000,-0.0000,0.0000) (step 0.001)
+BAD 2A_LOFT3_FRAME p=1e10 [new] (exact=false): V written 5712000 vs truth 5664000 step 0.001 (48000000.0 steps off, raw=5712000, err=6.717e-5)
+BAD 2A_LOFT3_FRAME p=1e10 [new] (exact=false): A written 200720 vs truth 199840 step 0.001 (880000.0 steps off, raw=200720, err=6.711e-5)
+BAD 2A_LOFT3_FRAME p=1e10 [new] (exact=false): Cz written 0.5 vs truth 0 step 0.001 (500.0 steps off, raw=0.5000000000000002, err=7.862e-9)
+BAD 2A_LOFT3_FRAME p=1e10 [mesh] (exact=false): V written 5712000 vs truth 5664000 step 0.001 (48000000.0 steps off, raw=5712000, err=6.717e-5)
+BAD 2A_LOFT3_FRAME p=1e10 [mesh] (exact=false): A written 200720 vs truth 199840 step 0.001 (880000.0 steps off, raw=200720, err=6.711e-5)
+BAD 2A_LOFT3_FRAME p=1e10 [mesh] (exact=false): Cz written 0.5 vs truth 0 step 0.001 (500.0 steps off, raw=0.5000000000000002, err=7.862e-9)
+REF  2A_LOFT3_FRAME p=4.5848969577067345e10 [new]: A loft section has no area.
+REF  2A_LOFT3_FRAME p=4.5848969577067345e10 [mesh]: A loft section has no area.
+REF  2A_LOFT3_FRAME p=5.5e12 [new]: The intersection is empty because the bodies share no volume.
+REF  2A_LOFT3_FRAME p=5.5e12 [mesh]: The intersection is empty because the bodies share no volume.
+OK   2A2_LOFT2_OUTBACK p=1e8 [new] exact=true V=5760000 (step 0.01 raw 5760000.000129 err 2.238e-3) A=201600.00000214623 (step 0.001) C=(0.0000,-0.0000,-0.0000) (step 0.001)
+OK   2A2_LOFT2_OUTBACK p=1e8 [mesh] exact=false V=5760000 (step 0.01 raw 5760000.000000 err 3.944e-3) A=201600 (step 0.001) C=(0.0000,0.0000,0.0000) (step 0.001)
+OK   2A2_LOFT2_OUTBACK p=4.5848969577067345e10 [new] exact=true V=5760000 (step 10 raw 5759999.999629 err 1.026e0) A=201600 (step 0.1) C=(0.0000,-0.0000,0.0000) (step 0.001)
+OK   2A2_LOFT2_OUTBACK p=4.5848969577067345e10 [mesh] exact=false V=5760000 (step 10 raw 5760000.000000 err 1.777e0) A=201600 (step 1) C=(0.0000,0.0000,0.0000) (step 0.001)
+OK   2B_SWEEP1_OFFPATH p=1e8 [new] exact=true V=5759999.999999999 (step 0.001 raw 5760000.000000 err 1.163e-7) A=201600 (step 0.001) C=(-0.0000,-0.0000,-0.0000) (step 0.001)
+OK   2B_SWEEP1_OFFPATH p=1e8 [mesh] exact=false V=5760000 (step 0.001 raw 5760000.000000 err 6.753e-5) A=201600 (step 0.001) C=(0.0000,0.0000,0.0000) (step 0.001)
+REF  2B_SWEEP2_OFFPATH p=1e8: sweep refused
+REF  2B_SWEEP2_TUBE_OFFPATH p=1e8: sweep refused
+OK   DE_DOC bool_roundtrip_335000000.solid.unchecked [new] exact=false V=7678 (step 1 raw 7677.601830 err 2.179e-1) A=307168 (step 0.1) C=(-0.0000,0.0000,-0.0000) (step 0.1)
+OK   DE_DOC bool_roundtrip_335000000.solid.unchecked [mesh] exact=false V=7678 (step 1 raw 7677.601830 err 2.179e-1) A=307168 (step 0.1) C=(-0.0000,0.0000,-0.0000) (step 0.1)
+OK   2B_SWEEP1_OFFPATH p=3.35e8 [new] exact=true V=5759999.999999999 (step 0.001 raw 5760000.000000 err 1.163e-7) A=201600 (step 0.001) C=(-0.0000,-0.0000,-0.0000) (step 0.001)
+OK   2B_SWEEP1_OFFPATH p=3.35e8 [mesh] exact=false V=5760000 (step 0.001 raw 5760000.000000 err 6.753e-5) A=201600 (step 0.001) C=(0.0000,0.0000,0.0000) (step 0.001)
+REF  2B_SWEEP2_OFFPATH p=3.35e8: sweep refused
+REF  2B_SWEEP2_TUBE_OFFPATH p=3.35e8: sweep refused
+OK   2B_SWEEP1_OFFPATH p=1e10 [new] exact=true V=5759999.999999999 (step 0.001 raw 5760000.000000 err 1.163e-7) A=201600 (step 0.001) C=(-0.0000,-0.0000,-0.0000) (step 0.001)
+OK   2B_SWEEP1_OFFPATH p=1e10 [mesh] exact=false V=5760000 (step 0.001 raw 5760000.000000 err 6.753e-5) A=201600 (step 0.001) C=(0.0000,0.0000,0.0000) (step 0.001)
+REF  2B_SWEEP2_OFFPATH p=1e10: sweep refused
+REF  2B_SWEEP2_TUBE_OFFPATH p=1e10: sweep refused
+OK   2B_SWEEP1_OFFPATH p=4.5848969577067345e10 [new] exact=true V=5759999.999999999 (step 0.001 raw 5760000.000000 err 1.163e-7) A=201600 (step 0.001) C=(-0.0000,-0.0000,-0.0000) (step 0.001)
+BAD 2B_SWEEP1_OFFPATH p=4.5848969577067345e10 [mesh] (exact=false): V written -5760000 vs truth 5760000 step 0.001 (11520000000.0 steps off, raw=-5760000, err=6.753e-5)
+REF  2B_SWEEP2_OFFPATH p=4.5848969577067345e10: sweep refused
+REF  2B_SWEEP2_TUBE_OFFPATH p=4.5848969577067345e10: sweep refused
+OK   2B_SWEEP1_OFFPATH p=5.5e12 [new] exact=true V=5759999.999999999 (step 0.001 raw 5760000.000000 err 1.163e-7) A=201600 (step 0.001) C=(-0.0000,-0.0000,-0.0000) (step 0.001)
+BAD 2B_SWEEP1_OFFPATH p=5.5e12 [mesh] (exact=false): V written -5760000 vs truth 5760000 step 0.001 (11520000000.0 steps off, raw=-5760000, err=6.753e-5)
+REF  2B_SWEEP2_OFFPATH p=5.5e12: sweep refused
+REF  2B_SWEEP2_TUBE_OFFPATH p=5.5e12: sweep refused
+OK   2C_SWEEP_TILTED p=1e5 [new] exact=true V=5759999.999999987 (step 0.001 raw 5760000.000000 err 1.305e-7) A=201599.9999999997 (step 0.001) C=(42.4264,-0.0000,42.4264) (step 0.001)
+OK   2C_SWEEP_TILTED p=1e5 [mesh] exact=false V=5759999.999999774 (step 0.001 raw 5760000.000000 err 8.072e-5) A=201599.9999999944 (step 0.001) C=(42.4264,0.0000,42.4264) (step 0.001)
+OK   2C_SWEEP_TILTED p=1e6 [new] exact=true V=5759999.999998012 (step 0.001 raw 5759999.999998 err 1.305e-7) A=201599.9999999635 (step 0.001) C=(42.4264,-0.0000,42.4264) (step 0.001)
+OK   2C_SWEEP_TILTED p=1e6 [mesh] exact=false V=5760000.00000076 (step 0.001 raw 5760000.000001 err 8.072e-5) A=201600.00000003228 (step 0.001) C=(42.4264,0.0000,42.4264) (step 0.001)
+OK   2C_SWEEP_TILTED p=1e7 [new] exact=true V=5760000.000045427 (step 0.001 raw 5760000.000045 err 1.305e-7) A=201600.00000083278 (step 0.001) C=(42.4264,-0.0000,42.4264) (step 0.001)
+OK   2C_SWEEP_TILTED p=1e7 [mesh] exact=false V=5760000.000014984 (step 0.001 raw 5760000.000015 err 8.072e-5) A=201600.00000007177 (step 0.001) C=(42.4264,0.0000,42.4264) (step 0.001)
+OK   2C_SWEEP_TILTED p=1e8 [new] exact=true V=5759999.999539663 (step 0.001 raw 5759999.999540 err 1.305e-7) A=201599.99999156047 (step 0.001) C=(42.4264,-0.0000,42.4264) (step 0.001)
+OK   2C_SWEEP_TILTED p=1e8 [mesh] exact=false V=5759999.999888543 (step 0.001 raw 5759999.999889 err 8.072e-5) A=201600.0000002825 (step 0.001) C=(42.4264,0.0000,42.4264) (step 0.001)
+OK   2C_SWEEP_TILTED p=1e10 [new] exact=true V=5759999.998528141 (step 0.001 raw 5759999.998528 err 1.305e-7) A=201599.99997301586 (step 0.001) C=(42.4264,-0.0000,42.4264) (step 0.001)
+BAD 2C_SWEEP_TILTED p=1e10 [mesh] (exact=false): V written 5759999.997 vs truth 5760000 step 0.001 (3.0 steps off, raw=5759999.997056276, err=8.072e-5)
+REF  2D_RIB_MIRRORBACK p=1e8: rib refused
+REF  2D_RIB_MIRRORBACK p=1e10: rib refused
+OK   DE_DOC bool_roundtrip_10000000000.solid.unchecked [new] exact=false V=7700 (step 100 raw 7677.482886 err 6.502e0) A=307170 (step 10) C=(-0.0000,0.0000,-0.0000) (step 10)
+OK   DE_DOC bool_roundtrip_10000000000.solid.unchecked [mesh] exact=false V=7700 (step 100 raw 7677.482886 err 6.502e0) A=307170 (step 10) C=(-0.0000,0.0000,-0.0000) (step 10)
+OK   2E_FEATMIRROR_CUT p=1e8 [new] exact=true V=5712000 (step 0.01 raw 5712000.000000 err 2.336e-3) A=210400 (step 0.001) C=(-0.0000,-0.0000,0.0000) (step 0.001)
+OK   2E_FEATMIRROR_CUT p=1e8 [mesh] exact=false V=5712000 (step 0.001 raw 5712000.000000 err 3.935e-4) A=210400 (step 0.001) C=(0.0000,0.0000,0.0000) (step 0.001)
+OK   2E_FEATMIRROR_CUT p=4.5848969577067345e10 [new] exact=true V=5712000 (step 10 raw 5712000.000000 err 1.071e0) A=210400 (step 1) C=(-0.0000,-0.0000,0.0000) (step 0.001)
+REF  2E_FEATMIRROR_CUT p=4.5848969577067345e10 [mesh]: The approximate result of this cut could not be trusted: it holds 9,520,000 mm3, where this stock and tool allow 5,599,408 to 5,760,592 mm3
+REF  DE_DOC pat_roundtrip_335000000.solid.unchecked [new]: The intersection is empty because the bodies share no volume.
+REF  DE_DOC pat_roundtrip_335000000.solid.unchecked [mesh]: The intersection is empty because the bodies share no volume.
+OK   2F_IMPORTED_PLACED_MIRRORBACK p=1e8 [new] exact=true V=5760000 (step 0.01 raw 5760000.000000 err 4.476e-3) A=201600 (step 0.001) C=(0.0000,-0.0000,-0.0000) (step 0.001)
+OK   2F_IMPORTED_PLACED_MIRRORBACK p=1e8 [mesh] exact=false V=5760000 (step 0.1 raw 5760000.000000 err 7.821e-3) A=201600 (step 0.001) C=(0.0000,0.0000,0.0000) (step 0.001)
+OK   2F_IMPORTED_PLACED_MIRRORBACK p=1e10 [new] exact=true V=5760000 (step 1 raw 5760000.000000 err 4.476e-1) A=201600 (step 0.1) C=(0.0000,-0.0000,-0.0000) (step 0.001)
+OK   2F_IMPORTED_PLACED_MIRRORBACK p=1e10 [mesh] exact=false V=5760000 (step 10 raw 5760000.000000 err 7.754e-1) A=201600 (step 0.1) C=(0.0000,0.0000,0.0000) (step 0.001)
+OK   2F_IMPORTED_PLACED_MIRRORBACK p=4.5848969577067345e10 [new] exact=true V=5760000 (step 10 raw 5760000.000000 err 2.052e0) A=201600 (step 1) C=(0.0000,-0.0000,0.0000) (step 0.001)
+OK   2F_IMPORTED_PLACED_MIRRORBACK p=4.5848969577067345e10 [mesh] exact=false V=5760000 (step 10 raw 5760000.000000 err 3.555e0) A=201600 (step 1) C=(0.0000,0.0000,0.0000) (step 0.001)
+REF  2F2_IMPORTED_FAR_BACK p=1e8: export_step refused
+REF  2F2_IMPORTED_FAR_BACK p=1e10: export_step refused
+REF  DE_DOC pat_roundtrip_3000000000.solid.unchecked [new]: The intersection is empty because the bodies share no volume.
+REF  DE_DOC pat_roundtrip_3000000000.solid.unchecked [mesh]: The intersection is empty because the bodies share no volume.
+OK   2G_COMBINE_APART p=1e8 [new] exact=false V=7678 (step 1 raw 7677.597255 err 4.226e-1) A=307168 (step 0.1) C=(0.0000,0.0000,0.0000) (step 0.1)
+OK   2G_COMBINE_APART p=1e8 [mesh] exact=false V=7678 (step 1 raw 7677.597255 err 4.226e-1) A=307168 (step 0.1) C=(0.0000,0.0000,0.0000) (step 0.1)
+OK   2G_COMBINE_APART p=1e10 [new] exact=false V=7700 (step 100 raw 7677.482886 err 4.408e1) A=307170 (step 10) C=(-0.0000,0.0000,0.0000) (step 10)
+OK   2G_COMBINE_APART p=1e10 [mesh] exact=false V=7700 (step 100 raw 7677.482886 err 4.408e1) A=307170 (step 10) C=(-0.0000,0.0000,0.0000) (step 10)
+test p2_class_one_step_aside ... ok
+OK   DE_DOC pat_roundtrip_10000000000.solid.unchecked [new] exact=true V=7678 (step 1 raw 7677.600000 err 3.410e-1) A=307168 (step 0.1) C=(-0.0000,-0.0000,0.0000) (step 0.1)
+OK   DE_DOC pat_roundtrip_10000000000.solid.unchecked [mesh] exact=false V=7680 (step 10 raw 7677.556091 err 1.772e0) A=307168 (step 1) C=(-0.0000,0.0000,0.0000) (step 1)
+OK   DE_DOC pat_roundtrip_45848969577.solid.unchecked [new] exact=true V=7680 (step 10 raw 7677.600000 err 1.564e0) A=307168 (step 1) C=(-0.0000,-0.0000,0.0000) (step 1)
+OK   DE_DOC pat_roundtrip_45848969577.solid.unchecked [mesh] exact=false V=7700 (step 100 raw 7677.775635 err 8.125e0) A=307170 (step 10) C=(-0.0000,0.0000,0.0000) (step 10)
+OK   F1_PAT_X 1e7 [new] exact=true V=7677.6000000010245 (step 0.001 raw 7677.600000 err 3.411e-4) A=307167.98 (step 0.001) C=(-0.0000,-0.0000,0.0000) (step 0.001)
+OK   F1_PAT_X 1e7 [mesh] exact=false V=7677.6 (step 0.01 raw 7677.600043 err 1.876e-3) A=307167.9799996419 (step 0.001) C=(0.0000,0.0000,-0.0000) (step 0.001)
+OK   F2_BOOL_diag 1e7 [new] exact=true V=7677.599982128944 (step 0.001 raw 7677.599982 err 1.208e-7) A=307167.98 (step 0.001) C=(-0.0000,-0.0000,0.0000) (step 0.001)
+OK   F2_BOOL_diag 1e7 [mesh] exact=false V=7677.6 (step 0.1 raw 7677.600114 err 6.605e-3) A=307167.98 (step 0.01) C=(0.0000,0.0000,0.0000) (step 0.01)
+OK   F2_BOOL_asym 1e7 [new] exact=true V=7677.60000446951 (step 0.001 raw 7677.600004 err 1.208e-7) A=307167.98 (step 0.001) C=(-0.0000,-0.0000,0.0000) (step 0.001)
+OK   F2_BOOL_asym 1e7 [mesh] exact=false V=7677.6 (step 0.1 raw 7677.600025 err 5.384e-3) A=307167.98 (step 0.01) C=(0.0000,0.0000,-0.0000) (step 0.001)
+OK   F1_PAT_X 1e8 [new] exact=true V=7677.6 (step 0.01 raw 7677.600000 err 3.410e-3) A=307167.98 (step 0.001) C=(-0.0000,-0.0000,0.0000) (step 0.001)
+OK   F1_PAT_X 1e8 [mesh] exact=false V=7677.6 (step 0.1 raw 7677.599828 err 1.782e-2) A=307167.98 (step 0.01) C=(0.0000,0.0000,0.0000) (step 0.01)
+OK   F2_BOOL_diag 1e8 [new] exact=true V=7677.599714042153 (step 0.001 raw 7677.599714 err 1.208e-7) A=307167.98 (step 0.001) C=(-0.0000,-0.0000,0.0000) (step 0.001)
+OK   F2_BOOL_diag 1e8 [mesh] exact=false V=7678 (step 1 raw 7677.599543 err 6.513e-2) A=307168 (step 0.1) C=(-0.0000,0.0000,-0.0000) (step 0.1)
+OK   F2_BOOL_asym 1e8 [new] exact=true V=7677.600071490742 (step 0.001 raw 7677.600071 err 1.208e-7) A=307167.98 (step 0.001) C=(-0.0000,-0.0000,0.0000) (step 0.001)
+OK   F2_BOOL_asym 1e8 [mesh] exact=false V=7678 (step 1 raw 7677.599543 err 5.292e-2) A=307167.98 (step 0.01) C=(-0.0000,0.0000,-0.0000) (step 0.01)
+OK   F1_PAT_X -3.35e8 [new] exact=true V=7677.6 (step 0.1 raw 7677.600000 err 1.141e-2) A=307167.98 (step 0.01) C=(-0.0000,-0.0000,0.0000) (step 0.01)
+OK   F1_PAT_X -3.35e8 [mesh] exact=false V=7678 (step 1 raw 7677.600686 err 5.941e-2) A=307168 (step 0.1) C=(-0.0000,0.0000,-0.0000) (step 0.1)
+OK   F2_BOOL_diag -3.35e8 [new] exact=false V=7678 (step 1 raw 7677.601830 err 2.177e-1) A=307168 (step 0.1) C=(-0.0000,0.0000,-0.0000) (step 0.1)
+OK   F2_BOOL_diag -3.35e8 [mesh] exact=false V=7678 (step 1 raw 7677.601830 err 2.177e-1) A=307168 (step 0.1) C=(-0.0000,0.0000,-0.0000) (step 0.1)
+OK   F2_BOOL_asym -3.35e8 [new] exact=false V=7678 (step 1 raw 7677.600400 err 1.769e-1) A=307168 (step 0.1) C=(-0.0000,0.0000,0.0000) (step 0.1)
+OK   F2_BOOL_asym -3.35e8 [mesh] exact=false V=7678 (step 1 raw 7677.600400 err 1.769e-1) A=307168 (step 0.1) C=(-0.0000,0.0000,0.0000) (step 0.1)
+OK   F1_PAT_X 7.5e8 [new] exact=true V=7677.6 (step 0.1 raw 7677.600000 err 2.558e-2) A=307167.98 (step 0.01) C=(-0.0000,-0.0000,0.0000) (step 0.01)
+OK   F1_PAT_X 7.5e8 [mesh] exact=false V=7678 (step 1 raw 7677.597256 err 1.330e-1) A=307168 (step 0.1) C=(-0.0000,0.0000,-0.0000) (step 0.1)
+OK   F2_BOOL_diag 7.5e8 [new] exact=false V=7678 (step 1 raw 7677.592680 err 4.880e-1) A=307168 (step 0.1) C=(0.0000,0.0000,-0.0000) (step 0.1)
+OK   F2_BOOL_diag 7.5e8 [mesh] exact=false V=7678 (step 1 raw 7677.592680 err 4.880e-1) A=307168 (step 0.1) C=(0.0000,0.0000,-0.0000) (step 0.1)
+OK   F2_BOOL_asym 7.5e8 [new] exact=false V=7678 (step 1 raw 7677.598400 err 3.964e-1) A=307168 (step 0.1) C=(-0.0000,0.0000,0.0000) (step 0.1)
+OK   F2_BOOL_asym 7.5e8 [mesh] exact=false V=7678 (step 1 raw 7677.598400 err 3.964e-1) A=307168 (step 0.1) C=(-0.0000,0.0000,0.0000) (step 0.1)
+OK   F1_PAT_X 2.5e9 [new] exact=true V=7678 (step 1 raw 7677.600000 err 8.526e-2) A=307167.98 (step 0.01) C=(-0.0000,-0.0000,0.0000) (step 0.1)
+OK   F1_PAT_X 2.5e9 [mesh] exact=false V=7678 (step 1 raw 7677.610977 err 4.431e-1) A=307168 (step 0.1) C=(0.0000,0.0000,0.0000) (step 0.1)
+BAD F2_BOOL_diag 2.5e9 [new] (exact=true): V written 7677.595 vs truth 7677.599999999999 step 0.001 (5.0 steps off, raw=7677.595424653497, err=1.208e-7)
+OK   F2_BOOL_diag 2.5e9 [mesh] exact=false V=7680 (step 10 raw 7677.629279 err 1.629e0) A=307168 (step 1) C=(-0.0000,0.0000,-0.0000) (step 1)
+OK   F2_BOOL_asym 2.5e9 [new] exact=true V=7677.601143838372 (step 0.001 raw 7677.601144 err 1.208e-7) A=307167.98 (step 0.001) C=(-0.0000,-0.0000,0.0000) (step 0.001)
+OK   F2_BOOL_asym 2.5e9 [mesh] exact=false V=7680 (step 10 raw 7677.606402 err 1.324e0) A=307168 (step 1) C=(0.0000,0.0000,0.0000) (step 1)
+OK   F1_PAT_X 7.5e9 [new] exact=true V=7678 (step 1 raw 7677.600000 err 2.558e-1) A=307168 (step 0.1) C=(-0.0000,-0.0000,0.0000) (step 0.1)
+OK   F1_PAT_X 7.5e9 [mesh] exact=false V=7680 (step 10 raw 7677.610977 err 1.329e0) A=307168 (step 1) C=(0.0000,0.0000,0.0000) (step 1)
+OK   F2_BOOL_diag 7.5e9 [new] exact=false V=7680 (step 10 raw 7677.629279 err 4.929e0) A=307168 (step 1) C=(-0.0000,0.0000,-0.0000) (step 1)
+OK   F2_BOOL_diag 7.5e9 [mesh] exact=false V=7680 (step 10 raw 7677.629279 err 4.929e0) A=307168 (step 1) C=(-0.0000,0.0000,-0.0000) (step 1)
+OK   F2_BOOL_asym 7.5e9 [new] exact=false V=7680 (step 10 raw 7677.629279 err 4.013e0) A=307168 (step 1) C=(-0.0000,0.0000,-0.0000) (step 1)
+OK   F2_BOOL_asym 7.5e9 [mesh] exact=false V=7680 (step 10 raw 7677.629279 err 4.013e0) A=307168 (step 1) C=(-0.0000,0.0000,-0.0000) (step 1)
+OK   F1_PAT_X 2e10 [new] exact=true V=7680 (step 10 raw 7677.600000 err 6.821e-1) A=307168 (step 0.1) C=(-0.0000,-0.0000,0.0000) (step 1)
+OK   F1_PAT_X 2e10 [mesh] exact=false V=7680 (step 10 raw 7677.556091 err 3.544e0) A=307168 (step 1) C=(-0.0000,0.0000,0.0000) (step 1)
+OK   F2_BOOL_diag 2e10 [new] exact=false V=7700 (step 100 raw 7677.482886 err 1.374e1) A=307170 (step 10) C=(-0.0000,0.0000,-0.0000) (step 10)
+OK   F2_BOOL_diag 2e10 [mesh] exact=false V=7700 (step 100 raw 7677.482886 err 1.374e1) A=307170 (step 10) C=(-0.0000,0.0000,-0.0000) (step 10)
+OK   F2_BOOL_asym 2e10 [new] exact=false V=7700 (step 100 raw 7677.574393 err 1.130e1) A=307170 (step 10) C=(0.0000,0.0000,0.0000) (step 10)
+OK   F2_BOOL_asym 2e10 [mesh] exact=false V=7700 (step 100 raw 7677.574393 err 1.130e1) A=307170 (step 10) C=(0.0000,0.0000,0.0000) (step 10)
+OK   F1_PAT_X -4.58e10 [new] exact=true V=7680 (step 10 raw 7677.600000 err 1.564e0) A=307168 (step 1) C=(-0.0000,-0.0000,0.0000) (step 1)
+OK   F1_PAT_X -4.58e10 [mesh] exact=false V=7700 (step 100 raw 7677.775635 err 8.125e0) A=307170 (step 10) C=(-0.0000,0.0000,0.0000) (step 10)
+OK   F2_BOOL_diag -4.58e10 [new] exact=false V=7700 (step 100 raw 7678.068457 err 3.770e1) A=307170 (step 10) C=(0.0000,0.0000,0.0000) (step 10)
+OK   F2_BOOL_diag -4.58e10 [mesh] exact=false V=7700 (step 100 raw 7678.068457 err 3.770e1) A=307170 (step 10) C=(0.0000,0.0000,0.0000) (step 10)
+OK   F2_BOOL_asym -4.58e10 [new] exact=false V=7700 (step 100 raw 7677.702429 err 3.211e1) A=307170 (step 10) C=(-0.0000,0.0000,0.0000) (step 10)
+OK   F2_BOOL_asym -4.58e10 [mesh] exact=false V=7700 (step 100 raw 7677.702429 err 3.211e1) A=307170 (step 10) C=(-0.0000,0.0000,0.0000) (step 10)
+[brep] the faces' names: tessellating face 10: nurbs::b_spline_surface_n_lib::p2::BSplineSurface::evaluate: upstream status 1001; the entities are listed without them
+OK   F1_PAT_X 1e11 [new] exact=true V=7680 (step 10 raw 7677.515968 err 4.399e0) A=307168 (step 1) C=(-0.0000,0.0000,-0.0000) (step 1)
+OK   F1_PAT_X 1e11 [mesh] exact=false V=7700 (step 100 raw 7677.775635 err 1.772e1) A=307170 (step 10) C=(-0.0000,0.0000,0.0000) (step 10)
+OK   F2_BOOL_diag 1e11 [new] exact=false V=8000 (step 1000 raw 7678.068457 err 1.426e2) A=307200 (step 100) C=(0.0000,0.0000,0.0000) (step 100)
+OK   F2_BOOL_diag 1e11 [mesh] exact=false V=8000 (step 1000 raw 7678.068457 err 1.426e2) A=307200 (step 100) C=(0.0000,0.0000,0.0000) (step 100)
+OK   F2_BOOL_asym 1e11 [new] exact=false V=8000 (step 1000 raw 7678.068457 err 1.303e2) A=307200 (step 100) C=(0.0000,0.0000,0.0000) (step 100)
+OK   F2_BOOL_asym 1e11 [mesh] exact=false V=8000 (step 1000 raw 7678.068457 err 1.303e2) A=307200 (step 100) C=(0.0000,0.0000,0.0000) (step 100)
+OK   F1_PAT_X 5e11 [new] exact=false V=8000 (step 1000 raw 7676.897461 err 8.860e1) A=307200 (step 100) C=(0.0000,0.0000,0.0000) (step 100)
+OK   F1_PAT_X 5e11 [mesh] exact=false V=8000 (step 1000 raw 7676.897461 err 8.860e1) A=307200 (step 100) C=(0.0000,0.0000,0.0000) (step 100)
+OK   F2_BOOL_diag 5e11 [new] exact=false V=0 (step 100000 raw 7675.726172 err 9.648e3) A=307200 (step 100) C=(0.0000,0.0000,0.0000) (step 10000)
+OK   F2_BOOL_diag 5e11 [mesh] exact=false V=0 (step 100000 raw 7675.726172 err 9.648e3) A=307200 (step 100) C=(0.0000,0.0000,0.0000) (step 10000)
+OK   F2_BOOL_asym 5e11 [new] exact=false V=0 (step 100000 raw 7675.726172 err 9.587e3) A=307200 (step 100) C=(0.0000,0.0000,0.0000) (step 10000)
+OK   F2_BOOL_asym 5e11 [mesh] exact=false V=0 (step 100000 raw 7675.726172 err 9.587e3) A=307200 (step 100) C=(0.0000,0.0000,0.0000) (step 10000)
+OK   F1_PAT_X 1e12 [new] exact=false V=8000 (step 1000 raw 7680.410156 err 1.772e2) A=307200 (step 100) C=(0.0000,0.0000,-0.0000) (step 100)
+OK   F1_PAT_X 1e12 [mesh] exact=false V=8000 (step 1000 raw 7680.410156 err 1.772e2) A=307200 (step 100) C=(0.0000,0.0000,-0.0000) (step 100)
+OK   F2_BOOL_diag 1e12 [new] exact=false V=0 (step 1000000 raw 7685.095310 err 7.486e4) A=307000 (step 1000) C=(0.0000,0.0000,-0.0000) (step 100000)
+OK   F2_BOOL_diag 1e12 [mesh] exact=false V=0 (step 1000000 raw 7685.095310 err 7.486e4) A=307000 (step 1000) C=(0.0000,0.0000,-0.0000) (step 100000)
+OK   F2_BOOL_asym 1e12 [new] exact=false V=0 (step 1000000 raw 7679.238868 err 7.474e4) A=307000 (step 1000) C=(-0.0000,0.0000,0.0000) (step 100000)
+OK   F2_BOOL_asym 1e12 [mesh] exact=false V=0 (step 1000000 raw 7679.238868 err 7.474e4) A=307000 (step 1000) C=(-0.0000,0.0000,0.0000) (step 100000)
+OK   F1_PAT_X 5.5e12 [new] exact=false V=10000 (step 10000 raw 7666.359375 err 9.746e2) A=307000 (step 1000) C=(0.0000,0.0000,0.0000) (step 1000)
+OK   F1_PAT_X 5.5e12 [mesh] exact=false V=10000 (step 10000 raw 7666.359375 err 9.746e2) A=307000 (step 1000) C=(0.0000,0.0000,0.0000) (step 1000)
+OK   F2_BOOL_diag 5.5e12 [new] exact=false V=0 (step 100000000 raw 7647.618713 err 1.230e7) A=310000 (step 10000) C=(0.0000,0.0000,0.0000) (step 10000000)
+OK   F2_BOOL_diag 5.5e12 [mesh] exact=false V=0 (step 100000000 raw 7647.618713 err 1.230e7) A=310000 (step 10000) C=(0.0000,0.0000,0.0000) (step 10000000)
+OK   F2_BOOL_asym 5.5e12 [new] exact=false V=0 (step 100000000 raw 7647.618713 err 1.230e7) A=310000 (step 10000) C=(0.0000,0.0000,0.0000) (step 10000000)
+OK   F2_BOOL_asym 5.5e12 [mesh] exact=false V=0 (step 100000000 raw 7647.618713 err 1.230e7) A=310000 (step 10000) C=(0.0000,0.0000,0.0000) (step 10000000)
+OK   F1_PAT_Y 4.58e10 [new] exact=true V=7680 (step 10 raw 7677.600000 err 1.564e0) A=307168 (step 1) C=(-0.0000,-0.0000,0.0000) (step 1)
+OK   F1_PAT_Y 4.58e10 [mesh] exact=false V=7700 (step 100 raw 7677.600000 err 8.125e0) A=307170 (step 10) C=(0.0000,0.0000,0.0000) (step 10)
+OK   F1_PAT_Z 4.58e10 [new] exact=true V=7680 (step 10 raw 7677.892822 err 1.564e0) A=307168 (step 1) C=(-0.0000,-0.0000,0.0000) (step 1)
+OK   F1_PAT_Z 4.58e10 [mesh] exact=false V=7700 (step 100 raw 7677.892822 err 8.125e0) A=307170 (step 10) C=(0.0000,0.0000,0.0000) (step 10)
+test p1_replay_de_docs_and_new_places ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 23.33s
+

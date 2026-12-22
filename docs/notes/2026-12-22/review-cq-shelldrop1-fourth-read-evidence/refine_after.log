@@ -1,0 +1,42 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.88s
+     Running tests/review_cq5_probe.rs (target/release/build/solid-model/b5946dbc67c632e9/out/review_cq5_probe-b5946dbc67c632e9)
+
+running 1 test
+test refine ... BEGIN 0 10000000
+BOUNDS	0	10000000	3939.523007595875	249.06952914807255	3960.7790587907807	665.0378613128286
+SW	0	10000000	false	3942.5426446114593	3959.438547481639	249.06952914807255	665.0378613128286	1000	Some(4000.0)	[451.81537039918805, 299.4431556982902, 283.57115712098965, 345.92114295120916]	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")
+HITS 0 10000000 0.0 [0.0, 2.0, 18.00000000000059, 20.0]
+BEGIN 0 3500000
+BOUNDS	0	3500000	3310.7519996759056	247.59673275260775	3460.8194397222596	486.1720240096766
+SW	0	3500000	false	3314.687100094345	3459.4789284565322	247.59673275260775	486.1720240096766	1000	Some(3000.0)	[138.18126827658367, -0.0, 283.5711695313651, 345.92114298234543]	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+HITS 0 3500000 0.0 [18.0, 20.0]
+BEGIN 0 4000000
+BOUNDS	0	4000000	3939.481195467735	248.96193523645348	3960.6861886661463	486.96167164654344
+SW	0	4000000	false	3942.6132974360503	3959.345677400419	248.96193523645348	486.96167164654344	1000	Some(4000.0)	[451.8153704056581, 299.44316957621976, 283.5711695313651, 345.92114298234543]	Some("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")
+HITS 0 4000000 0.0 [0.0, 2.0, 18.0, 20.0]
+BEGIN 1 10000000
+BOUNDS	1	10000000	3939.4753815094296	249.02299903124472	3960.778961130131	692.6646631668859
+SW	1	10000000	false	3942.5428196756316	3959.43845036571	249.02299903124472	692.6646631668859	1000	Some(4000.0)	[451.8153703991878, 299.44317091750685, 283.57068834028564, 345.92114295202526]	Some("the exact surface failed its triangle check")
+HITS 1 10000000 0.0 [0.0, 1.9999999999999998, 18.0, 20.0]
+BEGIN 1 3500000
+BOUNDS	1	3500000	3314.9829176468065	0.0000013643320154677	3462.309257652569	0.0000034623092576525693
+SW	1	3500000	true	3314.9829176468065	3462.309257652569	0.0000013643320154677	0.0000034623092576525693	0.001	Some(3314.9829176468065)	[138.17420705713405, -0.0, 293.7436734031229, 346.2205983660529]	None
+HITS 1 3500000 0.0 [18.0, 20.0]
+BEGIN 1 4000000
+
+thread 'refine' (332173126) panicked at /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-cq/read5/refine.rs:32:10:
+STOP 1 4000000 The shell walls do not close. Change the thickness or choose another opening.
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    refine
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.98s
+
+error: test failed, to rerun pass `-p solid-model --test review_cq5_probe`

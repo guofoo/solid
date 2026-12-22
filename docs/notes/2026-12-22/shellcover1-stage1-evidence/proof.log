@@ -1,0 +1,11 @@
+post seed 982 closed true check Ok(()) direct false ref false
+witness Vec3d { x: 9999993.04, y: -6.96, z: 4.2 } d 2.1550205484109903
+verify Ok(())
+cells true [[false, true], [false, false], [false, false]] [[false, false], [false, false], [false, false]]
+L seed 10 closed true check Ok(()) direct false ref false
+single true
+end probes deep=false
+verify Ok(())
+lip seed 6 closed true check Ok(()) direct false ref true
+reference
+verify Ok(())

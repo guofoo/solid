@@ -1,0 +1,6 @@
+set -e
+if [ "$1" = words ];then
+ trap 'git checkout -- "$S"' EXIT
+ git show 2b5a1f4e -- "$S"|git apply -R
+fi
+bash $D/fac syn_$1 all${2:-$1}

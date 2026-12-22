@@ -1,0 +1,391 @@
+{
+  "2a_revolve_esc_del": {
+    "open": {
+      "focus": "canvas 3D view viewport",
+      "bar": "Revolve needs an axis: Sketch 1 has 3 centrelines. Choose one from the list, or Vertical axis or Horizontal axis",
+      "fields": {
+        "name": "Sketch 1",
+        "pos_x": "0",
+        "pos_y": "0",
+        "pos_z": "0"
+      },
+      "rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "selected_rows": [],
+      "menus": [
+        "Line 1",
+        "Line 2",
+        "Line 3",
+        "Vertical axis",
+        "Horizontal axis"
+      ]
+    },
+    "del_while_open": {
+      "focus": "canvas 3D view viewport",
+      "bar": "Revolve needs an axis: Sketch 1 has 3 centrelines. Choose one from the list, or Vertical axis or Horizontal axis",
+      "fields": {
+        "name": "Sketch 1",
+        "pos_x": "0",
+        "pos_y": "0",
+        "pos_z": "0"
+      },
+      "rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "selected_rows": [],
+      "menus": [
+        "Line 1",
+        "Line 2",
+        "Line 3",
+        "Vertical axis",
+        "Horizontal axis"
+      ]
+    },
+    "after_esc": {
+      "focus": "canvas 3D view viewport",
+      "bar": "Revolve cancelled",
+      "fields": {
+        "name": "Sketch 1",
+        "pos_x": "0",
+        "pos_y": "0",
+        "pos_z": "0",
+        "rot_x": "0",
+        "rot_y": "0"
+      },
+      "rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    },
+    "del_after_esc": {
+      "focus": "canvas 3D view viewport",
+      "bar": "Deleted Sketch 1",
+      "fields": {},
+      "rows": [
+        "Roll Back"
+      ],
+      "selected_rows": [],
+      "menus": []
+    },
+    "after_undo": {
+      "focus": "canvas 3D view viewport",
+      "bar": "Undo deletion of Sketch 1. Selected Sketch 1",
+      "fields": {
+        "name": "Sketch 1",
+        "pos_x": "0",
+        "pos_y": "0",
+        "pos_z": "0",
+        "rot_x": "0",
+        "rot_y": "0"
+      },
+      "rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    }
+  },
+  "2a_revolve_box_del": {
+    "open": {
+      "focus": "canvas 3D view viewport",
+      "bar": "Revolve needs an axis: Sketch 1 has 3 centrelines. Choose one from the list, or Vertical axis or Horizontal axis",
+      "fields": {
+        "name": "Sketch 1",
+        "pos_x": "0",
+        "pos_y": "0",
+        "pos_z": "0"
+      },
+      "rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "selected_rows": [],
+      "menus": [
+        "Line 1",
+        "Line 2",
+        "Line 3",
+        "Vertical axis",
+        "Horizontal axis"
+      ]
+    },
+    "clk1": {
+      "focus": "canvas 3D view viewport",
+      "bar": "Revolve needs an axis: Sketch 1 has 3 centrelines. Choose one from the list, or Vertical axis or Horizontal axis",
+      "fields": {
+        "name": "Sketch 1",
+        "pos_x": "0",
+        "pos_y": "0",
+        "pos_z": "0"
+      },
+      "rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    },
+    "clk2": {
+      "focus": "button Box add_box",
+      "bar": "Added Box 1. Revolve cancelled",
+      "fields": {
+        "name": "Box 1",
+        "param0": "40",
+        "param1": "20",
+        "param2": "30",
+        "pos_x": "0",
+        "pos_y": "10",
+        "pos_z": "0",
+        "rot_x": "0",
+        "rot_y": "0"
+      },
+      "rows": [
+        "Roll Back",
+        "Sketch 1",
+        "Part 1",
+        "Box 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    },
+    "del": {
+      "focus": "button Box add_box",
+      "bar": "Deleted Part 1 (Box 1)",
+      "fields": {},
+      "rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    },
+    "undo": {
+      "focus": "button Box add_box",
+      "bar": "Undo deletion of Box 1. Selected Box 1",
+      "fields": {
+        "name": "Box 1",
+        "param0": "40",
+        "param1": "20",
+        "param2": "30",
+        "pos_x": "0",
+        "pos_y": "10",
+        "pos_z": "0",
+        "rot_x": "0",
+        "rot_y": "0"
+      },
+      "rows": [
+        "Roll Back",
+        "Sketch 1",
+        "Part 1",
+        "Box 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    }
+  },
+  "2a_revolve_undo_del": {
+    "open": {
+      "focus": "canvas 3D view viewport",
+      "bar": "Revolve needs an axis: Sketch A has 3 centrelines. Choose one from the list, or Vertical axis or Horizontal axis",
+      "fields": {
+        "name": "Sketch A",
+        "pos_x": "0",
+        "pos_y": "0",
+        "pos_z": "0"
+      },
+      "rows": [
+        "Roll Back",
+        "Sketch A"
+      ],
+      "selected_rows": [],
+      "menus": [
+        "Line 1",
+        "Line 2",
+        "Line 3",
+        "Vertical axis",
+        "Horizontal axis"
+      ]
+    },
+    "u1": {
+      "focus": "canvas 3D view viewport",
+      "bar": "Revolve needs an axis: Sketch A has 3 centrelines. Choose one from the list, or Vertical axis or Horizontal axis",
+      "fields": {
+        "name": "Sketch A",
+        "pos_x": "0",
+        "pos_y": "0",
+        "pos_z": "0"
+      },
+      "rows": [
+        "Roll Back",
+        "Sketch A"
+      ],
+      "selected_rows": [],
+      "menus": []
+    },
+    "u2": {
+      "focus": "button Undo undo",
+      "bar": "Undo edit to Sketch A. Selected Sketch 1. Revolve cancelled",
+      "fields": {
+        "name": "Sketch 1",
+        "pos_x": "0",
+        "pos_y": "0",
+        "pos_z": "0",
+        "rot_x": "0",
+        "rot_y": "0"
+      },
+      "rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    },
+    "del": {
+      "focus": "button Undo undo",
+      "bar": "Deleted Sketch 1",
+      "fields": {},
+      "rows": [
+        "Roll Back"
+      ],
+      "selected_rows": [],
+      "menus": []
+    },
+    "undo": {
+      "focus": "button Undo undo",
+      "bar": "Undo deletion of Sketch 1. Selected Sketch 1",
+      "fields": {
+        "name": "Sketch 1",
+        "pos_x": "0",
+        "pos_y": "0",
+        "pos_z": "0",
+        "rot_x": "0",
+        "rot_y": "0"
+      },
+      "rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    }
+  },
+  "2b_64circles": {
+    "picked": true,
+    "before_edit": {
+      "focus": "canvas 3D view viewport",
+      "bar": "Selected Circle 1. Press Delete to remove it",
+      "fields": {
+        "sketch_size": "",
+        "name": "Sketch 1",
+        "param0": "15",
+        "param1": "10",
+        "param2": "16"
+      },
+      "rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    },
+    "after_ret_and_25": {
+      "focus": "text_field  param0",
+      "bar": "'' is not a number",
+      "fields": {
+        "sketch_size": "",
+        "name": "Sketch 1",
+        "param0": "25",
+        "param1": "10",
+        "param2": "16"
+      },
+      "rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    },
+    "after_bs": {
+      "focus": "text_field  param0",
+      "bar": "'' is not a number",
+      "fields": {
+        "sketch_size": "",
+        "name": "Sketch 1",
+        "param0": "2",
+        "param1": "10",
+        "param2": "16"
+      },
+      "rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    }
+  },
+  "2c_answered_ask_size_40": {
+    "ask1": {
+      "focus": "text_field  param0",
+      "bar": "Diameter 1 = 20 mm. Type its value and press Return, or Escape to keep 20. Sketch 1 has 14 degrees of freedom left. Point 1 can still move",
+      "fields": {
+        "sketch_size": "",
+        "name": "Sketch 1",
+        "param0": "20"
+      },
+      "rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    },
+    "answered": {
+      "focus": "canvas 3D view viewport",
+      "bar": "Diameter 1 = 24 mm. Sketch 1 has 14 degrees of freedom left. Point 1 can still move",
+      "fields": {
+        "sketch_size": "",
+        "name": "Sketch 1",
+        "param0": "24"
+      },
+      "rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    },
+    "size40_ret": {
+      "focus": "text_field  sketch_size",
+      "bar": "Click the first point before entering a size",
+      "fields": {
+        "sketch_size": "40",
+        "name": "Sketch 1"
+      },
+      "rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    },
+    "after_bs": {
+      "focus": "text_field  sketch_size",
+      "bar": "Click the first point before entering a size",
+      "fields": {
+        "sketch_size": "4",
+        "name": "Sketch 1"
+      },
+      "rows": [
+        "Roll Back",
+        "Sketch 1"
+      ],
+      "selected_rows": [],
+      "menus": []
+    }
+  }
+}

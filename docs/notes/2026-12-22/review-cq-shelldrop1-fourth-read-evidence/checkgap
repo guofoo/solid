@@ -1,0 +1,4 @@
+set -e
+bash $D/fac gap_after common gap3 controls other
+(cd "$M";bash $D/fac gap_before helpers common gap3 controls other)
+( trap 'git checkout -- "$S"' EXIT;git show 2b5a1f4e -- "$S"|git apply -R;bash $D/fac gap_words common gap3 controls other )

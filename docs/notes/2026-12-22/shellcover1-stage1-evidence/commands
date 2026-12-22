@@ -1,0 +1,50 @@
+build cargo build --release --offline -p solid-model
+paths cargo build --release --offline -p solid-model --message-format=json
+compileTrace python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/compile trace
+ct2 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/compile trace
+trace /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/trace
+cd1 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/compile diag
+diag /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/diag
+cd2 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/compile detail
+detail /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/detail
+cg python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/compile grid
+sample /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/grid
+primary /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/grid
+co python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/compile other
+other /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/other
+cb python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/compile brackets
+rest /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/grid
+fine /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/grid
+cr python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/compile legacy
+rerun /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/legacy
+cpins python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/compile pins
+cpins2 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/compile pins
+pins /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/pins
+cproof python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/compile proof
+proof /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/proof
+bounds /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/brackets
+buildlocal cargo build --release --offline -p solid-model
+compilelocal python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/compile legacy
+local /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/legacy
+localout python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/acceptance.py local base
+localin python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/acceptance.py local local
+localbounds /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/legacy
+buildguard cargo build --release --offline -p solid-model
+compileguard python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/compile legacy
+guard /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/legacy
+guardout python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/acceptance.py guard base
+guardin python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/acceptance.py guard guard
+compilepinsB python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/compile pins
+pinsB /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/pins
+trace4 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/trace
+guardbounds /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/legacy
+ccapsB python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/compile caps
+capsB /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/caps
+buildBase cargo build --release --offline -p solid-model
+ccapsBase python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/compile caps
+capsBase /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/caps
+verify python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/verify.py
+capsCompare python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/capcompare.py
+compileFine python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/compile legacy
+fineCentred /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/legacy
+finalCheck python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/verify.py

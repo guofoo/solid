@@ -17,7 +17,8 @@ use makepad_csg_brep::{
         srf_basic::Surface as NurbSurface,
     },
     query::api_queries::{
-        edge_parameter_range, face_classify_uv, face_internal_point, surface_closest_point,
+        edge_parameter_range, face_bounding_box, face_classify_uv, face_internal_point,
+        surface_closest_point,
     },
     surface::{
         cone::Cone,
@@ -48,6 +49,13 @@ struct Carrier {
     axis: Vec3,
     // +1 when the material's outward normal points towards increasing radius.
     sign: f64,
+    // True when the surface is a plane by its kind (`SurfaceKind::Plane`); false for a
+    // spline read as planar within `DIST * 0.01`, which lies near some plane but not in the
+    // plane through `origin` normal to `axis`.
+    flat: bool,
+    // For a plane by kind, how far `origin` (the kernel's evaluation at the face's middle) can
+    // lie off the plane as stored (`plane_eval_round`); `0` otherwise.
+    eval: f64,
 }
 
 impl Carrier {
@@ -76,6 +84,11 @@ impl Carrier {
                 origin: at,
                 axis: normal,
                 sign: 1.,
+                flat: matches!(surface.kind(), SurfaceKind::Plane(_)),
+                eval: match surface.kind() {
+                    SurfaceKind::Plane(pl) => plane_eval_round(pl.position().origin(), at),
+                    _ => 0.0,
+                },
             }));
         }
         // Sweeps and blends can carry an analytic surface as its rational net.
@@ -142,6 +155,8 @@ impl Carrier {
             origin,
             axis,
             sign: normal.dot(increasing).signum(),
+            flat: false,
+            eval: 0.0,
         }))
     }
 
@@ -165,15 +180,36 @@ impl Carrier {
     }
 
     // The outer skin keeps its material normal. The cavity skin reverses it.
-    fn matches(self, result: Self, wall: f64) -> bool {
+    // `reach` bounds the distance from `result.origin` to every point of the result face
+    // (`face_reach`); only a plane against a plane reads it (law V, review CQ's second read).
+    fn matches(self, result: Self, wall: f64, reach: f64) -> bool {
         let inner = wall > 0.;
         let shift = result.origin - self.origin;
         let parallel = self.axis.cross(result.axis).length() <= ANGLE;
         match (self.kind, result.kind) {
             (SurfaceType::Plane, SurfaceType::Plane) => {
-                parallel
-                    && (self.axis.dot(result.axis) < 0.) == inner
-                    && (shift.dot(self.axis) + wall).abs() <= DIST
+                // When both are planes by kind (`flat`), the result face lies in the plane
+                // through `result.origin` with unit normal `result.axis`, and the parent's
+                // plane passes through `self.origin` with unit normal `self.axis`;
+                // `plane_face_within` bounds the distance over the whole face, not at
+                // `result.origin` alone. A spline read as planar is not in that plane (only
+                // within `DIST * 0.01` of some plane), so it is left to the bounded route,
+                // which proves a spline over its Bezier patches (`build_parent_ref`,
+                // `matches_parent_bounded`).
+                self.flat
+                    && result.flat
+                    && plane_face_within(
+                        self.origin,
+                        self.axis,
+                        self.eval,
+                        result.origin,
+                        result.axis,
+                        result.eval,
+                        wall,
+                        reach,
+                        DIST,
+                        ANGLE,
+                    )
             }
             _ if (self.sign != result.sign) != inner => false,
             (SurfaceType::Sphere { radius: a }, SurfaceType::Sphere { radius: b }) => {
@@ -266,6 +302,127 @@ impl Carrier {
     }
 }
 
+/// How far a plane's point, as the kernel evaluates it, can lie off the plane as stored, for
+/// the point `at` of a plane stored with origin `o` (`Plane::evaluate`:
+/// `o + (s x) c_u + (t y) c_v` per component, `x`, `y` the stored unit axes, `c_u`, `c_v` its
+/// scale). Each product term carries two roundings (relative `2u`), each of the two sums one
+/// on its running total, so a component is off by at most `2u |o_i| + 4u (|a x_i| + |b y_i|)`
+/// with `a = s c_u`, `b = t c_v`; over the three components that is at most
+/// `2u |o| + 4u (|a| + |b|) <= 2u |o| + 4 sqrt(2) u |at - o|`, and `4 sqrt(2) < 6`.
+fn plane_eval_round(o: Point3, at: Point3) -> f64 {
+    UNIT_ROUND * (2.0 * o.length() + 6.0 * (at - o).length())
+}
+
+/// The bound on a plane's normal as `Carrier::read` and `face_point_normal` compute it, against
+/// the stored plane's: `du = x c_u` and `dv = y c_v` (`u` each), their cross product (each
+/// component two products and a difference, at most `2 sqrt(2) u |du| |dv|` in all, so with
+/// `du`, `dv` the direction is within `(2 + 2 sqrt(2)) u < 5u`), its length (`3u`) and the
+/// division and products that scale it (`2u`, and `u` per component): `11u` on the unit vector.
+const PLANE_NORMAL_ROUND: f64 = 11.0 * UNIT_ROUND;
+
+/// Law V bound for a planar result face against a parent's plane (review CQ's second and
+/// third reads; N-629, N-658). Hypotheses, each a quantity below:
+/// - the parent's plane passes within `eval_o` of `origin` and its unit normal is within
+///   `PLANE_NORMAL_ROUND` of `normal`; the face is to lie at signed distance `-wall` from it
+///   (`wall` is `0` for the outer skin, `t` for the cavity skin, whose normal is reversed);
+/// - the result face lies in a plane passing within `eval_p` of `p_mid` whose unit normal is
+///   within `PLANE_NORMAL_ROUND` of `n_mid` (`eval_o`, `eval_p` from `plane_eval_round` for a
+///   plane the kernel evaluated, `0` for a reference plane that these numbers define);
+/// - every point `p` of the result face is within `reach` of `p_mid` (`face_reach`).
+///
+/// Exactly: with `P` the result plane's point nearest `p_mid`, `N`, `N_r` the two planes'
+/// unit normals and `O` the parent plane's point nearest `origin`, a point `p` of the face
+/// has `(p - P) . N_r = 0`, so its signed distance to the offset plane is
+/// `d(p) = (P - O) . N + wall + (p - P) . N`, and
+/// `|(p - P) . N| <= |p - P| |N x N_r| <= (reach + eval_p) (tilt + 25u)`.
+///
+/// The count, each step a bound on what it adds (`u = UNIT_ROUND`):
+/// 1. `p_mid` off its plane: `eval_p`; `origin` off its plane: `eval_o`.
+/// 2. `normal` against `N`: `11u` on the unit vector, which on
+///    `(p_mid - origin) . normal` is `11u |diff|`, `diff = p_mid - origin`.
+/// 3. the difference `diff`, one rounding a component: `u |diff|`.
+/// 4. the dot product, three products and two sums: `3u |diff|`.
+/// 5. adding `wall`: `u (|diff| + |wall|)`.
+/// 6. the tilt `|normal x n_mid|`: both normals' `11u` and the cross product and its length,
+///    `3u`: `25u`, an angle; times `reach` on the distance.
+/// The sum is `eval_o + eval_p + 16u |diff| + u |wall| + 25u reach` (and `eval_p (tilt +
+/// 25u)`, far below `eval_p`); it is doubled for the second-order terms the count leaves out:
+/// `d_round`. The angle is held to `tilt + 2 (25u)`.
+///
+/// The place enters only through `eval_o` and `eval_p`, at `2u` on the stored origin: the
+/// kernel adds the stored origin to products of the face's own size (`plane_eval_round`), so
+/// the large coordinate is rounded in the two sums and in no product. A count that charged the
+/// evaluation `10u |p_mid|` (about `30u X` doubled, with the rest) charged the products as if
+/// they were of the size of `X`. `diff`, `wall` and `reach` are the part's own sizes.
+///
+/// So `|d(p)| <= |d_mid| + reach * tilt + d_round` at every point of the face, and the tilt
+/// and the side of `n_mid` (`n_mid . normal` positive on the outer skin, negative on the
+/// cavity skin) hold over the whole face as at `p_mid`, a plane's normal being the same
+/// everywhere.
+///
+/// **The limit.** For a small part (`diff`, `wall`, `reach` a few hundred mm) at distance `X`
+/// from the world origin, each plane stored with its origin on its face (as the kernel
+/// stores a sketched and extruded part's: a corner of the face), `eval` is about `2u X` each
+/// and `d_round` about `2 (2u X + 2u X) = 8u X`, which is the whole of `DIST = 1e-6` mm at
+/// `X = 1.1e9` mm: **beyond 1.1e9 mm (1100 km) from the origin a plane cannot be verified
+/// against a plane**, whatever the part. (The kernel's own inward offset of a block fails
+/// first, from about 2e8 mm.) A plane stored with its origin anywhere within `X` of the
+/// world origin has `eval <= u (2X + 6 * 2X) = 14u X` and `d_round <= 56u X`: such planes
+/// are verified to 1.6e8 mm.
+#[allow(clippy::too_many_arguments)]
+fn plane_face_within(
+    origin: Point3,
+    normal: Vec3,
+    eval_o: f64,
+    p_mid: Point3,
+    n_mid: Vec3,
+    eval_p: f64,
+    wall: f64,
+    reach: f64,
+    budget_d: f64,
+    budget_a: f64,
+) -> bool {
+    if !(reach.is_finite() && reach >= 0.0 && eval_o.is_finite() && eval_p.is_finite()) {
+        return false;
+    }
+    let sign_out = if wall > 0.0 { -1.0 } else { 1.0 };
+    let diff = p_mid - origin;
+    let d_mid = (diff.dot(normal) + wall).abs();
+    let tilt = normal.cross(n_mid).length();
+    let tilt_round = 2.0 * PLANE_NORMAL_ROUND + 3.0 * UNIT_ROUND;
+    let d_round = 2.0
+        * (eval_o
+            + eval_p
+            + 16.0 * UNIT_ROUND * diff.length()
+            + UNIT_ROUND * wall.abs()
+            + tilt_round * reach);
+    tilt + 2.0 * tilt_round <= budget_a
+        && n_mid.dot(normal) * sign_out > 0.0
+        && d_mid + reach * tilt + d_round <= budget_d
+}
+
+/// Upper bound on the distance from `from` to every point of `body`'s face `id`: the
+/// farthest corner of the face's box. Hypothesis: the kernel's face box holds the face. For
+/// a face whose surface is linear in one direction (a plane among them) that box is the
+/// union of the boxes of its vertices and of its edges, each widened by its tolerance; a
+/// line's box is that of its end points, and a B-spline's (a conic is carried as one) holds
+/// its control points, which hold the curve. `None` when the box is empty or not finite: the
+/// caller then makes no acceptance that needs it.
+fn face_reach(k: &Kernel, body: &Body, id: FaceId, from: Point3) -> Result<Option<f64>, BrepError> {
+    let bb = face_bounding_box(k, body, id, false)?;
+    if !(0..3).all(|i| {
+        bb.min_at(i).is_finite() && bb.max_at(i).is_finite() && bb.min_at(i) <= bb.max_at(i)
+    }) {
+        return Ok(None);
+    }
+    let reach = bb
+        .corners()
+        .iter()
+        .map(|&c| (c - from).length())
+        .fold(0.0_f64, f64::max);
+    Ok(reach.is_finite().then_some(reach))
+}
+
 // With a tangent lip the original cap can vanish. The rim is then the
 // cap's trim extruded inward along its normal, joining outer and inner skin.
 fn swept_rim(
@@ -351,8 +508,10 @@ struct ParentRef {
 
 #[derive(Clone, Copy, Debug)]
 enum RefSurface {
-    /// Plane through `origin` with unit outward material normal `normal`.
-    Plane { origin: Point3, normal: Vec3 },
+    /// Plane through `origin` with unit outward material normal `normal`. For a plane the
+    /// kernel evaluated (a parent that is a plane by kind), `eval` bounds how far `origin`
+    /// lies off it (`plane_eval_round`); `0` for a reference plane these numbers define.
+    Plane { origin: Point3, normal: Vec3, eval: f64 },
     /// Circular cylinder in cancellation-free curvature form: passes through `mid`
     /// with unit outward material normal `normal` at `mid`, unit `axis` perp to `normal`,
     /// and signed curvature `kappa` (positive when `normal` points away from the centre;
@@ -381,7 +540,7 @@ impl RefSurface {
         let inner = wall > 0.0;
         let sign_out = if inner { -1.0 } else { 1.0 };
         match self {
-            RefSurface::Plane { origin, normal } => {
+            RefSurface::Plane { origin, normal, .. } => {
                 let d = (p - origin).dot(normal) + wall;
                 d.abs() <= DIST
                     && normal.cross(n_s).length() <= ANGLE
@@ -885,6 +1044,11 @@ fn nurb_bound_against_cylinder_with_depth(
 /// curve clipped strictly inside its knot range into Bezier segments and checking every
 /// control point's radial-axial offset plus that axis-mismatch term and the 1D meridian
 /// hodograph bounds distance and normal tilt over the whole revolved surface by convex hull.
+/// The two axes enter the angle as well: the normal turned about the other axis
+/// (`axis_turn`), the generator's normal before the turn (`base_turn`) and the cone's normal
+/// at the moved point (`bearing_turn`). The
+/// normal's side, checked at the face midpoint, holds over the face because the generator
+/// runs one way along the cone's line on every span (each span's hodograph coefficients).
 #[allow(clippy::too_many_arguments)]
 fn rev_bound_against_cone(
     k: &Kernel,
@@ -900,7 +1064,10 @@ fn rev_bound_against_cone(
     budget_d: f64,
     budget_a: f64,
 ) -> Result<Option<(f64, f64)>, BrepError> {
-    if budget_d <= 0.0 || budget_a <= 0.0 {
+    // `budget_a < 1/2` is a hypothesis of the angle bound below (`asin(x) <= x (1 + x)` and
+    // `base_turn`); every caller's is at most `ANGLE`, and a larger one is refused (review
+    // CQ's third read), not only one at or above 1/2. A NaN is refused too.
+    if !(budget_d > 0.0 && budget_a > 0.0 && budget_a <= ANGLE) {
         return Ok(None);
     }
     let pos = rev.position();
@@ -997,8 +1164,9 @@ fn rev_bound_against_cone(
         return Ok(None);
     }
 
-    // Check normal orientation once at the face midpoint; once angle <= budget_a << pi/2
-    // everywhere on the connected surface, the midpoint sign holds across the whole face.
+    // Check the normal's side at the face midpoint here. It holds over the whole face only
+    // with the generator running one way along the cone's line on every span (`sense`
+    // below): the angle bound holds the tangent to the line, not to its sense.
     let mat_sign = if crate::tess::material_use(body, id)?.1 {
         1.0
     } else {
@@ -1021,6 +1189,8 @@ fn rev_bound_against_cone(
     let hyp = slope.hypot(1.0);
     let mut max_d = 0.0_f64;
     let mut max_a = 0.0_f64;
+    // The way the generator runs along the cone's line, the same on every span.
+    let mut sense: Option<f64> = None;
 
     for (pts, ws, rat) in &segs {
         // Choose meridian half-plane from the control point farthest from the axis.
@@ -1107,8 +1277,94 @@ fn rev_bound_against_cone(
         if t_min <= 1e-16 {
             return Ok(None);
         }
+        // The normal's side over the whole span (review CQ's second read, finding 3, N-629).
+        // `t_gen` is the hodograph's part along the cone's line in this span's meridian,
+        // direction `(slope * u_perp + axis) / hyp`; it is linear in the hodograph, so its
+        // Bernstein coefficients are combinations of `tx`, `tz` and bound it on the whole
+        // span (for a rational span `T = W H' - W' H` is `W^2` times the derivative, the
+        // same sign). When every coefficient is beyond the coefficients' rounding
+        // (`64 u t_max`) on one side, the generator runs one way along the line on the whole
+        // span; every span must run the same way. The face's normal is `mat_sign` times the
+        // cross product of the generator's and the turn's derivatives; the turn's runs one
+        // way (the radius stays above `x_min > 0`), so with one sense on every span and the
+        // angle within `budget_a` of the cone's normal line, the normal's side is the side
+        // `point_within` checked at the face midpoint, at every point of the face. A span
+        // that runs back (a fold at a break), stops (a zero coefficient) or turns inside the
+        // span (coefficients of both signs) is refused.
+        let t_round = 64.0 * UNIT_ROUND * t_max;
+        let t_gen: Vec<f64> = (0..tx.len())
+            .map(|i| (slope * tx[i] + tz[i]) / hyp)
+            .collect();
+        let span_sense = if t_gen.iter().all(|&g| g > t_round) {
+            1.0
+        } else if t_gen.iter().all(|&g| g < -t_round) {
+            -1.0
+        } else {
+            return Ok(None);
+        };
+        if *sense.get_or_insert(span_sense) != span_sense {
+            return Ok(None);
+        }
         let a_round = 128.0 * UNIT_ROUND * (t_max / t_min + 1.0);
-        let a_bound = t_mer_max / t_min + t_y_max / t_min + y_max / x_min + ang_axis + a_round;
+        // Two axes in the angle (review CQ's second read, finding 2, N-629; the architect's
+        // read of round 3). The face turns the generator about its own axis (`r_origin`,
+        // `r_axis`); the cone is symmetric about (`origin`, `axis`). Let `a` be `axis` or
+        // `-axis`, whichever is on `r_axis`'s side, and `alpha <= pi/2` the angle between
+        // `a` and `r_axis`: `ang_axis = |r_axis x axis| = sin(alpha)`. `shift_axis` is the
+        // part of `r_origin - origin` across `axis`. Take a point `g` of the span, the
+        // generator's derivative `T` there and any turn `theta`; the face's point is
+        // `F = r_origin + R_f (g - r_origin)`, `R_f = R(r_axis, theta)`; set beside it
+        // `C = origin + R_c (g - origin)`, `R_c = R(a, theta)`, the point of the generator
+        // turned about the cone's own axis. With `N(P)` the cone's normal line at `P`, the
+        // angle at `F` is at most the sum of three, one triangle:
+        //   angle(n_F, N(F)) <= angle(n_C, N(C)) + angle(n_F, n_C) + angle(N(C), N(F)).
+        // Over the span's convex hull: `|g - r_origin| <= z_max + r_max + shift_axis`
+        // (`z_max` along `axis` from `r_origin`, `r_max` across `axis` from `origin`,
+        // `shift_axis` between the two), `g` is at least `x_min` from `axis`, and
+        // `delta = 2 shift_axis + 2 ang_axis (z_max + r_max + shift_axis)`.
+        // (i) `angle(n_C, N(C))`: the terms above, `t_mer_max / t_min + t_y_max / t_min +
+        //     y_max / x_min` (the generator turned about the cone's own axis; the cone is the
+        //     same at every `theta`).
+        // (ii) `angle(n_F, n_C)`. The face's derivatives at `F` are `R_f T` and
+        //     `R_f d_f`, `d_f = r_axis x (g - r_origin)`, so `n_F` is the line of
+        //     `R_f (T x d_f)`; likewise `n_C` of `R_c (T x d_c)`, `d_c = a x (g - origin)`.
+        //     - `axis_turn`: for a unit `v`, `|R_f v - R_c v| <= 2 sin(alpha)`, so turning
+        //       one vector by `R_f` and by `R_c` parts them by at most `2 alpha` and
+        //       `2 alpha = 2 asin(ang_axis) <= 2 ang_axis (1 + ang_axis)` (`asin(x) <=
+        //       x (1 + x)` on `[0, 1/2]`; `ang_axis <= budget_a < 1/2`).
+        //     - `base_turn`, between `T x d_f` and `T x d_c`:
+        //       `d_f - d_c = (r_axis - a) x (g - r_origin) - a x (r_origin - origin)`, at most
+        //       `2 sin(alpha / 2) |g - r_origin| + shift_axis <= delta` in length, so
+        //       `|T x d_f - T x d_c| <= |T| delta`. `d_c` is across the meridian plane through
+        //       `g`, of length `|g's radius| >= x_min`; `T`'s part along `d_c` is at most
+        //       `|T| (y_max / x_min + t_y_max / t_min)` (`|T| >= t_min`, `|T . w_perp| <=
+        //       t_y_max`, `|y| <= y_max`), at most `|T| budget_a` when the bound below is
+        //       met, so `|T x d_c| >= |T| x_min (1 - budget_a)`. Two vectors at most `e`
+        //       times the first's length apart (`e < 1`) are at most `asin(e) <= e / (1 - e)`
+        //       apart: `base_turn = delta / (x_min (1 - budget_a) - delta)`.
+        // (iii) `angle(N(C), N(F))`: `F - C = (I - R_c)(r_origin - origin) + (R_f - R_c)
+        //     (g - r_origin)`, at most `delta`. `C` is `g`'s radius `>= x_min` from `axis`, so
+        //     the bearing of `F` about `axis` is within `asin(delta / x_min) <= delta /
+        //     (x_min - delta)` of `C`'s; the cone's normal at `F` is the one at `C` turned
+        //     about `axis` by that bearing, which turns it by no more: `bearing_turn`.
+        // This is the shift the distance bound carries and the angle bound did not (a shift
+        // `s` turns the radial normal by up to about `s / r` at the base and `2 s / r` at a
+        // half turn). Refused unless `delta < x_min / 2`, so every denominator is above
+        // `x_min / 2 - budget_a x_min > 0`.
+        let delta = 2.0 * shift_axis + 2.0 * ang_axis * (z_max + r_max + shift_axis);
+        if !(delta < 0.5 * x_min) {
+            return Ok(None);
+        }
+        let axis_turn = 2.0 * ang_axis * (1.0 + ang_axis);
+        let base_turn = delta / (x_min * (1.0 - budget_a) - delta);
+        let bearing_turn = delta / (x_min - delta);
+        let a_bound = t_mer_max / t_min
+            + t_y_max / t_min
+            + y_max / x_min
+            + axis_turn
+            + base_turn
+            + bearing_turn
+            + a_round;
         if a_bound > budget_a {
             return Ok(None);
         }
@@ -1142,6 +1398,7 @@ fn build_parent_ref(
                 surface: RefSurface::Plane {
                     origin: c.origin,
                     normal: c.axis,
+                    eval: c.eval,
                 },
                 dist_bound: 0.0,
                 ang_bound: 0.0,
@@ -1201,14 +1458,29 @@ fn build_parent_ref(
                             surface: RefSurface::Plane {
                                 origin: c.origin,
                                 normal: c.axis,
+                                eval: 0.0,
                             },
                             dist_bound: pd,
                             ang_bound: pa,
                         }));
                     }
                     SurfaceType::Cone { radius, slope } => {
+                        // The reference cone stands on the revolution's own axis, not on the
+                        // axis `Carrier::read` recognised from the rational net: that one is
+                        // off by rounding that grows with the distance from the world origin
+                        // (6.5e-11 rad at 1e6 mm, 4.5e-10 at 1e7), and the angle bound would
+                        // charge it twice, once on the parent and once on each shell face
+                        // (`axis_turn`, `base_turn`, `bearing_turn`), refusing a chamfered
+                        // cylinder from 1e5 mm. The recognised cone's origin is projected onto
+                        // that axis; its radius and slope are kept. Nothing is assumed of the
+                        // move: `rev_bound_against_cone` measures every control point against
+                        // the cone it is given.
+                        let r_axis = rev.position().z_axis();
+                        let axis = if r_axis.dot(c.axis) < 0.0 { -r_axis } else { r_axis };
+                        let r_origin = rev.position().origin();
+                        let origin = r_origin + axis * (c.origin - r_origin).dot(axis);
                         let Some((pd, pa)) = rev_bound_against_cone(
-                            k, source, parent, rev, c.origin, c.axis, radius, slope, c.sign, 0.0,
+                            k, source, parent, rev, origin, axis, radius, slope, c.sign, 0.0,
                             DIST, ANGLE,
                         )?
                         else {
@@ -1216,8 +1488,8 @@ fn build_parent_ref(
                         };
                         return Ok(Some(ParentRef {
                             surface: RefSurface::Cone {
-                                origin: c.origin,
-                                axis: c.axis,
+                                origin,
+                                axis,
                                 radius,
                                 slope,
                                 sign: c.sign,
@@ -1374,7 +1646,7 @@ fn build_parent_ref(
                 return Ok(None);
             };
             let surf_ref = if kappa == 0.0 {
-                RefSurface::Plane { origin: at, normal }
+                RefSurface::Plane { origin: at, normal, eval: 0.0 }
             } else {
                 RefSurface::Cylinder {
                     mid: at,
@@ -1402,6 +1674,7 @@ fn build_parent_ref(
                         surface: RefSurface::Plane {
                             origin: c.origin,
                             normal: c.axis,
+                            eval: 0.0,
                         },
                         dist_bound: pd,
                         ang_bound: pa,
@@ -1422,7 +1695,7 @@ fn build_parent_ref(
                 return Ok(None);
             };
             Ok(Some(ParentRef {
-                surface: RefSurface::Plane { origin: at, normal },
+                surface: RefSurface::Plane { origin: at, normal, eval: 0.0 },
                 dist_bound: pd,
                 ang_bound: pa,
             }))
@@ -1455,16 +1728,31 @@ fn matches_parent_bounded(
         return Ok(false);
     }
     match parent_ref.surface {
-        RefSurface::Plane { origin, normal } => {
+        RefSurface::Plane { origin, normal, eval } => {
             let budget_a = ANGLE - parent_ref.ang_bound;
             if budget_a <= 0.0 {
                 return Ok(false);
             }
-            if matches!(cand_surface.kind(), SurfaceKind::Plane(_)) {
-                let sign_out = if wall > 0.0 { -1.0 } else { 1.0 };
-                let d = ((mid_sample.0 - origin).dot(normal) + wall).abs();
-                let a = normal.cross(mid_sample.1).length();
-                return Ok(d <= budget_d && a <= budget_a && mid_sample.1.dot(normal) * sign_out > 0.0);
+            if let SurfaceKind::Plane(pl) = cand_surface.kind() {
+                // A planar candidate through `mid_sample.0` with unit normal `mid_sample.1`,
+                // within `reach` of `mid_sample.0` at every point: `plane_face_within` bounds
+                // its distance over the whole face against `budget_d` (the parent's own
+                // `dist_bound` already taken off) and its tilt against `budget_a`.
+                let Some(reach) = face_reach(k, shell, id, mid_sample.0)? else {
+                    return Ok(false);
+                };
+                return Ok(plane_face_within(
+                    origin,
+                    normal,
+                    eval,
+                    mid_sample.0,
+                    mid_sample.1,
+                    plane_eval_round(pl.position().origin(), mid_sample.0),
+                    wall,
+                    reach,
+                    budget_d,
+                    budget_a,
+                ));
             }
             Ok(nurb_bound_against_cylinder(
                 k, shell, id, origin, normal, Vec3::ZERO, 0.0, wall, budget_d, budget_a,
@@ -1568,13 +1856,24 @@ pub(super) fn verify(
     let mut swept = Vec::new();
     let mut rims = Vec::new();
     let mut unverified = false;
+    // An unverified face that lies on an offset of its parent at its middle (`point_within`):
+    // it is where it should be, and only the bound over the whole face was not met.
+    let mut unproved = false;
     for id in p1::faces(shell, None)? {
         let surface = Carrier::read(k, shell, id)?;
         // Fast path: analytic carrier comparison may accept a face, never refuse one (N-523).
         let mut outside = false;
         if let Some(surface) = surface {
+            // A plane is compared over its whole face (law V): how far the face reaches from
+            // the carrier's origin. Without a box no plane is accepted here.
+            let reach = match surface.kind {
+                SurfaceType::Plane => {
+                    face_reach(k, shell, id, surface.origin)?.unwrap_or(f64::INFINITY)
+                }
+                _ => 0.0,
+            };
             for &(parent, s) in &parents {
-                if s.is_some_and(|s| s.matches(surface, 0.)) {
+                if s.is_some_and(|s| s.matches(surface, 0., reach)) {
                     outside = true;
                     if open.contains(&parent) {
                         let p = face_internal_point(k, shell, id)?;
@@ -1595,7 +1894,9 @@ pub(super) fn verify(
             }
             if parents
                 .iter()
-                .any(|&(parent, s)| !open.contains(&parent) && s.is_some_and(|s| s.matches(surface, t)))
+                .any(|&(parent, s)| {
+                    !open.contains(&parent) && s.is_some_and(|s| s.matches(surface, t, reach))
+                })
                 || surface.rolls_about(k, source, t)?
             {
                 inner.insert(id);
@@ -1678,7 +1979,19 @@ pub(super) fn verify(
                 }
             }
         }
-        unverified |= !rim;
+        if !rim {
+            unverified = true;
+            if let Some((p_mid, n_mid)) = mid_sample {
+                for (idx, &(parent, _)) in parents.iter().enumerate() {
+                    if let Some(Some(pref)) = parent_refs[idx] {
+                        let at_t = !open.contains(&parent) && pref.surface.point_within(p_mid, n_mid, t);
+                        if at_t || pref.surface.point_within(p_mid, n_mid, 0.) {
+                            unproved = true;
+                        }
+                    }
+                }
+            }
+        }
     }
     // Each selected face must itself meet the cavity along an edge. A
     // coincident plane elsewhere, or an untouched cap over a void, cannot pass.
@@ -1712,6 +2025,19 @@ pub(super) fn verify(
         .filter(|(_, rim)| at_cavity.contains(rim))
         .map(|(parent, _)| parent)
         .collect();
+    // A face that lies on its offset at its middle but could not be verified over the whole
+    // face is reported in its own words before the openings are read: it is in neither
+    // `outer` nor `inner`, so it makes no rim, and an opening it borders would read as not
+    // reached (review CQ's third read: nine of its ten far-out rows). The opening's sentence
+    // stays for an opening that is not reached: the faces that would close it are not on any
+    // offset (`a_picked_small_cap_never_seals_the_cavity`).
+    if unproved {
+        return Ok(Some(format!(
+            "the exact kernel could not verify a normal offset of {} on every shell face (one \
+             is on its offset at its middle and not proven over the whole face)",
+            super::mm(t)
+        )));
+    }
     if open.iter().any(|f| !opened.contains(f)) {
         return Ok(Some(
             "the inward offset does not reach the selected shell opening".into(),
@@ -3602,6 +3928,540 @@ mod tests {
                 verdict.is_some(),
                 "revolved face with uv_domain past generator knots must be refused (Item A, v2)"
             );
+            Ok(())
+        });
+    }
+
+    /// Put `surface` on `body`'s face `f`, keeping the old surface's owner and the face's
+    /// zone tolerance.
+    fn install_surface(body: &mut Body, f: FaceId, surface: Surface) -> Result<(), BrepError> {
+        let owner = body.face(f)?.surface.as_ref().unwrap().owner();
+        let tol = body.face(f)?.tolerance;
+        let mut s = surface;
+        if let Some(o) = owner {
+            let _ = s.set_owner(Some(o));
+        }
+        s.set_owner_zone_tol_3d(Some(tol));
+        body.face_mut(f)?.surface = Some(s);
+        Ok(())
+    }
+
+    /// The face of `body` whose interior point is at height `z` (within 1e-5).
+    fn face_at_z(k: &Kernel, body: &mut Body, z: f64) -> Result<FaceId, BrepError> {
+        let mut found = Vec::new();
+        for fid in p1::faces(body, None)? {
+            if (face_internal_point(k, body, fid)?.z - z).abs() < 1e-5 {
+                found.push(fid);
+            }
+        }
+        assert_eq!(found.len(), 1, "one face at z = {z}");
+        Ok(found[0])
+    }
+
+    /// Replace the planar face `f` by a biquadratic spline over its own UV box: every control
+    /// point raised by `rise` in z and the middle one by `4 * centre` more (the surface's
+    /// middle then moves by `rise + centre`, its corners by `rise`).
+    fn biquadratic_floor(
+        k: &Kernel,
+        body: &mut Body,
+        f: FaceId,
+        rise: f64,
+        centre: f64,
+    ) -> Result<(), BrepError> {
+        use makepad_csg_brep::nurbs::b_spline_surface::{BSplineSurface, CanonicalSurfaceData};
+        let dom = body.face(f)?.uv_domain;
+        let (lo, hi) = (dom.min(), dom.max());
+        let (o, du, dv) = body
+            .face(f)?
+            .surface
+            .as_ref()
+            .unwrap()
+            .evaluate_1st_derivatives(k, lo, false, false)?;
+        let mut cp = Vec::new();
+        for i in 0..3 {
+            for j in 0..3 {
+                let mut p = o
+                    + du * ((hi.x - lo.x) * i as f64 / 2.)
+                    + dv * ((hi.y - lo.y) * j as f64 / 2.);
+                p.z += rise;
+                if i == 1 && j == 1 {
+                    p.z += 4. * centre;
+                }
+                cp.push(p);
+            }
+        }
+        let spline = BSplineSurface::create_canonical(&CanonicalSurfaceData {
+            u_degree: 2,
+            v_degree: 2,
+            control_points: &cp,
+            weights: None,
+            u_knots: &[lo.x, hi.x],
+            v_knots: &[lo.y, hi.y],
+            u_multiplicities: &[3, 3],
+            v_multiplicities: &[3, 3],
+            form: Default::default(),
+            knot_type: Default::default(),
+            uv_domain: None,
+        })?;
+        install_surface(body, f, Surface::from(spline))
+    }
+
+    /// Review CQ's second read, finding 1 (`review_cq2_wedge.rs`): a `len x len x 10` box
+    /// centred at `at`, open at its top, wall 2; the cavity floor is a plane at
+    /// `z = -3 + dc + tilt * y / (len / 2 - 2)` cut by a Boolean; with `bow != 0` the stock's
+    /// underside and the result's underside are both the same biquadratic spline lowered by
+    /// `bow` in the middle (a parent the carrier cannot read). Returns `verify`'s answer and
+    /// the largest gap between the underside and the floor measured at nine stations of the
+    /// underside whose feet lie inside both faces.
+    fn plane_wedge(
+        k: &mut Kernel,
+        len: f64,
+        dc: f64,
+        tilt: f64,
+        bow: f64,
+        at: [f64; 3],
+    ) -> Result<(Option<String>, f64), BrepError> {
+        let mut src = ops::make_box(k, [len, len, 10.])?;
+        ops::place(k, &mut src, at, [0.; 3])?;
+        let open = vec![face_at_z(k, &mut src, at[2] + 5.)?];
+        let w = len / 2. - 2.;
+        let sk = Sketch::new(vec![Shape::Path {
+            start: [-w, -3. + dc - tilt],
+            segs: vec![
+                Seg::Line([w, -3. + dc + tilt]),
+                Seg::Line([w, 8.]),
+                Seg::Line([-w, 8.]),
+            ],
+        }]);
+        let frame = Frame {
+            origin: [-w, 0., 0.],
+            u: [0., 1., 0.],
+            v: [0., 0., 1.],
+        };
+        let mut cut = ops::extrude(k, &sk, &frame, [1., 0., 0.], 2. * w)?;
+        ops::place(k, &mut cut, at, [0.; 3])?;
+        let base = ops::copy_body(k, &src, 1)?;
+        let mut out = ops::boolean(k, ops::BoolMode::Difference, base, cut)?;
+        let under = face_at_z(k, &mut src, at[2] - 5.)?;
+        if bow != 0. {
+            biquadratic_floor(k, &mut src, under, 0., -bow)?;
+            let under_out = face_at_z(k, &mut out, at[2] - 5.)?;
+            biquadratic_floor(k, &mut out, under_out, 0., -bow)?;
+        }
+        let floor = face_at_z(k, &mut out, at[2] - 3.)?;
+        let mut gap = 0.0_f64;
+        let d = src.face(under)?.uv_domain;
+        for fu in [0.05, 0.5, 0.95] {
+            for fv in [0.05, 0.5, 0.95] {
+                let uv = Point2::new(
+                    d.min().x + fu * (d.max().x - d.min().x),
+                    d.min().y + fv * (d.max().y - d.min().y),
+                );
+                let pt = src.face(under)?.surface.as_ref().unwrap().evaluate_point(k, uv)?;
+                let proj =
+                    surface_closest_point(k, out.face(floor)?.surface.as_ref().unwrap(), pt)?;
+                if face_classify_uv(k, &mut src, under, uv)? == PointClassType::Face
+                    && face_classify_uv(k, &mut out, floor, proj.uvs[0])? == PointClassType::Face
+                {
+                    gap = gap.max(proj.closest.distance);
+                }
+            }
+        }
+        let verdict = verify(k, &mut src, &open, &mut out, 2.)?;
+        Ok((verdict, gap))
+    }
+
+    /// Law V, a plane against a plane over the whole face (review CQ's second read,
+    /// finding 1, N-629). The reviewer's case (a 40000 mm box, the floor tilted by 0.70e-6
+    /// over 19998 mm under a spline underside the carrier cannot read: 2.000001258 mm at the
+    /// far edge) is refused; so are the tilt the other way, the same far from the origin on
+    /// all three axes (N-602), and the strictly planar box (both faces planes, the fast
+    /// path, which `main` accepts at 2.00000125 mm). Each untilted control, whose floor
+    /// stands at 2.00000062 mm everywhere, still passes.
+    #[test]
+    fn law_v_plane_against_plane_holds_over_the_whole_face() {
+        run_guarded(|k| {
+            let far = [100000., 100000., 100000.];
+            let cases: [(&str, f64, f64, f64, [f64; 3], bool); 7] = [
+                ("review_cq2_tilted_floor_spline_underside", 0.62e-6, 0.70e-6, 0.04e-6, [0.; 3], false),
+                ("control_untilted_floor_spline_underside", 0.62e-6, 0., 0.04e-6, [0.; 3], true),
+                ("tilted_the_other_way", 0.62e-6, -0.70e-6, 0.04e-6, [0.; 3], false),
+                ("tilted_far_from_the_origin", 0.62e-6, 0.70e-6, 0.04e-6, far, false),
+                ("control_untilted_far_from_the_origin", 0.62e-6, 0., 0.04e-6, far, true),
+                ("strictly_planar_tilted_floor", 0.62e-6, 0.70e-6, 0., [0.; 3], false),
+                ("control_strictly_planar_untilted", 0.62e-6, 0., 0., [0.; 3], true),
+            ];
+            let mut wrong = Vec::new();
+            for (name, dc, tilt, bow, at, right) in cases {
+                let (verdict, gap) = plane_wedge(k, 40000., dc, tilt, bow, at)?;
+                // Each case is what its name says: a control within 2 + DIST, a case beyond.
+                assert_eq!(gap <= 2. + DIST, right, "{name}: gap {gap} against 2 + DIST");
+                if verdict.is_none() != right {
+                    wrong.push(format!("{name} (gap {gap}): {verdict:?}"));
+                }
+            }
+            assert!(wrong.is_empty(), "plane against plane, wrong answers (a control refused or a case passed): {wrong:?}");
+            Ok(())
+        });
+    }
+
+    /// A spline read as planar (`Carrier::read` within `DIST * 0.01`) is not the plane through
+    /// its middle point: a 4000 mm box, wall 2, open at its top, whose cavity floor is a
+    /// biquadratic spline standing 1.0045e-6 mm off the wall at its edges and 4.9e-9 mm
+    /// lower in its middle (its control net 1.96e-8 mm thick, so it reads as a plane) is
+    /// refused; the fast path took it on its middle point alone. Its control, the same
+    /// spline 0.990e-6 mm off at its edges, passes by the bounded route.
+    #[test]
+    fn law_v_spline_read_as_planar_is_held_over_its_patches() {
+        run_guarded(|k| {
+            for (name, rise, right) in [
+                ("spline_floor_off_at_its_edges", 1.0045e-6, false),
+                ("control_spline_floor_within", 0.990e-6, true),
+            ] {
+                let mut src = ops::make_box(k, [4000., 4000., 10.])?;
+                let open = vec![face_at_z(k, &mut src, 5.)?];
+                let mut out = ops::shell(k, &src, 2., &open)?;
+                let floor = face_at_z(k, &mut out, -3.)?;
+                biquadratic_floor(k, &mut out, floor, rise, -4.9e-9)?;
+                let car = Carrier::read(k, &out, floor)?;
+                assert!(
+                    matches!(car, Some(Carrier { kind: SurfaceType::Plane, flat: false, .. })),
+                    "{name}: the floor must read as a plane that is not one by kind, got {car:?}"
+                );
+                let verdict = verify(k, &mut src, &open, &mut out, 2.)?;
+                assert_eq!(
+                    verdict.is_none(),
+                    right,
+                    "{name} (2 + {rise:e} mm at its edges, 2 + {:e} in its middle): {verdict:?}",
+                    rise - 4.9e-9
+                );
+            }
+            Ok(())
+        });
+    }
+
+    /// Review CQ's second read, finding 2 (`review_cq2_closed.rs`): a cylinder of radius
+    /// `r`, height 20, its top edge chamfered 1.5, hollowed with no opening by a Boolean
+    /// with a cylinder of radius `r - 2`, height 16, from `z = 2`, its top edge chamfered
+    /// `1.5 - 2 (2 - sqrt 2)` (the stock's bevel moved in by the wall of 2), the whole cutter
+    /// moved by `shift`, the cutter's bevel then written as three spans. Returns `verify`'s
+    /// answer and, at 33 turns across the cutter's bevel at its middle height, the largest
+    /// angle between the face's normal and the stock bevel's reference cone's normal
+    /// line.
+    fn shifted_closed_bevel(
+        k: &mut Kernel,
+        r: f64,
+        shift: [f64; 3],
+    ) -> Result<(Option<String>, f64), BrepError> {
+        let mut src = makepad_csg_brep::primitive::api_primitives::create_cylinder(
+            k,
+            Point3::new(0., 0., 0.),
+            r,
+            20.,
+        )?;
+        let top = |k: &Kernel, b: &Body, z: f64| {
+            p1::edges(b, None)
+                .unwrap()
+                .into_iter()
+                .find(|&e| {
+                    crate::query::sampled(k, b, e, 4)
+                        .ok()
+                        .flatten()
+                        .is_some_and(|pts| pts.iter().all(|p| (p[2] - z).abs() < 1e-4))
+                })
+                .expect("top circular edge")
+        };
+        let e = top(k, &src, 20.);
+        ops::chamfer(k, &mut src, &[e], 1.5)?;
+        let mut cut = makepad_csg_brep::primitive::api_primitives::create_cylinder(
+            k,
+            Point3::new(0., 0., 0.),
+            r - 2.,
+            16.,
+        )?;
+        let e = top(k, &cut, 16.);
+        ops::chamfer(k, &mut cut, &[e], 1.5 - 2. * (2. - 2f64.sqrt()))?;
+        ops::place(k, &mut cut, [shift[0], shift[1], 2. + shift[2]], [0.; 3])?;
+        let copy = ops::copy_body(k, &src, 1)?;
+        let mut out = ops::boolean(k, ops::BoolMode::Difference, copy, cut)?;
+        let is_rev = |b: &Body, f: FaceId| {
+            matches!(
+                b.face(f).unwrap().surface.as_ref().unwrap().kind(),
+                SurfaceKind::SurfOfRevolution(_)
+            )
+        };
+        let parent = p1::faces(&src, None)?
+            .into_iter()
+            .find(|&f| is_rev(&src, f))
+            .expect("stock bevel");
+        let mut cand = None;
+        for f in p1::faces(&out, None)? {
+            if is_rev(&out, f) && face_internal_point(k, &mut out, f)?.z < 18.2 {
+                cand = Some(f);
+            }
+        }
+        let cand = cand.expect("cutter's bevel");
+        // As the reviewer did: the same straight bevel written as three degree-4 spans
+        // (breaks at 0.317 and 0.347), which the carrier cannot read, so the face takes the
+        // bounded route (`rev_bound_against_cone`) about its own, moved, axis.
+        let even = |a: f64, b: f64| -> [f64; 5] { std::array::from_fn(|j| a + (b - a) * j as f64 / 4.) };
+        walked_bevel(k, &mut out, cand, 0.317, 0.347, [even(0., 0.317), even(0.317, 0.347), even(0.347, 1.)])?;
+        assert!(Carrier::read(k, &out, cand)?.is_none(), "the three-span bevel must miss the carrier");
+        let pref = build_parent_ref(k, &src, parent, Carrier::read(k, &src, parent)?)?
+            .expect("the stock bevel's reference cone");
+        let RefSurface::Cone { origin, axis, slope, sign, .. } = pref.surface else {
+            panic!("expected a cone reference, got {pref:?}");
+        };
+        let mat = if crate::tess::material_use(&out, cand)?.1 { 1. } else { -1. };
+        let d = out.face(cand)?.uv_domain;
+        let mut angle = 0.0_f64;
+        for j in 0..=32 {
+            let u = d.min().x + (d.max().x - d.min().x) * j as f64 / 32.;
+            let (pt, n) = face_point_normal(k, &out, cand, Point2::new(u, d.mid().y), mat)?
+                .expect("bevel point");
+            let rel = pt - origin;
+            let radial = (rel - axis * rel.dot(axis)).unitize()?;
+            let cone_n = (radial - axis * slope) * (sign / slope.hypot(1.));
+            angle = angle.max(n.cross(cone_n).length());
+        }
+        let verdict = verify(k, &mut src, &[], &mut out, 2.)?;
+        Ok((verdict, angle))
+    }
+
+    /// Law V, two axes in the cone's angle bound (review CQ's second read, finding 2,
+    /// N-629). The reviewer's cutter moved 2.5e-7 mm in X (1.797e-8 rad measured where the
+    /// bound certified 3.9e-13) and 1e-8 mm in X are refused, as are 2.5e-7 mm in Y and a
+    /// cutter of radius 2 (its bevel's least radius 1.67 mm) moved 1e-8 mm; the unmoved
+    /// cutters pass.
+    #[test]
+    fn law_v_cone_axis_shift_is_in_the_angle_bound() {
+        run_guarded(|k| {
+            let cases: [(&str, f64, [f64; 3], bool); 6] = [
+                ("review_cq2_shift_x_2_5e-7", 12., [2.5e-7, 0., 0.], false),
+                ("shift_x_1e-8", 12., [1e-8, 0., 0.], false),
+                ("shift_y_2_5e-7", 12., [0., 2.5e-7, 0.], false),
+                ("control_unshifted", 12., [0.; 3], true),
+                ("least_radius_shift_x_1e-8", 4., [1e-8, 0., 0.], false),
+                ("control_least_radius_unshifted", 4., [0.; 3], true),
+            ];
+            let mut wrong = Vec::new();
+            for (name, r, shift, right) in cases {
+                let (verdict, angle) = shifted_closed_bevel(k, r, shift)?;
+                // Each case is what its name says: a control's normal within ANGLE of the
+                // cone's everywhere measured, a moved cutter's beyond it somewhere.
+                assert_eq!(angle <= ANGLE, right, "{name}: measured angle {angle:e} against ANGLE");
+                if verdict.is_none() != right {
+                    wrong.push(format!("{name} (angle {angle:e}): {verdict:?}"));
+                }
+            }
+            assert!(wrong.is_empty(), "cone axis shift, wrong answers (a control refused or a case passed): {wrong:?}");
+            Ok(())
+        });
+    }
+
+    /// The words of a face not proven over the whole face (review CQ's third read): a
+    /// 40 x 40 x 10 box open at its top, wall 2, the result's top ring replaced by a
+    /// biquadratic spline on the parent's plane at its middle and 1.5e-6 mm above it at its
+    /// corners. It is refused in its own words, not as an opening the offset does not reach
+    /// (the ring makes no rim, and the opening it borders read as not reached). The same
+    /// spline lying in the plane passes.
+    #[test]
+    fn a_face_not_proven_over_the_whole_face_is_not_an_unreached_opening() {
+        run_guarded(|k| {
+            for (name, rise) in [("raised_corners", 1.5e-6), ("control_in_the_plane", 0.)] {
+                let mut src = ops::make_box(k, [40., 40., 10.])?;
+                let open = vec![face_at_z(k, &mut src, 5.)?];
+                let mut cut = ops::make_box(k, [36., 36., 10.])?;
+                ops::place(k, &mut cut, [0., 0., 2.], [0.; 3])?;
+                let base = ops::copy_body(k, &src, 1)?;
+                let mut out = ops::boolean(k, ops::BoolMode::Difference, base, cut)?;
+                let ring = face_at_z(k, &mut out, 5.)?;
+                biquadratic_floor(k, &mut out, ring, rise, -rise)?;
+                let verdict = verify(k, &mut src, &open, &mut out, 2.)?;
+                if rise == 0. {
+                    assert!(verdict.is_none(), "{name}: {verdict:?}");
+                } else {
+                    let words = verdict.unwrap_or_else(|| panic!("{name}: passed"));
+                    assert!(
+                        words.contains("on its offset at its middle and not proven over the whole face"),
+                        "{name}: {words}"
+                    );
+                }
+            }
+            Ok(())
+        });
+    }
+
+    /// The cone bound's guard (review CQ's third read): an angle budget above `ANGLE` is
+    /// refused, not only one at or above 1/2, and a NaN; `ANGLE` itself is the control, on the
+    /// `shelldrop1` chamfered cylinder's surviving inside bevel.
+    #[test]
+    fn the_cone_bound_refuses_an_angle_budget_above_angle() {
+        run_guarded(|k| {
+            let (src, _open, out, parent, cand) = chamfered_cylinder_bevel_bodies(k)?;
+            let pref = build_parent_ref(k, &src, parent, Carrier::read(k, &src, parent)?)?
+                .expect("the stock bevel's reference cone");
+            let RefSurface::Cone { origin, axis, radius, slope, sign } = pref.surface else {
+                panic!("expected a cone reference, got {pref:?}");
+            };
+            let SurfaceKind::SurfOfRevolution(rev) = out.face(cand)?.surface.as_ref().unwrap().kind() else {
+                panic!("the inside bevel is a revolution");
+            };
+            let bound = |budget_a: f64| {
+                rev_bound_against_cone(k, &out, cand, rev, origin, axis, radius, slope, sign, 2., DIST, budget_a)
+            };
+            assert!(bound(ANGLE)?.is_some(), "the control, a budget of ANGLE, is refused");
+            for budget_a in [ANGLE * (1. + 1e-9), 2. * ANGLE, 1e-6, 0.25, f64::NAN] {
+                assert!(bound(budget_a)?.is_none(), "an angle budget of {budget_a:e} must be refused");
+            }
+            Ok(())
+        });
+    }
+
+    /// Law V, `base_turn` in the cone's angle bound (review CQ's third read, its isolate
+    /// case): the cutter in the radius-12 stock moved 3.3e-10 mm in X. Its bevel's normal is
+    /// measured within 2.4e-11 of the stock cone's at 33 turns, but the bound has no measure:
+    /// it holds a generator turned about an axis 3.3e-10 mm off the cone's, and the turn of
+    /// the generator's own normal (`base_turn`, about `delta / x_min` with
+    /// `delta = 2 * 3.3e-10`) takes the sum past `ANGLE`. Without `base_turn` the bound
+    /// passed this face at 6.8e-11. The unmoved cutter passes.
+    #[test]
+    fn law_v_cone_base_turn_is_in_the_angle_bound() {
+        run_guarded(|k| {
+            let (verdict, angle) = shifted_closed_bevel(k, 12., [3.3e-10, 0., 0.])?;
+            assert!(angle <= ANGLE, "the moved bevel's measured angle {angle:e}");
+            assert!(
+                verdict.is_some(),
+                "X shift 3.3e-10: the bound with base_turn must refuse (measured {angle:e}), verify passed"
+            );
+            let (control, _) = shifted_closed_bevel(k, 12., [0.; 3])?;
+            assert!(control.is_none(), "the unmoved cutter is refused: {control:?}");
+            Ok(())
+        });
+    }
+
+    /// Replace the bevel generator of `body`'s revolved face `f` by a degree-4 spline of
+    /// three spans with breaks at fractions `lo`, `hi` of the face's generator range, each
+    /// span's five control points at the fractions `spans[i]` of the way from the old
+    /// generator's start to its end (a straight bevel walked as the fractions say). Returns
+    /// the normals at the face's middle turn at the middle of the middle span and at the
+    /// face's middle (on one generator line of a cone, so equal on a right face).
+    fn walked_bevel(
+        k: &mut Kernel,
+        body: &mut Body,
+        f: FaceId,
+        lo: f64,
+        hi: f64,
+        spans: [[f64; 5]; 3],
+    ) -> Result<(Vec3, Vec3), BrepError> {
+        use makepad_csg_brep::{
+            curve::curve::Curve, nurbs::b_spline_curve::BSplineCurve,
+            surface::surf_of_revolution::SurfOfRevolution,
+        };
+        let dom = body.face(f)?.uv_domain;
+        let orig = body.face(f)?.surface.as_ref().unwrap().clone();
+        let SurfaceKind::SurfOfRevolution(rev) = orig.kind() else {
+            panic!("expected SurfOfRevolution");
+        };
+        let pos = rev.position();
+        let swap = rev.swap_uv();
+        let (g0, g1) = if swap {
+            (dom.min().x, dom.max().x)
+        } else {
+            (dom.min().y, dom.max().y)
+        };
+        let gen = rev.gen_curve().expect("generator");
+        let (a0, a1) = (gen.evaluate_point(k, g0)?, gen.evaluate_point(k, g1)?);
+        let mut cp = Vec::new();
+        for (i, span) in spans.iter().enumerate() {
+            if i > 0 {
+                assert_eq!(span[0], spans[i - 1][4], "spans must join");
+            }
+            for (j, &s) in span.iter().enumerate() {
+                if i > 0 && j == 0 {
+                    continue;
+                }
+                let v = a0 + (a1 - a0) * s;
+                cp.push(CPoint::new(v.x, v.y, v.z, NOW));
+            }
+        }
+        let mut knots = Vec::new();
+        for (u, m) in [(0., 5), (lo, 4), (hi, 4), (1., 5)] {
+            knots.extend(std::iter::repeat_n(g0 + (g1 - g0) * u, m));
+        }
+        let curve = BSplineCurve::from_data(3, cp.len() - 1, knots.len() - 1, 4, &cp, &knots)?;
+        let mut new = SurfOfRevolution::new(
+            k,
+            Curve::from(curve),
+            pos.origin(),
+            pos.x_axis(),
+            pos.y_axis(),
+            rev.step_uv_domain(),
+            swap,
+        )?;
+        new.make_nurb(k)?;
+        install_surface(body, f, Surface::from(new))?;
+        let at = |g: f64| {
+            let g = g0 + (g1 - g0) * g;
+            if swap {
+                Point2::new(g, dom.mid().y)
+            } else {
+                Point2::new(dom.mid().x, g)
+            }
+        };
+        let mat = if crate::tess::material_use(body, f)?.1 { 1. } else { -1. };
+        let (_, n_span) = face_point_normal(k, body, f, at(0.5 * (lo + hi)), mat)?.expect("normal");
+        let (_, n_mid) = face_point_normal(k, body, f, at(0.5), mat)?.expect("normal");
+        Ok((n_span, n_mid))
+    }
+
+    /// Law V, the normal's side on every span (review CQ's second read, finding 3, N-629).
+    /// The reviewer's generator (degree 4, breaks at 0.317 and 0.347, spans walking the bevel
+    /// through fractions 0, 0.42, 0.30, 1: the middle span runs back and its normal is
+    /// turned by pi) is refused on the candidate and on the parent, as are a generator that
+    /// runs back inside its middle span (0.317, 0.40, 0.36, 0.30, 0.347) and one that stops
+    /// at the first break and goes on (its derivative zero there; a right surface whose
+    /// normal the parametrisation does not give at the stop: refused, as on `main`). The
+    /// straight generator with the same breaks passes on both sides.
+    #[test]
+    fn law_v_cone_generator_runs_one_way_on_every_span() {
+        run_guarded(|k| {
+            let (lo, hi) = (0.317, 0.347);
+            let even = |a: f64, b: f64| -> [f64; 5] {
+                std::array::from_fn(|j| a + (b - a) * j as f64 / 4.)
+            };
+            let straight = [even(0., lo), even(lo, hi), even(hi, 1.)];
+            let back = [even(0., 0.42), even(0.42, 0.30), even(0.30, 1.)];
+            let back_inside = [even(0., lo), [lo, 0.40, 0.36, 0.30, hi], even(hi, 1.)];
+            let stop = [[0., 0.1, 0.2, lo, lo], [lo, lo, 0.33, 0.34, hi], even(hi, 1.)];
+            // (name, spans, the case is a right surface, verify must pass)
+            let kinds: [(&str, [[f64; 5]; 3], bool, bool); 4] = [
+                ("control_straight", straight, true, true),
+                ("review_cq2_runs_back_across_a_break", back, false, false),
+                ("runs_back_inside_a_span", back_inside, false, false),
+                ("stops_and_goes_on", stop, true, false),
+            ];
+            let mut wrong = Vec::new();
+            for (side, on_parent) in [("candidate", false), ("parent", true)] {
+                for (name, spans, right_surface, pass) in kinds {
+                    let (mut src, open, mut out, parent, cand) =
+                        chamfered_cylinder_bevel_bodies(k)?;
+                    let (n_span, n_mid) = if on_parent {
+                        walked_bevel(k, &mut src, parent, lo, hi, spans)?
+                    } else {
+                        walked_bevel(k, &mut out, cand, lo, hi, spans)?
+                    };
+                    // A right surface keeps one normal along a generator line of the cone; a
+                    // walk that runs back turns it by pi.
+                    let along = n_span.dot(n_mid);
+                    assert_eq!(along > 0., right_surface, "{side} {name}: normals' dot {along}");
+                    let verdict = verify(k, &mut src, &open, &mut out, 2.)?;
+                    if verdict.is_none() != pass {
+                        wrong.push(format!("{side} {name} (normals' dot {along}): {verdict:?}"));
+                    }
+                }
+            }
+            assert!(wrong.is_empty(), "generator's sense, wrong answers (a control refused or a case passed): {wrong:?}");
             Ok(())
         });
     }

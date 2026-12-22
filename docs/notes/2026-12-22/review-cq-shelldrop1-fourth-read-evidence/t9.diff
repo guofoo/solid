@@ -1,0 +1,13 @@
+diff --git a/vendor/csg_brep_model/src/ops/shell_check.rs b/vendor/csg_brep_model/src/ops/shell_check.rs
+index e4c48e27..885ba06a 100644
+--- a/vendor/csg_brep_model/src/ops/shell_check.rs
++++ b/vendor/csg_brep_model/src/ops/shell_check.rs
+@@ -1362,7 +1362,7 @@ fn rev_bound_against_cone(
+             + t_y_max / t_min
+             + y_max / x_min
+             + axis_turn
+-            + base_turn
++            + 0.0
+             + bearing_turn
+             + a_round;
+         if a_bound > budget_a {

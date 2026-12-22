@@ -1,0 +1,38 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.41s
+     Running tests/shell_documents/main.rs (target/release/build/solid-model/948bbb671cdf35d5/out/shell_documents-948bbb671cdf35d5)
+
+running 1 test
+test moves::bodies_put_elsewhere_are_written_within_their_step_where_they_land has been running for over 60 seconds
+test moves::bodies_put_elsewhere_are_written_within_their_step_where_they_land ... FAILED
+
+failures:
+
+---- moves::bodies_put_elsewhere_are_written_within_their_step_where_they_land stdout ----
+
+thread 'moves::bodies_put_elsewhere_are_written_within_their_step_where_they_land' (334260015) panicked at crates/model/tests/shell_documents/moves.rs:141:5:
+14 of 400 rows:
+Shell 0.05 open 2 scale 10 mirrored out and back at 45848969577.067345 (mesh): volume written 7677.776 vs 7677.599999999999 step 0.001 (raw 7677.775634765625, error 0.00010299484982069473)
+Shell 0.05 open 2 scale 10 mirrored out and back at 5500000000000 (mesh): volume written 7666.359 vs 7677.599999999999 step 0.001 (raw 7666.359375, error 0.00010299488174275459)
+Shell 0.05 open 2 scale 10 mirrored out and back at 5500000000000 (mesh): area written 307168.074 vs 307167.98 step 0.001 (raw 307168.0738281248, error 0.00010281546967196374)
+Shell 0.05 open 3 scale 10 mirrored out and back at 45848969577.067345 (mesh): volume written 6238.888 vs 6238.8 step 0.001 (raw 6238.8878173828125, error 0.00008370142417923868)
+Shell 0.05 open 3 scale 10 mirrored out and back at 5500000000000 (mesh): volume written 6233.18 vs 6238.8 step 0.001 (raw 6233.1796875, error 0.00008370144014026868)
+Shell 0.05 open 3 scale 10 mirrored out and back at 5500000000000 (mesh): area written 249628.037 vs 249627.99000000002 step 0.001 (raw 249628.03691406248, error 0.00008355631651286911)
+Shell 0.05 open 3 scale 10 mirrored out and back at 5500000000000 (mesh): centre X written -22.987 vs -23.05636180034622 step 0.001 (raw -22.987028515174078, error 0.0000089879840004144)
+Shell 0.05 open 2 scale 1000 mirrored out and back at 45848969577.067345 (mesh): volume written 76802000 vs 76799760 step 1000 (raw 76801517.80216472, error 103.00547946345388)
+Shell 0.05 open 2 scale 1000 mirrored out and back at 5500000000000 (mesh): volume written 76687000 vs 76799760 step 1000 (raw 76687260.9375, error 103.0054797824113)
+Shell 0.05 open 3 scale 1000 mirrored out and back at 45848969577.067345 (mesh): volume written 62401000 vs 62399880.00000001 step 1000 (raw 62400758.89819336, error 83.69213313030725)
+Shell 0.05 open 3 scale 1000 mirrored out and back at 5500000000000 (exact): volume written 62344000 vs 62399880.00000001 step 1000 (raw 62343630.46875, error 83.69213328978597)
+Shell 0.05 open 3 scale 1000 mirrored out and back at 5500000000000 (exact): centre X written -2301 vs -2307.6717455706644 step 1 (raw -2300.7313885989447, error 0.08985278776028222)
+Shell 0.05 open 3 scale 1000 mirrored out and back at 5500000000000 (mesh): volume written 62344000 vs 62399880.00000001 step 1000 (raw 62343630.46875, error 83.69213328978597)
+Shell 0.05 open 3 scale 1000 mirrored out and back at 5500000000000 (mesh): centre X written -2301 vs -2307.6717455706644 step 1 (raw -2300.7313885989447, error 0.08985278776028222)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    moves::bodies_put_elsewhere_are_written_within_their_step_where_they_land
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 21 filtered out; finished in 96.14s
+
+error: test failed, to rerun pass `-p solid-model --test shell_documents`

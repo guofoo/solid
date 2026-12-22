@@ -1,0 +1,8 @@
+#!/bin/bash
+set -e
+D=$(dirname "$0")
+bash "$D/run" co python3 "$D/compile" other
+bash "$D/run" other "$D/other"
+bash "$D/run" cb python3 "$D/compile" brackets
+bash "$D/run" rest "$D/grid" < "$D/rest"
+bash "$D/run" fine "$D/grid" < "$D/fine"
