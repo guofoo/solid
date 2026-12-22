@@ -1005,16 +1005,7 @@ fn lower(
                 crate::finish::outer_face(&input, p.point, crate::finish::normal(p)?)
             }).collect::<Result<Vec<_>, _>>()?;
             let shell = if let [(_, p)] = openings.as_slice() {
-                // Trial. Keep the sampled cavity and its opening prism in the stock frame.
-                let b = input.bounding_box();
-                let near = |lo: f64, hi: f64| lo.max(0.) + hi.min(0.);
-                let shift = [near(b.min.x, b.max.x), near(b.min.y, b.max.y), near(b.min.z, b.max.z)];
-                let move_by = |graph: &mut csg::Graph, source, at| {
-                    push(graph, csg::Op::Transform { source, at, rotate: [0.; 3], scale: [1.; 3] })
-                };
-                let local = move_by(graph, source, shift.map(|x| -x))?;
-                let shell = crate::finish::open_shell(graph, local, *thickness, p.normal)?;
-                move_by(graph, shell, shift)?
+                crate::finish::open_shell(graph, source, *thickness, p.normal)?
             } else {
                 push(graph, csg::Op::Shell { source, thickness: *thickness, open: csg::Open::Closed, cell: None })?
             };
