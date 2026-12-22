@@ -355,6 +355,14 @@ Size is 10124.649 mm³.
   removed, times one and a half of the most the angles along its edges let the cut
   at Size remove, less one, and never less than what it removed: past about 109.5
   degrees the cut at Size removes more than twice what the rolling ball does.
+  Where the kernel makes the Chamfer at Size but its body is not taken (its
+  triangles, its volume or its finish fail their check: a drafted circle's rim
+  at (237, −145, 119) mm bevelled at 5.9994 of the 6 mm that fit leaves a top
+  disc 0.0006 mm across, too small for the window's triangles that far from the
+  origin), the same chain builds it, with words that say why the exact body was
+  not taken and how it was built instead (decision N-663): the rim is cut at
+  Size in triangles, and its figure holds the cut at Size, 1640.752 mm3. Only an exact build that runs out
+  of time is not taken by the chain: Rebuild may finish it, as on `main`.
   Where the chamfer does not fit, or neither the cut on the kernel's triangles nor
   the kernel's build as before this version can be made, the build is the triangle
   route's alone, as on `main` where its exact build fails: where it

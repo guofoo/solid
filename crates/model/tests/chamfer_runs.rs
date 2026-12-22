@@ -22,6 +22,9 @@ use std::{io::Write, sync::Arc, time::Duration};
 /// The reason of a Chamfer cut at Size on the kernel's triangles (link 2 of N-640).
 const VARYING: &str =
     "The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.";
+/// The start of the reason of a body the chain builds after an end of the exact build other
+/// than a refusal at Size (decision N-663): its triangles, its volume, its finish.
+const NOT_TAKEN: &str = "The exact body was not taken (";
 /// The reason of a Chamfer built by the kernel as `main` built it (link 3 of N-640).
 const AS_BEFORE: &str = "The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.";
 
@@ -318,6 +321,10 @@ enum Want {
     Either,
     /// Where `main` fails too: link 2 or link 3, or the failure.
     MainFails,
+    /// The chain after another end of the exact build (decision N-663): its words name the end.
+    Taken,
+    /// Wherever `main` builds, any route that builds: exact, or the chain after any end.
+    Any,
 }
 
 /// One row: the stock and its Fillet, the run's pieces picked (by the middle of each stock
@@ -378,12 +385,13 @@ fn row(stock: Stock, fillet: Fillet, picks: &[usize], size: f64, pl: &Place, aft
                 (true, _) => Some(Want::Exact),
                 (false, Some(VARYING)) => Some(Want::AtSize),
                 (false, Some(AS_BEFORE)) => Some(Want::AsBefore),
+                (false, Some(w)) if w.starts_with(NOT_TAKEN) => Some(Want::Taken),
                 _ => None,
             };
             println!("ROUTE {label} | {route:?}");
             match route {
                 None => bad.push(format!("{label}: exact = {}, reason {:?}", m.exact, m.approximation_reason())),
-                Some(r) if r == want || (matches!(want, Want::Either | Want::MainFails) && r != Want::Exact) => {}
+                Some(r) if r == want || want == Want::Any || (matches!(want, Want::Either | Want::MainFails) && r != Want::Exact) => {}
                 Some(r) => bad.push(format!("{label}: took {r:?} where {want:?} is wanted ({:?})", m.approximation_reason())),
             }
             for ((name, _), (kept, of)) in run.pieces.iter().zip(&cut) {
@@ -658,4 +666,163 @@ fn properties_say_how_far_a_chamfer_built_about_runs_on() {
         println!("SAID size={size} {said}");
         assert!(said.ends_with("3 edges, 48.054 mm in all"), "size {size}: {said}");
     }
+}
+
+/// Away from the origin (review DD, decision N-663): (237, -145, 119), 1,000 mm out on every
+/// axis and 100,000 mm out on every axis, where a face the exact Chamfer at Size leaves can be
+/// smaller than the single-precision grid the window's triangles stand on, and the exact
+/// attempt ends with its triangles' check rather than a refusal at Size.
+const FAR_PLACES: [Place; 3] = [
+    Place { name: "p237", at: [237., -145., 119.], turn: [0.; 3], k: 1. },
+    Place { name: "p1e3", at: [1e3, 1e3, 1e3], turn: [0.; 3], k: 1. },
+    Place { name: "p1e5", at: [1e5, 1e5, 1e5], turn: [0.; 3], k: 1. },
+];
+
+/// The rows of [`far`] that `main` fails, measured on `main` (34a15111) with both picks: "The
+/// edge is no longer at the stored point" or "could not be closed as a solid body". Stock,
+/// Fillet, place, Size.
+const MAIN_FAILS_FAR: [(&str, Fillet, &str, f64); 51] = [
+    ("Lean", Fillet::Bottom, "p1e3", 1.99),
+    ("Lean", Fillet::Bottom, "p1e3", 1.999),
+    ("Lean", Fillet::Bottom, "p1e5", 1.95),
+    ("Lean", Fillet::Bottom, "p1e5", 1.97),
+    ("Lean", Fillet::Bottom, "p1e5", 1.99),
+    ("Lean", Fillet::Bottom, "p1e5", 1.999),
+    ("Lean", Fillet::Bottom, "p237", 1.999),
+    ("Lean", Fillet::Lateral, "p1e3", 1.999),
+    ("Lean", Fillet::Lateral, "p1e5", 1.95),
+    ("Lean", Fillet::Lateral, "p1e5", 1.97),
+    ("Lean", Fillet::Lateral, "p1e5", 1.99),
+    ("Lean", Fillet::Lateral, "p1e5", 1.999),
+    ("Lean", Fillet::Lateral, "p237", 1.999),
+    ("Loft", Fillet::Bottom, "p1e3", 1.999),
+    ("Loft", Fillet::Bottom, "p1e5", 1.95),
+    ("Loft", Fillet::Bottom, "p1e5", 1.97),
+    ("Loft", Fillet::Bottom, "p1e5", 1.99),
+    ("Loft", Fillet::Bottom, "p1e5", 1.999),
+    ("Loft", Fillet::Bottom, "p237", 1.999),
+    ("Loft", Fillet::Lateral, "p1e3", 1.99),
+    ("Loft", Fillet::Lateral, "p1e3", 1.999),
+    ("Loft", Fillet::Lateral, "p1e5", 1.95),
+    ("Loft", Fillet::Lateral, "p1e5", 1.97),
+    ("Loft", Fillet::Lateral, "p1e5", 1.99),
+    ("Loft", Fillet::Lateral, "p1e5", 1.999),
+    ("Loft", Fillet::Lateral, "p237", 1.999),
+    ("Steep", Fillet::Bottom, "p1e3", 1.99),
+    ("Steep", Fillet::Bottom, "p1e5", 1.95),
+    ("Steep", Fillet::Bottom, "p1e5", 1.97),
+    ("Steep", Fillet::Bottom, "p1e5", 1.99),
+    ("Steep", Fillet::Bottom, "p1e5", 1.999),
+    ("Steep", Fillet::Lateral, "p1e3", 1.97),
+    ("Steep", Fillet::Lateral, "p1e3", 1.99),
+    ("Steep", Fillet::Lateral, "p1e3", 1.999),
+    ("Steep", Fillet::Lateral, "p1e5", 1.95),
+    ("Steep", Fillet::Lateral, "p1e5", 1.97),
+    ("Steep", Fillet::Lateral, "p1e5", 1.99),
+    ("Steep", Fillet::Lateral, "p1e5", 1.999),
+    ("Steep", Fillet::Lateral, "p237", 1.999),
+    ("Taper", Fillet::Bottom, "p1e3", 1.99),
+    ("Taper", Fillet::Bottom, "p1e3", 1.999),
+    ("Taper", Fillet::Bottom, "p1e5", 1.99),
+    ("Taper", Fillet::Bottom, "p1e5", 1.999),
+    ("Taper", Fillet::Bottom, "p237", 1.99),
+    ("Taper", Fillet::Bottom, "p237", 1.999),
+    ("Taper", Fillet::Lateral, "p1e3", 1.99),
+    ("Taper", Fillet::Lateral, "p1e3", 1.999),
+    ("Taper", Fillet::Lateral, "p1e5", 1.97),
+    ("Taper", Fillet::Lateral, "p1e5", 1.99),
+    ("Taper", Fillet::Lateral, "p1e5", 1.999),
+    ("Taper", Fillet::Lateral, "p237", 1.999),
+];
+
+/// Every stock of [`near`] at every place of [`FAR_PLACES`], at its sizes: built wherever `main`
+/// builds, every edge of the run cut, the truth at Size inside the figure, by whatever route.
+fn far(stock: Stock) {
+    let mut bad = vec![];
+    for fillet in [Fillet::Bottom, Fillet::Lateral] {
+        for pl in &FAR_PLACES {
+            for picks in [&[1usize][..], &[0, 1, 2]] {
+                for size in [1.95, 1.97, 1.99, 1.999] {
+                    let fails = MAIN_FAILS_FAR.iter().any(|&(name, f, at, s)| name == stock.name && f == fillet && at == pl.name && s == size);
+                    let want = if fails { Want::MainFails } else { Want::Any };
+                    row(stock, fillet, picks, size, pl, After::Nothing, want, &mut bad);
+                }
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{} bad rows\n{}", bad.len(), bad.join("\n"));
+}
+
+#[test]
+fn loft_runs_near_the_size_that_fits_far_out_build_wherever_main_builds() {
+    far(LOFT);
+}
+
+#[test]
+fn leaning_loft_runs_near_the_size_that_fits_far_out_build_wherever_main_builds() {
+    far(LEAN);
+}
+
+#[test]
+fn tapered_loft_runs_near_the_size_that_fits_far_out_build_wherever_main_builds() {
+    far(TAPER);
+}
+
+#[test]
+fn steep_loft_runs_near_the_size_that_fits_far_out_build_wherever_main_builds() {
+    far(STEEP);
+}
+
+/// Review DD's rows (decision N-663): a circle of radius 12 k extruded 8 k with a draft of
+/// atan(3/4) (36.87 degrees), its top rim (radius 6 k, 126.87 degrees inside the part)
+/// bevelled at a fraction of the 6 k that fits, at the origin and at (237, -145, 119). `main`
+/// builds every one exact; at Size the top keeps a disc of radius 6 k (1 - fraction), which
+/// far out stands on fewer single-precision steps than its triangles need, and the exact
+/// attempt ends with "the exact surface failed its triangle check". Each row is built, its rim
+/// cut, and the truth at Size inside its figure: the frustum, pi h / 3 (R^2 + R r + r^2) =
+/// 672 pi k^3, less the ring the bevel sweeps, Pappus: the triangle (6, 8), (6 - s, 8),
+/// (6 + 0.6 s, 8 - 0.8 s), of area 0.4 s^2, about the axis at its centroid's radius
+/// (18 - 0.4 s) / 3 (k = 1; s the Size).
+#[test]
+fn a_drafted_circles_rim_near_the_size_that_fits_builds_wherever_it_stands() {
+    let mut bad = vec![];
+    for k in [0.6, 1., 3.2] {
+        for (place, at) in [("origin", [0.; 3]), ("p237", [237., -145., 119.])] {
+            for fraction in [0.997, 0.999, 0.9995, 0.9998, 0.9999, 0.99999] {
+                let label = format!("Circle k={k} {place} fraction={fraction}");
+                println!("BEGIN {label}");
+                std::io::stdout().flush().unwrap();
+                let mut d = Document::new();
+                let sketch = d.add_sketch_placed(Plane::Xy, at, [0.; 3]).unwrap();
+                d.sketch_add(sketch, Outline::Circle { center: [0.; 2], radius: 12. * k }).unwrap();
+                let frustum = d.extrude(sketch, 8. * k).unwrap();
+                d.set_extrude_draft(frustum, 0.75f64.atan().to_degrees()).unwrap();
+                let stock = built(&d, frustum).unwrap();
+                assert!(stock.exact, "{label}: the stock is exact");
+                let rim = stock.edge_at([at[0], at[1] + 6. * k, at[2] + 8. * k]).unwrap_or_else(|| panic!("{label}: no rim"));
+                let s = 6. * fraction;
+                let chamfer = d.chamfer(frustum, s * k, vec![stock.edge(rim).unwrap().middle]).unwrap();
+                let pi = std::f64::consts::PI;
+                let truth = (672. * pi - 2. * pi * (18. - 0.4 * s) / 3. * 0.4 * s * s) * k.powi(3);
+                match built(&d, chamfer) {
+                    Err(e) => bad.push(format!("{label}: failed ({}) where main builds", e.message)),
+                    Ok(m) => {
+                        let shown = m.shown_volume(0.);
+                        let (kept, of) = uncut(&stock, rim, &m, s * k);
+                        println!("ROW {label} | exact={} uncut=({kept}, {of}) shown={:.6}+-{:.6} truth={truth:.6} reason={:?}", m.exact, shown.value, shown.error, m.approximation_reason());
+                        if kept != 0 || of == 0 {
+                            bad.push(format!("{label}: the rim keeps {kept} of its {of} points"));
+                        }
+                        if (shown.value - truth).abs() > shown.error + 1e-6 * k.powi(3) {
+                            bad.push(format!("{label}: shows {:.6} +- {:.6}, the truth {truth:.6} outside ({:?})", shown.value, shown.error, m.approximation_reason()));
+                        }
+                        if !m.exact && !m.approximation_reason().is_some_and(|w| w.starts_with(NOT_TAKEN)) {
+                            bad.push(format!("{label}: about, with {:?}", m.approximation_reason()));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{} bad rows\n{}", bad.len(), bad.join("\n"));
 }
