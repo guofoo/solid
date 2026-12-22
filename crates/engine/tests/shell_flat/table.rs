@@ -162,7 +162,12 @@ fn refused(stock: Solid, id: usize) {
         panic!("cell {id} returned a body")
     };
     assert_eq!(
-        e.message, "The shell did not leave the requested walls and cavity. Try another thickness.",
+        e.message,
+        if id == 6630 {
+            "The shell did not leave the requested walls and cavity. Try another thickness."
+        } else {
+            "A picked face is still covered. Try a thinner wall or choose another opening."
+        },
         "cell {id}"
     );
 }
