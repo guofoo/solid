@@ -1383,7 +1383,7 @@ fn every_engine_approximation_reason_is_in_the_settle_table() {
                     });
                     if !ok {
                         missing.push(format!(
-                            "crates/engine/src/mesh_engine.rs:{link_line} (template :{fmt_line}): chain_words({vname}, as_before=false) missing row {key_hint}"
+                            "crates/engine/src/mesh_engine.rs:{link_line} (template :{fmt_line}): chain_words({vname}, as_before=false) not in SETTLE_OUTCOMES ({key_hint})"
                         ));
                     }
                 }
