@@ -17,7 +17,7 @@ pub(super) fn build(
     stock: &TriMesh,
     t: f64,
     open: &[Pick],
-    allow_shut: bool,
+    covered: &mut bool,
     stop: &dyn Fn() -> bool,
 ) -> Option<TriMesh> {
     let bounds = stock.bounding_box();
@@ -81,9 +81,7 @@ pub(super) fn build(
                 .collect::<Vec<_>>();
             if face.len() < 3 {
                 // A bevel may vanish, but a picked cap must have an opening.
-                if plane.open && !allow_shut {
-                    return None;
-                }
+                *covered |= inside && plane.open;
                 continue;
             }
             order(&mut face, plane.n);

@@ -1211,6 +1211,7 @@ fn lower(
                         Arc::new(crate::topology::tag_shell(&input, (*raw).clone(), *thickness, stop)?)
                     }
                 };
+                crate::shell::aperture::check(&input, &mesh, &openings, stop)?;
                 if !matches!(construction, Construction::Direct(_)) {
                     crate::shell::verify::fallback(
                         solid, &input, &mesh, *thickness, &openings, matches!(construction, Construction::Sampled), stop,

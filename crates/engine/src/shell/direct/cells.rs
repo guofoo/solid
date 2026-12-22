@@ -114,6 +114,7 @@ pub(super) fn build(
     stock: &TriMesh,
     t: f64,
     open: &[Pick],
+    covered: &mut bool,
     stop: &dyn Fn() -> bool,
 ) -> Option<TriMesh> {
     let grid = planes(stock, t)?;
@@ -169,6 +170,7 @@ pub(super) fn build(
         }
     }
     if !air || omit != reached {
+        *covered = air && omit != reached;
         return None;
     }
     let mut out = TriMesh::new();

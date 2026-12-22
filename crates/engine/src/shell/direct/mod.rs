@@ -14,8 +14,20 @@ pub(super) fn build(
     t: f64,
     open: &[Pick],
     stop: &dyn Fn() -> bool,
-) -> Option<TriMesh> {
-    convex::build(stock, t, open, false, stop).or_else(|| cells::build(stock, t, open, stop))
+) -> Result<Option<TriMesh>, crate::BuildError> {
+    // None means unsupported. Once a builder has found air but proved it
+    // unreachable, erosion must not turn that answer into a sealed success.
+    let mut covered = false;
+    let body = convex::build(stock, t, open, &mut covered, stop);
+    let body = if covered || body.is_some() {
+        body
+    } else {
+        cells::build(stock, t, open, &mut covered, stop)
+    };
+    if covered {
+        return Err(super::aperture::covered());
+    }
+    Ok(body)
 }
 
 pub(super) fn on_cap(m: &TriMesh, i: usize, pick: FacePick, eps: f64) -> bool {
@@ -52,13 +64,13 @@ pub(super) fn reference(
     open: &[Pick],
     stop: &dyn Fn() -> bool,
 ) -> Option<TriMesh> {
-    convex::build(stock, t, open, true, stop)
+    convex::build(stock, t, open, &mut false, stop)
 }
 
 // How far a corner can stand off its planes for the doubles at its place (mm), with room to
 // spare: the refusal's edge (round 3 of `shellwalls1`). What the figures count is
 // `finish_spread::rounding_at`.
-fn rounding(body: &TriMesh) -> f64 {
+pub(super) fn rounding(body: &TriMesh) -> f64 {
     let bounds = body.bounding_box();
     let reach = [bounds.min, bounds.max]
         .iter()

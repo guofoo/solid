@@ -12,6 +12,7 @@ use std::sync::Arc;
 
 const EPS: f64 = 1e-8; // millimetres, in a frame centred on the source
 
+pub(crate) mod aperture;
 mod direct;
 mod mitres;
 
@@ -334,7 +335,7 @@ pub(super) fn exact_shell(
     let planar = supported
         || (open.len() > 1 && display_mesh(mesh)?.face_info.iter().all(|f| f.normal.is_some()));
     if supported {
-        if let Some(mut body) = direct::build(mesh, t, open, stop) {
+        if let Some(mut body) = direct::build(mesh, t, open, stop)? {
             body.tags = vec![crate::topology::PLANAR; body.triangle_count()];
             return push(graph, Op::Mesh { mesh: Arc::new(body) }).map(Construction::Direct);
         }
@@ -352,38 +353,9 @@ pub(super) fn exact_shell(
         let mut split_cap = false;
         for &(seed, pick) in open {
             if opened.contains(&seed) { return Err(BuildError::new("The same shell opening was picked twice.")); }
-            let previous = opened.len();
-            // Coincident supporting planes can have disjoint islands. Flood only over
-            // shared triangle edges on that plane, including across vertex seams.
-            use crate::topology::{edge_key, weld_key};
-            let mut neighbors = vec![Vec::new(); mesh.triangles.len()];
-            let mut edges = std::collections::HashMap::new();
-            let mut coplanar = 0;
-            for (i, tri) in mesh.triangles.iter().enumerate() {
-                let n = mesh.triangle_normal(i);
-                let a = mesh.vertices[tri[0] as usize];
-                if dot(pick.normal, [n.x, n.y, n.z]) < 1. - 1e-10
-                    || dot(pick.normal, sub(pick.point, [a.x, a.y, a.z])).abs() > EPS { continue; }
-                coplanar += 1;
-                let corners = tri.map(|k| {
-                    let v = mesh.vertices[k as usize];
-                    weld_key([v.x, v.y, v.z])
-                });
-                for k in 0..3 {
-                    let key = edge_key([corners[k], corners[(k + 1) % 3]]);
-                    if key[0] != key[1] {
-                        if let Some(j) = edges.insert(key, i) {
-                            neighbors[i].push(j);
-                            neighbors[j].push(i);
-                        }
-                    }
-                }
-            }
-            let mut pending = vec![seed];
-            while let Some(i) = pending.pop() {
-                if opened.insert(i) { pending.extend_from_slice(&neighbors[i]); }
-            }
-            split_cap |= opened.len() - previous != coplanar;
+            let (patch, coplanar) = aperture::island(mesh, seed, pick, EPS);
+            split_cap |= patch.len() != coplanar;
+            opened.extend(patch);
         }
         if planar || (open.len() <= 1 && display_mesh(mesh)?.face_info.iter().all(|f| f.normal.is_some())) {
             let nested = supported && solid.any_node(|s| matches!(s, Solid::Shell { .. }));
