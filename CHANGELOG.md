@@ -101,6 +101,20 @@ a second, and its volume, 103661401.55 mm³, is the figure by hand.
   points, which need not include its thinnest point. A closed cylinder of radius 30 mm
   with a 1.5 mm chamfer and a 2 mm wall is rebuilt from triangles and reads "about
   31000 mm3" where the body by hand is 31518.447 mm³ (`shellabout1`).
+- **Shell across a narrow neck** (`shelldrop1`, decisions N-659, N-660) — On a part with
+  a curved face, a Shell whose walls close a neck narrower than two walls now builds
+  exact where it was rebuilt from triangles, and the part is written to STEP where it
+  was left out. Two 20 × 20 mm chambers joined by a 10 × 2 mm neck, extruded 10 mm, with
+  a 2 mm Hole through one chamber and a 2 mm Shell open at the top, now read
+  4296.002 mm³, the figure by hand, and read back from STEP as the same body.
+- **Still open** (`shellcorner1`, decision N-660) — Around an inside corner of a part
+  (the inner corner of an L, the mouth of a neck) a Shell's cavity is sharp-cornered
+  when every face of the part is flat, and rounded, with the wall thickness as its
+  radius, as soon as the part has one curved face, for instance a Hole anywhere on it.
+  Each reading is right for the body that was built. On the two chambers above without
+  the Hole the cavity stops square at the neck (4104 mm³ by hand, built from
+  triangles); with the Hole it is rounded there (4296.002 mm³, where square corners
+  would give 4298.779). One rule is owed.
 - **Still open** — A selected opening can stay covered. On an L with
   a 20 × 40 × 20 mm leg and a 20 × 3 × 20 mm arm, pick the end of the
   arm and ask for 2 mm walls. Shell leaves a sealed cavity in the leg.
