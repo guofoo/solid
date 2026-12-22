@@ -40,7 +40,7 @@ pub(crate) fn rust_files() -> Vec<PathBuf> {
 /// `text` with its comments (line, doc and block, nested) turned to spaces, so that code on
 /// either side of a comment reads as Rust reads it. Strings, raw strings and character
 /// literals are kept as written; line breaks are kept, so line numbers stay.
-pub(super) fn without_comments(text: &str) -> String {
+pub(crate) fn without_comments(text: &str) -> String {
     read(text, true)
 }
 
@@ -619,6 +619,17 @@ impl ModuleUses {
             if tests.len() == before { return tests; }
         }
     }
+}
+
+/// Files under `files` that are declared only behind `#[cfg(test)]`.
+pub(crate) fn test_only_modules(files: &[PathBuf]) -> std::collections::HashSet<PathBuf> {
+    let mut modules = ModuleUses::default();
+    for path in files {
+        if let Ok(source) = std::fs::read_to_string(path) {
+            modules.read(path, &source);
+        }
+    }
+    modules.tests()
 }
 
 #[test]
