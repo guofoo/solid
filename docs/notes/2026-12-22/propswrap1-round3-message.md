@@ -16,7 +16,7 @@ Approximation::WorkerStopped
 
 ## Your tree
 
-Your worktree is now on a new branch, **`propswrap1b`**, clean: today's `main` with one other reviewed branch and your round 2's own change on top as one commit (your seven files, each as on your head `079fd486`). The two reasons are in its engine. Work and commit there.
+Your worktree is now on a new branch, **`propswrap1b`**, clean: today's `main` with one other reviewed branch and your round 2's own change on top as one commit (your seven files: six as on your head `079fd486`, and `app/src/main.rs` with your lines on `main`'s later text). The two reasons are in its engine. Work and commit there.
 
 ## What is asked
 
