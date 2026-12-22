@@ -486,58 +486,14 @@ pub(super) fn lower(
             ref edges,
         } if valid(size) && edges.iter().flatten().all(|x| x.is_finite()) => {
             let source = child(graph, body)?;
-            let input_steps = g::eval::brep_steps(graph, source);
-            let composite = input_steps.iter().any(|step| matches!(step.op, Op::Boolean { .. }));
-            let input = worker.mesh_diagnostic(input_steps.clone(), CHORD, Some(stop))?;
-            let mut filters = Vec::new();
-            let mut selected_edges = Vec::new();
-            let mut picked_here = Vec::new();
-            let every_edge = edges.is_empty();
-            let mut length = 0.;
-            if !edges.is_empty() || !matches!(unplaced(body), Solid::Box { .. }) {
-                let picked = worker.finish_edges(input_steps.clone(), stop)?;
-                let entities = picked.edges;
-                let chains = super::chains::chains(&entities, stop)?;
-                let mut chosen = vec![edges.is_empty(); chains.len()];
-                let tolerance = crate::display::mesh_pick_tolerance(&input);
-                for &point in edges {
-                    let (i, chain) = chains.iter().enumerate().min_by(|(_,a),(_,b)| {
-                        a.distance_squared(point).total_cmp(&b.distance_squared(point))
-                    }).ok_or_else(unsupported)?;
-                    if chain.distance_squared(point) > tolerance.powi(2) {
-                        return Err(BuildError::stale_pick("The edge is no longer at the stored point. Pick it again."));
-                    }
-                    chosen[i] = true;
-                    // The member of the chain the point was picked on: the others the finish
-                    // reaches by running on round the tangent chain (smalls2 B). Kept in the
-                    // order of the feature's picks, with the run each covers (N-324).
-                    if let Some(id) = super::chains::nearest_member(&entities, &chain.ids, point) { picked_here.push((id, chain.ids.clone())); }
-                }
-                if chosen.iter().filter(|&&x| x).count() > makepad_csg_cad::edges::MAX_EDGES {
-                    return Err(explain("too many edges to finish at once. Pick fewer edges"));
-                }
-                for (chain, _) in chains.iter().zip(chosen).filter(|(_, take)| *take) {
-                    if chain.info.closed && size * std::f64::consts::TAU >= chain.info.length * (1. - 1e-9) {
-                        return Err(explain("the finish is too large for this rim. Try a smaller size"));
-                    }
-                    selected_edges.extend_from_slice(&chain.ids);
-                    length += chain.info.length;
-                    if !edges.is_empty() {
-                        filters.extend(chain.members.iter().map(|&p| g::edges::EdgeFilter { near: Some(p), ..Default::default() }));
-                    }
-                }
-            } else if let Solid::Box { size: sides } = unplaced(body) {
-                length = 4. * sides.iter().sum::<f64>();
-            }
+            let picks = edges.len();
+            let FinishPlan { input_steps, input, composite, selected_edges, picked_here, every_edge, length, sel: edges, .. } =
+                finish_plan(graph, worker, body, source, edges, size, stop)?;
             // What the panel says of the row: the edges picked and the edges finished (item 8).
             if let Some(owner) = owner.filter(|_| !every_edge) {
                 origins.finish_runs.retain(|r| r.owner != owner);
-                origins.finish_runs.push(crate::FinishRun { owner, picked: edges.len(), edges: selected_edges.len(), length });
+                origins.finish_runs.push(crate::FinishRun { owner, picked: picks, edges: selected_edges.len(), length });
             }
-            let edges = g::edges::EdgeSel {
-                named: vec![],
-                any: filters,
-            };
             let op = if matches!(solid, Solid::Fillet { .. }) {
                 Op::Fillet {
                     radius: size,
@@ -834,6 +790,87 @@ pub(super) fn lower(
 /// in the fused tool. The kernel cannot always fuse copies that touch or barely overlap (a
 /// through cut mirrored about the face it passes through); the part combined with each copy
 /// in turn is the same body. `None` for any other tool.
+/// What a Fillet or a Chamfer on `body`, lowered at `source`, finishes on the exact body
+/// (`edges`: its picks; none, every sharp edge): each picked edge's whole tangent chain.
+pub(super) struct FinishPlan {
+    pub input_steps: Vec<g::BrepStep>,
+    /// The stock's triangles at the exact chord.
+    pub input: std::sync::Arc<g::TriMesh>,
+    /// The stock is a Boolean's result somewhere in its recipe.
+    pub composite: bool,
+    /// The exact edges finished, chain by chain.
+    pub selected_edges: Vec<u32>,
+    /// For each pick, the member of its chain it was made on, with that chain.
+    pub picked_here: Vec<(u32, Vec<u32>)>,
+    pub every_edge: bool,
+    /// The chains' length in all, mm.
+    pub length: f64,
+    /// The finish's selection: a filter near each member of each chosen chain.
+    pub sel: g::edges::EdgeSel,
+    /// Each chosen chain's points along it, in order (empty for every sharp edge).
+    pub runs: Vec<Vec<P3>>,
+}
+
+/// The [`FinishPlan`] of a finish on `body` (lowered at `source`), as the exact build makes
+/// it: a pick nearer no chain than the stock's pick tolerance is stale.
+pub(super) fn finish_plan(
+    graph: &Graph,
+    worker: &makepad_csg_brep_model::engine::Engine,
+    body: &Solid,
+    source: NodeId,
+    edges: &[P3],
+    size: f64,
+    stop: &dyn Fn() -> bool,
+) -> Result<FinishPlan, BuildError> {
+    let input_steps = g::eval::brep_steps(graph, source);
+    let composite = input_steps.iter().any(|step| matches!(step.op, Op::Boolean { .. }));
+    let input = worker.mesh_diagnostic(input_steps.clone(), CHORD, Some(stop))?;
+    let mut filters = Vec::new();
+    let mut selected_edges = Vec::new();
+    let mut picked_here = Vec::new();
+    let mut runs = Vec::new();
+    let every_edge = edges.is_empty();
+    let mut length = 0.;
+    if !edges.is_empty() || !matches!(unplaced(body), Solid::Box { .. }) {
+        let picked = worker.finish_edges(input_steps.clone(), stop)?;
+        let entities = picked.edges;
+        let chains = super::chains::chains(&entities, stop)?;
+        let mut chosen = vec![edges.is_empty(); chains.len()];
+        let tolerance = crate::display::mesh_pick_tolerance(&input);
+        for &point in edges {
+            let (i, chain) = chains.iter().enumerate().min_by(|(_,a),(_,b)| {
+                a.distance_squared(point).total_cmp(&b.distance_squared(point))
+            }).ok_or_else(unsupported)?;
+            if chain.distance_squared(point) > tolerance.powi(2) {
+                return Err(BuildError::stale_pick("The edge is no longer at the stored point. Pick it again."));
+            }
+            chosen[i] = true;
+            // The member of the chain the point was picked on: the others the finish
+            // reaches by running on round the tangent chain (smalls2 B). Kept in the
+            // order of the feature's picks, with the run each covers (N-324).
+            if let Some(id) = super::chains::nearest_member(&entities, &chain.ids, point) { picked_here.push((id, chain.ids.clone())); }
+        }
+        if chosen.iter().filter(|&&x| x).count() > makepad_csg_cad::edges::MAX_EDGES {
+            return Err(explain("too many edges to finish at once. Pick fewer edges"));
+        }
+        for (chain, _) in chains.iter().zip(chosen).filter(|(_, take)| *take) {
+            if chain.info.closed && size * std::f64::consts::TAU >= chain.info.length * (1. - 1e-9) {
+                return Err(explain("the finish is too large for this rim. Try a smaller size"));
+            }
+            selected_edges.extend_from_slice(&chain.ids);
+            length += chain.info.length;
+            if !edges.is_empty() {
+                filters.extend(chain.members.iter().map(|&p| g::edges::EdgeFilter { near: Some(p), ..Default::default() }));
+                runs.push(chain.points.clone());
+            }
+        }
+    } else if let Solid::Box { size: sides } = unplaced(body) {
+        length = 4. * sides.iter().sum::<f64>();
+    }
+    let sel = g::edges::EdgeSel { named: vec![], any: filters };
+    Ok(FinishPlan { input_steps, input, composite, selected_edges, picked_here, every_edge, length, sel, runs })
+}
+
 fn feature_copies(
     graph: &mut Graph,
     worker: &makepad_csg_brep_model::engine::Engine,

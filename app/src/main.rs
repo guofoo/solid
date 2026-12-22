@@ -52,6 +52,7 @@ mod mass_properties;
 mod measurement;
 use measurement::Tool;
 mod object_list;
+mod readouts;
 mod status_ground;
 mod tree_menu;
 mod feature_dimensions;
@@ -257,6 +258,7 @@ impl AppMain for App {
         crate::makepad_widgets::widgets_mod(vm);
         solid_viewport::script_mod(vm);
         object_list::script_mod(vm);
+        readouts::script_mod(vm);
         status_ground::script_mod(vm);
         tree_menu::script_mod(vm);
         layout::script_mod(vm)

@@ -652,10 +652,18 @@ fn two_sections_on_every_pair_of_sketch_grids() {
 
 // The old mesh-only finish wrote a point without a name. Each test
 // distinguishes the rims by the volume removed. At distance z from an end
-// the untrimmed radius is r+kz, k=+/-7/40. The fillet arc of radius t has
-// centre (r+t(k-sqrt(1+k^2)),t), tangent at z=t(1-k/sqrt(1+k^2)).
-// Integrate pi times radius squared to there, using the arc (t=2) or
-// the chord between tangencies (t=1) in place of the straight wall.
+// the untrimmed radius is r+kz, k=+/-7/40 (stock frustum 17132.151938 mm³;
+// dihedral angle 99.926° at r=8, 80.074° at r=15).
+// - Fillet of radius t=2: arc centre (r+t(k-sqrt(1+k^2)),t), tangent at
+//   z=t(1-k/sqrt(1+k^2)); integrate pi*R(z)^2 to there -> 17104.795530
+//   (r=8) and 17017.324415 (r=15).
+// - Chamfer of Size s=1 measured along each adjacent face (decisions N-412,
+//   N-445, N-522, N-529): cap rail at r_cap = r - s, wall rail at
+//   z = s / sqrt(1+k^2), r_wall = r + k*z (rolling-ball radius s*tan(a/2));
+//   subtracting the bevel frustum pi*z/3 * ((r^2 + r*r_wall + r_wall^2) -
+//   (r_cap^2 + r_cap*r_wall + r_wall^2)) gives 17108.249129 (r=8; removed
+//   23.902808 vs old rolling-ball-1 17115.181897) and 17086.942806 (r=15;
+//   removed 45.209132 vs old rolling-ball-1 17068.435913).
 #[test]
 fn old_points_finish_their_own_rim_and_a_fixed_sketch_stays_fixed() {
     use solid_model::FixedFace;
@@ -677,8 +685,8 @@ fn old_points_finish_their_own_rim_and_a_fixed_sketch_stays_fixed() {
     let loft = d.loft(&ids).unwrap();
     let mut engine = MeshEngine::new();
     for (point, volumes) in [
-        ([-8., 0., 0.], [17104.795530, 17115.181897]),
-        ([-15., 0., -40.], [17017.324415, 17068.435913]),
+        ([-8., 0., 0.], [17104.795530, 17108.249129]),
+        ([-15., 0., -40.], [17017.324415, 17086.942806]),
     ] {
         for (fillet, volume) in [true, false].into_iter().zip(volumes) {
             let mut part = Document::from_json(&d.to_json()).unwrap();

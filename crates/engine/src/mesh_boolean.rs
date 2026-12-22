@@ -58,7 +58,9 @@ pub(crate) fn allowed_volume(mode: csg::BoolMode, stock: f64, tools: &[f64]) -> 
 }
 
 /// Fails a result of triangles whose volume is outside what its stock and tools allow: such a
-/// body would be shown as "about" a volume that it is not.
+/// body would be shown as "about" a volume that it is not. The engine asks with the noise of its
+/// sums ([`check_volume_with_noise`]); this is the window alone.
+#[cfg(test)]
 pub(crate) fn check_volume(mode: csg::BoolMode, stock: f64, tools: &[f64], result: f64) -> Result<(), BuildError> {
     check_volume_with_noise(mode, stock, tools, result, 0.)
 }
