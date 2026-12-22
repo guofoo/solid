@@ -55,25 +55,9 @@ pub(super) fn reference(
     convex::build(stock, t, open, true, stop)
 }
 
-/// What the rounding of the built corners at their place can move the volume (mm3) and the
-/// area (mm2) by. A corner is held to the nearest double of its coordinates, so it can stand
-/// off its planes by a few units in the last place of the largest coordinate. Far from the
-/// origin that is larger than the facets' rounding the display allows for: 1e6 sizes away
-/// 0.05 mm walls were written up to twelve steps from the hand figure (round 3 of `shellwalls1`).
-/// Moving every corner by `d` moves the volume by at most `d` times the area and the area by
-/// at most `d` times the triangles' perimeters.
-pub(super) fn placement(body: &TriMesh) -> [f64; 2] {
-    let d = rounding(body);
-    let (mut area, mut edges) = (0., 0.);
-    for i in 0..body.triangle_count() {
-        let (a, b, c) = body.triangle_vertices(i);
-        area += body.triangle_area(i);
-        edges += a.distance(b) + b.distance(c) + c.distance(a);
-    }
-    [d * area, d * edges]
-}
-
-// How far a corner can stand off its planes for the doubles at its place (mm).
+// How far a corner can stand off its planes for the doubles at its place (mm), with room to
+// spare: the refusal's edge (round 3 of `shellwalls1`). What the figures count is
+// `finish_spread::rounding_at`.
 fn rounding(body: &TriMesh) -> f64 {
     let bounds = body.bounding_box();
     let reach = [bounds.min, bounds.max]

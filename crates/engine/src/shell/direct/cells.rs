@@ -11,17 +11,28 @@ fn axis(p: Vec3d) -> [f64; 3] {
 }
 
 // For one point in each cell count crossings to +X. A point on a
-// triangulation diagonal must count that plane just once.
+// triangulation diagonal must count that plane just once, and must count it
+// wherever the stock stands: the middle of a corner cell of a square side lies
+// on that side's diagonal, and away from the origin the doubles put it a hair
+// outside both triangles, which lost a strip of wall (round 4 of
+// `shellwalls1`: an L 12345.678 mm out lost 456 mm² of its 0.057 mm wall). A
+// point is inside to the rounding of the coordinates at the stock's place, far
+// less than any cell's half width there.
 fn occupied(stock: &TriMesh, [x, y, z]: [f64; 3]) -> bool {
+    let reach = [x, y, z].iter().fold(0f64, |a, c| a.max(c.abs()));
+    let slack = 16. * f64::EPSILON * reach;
     let mut crossings = Vec::<f64>::new();
     for j in 0..stock.triangle_count() {
         let (a, b, c) = stock.triangle_vertices(j);
         if a.x <= x || (b.x - a.x).abs() > EPS || (c.x - a.x).abs() > EPS {
             continue;
         }
-        let signed = |a: Vec3d, b: Vec3d| (b.y - a.y) * (z - a.z) - (b.z - a.z) * (y - a.y);
+        let signed = |a: Vec3d, b: Vec3d| {
+            let edge = (b.y - a.y).hypot(b.z - a.z);
+            ((b.y - a.y) * (z - a.z) - (b.z - a.z) * (y - a.y), slack * edge)
+        };
         let sides = [signed(a, b), signed(b, c), signed(c, a)];
-        if (sides.iter().all(|&x| x >= 0.) || sides.iter().all(|&x| x <= 0.))
+        if (sides.iter().all(|&(s, e)| s >= -e) || sides.iter().all(|&(s, e)| s <= e))
             && !crossings.iter().any(|&q| (q - a.x).abs() < EPS)
         {
             crossings.push(a.x)

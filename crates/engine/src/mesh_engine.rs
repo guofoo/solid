@@ -72,8 +72,8 @@ pub struct MeshEngine {
     asked: HashSet<csg::Key>,
     batch: u64,
     /// Classified shell triangles, shared across downstream edits.
-    /// With what the corners' place can move a directly built body's volume and area.
-    shells: HashMap<(csg::Key, Vec<PickKey>), (Arc<TriMesh>, u64, [f64; 2])>,
+    /// With what the corners' place can move a directly built body's figures.
+    shells: HashMap<(csg::Key, Vec<PickKey>), (Arc<TriMesh>, u64, crate::finish_spread::FinishSpread)>,
     /// Set only while the triangles stand in for a recipe with a Chamfer whose exact build
     /// ended otherwise than by time ([`chamfer_chain_entry`]): each Chamfer is then cut on its
     /// stock's exact triangles where the kernel builds that stock (decisions N-630, N-663).
@@ -372,11 +372,13 @@ impl MeshEngine {
         }
     }
 
-    /// `stock`'s exact triangles, for a Chamfer on it, when [`exact_stock_preview`] asks.
-    fn exact_stock(&mut self, stock: &Solid, stop: &dyn Fn() -> bool) -> Result<Option<Arc<TriMesh>>, BuildError> {
+    /// `stock`'s exact triangles, for a Chamfer on it, when [`exact_stock_preview`] asks, with
+    /// what the kernel's placements of it rounded, per unit of its area (`exact.rs`'s
+    /// `moved_through`, N-650, round 5 of `shellwalls1`).
+    fn exact_stock(&mut self, stock: &Solid, stop: &dyn Fn() -> bool) -> Result<Option<(Arc<TriMesh>, f64)>, BuildError> {
         if !self.exact_stock_chamfer { return Ok(None); }
         let Some(exact) = &mut self.exact else { return Ok(None) };
-        exact.triangles(stock, stop)
+        exact.triangles_moved(stock, stop)
     }
 
     /// The runs a Chamfer on `stock` picked at `edges` finishes on the exact stock.
@@ -1064,6 +1066,8 @@ fn lower(
             if at == [0.; 3] && rotate == [0.; 3] {
                 return Ok(source);
             }
+            // Turned about the origin and put on its axis: its corners are worked out again there.
+            count_moves(graph, engine, &mut picks.spread, &[(source, placement_matrix(at, rotate), rotate != [0.; 3])], stop)?;
             csg::Op::Transform { source, at, rotate, scale: [1.; 3] }
         }
         Solid::Placed { solid, position, rotation } => {
@@ -1075,6 +1079,11 @@ fn lower(
             let normals = picks.kernel_normals.len();
             let source = lower(graph, solid, engine, stop, picks)?;
             picks.spread.turn(before, *rotation, false);
+            // N-650: the body's corners are worked out again where it lands.
+            if *position != [0.; 3] || *rotation != [0.; 3] {
+                let body = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
+                picks.spread.moved(&body, [(placement_matrix(*position, *rotation), *rotation != [0.; 3])]);
+            }
             let rows = placement_matrix(*position, *rotation);
             for kept in &mut picks.kernel_normals[normals..] { *kept = moved(kept, rows); }
             csg::Op::Transform { source, at: *position, rotate: *rotation, scale: [1.0; 3] }
@@ -1090,6 +1099,7 @@ fn lower(
             }
             let source = lower(graph, body, engine, stop, picks)?;
             let cut = blend_checked(graph, engine, stop, source, edges, *size, round)?;
+            count_moves(graph, engine, &mut picks.spread, &cut.moves, stop)?;
             if cut.uncertain { picks.spread.blend(&cut.stock, &cut.result, cut.change); }
             return Ok(cut.node);
         }
@@ -1117,10 +1127,13 @@ fn lower(
                     shape.single(*diameter,*depth,*at,face,(bounds.max-bounds.min).length())?
                 }
             };
+            // Each cutter is built about the origin and put at its hole (N-650, round 5).
+            let mut tool_moves = Vec::new();
             let mut round_tools = |parts: &[crate::hole_shape::RoundCutter]| -> Result<Vec<csg::NodeId>,BuildError> {
                 if let Some(profile) = crate::hole_shape::parallel::profile(parts, stop)? {
                     let prism = push(graph, csg::Op::Extrude { sketch:profile.sketch, plane:csg::Plane::Xz,
                         height:profile.height, both:true, draft:0. })?;
+                    tool_moves.push((prism, placement_matrix(profile.center, profile.rotation), profile.rotation != [0.; 3]));
                     let tool = push(graph, csg::Op::Transform { source:prism, at:profile.center, rotate:profile.rotation, scale:[1.;3] })?;
                     return Ok(vec![tool]);
                 }
@@ -1128,19 +1141,21 @@ fn lower(
                     let node = push(graph, csg::Op::Cylinder {radius:part.bottom, top_radius:part.top,
                         height:part.height, segments:ROUND_SEGMENTS})?;
                     let rotate = part.rotation();
+                    tool_moves.push((node, placement_matrix(part.center, rotate), rotate != [0.; 3]));
                     push(graph, csg::Op::Transform {source:node, at:part.center, rotate, scale:[1.;3]})
                 }).collect()
             };
             let cutters = round_tools(&tools.shafts)?;
             let heads = round_tools(&tools.heads)?;
+            count_moves(graph, engine, &mut picks.spread, &tool_moves, stop)?;
             let source = if heads.is_empty() {source} else {
-                let seated = boolean_in_stock_frame(graph, engine, csg::BoolMode::Difference, source, &heads, stop)?;
+                let seated = boolean_in_stock_frame(graph, engine, csg::BoolMode::Difference, source, &heads, &mut picks.spread, stop)?;
                 check_boolean(graph, engine, csg::BoolMode::Difference, source, &heads, seated, stop)?;
                 seated
             };
             picks.hole_row = Some(tools.row);
             if cutters.is_empty() { return Ok(source); }
-            let drilled = boolean_in_stock_frame(graph, engine, csg::BoolMode::Difference, source, &cutters, stop)?;
+            let drilled = boolean_in_stock_frame(graph, engine, csg::BoolMode::Difference, source, &cutters, &mut picks.spread, stop)?;
             check_boolean(graph, engine, csg::BoolMode::Difference, source, &cutters, drilled, stop)?;
             return Ok(drilled);
         }
@@ -1152,8 +1167,9 @@ fn lower(
             let openings = open.iter().map(|&p| {
                 crate::finish::outer_face(&input, p.point, crate::finish::normal(p)?)
             }).collect::<Result<Vec<_>, _>>()?;
+            let mut turns = Vec::new();
             let shell = if let [(_, p)] = openings.as_slice() {
-                crate::finish::open_shell(graph, source, *thickness, p.normal)?
+                crate::finish::open_shell(graph, source, *thickness, p.normal, &mut turns)?
             } else {
                 push(graph, csg::Op::Shell { source, thickness: *thickness, open: csg::Open::Closed, cell: None })?
             };
@@ -1186,13 +1202,18 @@ fn lower(
                 crate::shell::check_volume(&input, &mesh)?;
                 let placed = match construction {
                     Construction::Direct(_) => crate::shell::placement_spread(&mesh),
-                    _ => [0.; 2],
+                    // Turned so that its opening looks up, and back (N-650, round 5).
+                    Construction::Sampled => {
+                        let mut turned = Default::default();
+                        count_moves(graph, engine, &mut turned, &turns, stop)?;
+                        turned
+                    }
+                    _ => Default::default(),
                 };
                 engine.shells.insert(key, (mesh.clone(), engine.batch, placed));
                 (mesh, placed)
             };
-            picks.spread.volume += placed[0];
-            picks.spread.area += placed[1];
+            picks.spread.add(placed);
             // A sampled cavity may have a straight lip through an opening
             // on a taper. Allow a band one wall wide round the opening,
             // in addition to the wall mismatch measured on the final mesh.
@@ -1217,6 +1238,16 @@ fn lower(
             let normals = picks.kernel_normals.len();
             let source = lower(graph, solid, engine, stop, picks)?;
             if *keep { picks.spread.repeat(before, 2); }
+            // N-650: the image's corners are worked out where it lands, 2 c - x (in a plane
+            // through the origin that is - x, which rounds nothing).
+            let k = match plane { csg::MirrorPlane::Yz => 0, csg::MirrorPlane::Xz => 1, csg::MirrorPlane::Xy => 2 };
+            if center[k] != 0. {
+                let body = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
+                let mut image = [[1., 0., 0., 0.], [0., 1., 0., 0.], [0., 0., 1., 0.]];
+                image[k][k] = -1.;
+                image[k][3] = 2. * center[k];
+                picks.spread.moved(&body, [(image, false)]);
+            }
             let mut rows = [[1., 0., 0., 0.], [0., 1., 0., 0.], [0., 0., 1., 0.]];
             let axis = match &plane { csg::MirrorPlane::Yz => 0, csg::MirrorPlane::Xz => 1, csg::MirrorPlane::Xy => 2 };
             rows[axis][axis] = -1.;
@@ -1250,6 +1281,14 @@ fn lower(
                 for (span, copy) in picks.spread.span.iter_mut().zip(moved.span) { *span = span.max(copy); }
                 copies.push(push(graph, csg::Op::Transform { source, at, rotate, scale: [1.; 3] })?);
             }
+            // N-650, round 5: each copy's corners are worked out again where it lands, whatever
+            // later stays of the copies: a copy brought back by a second Pattern after a Cut took
+            // the seed away was written 7677.776 at a step of 0.001 where it is 7677.6 (review DE).
+            let body = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
+            picks.spread.moved(&body, (1..*count).map(|i| {
+                let (at, rotate) = step.placement(i);
+                (placement_matrix(at, rotate), rotate != [0.; 3])
+            }));
             let joined = push(graph, csg::Op::Boolean { mode: csg::BoolMode::Union, a: source, b: copies.clone() })?;
             check_boolean(graph, engine, csg::BoolMode::Union, source, &copies, joined, stop)?;
             return Ok(joined);
@@ -1263,7 +1302,7 @@ fn lower(
             let a = lower(graph, a, engine, stop, picks)?;
             let pieces = tools.iter().map(|tool| lower_tool(graph, tool, mode, engine, stop, picks)).collect::<Result<Vec<_>, _>>()?;
             let b = pieces.concat();
-            let joined = boolean_in_stock_frame(graph, engine, mode, a, &b, stop)?;
+            let joined = boolean_in_stock_frame(graph, engine, mode, a, &b, &mut picks.spread, stop)?;
             check_boolean(graph, engine, mode, a, &b, joined, stop)?;
             picks.combination = Some((joined, a, pieces));
             return Ok(joined);
@@ -1273,9 +1312,14 @@ fn lower(
 }
 
 /// The mesh Boolean welds vertices in the coordinates it receives. Evaluate it in
-/// the stock's frame so translating a thin pad cannot merge its top with the plate.
+/// the stock's frame so translating a thin pad cannot merge its top with the plate. The stock
+/// and every tool are taken there and the result is taken back, each worked out again where it
+/// lands, and each is counted in `spread` (N-650, round 5): a Shell at the origin joined to a
+/// small cube far out, taken to the cube's frame and back, was written 7677.48 at a step of 0.01
+/// where it is 7677.6 once a Cut took the cube away (review DE).
 fn boolean_in_stock_frame(graph: &mut csg::Graph, engine: &mut MeshEngine, mode: csg::BoolMode,
-    stock: csg::NodeId, tools: &[csg::NodeId], stop: &dyn Fn() -> bool) -> Result<csg::NodeId, BuildError> {
+    stock: csg::NodeId, tools: &[csg::NodeId], spread: &mut crate::finish_spread::FinishSpread,
+    stop: &dyn Fn() -> bool) -> Result<csg::NodeId, BuildError> {
     let input = engine.evaluator.mesh(graph, stock, Some(stop)).map_err(|e| build_error(graph,e))?;
     let bounds = input.bounding_box();
     let nearest = |lo: f64, hi: f64| lo.max(0.) + hi.min(0.);
@@ -1285,10 +1329,31 @@ fn boolean_in_stock_frame(graph: &mut csg::Graph, engine: &mut MeshEngine, mode:
     }
     let translate = |g: &mut csg::Graph, source, at| push(g, csg::Op::Transform {source, at, rotate:[0.;3], scale:[1.;3]});
     let local = origin.map(|v| -v);
+    let there = placement_matrix(local, [0.; 3]);
+    let taken: Vec<_> = std::iter::once(stock).chain(tools.iter().copied()).map(|n| (n, there, false)).collect();
+    count_moves(graph, engine, spread, &taken, stop)?;
     let a = translate(graph, stock, local)?;
     let b = tools.iter().map(|&t| translate(graph,t,local)).collect::<Result<Vec<_>,_>>()?;
     let joined = push(graph, csg::Op::Boolean { mode, a, b })?;
+    count_moves(graph, engine, spread, &[(joined, placement_matrix(origin, [0.; 3]), false)], stop)?;
     translate(graph, joined, origin)
+}
+
+/// N-650, round 5 of `shellwalls1`: a step that takes a body somewhere else has its corners
+/// worked out again where it lands, and each counts where it put the body
+/// ([`crate::finish_spread::FinishSpread::moved`]), whatever box a later step makes. A step that
+/// leaves the body where it is counts nothing.
+fn count_moves(graph: &csg::Graph, engine: &mut MeshEngine, spread: &mut crate::finish_spread::FinishSpread,
+    moves: &[crate::finish::Moved], stop: &dyn Fn() -> bool) -> Result<(), BuildError> {
+    const STILL: [[f64; 4]; 3] = [[1., 0., 0., 0.], [0., 1., 0., 0.], [0., 0., 1., 0.]];
+    for &(node, matrix, turned) in moves {
+        if matrix == STILL {
+            continue;
+        }
+        let body = engine.evaluator.mesh(graph, node, Some(stop)).map_err(|e| build_error(graph, e))?;
+        spread.moved(&body, [(matrix, turned)]);
+    }
+    Ok(())
 }
 
 /// A Fillet or a Chamfer cut in triangles on the triangles of `source`, with the checks every
@@ -1299,6 +1364,9 @@ struct CheckedBlend {
     result: Arc<TriMesh>,
     change: P3,
     uncertain: bool,
+    /// Every body the blend took somewhere else, and where: counted by the caller that takes
+    /// the cut (N-650, round 5 of `shellwalls1`).
+    moves: Vec<crate::finish::Moved>,
 }
 
 fn blend_checked(
@@ -1345,7 +1413,7 @@ fn blend_checked(
         .map_err(|e| crate::finish::mesh_finish_error(e.message))?;
     }
     let change = crate::finish::check_blend_bounds(&mesh, &result, size, round)?;
-    Ok(CheckedBlend { node: blend.node, stock: mesh, result, change, uncertain: blend.uncertain })
+    Ok(CheckedBlend { node: blend.node, stock: mesh, result, change, uncertain: blend.uncertain, moves: blend.moves })
 }
 
 /// The words a body built by the chain of N-640 after an end of the exact build other than a
@@ -1378,8 +1446,9 @@ pub(crate) const CHAMFER_AS_BEFORE: &str = "The exact kernel cannot keep this Ch
 #[allow(clippy::too_many_arguments)]
 fn chamfer_chain(
     graph: &mut csg::Graph, engine: &mut MeshEngine, stop: &dyn Fn() -> bool, picks: &mut BuildPicks,
-    body: &Solid, stock: &Arc<TriMesh>, edges: &[P3], size: f64,
+    body: &Solid, (stock, moved): &(Arc<TriMesh>, f64), edges: &[P3], size: f64,
 ) -> Result<csg::NodeId, BuildError> {
+    let moved = *moved;
     let run = engine.chamfer_run(body, edges, size, stop)?;
     let finished = |picks: &mut BuildPicks, run: Option<&crate::exact::ChamferRun>| {
         if let (Some(owner), Some(run)) = (picks.owner, run) {
@@ -1398,6 +1467,10 @@ fn chamfer_chain(
         // Only a cut whose whole run it can check: without the run walked on the exact stock
         // it cannot say every edge is cut, and goes on to link 4 as `main` would.
         Ok(cut) if run.as_ref().is_some_and(|run| cuts_whole_run(&cut.result, run.runs(), size)) => {
+            // The kernel's stock as it stands, with what its own placements rounded, and every
+            // move of the cut to the stock's frame and back (N-650, round 5 of `shellwalls1`).
+            picks.spread.rounded(moved, crate::finish_spread::area_and_edges(&cut.result));
+            count_moves(graph, engine, &mut picks.spread, &cut.moves, stop)?;
             if cut.uncertain { picks.spread.blend(&cut.stock, &cut.result, cut.change); }
             // Cut from the kernel's triangles: give its corner normals back, here and on
             // whatever a later feature makes of it (`build_preview`, decision N-630).
@@ -1417,6 +1490,9 @@ fn chamfer_chain(
     if let Some(run) = run.as_ref().filter(|_| engine.as_before_allowed) {
         if let Some(before) = engine.chamfer_as_before(run, size, stop)? {
             picks.spread.volume += as_before_allowance(before.removed, before.angles);
+            // Built by the kernel on the same stock where it stands: what the stock's own
+            // placements rounded (N-650, round 5 of `shellwalls1`).
+            picks.spread.rounded(moved, crate::finish_spread::area_and_edges(&before.mesh));
             picks.kernel_normals.push(before.mesh.clone());
             picks.as_before = true;
             finished(picks, Some(run));
@@ -1531,12 +1607,27 @@ fn check_boolean(
     result: csg::NodeId,
     stop: &dyn Fn() -> bool,
 ) -> Result<(), BuildError> {
-    let mut volume = |id| {
-        engine.evaluator.mesh(graph, id, Some(stop)).map(|m| makepad_csg_mesh::volume::mesh_volume(&m)).map_err(|e| build_error(graph, e))
+    // Every volume about one origin at the stock, and the window widened by the rounding of
+    // those sums (Law A1 (c), N-602): read about the model's origin, the volumes of a Pattern's
+    // copies 5.5e12 mm out kept fewer digits than the window allows, and a join of a Shell
+    // that holds 15,360 mm3 was refused where its stock and tools allow up to 15,359 (round 4
+    // of `shellwalls1`).
+    let mut mesh = |id| engine.evaluator.mesh(graph, id, Some(stop)).map_err(|e| build_error(graph, e));
+    let stock = mesh(stock)?;
+    let origin = crate::finish::bbox_mid(&stock);
+    let mut abs_sum = 0.;
+    let mut volume = |m: &TriMesh| {
+        let (v, abs) = crate::finish::volume_about(m, origin);
+        abs_sum += abs;
+        v
     };
-    let stock = volume(stock)?;
-    let tools = tools.iter().map(|&t| volume(t)).collect::<Result<Vec<_>, _>>()?;
-    crate::mesh_boolean::check_volume(mode, stock, &tools, volume(result)?)
+    let stock = volume(&stock);
+    let mut tool_volumes = Vec::with_capacity(tools.len());
+    for &t in tools {
+        tool_volumes.push(volume(&*mesh(t)?));
+    }
+    let result = volume(&*mesh(result)?);
+    crate::mesh_boolean::check_volume_with_noise(mode, stock, &tool_volumes, result, 1e-12 * abs_sum)
 }
 
 fn finite(what: &str, value: f64) -> Result<(), BuildError> {

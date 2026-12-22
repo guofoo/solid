@@ -184,7 +184,13 @@ fn display_vertices(source: &TriMesh, native_box: Option<&TriMesh>, exact: bool)
     let planar: Vec<bool> = mesh.face_of.iter().map(|&f| mesh.face_info.get(f as usize).is_some_and(|f| f.normal.is_some())).collect();
         // A Shell's cavity that the kernel made on a grid: the wall it was hollowed by, per triangle.
     let wall: Vec<f64> = origin.iter().map(|&i| crate::topology::cavity_wall(source.tag(i))).collect();
-    mesh.facets = Some(facet_shortfall(&points, &triangles, &normals, &planar, &wall, mesh.facet_bounds));
+    let mut facets = facet_shortfall(&points, &triangles, &normals, &planar, &wall, mesh.facet_bounds);
+    let length = |a: V, b: V| sub(b, a).iter().map(|x| x * x).sum::<f64>().sqrt();
+    facets.edges = triangles.iter().map(|t| {
+        let [a, b, c] = t.map(|i| points[i as usize]);
+        length(a, b) + length(b, c) + length(c, a)
+    }).sum();
+    mesh.facets = Some(facets);
     Ok(mesh)
 }
 
