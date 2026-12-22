@@ -50,6 +50,8 @@ struct BuildPicks {
     finish_runs: Vec<crate::FinishRun>,
     /// A Chamfer was built as `main` builds it ([`chamfer_chain`], link 3).
     as_before: bool,
+    /// A Chamfer was cut at Size on the kernel's triangles ([`chamfer_chain`], link 2).
+    at_size: bool,
 }
 
 type PickKey = ([u64; 3], [u64; 3]);
@@ -72,16 +74,23 @@ pub struct MeshEngine {
     /// Classified shell triangles, shared across downstream edits.
     /// With what the corners' place can move a directly built body's volume and area.
     shells: HashMap<(csg::Key, Vec<PickKey>), (Arc<TriMesh>, u64, [f64; 2])>,
-    /// Set only while the triangles stand in for a Chamfer the exact kernel refused at Size
-    /// ([`chamfer_size_refusal`]): each Chamfer is then cut on its stock's exact triangles
-    /// where the kernel builds that stock (decision N-630).
+    /// Set only while the triangles stand in for a recipe with a Chamfer whose exact build
+    /// ended otherwise than by time ([`chamfer_chain_entry`]): each Chamfer is then cut on its
+    /// stock's exact triangles where the kernel builds that stock (decisions N-630, N-663).
     exact_stock_chamfer: bool,
     /// The last [`MeshEngine::exact_stock_preview`] built a Chamfer as `main` builds it
-    /// ([`chamfer_chain`], link 3): its reason is then [`CHAMFER_AS_BEFORE`].
+    /// ([`chamfer_chain`], link 3): its reason then says so ([`MeshEngine::chain_reason`]).
     as_before_built: bool,
-    /// The kernel refused at Size for an angle that varies along an edge, so a Chamfer may
-    /// be built as `main` builds it ([`chamfer_chain`], link 3).
+    /// The last [`MeshEngine::exact_stock_preview`] cut a Chamfer at Size on the kernel's
+    /// triangles ([`chamfer_chain`], link 2).
+    at_size_built: bool,
+    /// The exact build's end lets a Chamfer be built as `main` builds it ([`chamfer_chain`],
+    /// link 3; [`as_before_offered`]).
     as_before_allowed: bool,
+    /// Test only: the end every exact attempt of a recipe with a Chamfer comes to, and whether
+    /// the chain's link 2 is passed over (decision N-663).
+    #[cfg(test)]
+    forced_end: Option<(Approximation, bool)>,
 }
 
 /// The exact kernel's refusals of a Chamfer it cannot keep at Size along both faces
@@ -98,6 +107,38 @@ const CHAMFER_SIZE_REFUSALS: [&str; 3] = [
 fn chamfer_size_refusal(reason: Option<&Approximation>) -> bool {
     match reason {
         Some(Approximation::FinishDetail(why)) => CHAMFER_SIZE_REFUSALS.iter().any(|r| why.contains(r)),
+        _ => false,
+    }
+}
+
+/// Whether the chain of decision N-640 ([`chamfer_chain`]) builds `solid`, whose exact build
+/// ended for `reason` (decision N-663): a recipe with a Chamfer whose exact build ended with
+/// any reason but time (Rebuild may finish it, as on `main`) or the mesh-only mode. At Size
+/// the kernel makes another body than `main`'s rolling ball, so any check of that body (its
+/// triangles, its volume, its finish) can end an attempt that `main` passed: a refusal at
+/// Size ([`CHAMFER_SIZE_REFUSALS`]) and every other end are taken alike. Where the stock is
+/// what failed, the chain finds no exact stock and builds as `main` does (link 4).
+fn chamfer_chain_entry(solid: &Solid, reason: Option<&Approximation>) -> bool {
+    let Some(reason) = reason else { return false };
+    if reason.given_up().is_some() || *reason == Approximation::MeshOnly {
+        return false;
+    }
+    solid.any_node(|s| matches!(s, Solid::Chamfer { .. }))
+}
+
+/// Whether the exact build's end lets a Chamfer be built as `main` builds it ([`chamfer_chain`],
+/// link 3). Its allowance ([`as_before_allowance`]) is worked out from the angles inside the
+/// part along the edges, for faces that stay straight across the bevel. It is offered where
+/// the kernel refused for an angle that varies along an edge, and where the kernel built the
+/// Chamfer at Size and measured its rails at Size before a later check refused the body (its
+/// triangles, its volume, its finish, decision N-663): both say the faces are straight across
+/// the bevel. Not where a face curves across it or a rail stood off Size (the other refusals
+/// at Size), nor where the kernel's bevel at Size was not made (its own sentence, an error):
+/// there the rolling ball stands off Size for a reason the angles do not measure.
+fn as_before_offered(why: Option<&Approximation>) -> bool {
+    match why {
+        Some(Approximation::FinishDetail(w)) => w.contains(CHAMFER_SIZE_REFUSALS[0]),
+        Some(Approximation::Triangles | Approximation::TriangleBudget | Approximation::Volume | Approximation::Finish) => true,
         _ => false,
     }
 }
@@ -236,6 +277,10 @@ impl MeshEngine {
 
     fn exact_until(&mut self, solid: &Solid, stop: &dyn Fn() -> bool, deadline: &BuildBudget, extrusion_next_faces: bool) -> Result<Refinement,BuildError> {
         let Some(exact) = &mut self.exact else { return Ok(Refinement::Unsupported(None)); };
+        #[cfg(test)]
+        if let Some((end, _)) = self.forced_end.clone().filter(|_| solid.any_node(|s| matches!(s, Solid::Chamfer { .. }))) {
+            return Ok(Refinement::Unsupported(Some(end)));
+        }
         check_cancelled(stop)?;
         while self.retired_wait.as_ref().is_some_and(|waiting| waiting.load(std::sync::atomic::Ordering::Acquire)) {
             if deadline.clock.allowance() <= FIRST_ALLOWANCE || deadline.expired() { return Ok(Refinement::TimedOut); }
@@ -289,11 +334,8 @@ impl MeshEngine {
     fn exact_stock_preview(&mut self, solid: &Solid, why: Option<&Approximation>, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
         self.exact_stock_chamfer = true;
         self.as_before_built = false;
-        // Link 3's allowance is worked out for faces that stay straight across the bevel
-        // ([`as_before_allowance`]): it is offered where the kernel refused for an angle that
-        // varies along an edge, and not where a face curves across the bevel, where the
-        // rolling ball stands off Size for a reason the angles do not measure.
-        self.as_before_allowed = matches!(why, Some(Approximation::FinishDetail(w)) if w.contains(CHAMFER_SIZE_REFUSALS[0]));
+        self.at_size_built = false;
+        self.as_before_allowed = as_before_offered(why);
         let built = self.build_preview(solid, stop);
         self.exact_stock_chamfer = false;
         self.as_before_allowed = false;
@@ -303,16 +345,27 @@ impl MeshEngine {
             // `main` builds it where its exact build fails, all in triangles.
             Err(e) if !matches!(e.kind, crate::BuildErrorKind::Cancelled) && !stop() => {
                 self.as_before_built = false;
+                self.at_size_built = false;
                 self.build_preview(solid, stop)
             }
             built => built,
         }
     }
 
-    /// The reason a body [`exact_stock_preview`] built is shown with: the kernel's refusal at
-    /// Size (`why`), or [`CHAMFER_AS_BEFORE`] where a Chamfer was built as `main` builds it.
+    /// The reason a body [`exact_stock_preview`] built is shown with. After a refusal at Size
+    /// ([`CHAMFER_SIZE_REFUSALS`]): the kernel's refusal (`why`), or [`CHAMFER_AS_BEFORE`] where
+    /// a Chamfer was built as `main` builds it. After any other end of the exact build
+    /// (decision N-663): why the exact body was not taken, and what was built instead
+    /// ([`chain_words`]); where the chain built nothing of its own (link 4), `why` as before.
     fn chain_reason(&self, why: Option<Approximation>) -> Option<Approximation> {
-        if self.as_before_built { Some(Approximation::FinishDetail(CHAMFER_AS_BEFORE.into())) } else { why }
+        let refused = chamfer_size_refusal(why.as_ref());
+        match why {
+            _ if refused && self.as_before_built => Some(Approximation::FinishDetail(CHAMFER_AS_BEFORE.into())),
+            Some(cause) if !refused && (self.as_before_built || self.at_size_built) => {
+                Some(Approximation::Explained(chain_words(&cause, self.as_before_built).into()))
+            }
+            why => why,
+        }
     }
 
     /// `stock`'s exact triangles, for a Chamfer on it, when [`exact_stock_preview`] asks.
@@ -344,6 +397,7 @@ impl MeshEngine {
             let root = lower(&mut graph, solid, self, stop, &mut picks)?;
             repaired_hole = picks.repaired_hole;
             self.as_before_built |= picks.as_before;
+            self.at_size_built |= picks.at_size;
             self.asked.extend(graph.nodes.iter().map(|node| node.key));
             let row = picks.hole_row.filter(|_| solid.is_hole_row());
             let has_copies = solid.has_feature_copies();
@@ -533,7 +587,7 @@ impl MeshEngine {
                 Err(e) => match self.exact_until(&prepared, stop, deadline, false)? {
                     Refinement::Ready(mesh) => mesh,
                     Refinement::TimedOut => return Err(timeout_error(deadline.timeout())),
-                    Refinement::Unsupported(why) if chamfer_size_refusal(why.as_ref()) => {
+                    Refinement::Unsupported(why) if chamfer_chain_entry(&prepared, why.as_ref()) => {
                         let mesh = self.exact_stock_preview(&prepared, why.as_ref(), stop).map_err(|e| approximation::finish_error(e, why.as_ref()))?;
                         reason = self.chain_reason(why);
                         mesh
@@ -542,7 +596,7 @@ impl MeshEngine {
                 },
             },
             Ok(Some(mesh)) => mesh,
-            Ok(None) if !timed_out && chamfer_size_refusal(reason.as_ref()) => {
+            Ok(None) if !timed_out && chamfer_chain_entry(&prepared, reason.as_ref()) => {
                 let mesh = self.exact_stock_preview(&prepared, reason.as_ref(), stop).map_err(|e| approximation::finish_error(e, reason.as_ref()))?;
                 reason = self.chain_reason(reason);
                 mesh
@@ -620,7 +674,7 @@ impl MeshEngine {
         match self.exact_until(solid, stop, deadline, false)? {
             Refinement::Ready(mesh) => { trace(&mesh, started); Ok(mesh) }
             Refinement::Unsupported(Some(reason)) => {
-                let chain = chamfer_size_refusal(Some(&reason));
+                let chain = chamfer_chain_entry(solid, Some(&reason));
                 let preview = if chain { self.exact_stock_preview(solid, Some(&reason), stop) } else { preview };
                 let mut mesh = preview.map_err(|e| approximation::finish_error(e, Some(&reason)))?;
                 let reason = if chain { self.chain_reason(Some(reason.clone())).unwrap_or(reason) } else { reason };
@@ -675,7 +729,10 @@ impl MeshEngine {
             shells: HashMap::new(),
             exact_stock_chamfer: false,
             as_before_built: false,
+            at_size_built: false,
             as_before_allowed: false,
+            #[cfg(test)]
+            forced_end: None,
         }
     }
 }
@@ -726,11 +783,11 @@ impl Engine for MeshEngine {
             return Ok(mesh);
         }
         let preview = match &refinement {
-            Refinement::Unsupported(why) if chamfer_size_refusal(why.as_ref()) => self.exact_stock_preview(solid, why.as_ref(), stop),
+            Refinement::Unsupported(why) if chamfer_chain_entry(solid, why.as_ref()) => self.exact_stock_preview(solid, why.as_ref(), stop),
             _ => self.build_preview(solid, stop),
         };
         let refinement = match refinement {
-            Refinement::Unsupported(why) if chamfer_size_refusal(why.as_ref()) && preview.is_ok() => Refinement::Unsupported(self.chain_reason(why)),
+            Refinement::Unsupported(why) if chamfer_chain_entry(solid, why.as_ref()) && preview.is_ok() => Refinement::Unsupported(self.chain_reason(why)),
             refinement => refinement,
         };
         match preview {
@@ -1285,6 +1342,19 @@ fn blend_checked(
     Ok(CheckedBlend { node: blend.node, stock: mesh, result, change, uncertain: blend.uncertain })
 }
 
+/// The words a body built by the chain of N-640 after an end of the exact build other than a
+/// refusal at Size is shown with (decision N-663): why the exact body was not taken (`cause`,
+/// the end's own words), and how the Chamfer was built instead: at Size in triangles on the
+/// exact body before it (link 2), or as `main` builds it (link 3, `as_before`).
+pub(crate) fn chain_words(cause: &Approximation, as_before: bool) -> String {
+    let built = if as_before {
+        "the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less"
+    } else {
+        "the Chamfer is cut at its size in triangles on the exact body before it"
+    };
+    format!("The exact body was not taken ({}), so {built}.", cause.reason().trim_end_matches('.'))
+}
+
 /// The words a Chamfer built as `main` builds it is shown with ([`chamfer_chain`], link 3).
 pub(crate) const CHAMFER_AS_BEFORE: &str = "The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.";
 
@@ -1313,7 +1383,12 @@ fn chamfer_chain(
     };
     // Link 2.
     let source = push(graph, csg::Op::Mesh { mesh: stock.clone() })?;
+    #[cfg(test)]
+    let passed_over = engine.forced_end.as_ref().is_some_and(|(_, over)| *over);
+    #[cfg(not(test))]
+    let passed_over = false;
     let failure = match blend_checked(graph, engine, stop, source, edges, size, false) {
+        Ok(_) if passed_over => BuildError::new("Link 2 passed over (test)."),
         // Only a cut whose whole run it can check: without the run walked on the exact stock
         // it cannot say every edge is cut, and goes on to link 4 as `main` would.
         Ok(cut) if run.as_ref().is_some_and(|run| cuts_whole_run(&cut.result, run.runs(), size)) => {
@@ -1324,6 +1399,7 @@ fn chamfer_chain(
             crate::exact::with_kernel_normals(std::slice::from_ref(stock), &mut result, false);
             let result = Arc::new(result);
             picks.kernel_normals.push(result.clone());
+            picks.at_size = true;
             finished(picks, run.as_ref());
             return push(graph, csg::Op::Mesh { mesh: result });
         }
@@ -1495,6 +1571,68 @@ mod tests {
         assert!(!cuts_whole_run(&one, &runs, 2.), "the front edge alone is not the run");
         assert!(cuts_whole_run(&one, &runs[..1], 2.), "the front edge alone is its own run");
         assert!(cuts_whole_run(&both, &runs, 2.), "both edges are the run");
+    }
+
+    /// Every end an exact attempt of a Chamfer can come to (decision N-663), forced on a cube's
+    /// top front edge bevelled 2 mm, through both ways a body is asked for: the ends for time
+    /// and the mesh-only mode keep their own words and the triangle route, as on `main`; every
+    /// other end is built by the chain of N-640. With link 2 let through it builds, at Size on
+    /// the kernel's triangles; passed over, link 3 builds where the end says the kernel made
+    /// the bevel at Size (or refused it for a varying angle), and link 4 everywhere else. The
+    /// figure holds the cube less the bevel at Size (8000 - 40) every time.
+    #[test]
+    fn every_end_of_a_chamfers_exact_attempt_is_taken_by_the_chain_or_kept_as_on_main() {
+        use Approximation::*;
+        let sentence = |s: &str| FinishDetail(format!("The exact kernel reports that {s}.").into());
+        let ends = [
+            General, CurvedRibContact, TriangleBudget, Triangles, Volume, Finish,
+            sentence(CHAMFER_SIZE_REFUSALS[0]), sentence(CHAMFER_SIZE_REFUSALS[1]), sentence(CHAMFER_SIZE_REFUSALS[2]),
+            sentence("the 2 mm chamfer runs into a neighbouring face it cannot trim against (often too large for the material beside the edge: try a smaller size)"),
+            Shell, TimedOut, Watchdog, Stuck, MeshOnly, Panicked, Explained("the exact kernel could not offset the shell walls inward by 1".into()),
+        ];
+        // The list is the enum's: a variant added without its row here does not compile.
+        for end in &ends {
+            match end {
+                General | CurvedRibContact | TriangleBudget | Triangles | Volume | Finish | FinishDetail(_) | Shell
+                | TimedOut | Watchdog | Stuck | MeshOnly | Panicked | Explained(_) => {}
+            }
+        }
+        let chamfer = Solid::Chamfer { solid: Box::new(Solid::Box { size: [20.; 3] }), size: 2., edges: vec![[0., 10., 10.]] };
+        let truth = 8000. - 40.;
+        let mut wrong = vec![];
+        for end in &ends {
+            for passed_over in [false, true] {
+                let refused = chamfer_size_refusal(Some(end));
+                let chain = end.given_up().is_none() && *end != MeshOnly;
+                let words = match () {
+                    _ if !chain => end.reason().to_owned(),
+                    _ if !passed_over && refused => end.reason().to_owned(),
+                    _ if !passed_over => chain_words(end, false),
+                    _ if as_before_offered(Some(end)) && refused => CHAMFER_AS_BEFORE.to_owned(),
+                    _ if as_before_offered(Some(end)) => chain_words(end, true),
+                    _ => end.reason().to_owned(),
+                };
+                for way in ["build_within", "build"] {
+                    let mut engine = MeshEngine::new();
+                    engine.forced_end = Some((end.clone(), passed_over));
+                    let built = if way == "build" { engine.build(&chamfer) } else { engine.build_within(&chamfer, LAST_ALLOWANCE) };
+                    let label = format!("{end:?} passed_over={passed_over} {way}");
+                    match built {
+                        Err(e) => wrong.push(format!("{label}: failed: {}", e.message)),
+                        Ok(m) => {
+                            let shown = m.shown_volume(0.);
+                            if m.exact || m.approximation_reason() != Some(words.as_str()) {
+                                wrong.push(format!("{label}: exact = {}, words {:?}, not {words:?}", m.exact, m.approximation_reason()));
+                            }
+                            if (shown.value - truth).abs() > shown.error + 1e-9 {
+                                wrong.push(format!("{label}: shows {} +- {}, the truth {truth} outside", shown.value, shown.error));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assert!(wrong.is_empty(), "{} of {} rows:\n{}", wrong.len(), ends.len() * 4, wrong.join("\n"));
     }
 
     #[test]
