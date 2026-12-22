@@ -179,9 +179,20 @@ fn press(cx: &mut Cx, app: &mut App, what: Pressed) {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum End { Delete, DeletePart }
 
-/// Delete or Shift+Delete, and Yes to Delete's question where it asks one.
+/// Delete or Shift+Delete, and Yes to Delete's question where it asks one. With a list open
+/// (Revolve's axes) the key does nothing (N-656 law A): the person closes the list with a click
+/// elsewhere, as the window's click closes it, and the Delete that follows is the cell's.
 fn end(cx: &mut Cx, app: &mut App, end: End) -> Result<(), String> {
     let mut agreement = Ok(());
+    let mut listed = Ok(());
+    if app.open_menu_target(cx).is_some() {
+        let bytes = saved(app);
+        key(cx, app, KeyCode::Delete, end == End::DeletePart);
+        if saved(app) != bytes || app.open_menu_target(cx).is_none() {
+            listed = Err(format!("Delete with the list open changed the part or closed the list: {}", app.status_text()));
+        }
+        app.close_tree_menu(cx);
+    }
     let lit = shown_selection(cx, app);
     key(cx, app, KeyCode::Delete, end == End::DeletePart);
     if let Some(question) = &app.s.delete_question {
@@ -194,7 +205,7 @@ fn end(cx: &mut Cx, app: &mut App, end: End) -> Result<(), String> {
             else { Err(format!("asked about {asked:?} when the tree lit {selected:?}")) };
         app.command(cx, Command::AnswerDelete(crate::delete_question::DeleteAnswer::All));
     }
-    agreement.and_then(|_| agree(cx, app))
+    listed.and(agreement).and_then(|_| agree(cx, app))
 }
 
 mod agreement;
@@ -411,6 +422,8 @@ fn reach(cx: &mut Cx, app: &mut App, f: &Fixture, tool: Tool, stage: Stage) {
             // The profile lies away from the part: about either axis it cuts nothing.
             app.command(cx, Command::Pick(Some(f.profile), false));
             let axis = app.s.revolve_ask.as_ref().unwrap().choices[0].1;
+            // Chosen from the list, which the choice closes.
+            app.close_tree_menu(cx);
             app.revolve_axis_chosen(cx, axis);
             if stage == Stage::WorkerRefused { drain(cx, app); app.handle_event(cx, &Event::Signal); }
         }

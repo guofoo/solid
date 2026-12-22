@@ -381,7 +381,10 @@ letter could switch the tool, and Backspace or Cmd+Z could change the
 part. Now the click gives the field the keys. While its list is open no
 key reaches the part, and Escape closes the list. Return or Tab in the
 field closes the list as the field’s turn ends, and so do Tab and
-Shift+Tab on its ▾, a click elsewhere and the end of the command.
+Shift+Tab on its ▾, a click elsewhere and the end of the command. A
+click on another field used to close the list and leave the keys
+nowhere, so Backspace deleted the box; now that click closes the list
+and goes on to the field, which takes the keys.
 
 The Mirror’s “Plane ▾” and a Circular Pattern’s “Axis ▾” were the same:
 with the list open, Backspace deleted the body. Now a key on either does
@@ -394,16 +397,33 @@ field or button takes them; Cmd+S still saves.
 
 A field that refuses what you typed keeps the keys. Return on an empty
 name for the copy said “Enter a new filename or a full path” and left
-the keys nowhere, so Backspace deleted Box 1. Now the name keeps the
-keys after Return, after Save Copy and after a name the disk refuses,
-and so do Size, a command’s value and count and the fields of a new
-Sketch Row when Return or Apply is refused.
+the keys nowhere, so Backspace deleted Box 1. Typing “abc” or −5 for
+Box 1’s Width in Properties said so and gave the keys to the view, and
+Backspace deleted the box; so did a Count of 1 for a Circular Pattern,
+“abc” for the Width label’s value and for the section’s Offset. Now
+every field that can refuse what you type keeps the keys when Return
+or its form’s button is refused: the copy’s name (also a name the disk
+refuses), Size, a command’s value and count, a Sketch Row’s fields, the
+fields of Properties (the name, sizes, counts, position, rotation,
+density), a dimension’s value and the section’s Plane and Offset. Where
+the field goes back to what it read, that text is selected, so what you
+type next replaces it. Tab or a click away from a refused field takes
+the keys where you sent them, as it does from any field.
 
 **Still open** (`focusheld1`)
 
 - Tab stops on a choice field’s ▾ button as well as on the field (in a
   feature’s panel the button comes first). A key there no longer reaches
   the part: a letter, Backspace or Cmd+Z does nothing.
+- Shift+Tab from Properties goes on through the tree’s rows to the
+  toolbar’s buttons, as before, and a key there still reaches the part:
+  with the keys on Intersect, Backspace deleted Box 1.
+- With a choice field’s list open, a click on a button (Apply Row, for
+  one) only closes the list; a second click presses it.
+- An existing Sketch Row’s Direction takes typing that Apply does not
+  read: Apply answers “The sketch pattern already has these settings.”
+- With Revolve’s list of axes replaced by the view’s menu, pressing
+  Revolve again opens the list, and the bar adds “Revolve cancelled”.
 
 **A field’s Cmd+Z reaches only what you typed in it this time** (`fieldundo1`)
 

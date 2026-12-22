@@ -102,6 +102,9 @@ pub(crate) enum WorkerExit {
     Blur(AskEnd),
     // Save, replay and reply have their own completion paths.
     Independent,
+    /// Return in a field no ask owns: a text the worker refuses leaves the keys in it (N-656
+    /// law D, round 3).
+    Keys(LiveId),
 }
 
 #[derive(Clone, Copy)]
@@ -409,7 +412,7 @@ impl App {
                 }
             }
             WorkerExit::Blur(reason) => { self.end_ask(cx, reason); }
-            WorkerExit::Independent => {}
+            WorkerExit::Independent | WorkerExit::Keys(_) => {}
         }
     }
 
@@ -431,7 +434,7 @@ impl App {
             // The click already ended the ask. Properties has refreshed
             // from the document. Only the receipt belongs to this reply.
             WorkerExit::Blur(_) => self.ask_said = Some(Said::new(message)),
-            WorkerExit::Independent => {}
+            WorkerExit::Independent | WorkerExit::Keys(_) => {}
         }
     }
 

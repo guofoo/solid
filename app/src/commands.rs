@@ -123,6 +123,7 @@ impl App {
                 (FieldExit::Blur(_), _) => WorkerExit::Blur(if actions.is_some() {
                     AskEnd::TakenByClick
                 } else { AskEnd::TakenByCommand }),
+                (FieldExit::Return(_), None) => WorkerExit::Keys(key),
                 _ => WorkerExit::Independent,
             };
             if self.start_field_edit(cx, key, id, field, &exit, response) {

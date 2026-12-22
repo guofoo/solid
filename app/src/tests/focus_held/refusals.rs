@@ -15,7 +15,14 @@ use super::*;
 
 /// How a typed text is given to its field.
 #[derive(Clone, Copy, Debug, PartialEq)]
-enum Exit { Return, Button(LiveId), Tab }
+enum Exit {
+    Return,
+    Button(LiveId),
+    Tab,
+    /// Return while the window holds the input behind a worker's answer (the large sketch's
+    /// Centre u solving): the Return is held and played when the answer comes.
+    Held,
+}
 
 /// A field that cannot refuse, and why. Empty: every declared text field can refuse a text.
 const CANNOT: &[(LiveId, &str)] = &[];
@@ -54,7 +61,8 @@ fn button(form: Form) -> Option<LiveId> {
 fn forms() -> Vec<(Form, State, Vec<LiveId>)> {
     let mut out = vec![];
     for form in FORMS {
-        if matches!(form, Form::Bars | Form::AskLarge | Form::GateRow) { continue; }
+        // The bars have no text field; the gate's refusal is the table's own row (`refuse_at_gate`).
+        if matches!(form, Form::Bars | Form::GateRow) { continue; }
         for &state in form.states() {
             let fields = form.fields().into_iter().filter(|f| form == Form::Panel || is_param(*f)
                 || !(PANEL.contains(f) || *f == live_id!(density))).collect();
@@ -89,6 +97,7 @@ fn rows_of(forms: &[Form]) -> Vec<Refusal> {
             for text in refused_texts(form, state, field) {
                 let mut exits = if goes_on { vec![] } else { vec![Exit::Return] };
                 exits.extend(button(form).map(Exit::Button));
+                if form == Form::AskLarge { exits.push(Exit::Held); }
                 exits.push(Exit::Tab);
                 for exit in exits { out.push(Refusal { form, state, field, text, exit }); }
             }
@@ -104,6 +113,13 @@ fn typed(row: &Refusal) -> Result<Win, String> {
     // A click on a choice field opens its list, and a click elsewhere then only closes it: the
     // field is given the keys as Tab gives them before its form's button is pressed.
     if matches!(row.exit, Exit::Button(_)) && button_of(row.field).is_some() { w.focus_to(row.field); }
+    if row.exit == Exit::Held {
+        w.click(live_id!(param0));
+        w.type_text("17");
+        w.hold_sketch_worker();
+        w.key(Key::Return);
+        if w.app.dimension_edit.is_none() { return Err(format!("no edit waits for the worker: {}", w.app.status_text())); }
+    }
     enter(&mut w, row.field, row.text);
     Ok(w)
 }
@@ -124,10 +140,12 @@ fn enter(w: &mut Win, field: LiveId, text: &str) {
 
 fn give(w: &mut Win, exit: Exit) {
     match exit {
-        Exit::Return => w.key(Key::Return),
+        Exit::Return | Exit::Held => w.key(Key::Return),
         Exit::Button(b) => w.click(b),
         Exit::Tab => w.key(Key::Tab),
     }
+    // A large sketch's edit is solved on the worker: its answer taken, and the input held behind it.
+    w.release();
     w.draw();
 }
 
@@ -155,7 +173,12 @@ fn run(row: Refusal) -> Result<Vec<String>, String> {
     let before = w.seen();
     give(&mut w, row.exit);
     let changed = before.changed(&w.seen());
-    if changed.iter().any(|c| c == "the document") {
+    // The held row's first edit (Centre u) is taken when the worker answers: its refusal is told
+    // by the bar.
+    if row.exit == Exit::Held && !w.app.status_text().contains("not a number") {
+        return Ok(vec![format!("the held Return was not refused: {}", w.app.status_text())]);
+    }
+    if row.exit != Exit::Held && changed.iter().any(|c| c == "the document") {
         return Ok(vec![format!("the text was taken: {}", w.app.status_text())]);
     }
     if row.exit == Exit::Tab && row.form == Form::Ask {
@@ -178,6 +201,7 @@ fn run(row: Refusal) -> Result<Vec<String>, String> {
         w.draw();
         c.draw();
         let (moved, own) = (a.doc != w.seen().doc, b.doc != c.seen().doc);
+        eprintln!("refusal tab: {row}: the keys to {}, Backspace there changed the document: {moved}", w.focus());
         if moved != own { wrong.push(format!("Backspace after the refused Tab changed the document {moved}, from the field's own text {own}")); }
         return Ok(wrong);
     }
@@ -244,4 +268,4 @@ fn a_refusal_in_a_feature_s_panel_keeps_the_keys() { table(&[Form::Hole, Form::C
 fn a_refusal_in_a_form_keeps_the_keys() { table(&[Form::Fillet, Form::LinearPattern, Form::Section, Form::Conflict]); }
 
 #[test]
-fn a_refusal_in_a_sketch_keeps_the_keys() { table(&[Form::SketchBar, Form::Row, Form::RowGrid, Form::RowEdit, Form::Ask]); }
+fn a_refusal_in_a_sketch_keeps_the_keys() { table(&[Form::SketchBar, Form::Row, Form::RowGrid, Form::RowEdit, Form::Ask, Form::AskLarge]); }
