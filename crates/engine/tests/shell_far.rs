@@ -87,8 +87,9 @@ fn want(stock: Stock, x: f64) -> Want {
         },
         // From 1e7 mm the kernel's floor plane is turned 2.4e-10 rad and its offset 1.2e-10 rad
         // from it: beyond `ANGLE`, rightly refused; or the exact body fails its triangle check.
-        // count (the cone's reference on the revolution's axis): 1e5, which `ready8b` and
-        // this branch before refused with its recognised axis 9.7e-12 rad off.
+        // count (the cone's reference on the revolution's axis): 1e5, which this branch's
+        // round 3 refused, charging the recognised axis's 9.7e-12 rad in the angle bound it
+        // added; `ready8b` built it exact.
         Stock::Chamfer2V => match x.abs() {
             a if a <= 1e5 => Exact,
             a if a <= 1e7 => Triangles(TRIANGLE_CHECK),
