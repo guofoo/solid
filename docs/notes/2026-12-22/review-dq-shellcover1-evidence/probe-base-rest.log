@@ -1,0 +1,19 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialB/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.36s
+     Running tests/review_dq_probe.rs (target/release/build/solid-model/5543643a6691fba3/out/review_dq_probe-5543643a6691fba3)
+
+running 5 tests
+test item1b_own_144_documents ... SECTION	item1b_own_documents
+row	shape	finish	opens	wall	place	route	vol	stepV	area	stepA	all_open	open_detail	msg
+R151	loft	plain	top+bot	1	0e0	refused					false		This curved multi-opening shell needs the exact kernel.
+R152	loft	plain	top+bot	4	0e0	refused					false		This curved multi-opening shell needs the exact kernel.
+R153	loft	plain	top+bot	1	1e3	refused					false		This curved multi-opening shell needs the exact kernel.
+R154	loft	plain	top+bot	4	1e3	refused					false		This curved multi-opening shell needs the exact kernel.
+R155	loft	plain	top+bot	1	1e7	refused					false		This curved multi-opening shell needs the exact kernel.
+R156	loft	plain	top+bot	4	1e7	refused					false		This curved multi-opening shell needs the exact kernel.
+R157	loft	chamfer	bot	0.5	0e0	exact	1601.678083	0.001	6478.903243	0.001	true	bot:true(292/296)	
+R158	loft	chamfer	bot	2	0e0	exact	5889.429549	0.001	6174.711445	0.001	true	bot:true(228/296)	
+R159	loft	chamfer	bot	0.5	1e3	exact	1601.678083	0.001	6478.903243	0.001	true	bot:true(292/296)	
+R160	loft	chamfer	bot	2	1e3	exact	5889.429549	0.001	6174.711445	0.001	true	bot:true(228/296)	
+R161	loft	chamfer	bot	0.5	1e7	tri	1601.715787	100	6480.739355	100	true	bot:true(292/296)	The exact body was not taken (the exact kernel could not verify a normal offset of 0.5 mm on every shell face), so the Chamfer is cut at its size in triangles on the exact body before it.
+R162	loft	chamfer	bot	2	1e7	tri	6000.353650	10000	6269.984722	1000	true	bot:true(198/296)	the exact kernel could not verify a normal offset of 2 mm on every shell face

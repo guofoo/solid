@@ -1,0 +1,201 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialB/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialB/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialB/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 25.51s
+     Running tests/review_dq_probe.rs (target/release/build/solid-model/5543643a6691fba3/out/review_dq_probe-5543643a6691fba3)
+
+running 6 tests
+test item1a_check_15_unsupported_and_12_newly_refused ... SECTION	item1a_15_unsupported
+id	route	vol	stepV	area	stepA	all_open	open_detail	msg
+hole_both_t0.5_x10000000	refused					false		This curved multi-opening shell needs the exact kernel.
+hole_both_t2_x10000000	refused					false		This curved multi-opening shell needs the exact kernel.
+hole_both_t8_x10000000	refused					false		This curved multi-opening shell needs the exact kernel.
+turn_both_t0.5_x10000000	refused					false		This curved multi-opening shell needs the exact kernel.
+turn_both_t2_x10000000	refused					false		This curved multi-opening shell needs the exact kernel.
+turn_both_t8_x10000000	refused					false		This curved multi-opening shell needs the exact kernel.
+post_both_t0.5_x0	refused					false		This curved multi-opening shell needs the exact kernel.
+post_both_t0.5_x10000000	refused					false		This curved multi-opening shell needs the exact kernel.
+post_both_t2_x0	refused					false		This curved multi-opening shell needs the exact kernel.
+post_both_t2_x10000000	refused					false		This curved multi-opening shell needs the exact kernel.
+post_both_t8_x0	refused					false		This curved multi-opening shell needs the exact kernel.
+post_both_t8_x10000000	refused					false		This curved multi-opening shell needs the exact kernel.
+small_both_t0.5_x10000000	refused					false		This curved multi-opening shell needs the exact kernel.
+small_both_t1_x10000000	refused					false		This curved multi-opening shell needs the exact kernel.
+small_both_t2_x10000000	refused					false		This curved multi-opening shell needs the exact kernel.
+SECTION	item1a_12_newly_refused
+id	engine	route	vol	stepV	area	stepA	all_open	open_detail	msg
+cell_2176_lip_t1_c1.2_n1	mesh_only	tri	131.061229	100	271.886626	1000	false	p0:false(0/291)	
+cell_2176_lip_t1_c1.2_n1	normal	tri	131.061229	100	271.886626	1000	false	p0:false(0/291)	
+cell_2177_lip_t1_c1.2_n2	mesh_only	tri	119.061229	100	263.886626	1000	false	p0:false(0/291),p1:true(119/291)	
+cell_2177_lip_t1_c1.2_n2	normal	tri	119.061229	100	263.886626	1000	false	p0:false(0/291),p1:true(119/291)	
+cell_3525_draft_t1_c2_n2	mesh_only	tri	69.391376	0.001	172.259274	0.001	false	p0:true(145/291),p1:false(0/291)	
+cell_3525_draft_t1_c2_n2	normal	tri	69.391376	0.001	172.259274	0.001	false	p0:true(145/291),p1:false(0/291)	
+cell_3533_draft_t2_c1_n2	mesh_only	tri	129.880004	0.001	193.679879	0.001	false	p0:true(45/291),p1:false(0/291)	
+cell_3533_draft_t2_c1_n2	normal	tri	129.880004	0.001	193.679879	0.001	false	p0:true(45/291),p1:false(0/291)	
+cell_3535_draft_t2_c1.1_n2	mesh_only	tri	126.773739	0.001	187.707249	0.001	false	p0:true(45/291),p1:false(0/291)	
+cell_3535_draft_t2_c1.1_n2	normal	tri	126.773739	0.001	187.707249	0.001	false	p0:true(45/291),p1:false(0/291)	
+cell_3537_draft_t2_c1.16_n2	mesh_only	tri	124.857538	0.001	184.423977	0.001	false	p0:true(45/291),p1:false(0/291)	
+cell_3537_draft_t2_c1.16_n2	normal	tri	124.857538	0.001	184.423977	0.001	false	p0:true(45/291),p1:false(0/291)	
+cell_3539_draft_t2_c1.18_n2	mesh_only	tri	124.212594	0.001	183.373283	0.001	false	p0:true(45/291),p1:false(0/291)	
+cell_3539_draft_t2_c1.18_n2	normal	tri	124.212594	0.001	183.373283	0.001	false	p0:true(45/291),p1:false(0/291)	
+cell_3541_draft_t2_c1.2_n2	mesh_only	tri	123.565130	0.001	182.342980	0.001	false	p0:true(45/291),p1:false(0/291)	
+cell_3541_draft_t2_c1.2_n2	normal	tri	123.565130	0.001	182.342980	0.001	false	p0:true(45/291),p1:false(0/291)	
+cell_3543_draft_t2_c1.4_n2	mesh_only	tri	117.012464	0.001	173.007197	0.001	false	p0:true(35/291),p1:false(0/291)	
+cell_3543_draft_t2_c1.4_n2	normal	tri	117.012464	0.001	173.007197	0.001	false	p0:true(35/291),p1:false(0/291)	
+cell_3545_draft_t2_c1.6_n2	mesh_only	tri	110.457464	0.001	165.067778	0.001	false	p0:true(35/291),p1:false(0/291)	
+cell_3545_draft_t2_c1.6_n2	normal	tri	110.457464	0.001	165.067778	0.001	false	p0:true(35/291),p1:false(0/291)	
+cell_3547_draft_t2_c2_n2	mesh_only	tri	97.810099	0.001	152.105245	0.001	false	p0:true(35/291),p1:false(0/291)	
+cell_3547_draft_t2_c2_n2	normal	tri	97.810099	0.001	152.105245	0.001	false	p0:true(35/291),p1:false(0/291)	
+cell_3549_draft_t2_c2.4_n2	mesh_only	tri	86.173019	0.001	141.874008	0.001	false	p0:true(21/291),p1:false(0/291)	
+cell_3549_draft_t2_c2.4_n2	normal	tri	86.173019	0.001	141.874008	0.001	false	p0:true(21/291),p1:false(0/291)	
+ok
+test item1b_own_144_documents ... SECTION	item1b_own_documents
+row	shape	finish	opens	wall	place	route	vol	stepV	area	stepA	all_open	open_detail	msg
+R001	box	plain	top	0.05	0e0	exact	199.450500	0.001	7985.020000	0.001	true	top:true(291/291)	
+R002	box	plain	top	8.5	0e0	exact	20561.500000	0.001	6028.000000	0.001	true	top:true(65/291)	
+R003	box	plain	top	0.05	1e3	exact	199.450500	0.001	7985.020000	0.001	true	top:true(291/291)	
+R004	box	plain	top	8.5	1e3	exact	20561.500000	0.001	6028.000000	0.001	true	top:true(65/291)	
+R005	box	plain	top	0.05	1e7	tri	199.450501	0.001	7985.020000	0.001	true	top:true(291/291)	the exact surface failed its triangle check
+R006	box	plain	top	8.5	1e7	exact	20561.500000	0.001	6028.000000	0.001	true	top:true(65/291)	
+R007	box	plain	top	0.05	1e10	tri	199.449590	0.1	7985.020061	0.1	true	top:true(291/291)	the exact kernel could not verify a normal offset of 0.05 mm on every shell face (one is on its offset at its middle and not proven over the whole face)
+R008	box	plain	top	8.5	1e10	tri	20561.500000	0.1	6028.000000	0.1	true	top:true(65/291)	the exact kernel could not verify a normal offset of 8.5 mm on every shell face (one is on its offset at its middle and not proven over the whole face)
+R009	box	chamfer	top+bot	0.5	0e0	tri	1388.506097	100	5696.487590	1000	true	top:true(291/292),bot:true(291/291)	The exact body was not taken (the exact kernel could not offset the shell walls inward by 0.5 mm), so the Chamfer is cut at its size in triangles on the exact body before it.
+R010	box	chamfer	top+bot	4	0e0	tri	9995.873016	100	6011.642136	1000	true	top:true(158/292),bot:true(171/291)	The exact body was not taken (the exact kernel could not offset the shell walls inward by 4 mm), so the Chamfer is cut at its size in triangles on the exact body before it.
+R011	box	chamfer	top+bot	0.5	1e3	tri	1388.506097	100	5696.487590	1000	true	top:true(291/292),bot:true(291/291)	The exact body was not taken (the exact kernel could not offset the shell walls inward by 0.5 mm), so the Chamfer is cut at its size in triangles on the exact body before it.
+R012	box	chamfer	top+bot	4	1e3	tri	9995.873016	100	6011.642136	1000	true	top:true(158/292),bot:true(171/291)	The exact body was not taken (the exact kernel could not offset the shell walls inward by 4 mm), so the Chamfer is cut at its size in triangles on the exact body before it.
+R013	box	chamfer	top+bot	0.5	1e7	tri	1388.506097	100	5696.487590	1000	true	top:true(291/292),bot:true(291/291)	The exact body was not taken (the exact kernel could not offset the shell walls inward by 0.5 mm), so the Chamfer is cut at its size in triangles on the exact body before it.
+R014	box	chamfer	top+bot	4	1e7	tri	9995.873016	100	6011.642136	1000	true	top:true(158/292),bot:true(171/291)	The exact body was not taken (the exact kernel could not offset the shell walls inward by 4 mm), so the Chamfer is cut at its size in triangles on the exact body before it.
+R015	box	chamfer	top+bot	0.5	1e10	tri	1388.506099	100	5696.487574	1000	true	top:true(291/292),bot:true(291/291)	The exact body was not taken (the exact kernel could not offset the shell walls inward by 0.5 mm), so the Chamfer is cut at its size in triangles on the exact body before it.
+R016	box	chamfer	top+bot	4	1e10	tri	9995.872948	100	6011.642081	1000	true	top:true(158/292),bot:true(171/291)	The exact body was not taken (the exact kernel could not offset the shell walls inward by 4 mm), so the Chamfer is cut at its size in triangles on the exact body before it.
+R017	box	fillet	top	0.05	0e0	exact	191.589129	0.001	8046.360136	0.001	true	top:true(292/293)	
+R018	box	fillet	top	2	0e0	tri	7134.447850	1000	7400.679543	1000	true	top:true(242/293)	a wall of 2 mm is just over the 2 mm round at [19.4 0.0 9.4]: a shell cannot be built that close to a round's radius; a wall of 2 mm or less, or 2.5 mm or more, can
+R019	box	fillet	top	0.05	1e3	exact	191.589129	0.001	8046.360136	0.001	true	top:true(292/293)	
+R020	box	fillet	top	2	1e3	tri	7134.449283	1000	7400.679543	1000	true	top:true(242/293)	a wall of 2 mm is just over the 2 mm round at [1019.4 0.0 9.4]: a shell cannot be built that close to a round's radius; a wall of 2 mm or less, or 2.5 mm or more, can
+R021	box	fillet	top	0.05	1e7	tri	200.199647	10	8009.873098	100	true	top:true(293/293)	the exact surface failed its triangle check
+R022	box	fillet	top	2	1e7	tri	7134.444763	1000	7400.647949	1000	true	top:true(242/293)	the exact kernel could not offset the shell walls inward by 2 mm
+R023	box	fillet	top+bot+negX	0.05	0e0	exact	102.029316	0.001	4470.329198	0.001	true	top:true(292/293),bot:true(291/291),negX:true(291/291)	
+R024	box	fillet	top+bot+negX	2	0e0	refused					false		This curved multi-opening shell needs the exact kernel.
+R025	box	fillet	top+bot+negX	0.05	1e3	exact	102.029316	0.001	4470.329198	0.001	true	top:true(292/293),bot:true(291/291),negX:true(291/291)	
+R026	box	fillet	top+bot+negX	2	1e3	refused					false		This curved multi-opening shell needs the exact kernel.
+R027	box	fillet	top+bot+negX	0.05	1e7	refused					false		This curved multi-opening shell needs the exact kernel.
+R028	box	fillet	top+bot+negX	2	1e7	refused					false		This curved multi-opening shell needs the exact kernel.
+R029	L	plain	top	0.05	0e0	exact	177.850500	0.001	7121.020000	0.001	true	top:true(193/193)	
+R030	L	plain	top	5.5	0e0	exact	13634.500000	0.001	5728.000000	0.001	true	top:true(33/193)	
+R031	L	plain	top	0.05	1e3	exact	177.850500	0.001	7121.020000	0.001	true	top:true(193/193)	
+R032	L	plain	top	5.5	1e3	exact	13634.500000	0.001	5728.000000	0.001	true	top:true(33/193)	
+R033	L	plain	top	0.05	1e7	tri	177.850501	0.001	7121.020000	0.001	true	top:true(193/193)	the exact surface failed its triangle check
+R034	L	plain	top	5.5	1e7	exact	13634.500000	0.001	5728.000000	0.001	true	top:true(33/193)	
+R035	L	plain	top	0.05	1e10	tri	177.849590	0.1	7121.020061	0.1	true	top:true(193/193)	the exact kernel could not offset the shell walls inward by 0.05 mm
+R036	L	plain	top	5.5	1e10	tri	13634.500000	0.1	5728.000000	0.1	true	top:true(33/193)	the exact kernel could not offset the shell walls inward by 5.5 mm
+R037	L	chamfer	top+armX	0.5	0e0	exact	1617.125000	0.001	6557.707107	0.001	true	top:true(196/196),armX:true(257/291)	
+R038	L	chamfer	top+armX	2.5	0e0	tri	7291.250000	100	6265.784271	100	true	top:true(126/196),armX:true(137/291)	The exact body was not taken (the exact kernel could not offset the shell walls inward by 2.5 mm), so the Chamfer is cut at its size in triangles on the exact body before it.
+R039	L	chamfer	top+armX	0.5	1e3	exact	1617.125000	0.001	6557.707107	0.001	true	top:true(196/196),armX:true(257/291)	
+R040	L	chamfer	top+armX	2.5	1e3	tri	7291.250000	100	6265.784271	100	true	top:true(126/196),armX:true(137/291)	The exact body was not taken (the exact kernel could not offset the shell walls inward by 2.5 mm), so the Chamfer is cut at its size in triangles on the exact body before it.
+R041	L	chamfer	top+armX	0.5	1e7	tri	1617.125000	100	6557.707107	100	true	top:true(196/196),armX:true(257/291)	The exact body was not taken (the exact kernel could not verify a normal offset of 0.5 mm on every shell face), so the Chamfer is cut at its size in triangles on the exact body before it.
+R042	L	chamfer	top+armX	2.5	1e7	tri	7272.484218	100	6250.771645	100	true	top:true(126/196),armX:true(137/291)	The exact body was not taken (the exact kernel could not offset the shell walls inward by 2.5 mm), so the Chamfer is cut at its size in triangles on the exact body before it.
+R043	L	chamfer	top+armX	0.5	1e10	refused					false		The body could not be hollowed with 0.5 mm walls. Try a thinner wall.
+R044	L	chamfer	top+armX	2.5	1e10	refused					false		The body could not be hollowed with 2.5 mm walls. Try a thinner wall.
+R045	L	fillet	top+bot+armX	1	0e0	exact	2507.123890	0.001	5304.960169	0.001	true	top:true(152/232),bot:true(152/232),armX:true(257/291)	
+R046	L	fillet	top+bot+armX	1	1e3	exact	2507.123890	0.001	5304.960169	0.001	true	top:true(152/232),bot:true(152/232),armX:true(257/291)	
+R047	L	fillet	top+bot+armX	1	1e7	refused					false		This curved multi-opening shell needs the exact kernel.
+R048	L	plain	top+armX+negX	2	0e0	exact	5064.000000	0.001	5488.000000	0.001	true	top:true(149/193),armX:true(167/291),negX:true(227/291)	
+R049	L	plain	top+armX+negX	2	1e3	exact	5064.000000	0.001	5488.000000	0.001	true	top:true(149/193),armX:true(167/291),negX:true(227/291)	
+R050	L	plain	top+armX+negX	2	1e7	exact	5064.000000	0.001	5488.000000	0.001	true	top:true(149/193),armX:true(167/291),negX:true(227/291)	
+R051	L	plain	top+armX+negX	2	1e10	tri	5064.000000	0.1	5488.000000	0.1	true	top:true(149/193),armX:true(167/291),negX:true(227/291)	the exact kernel could not offset the shell walls inward by 2 mm
+R052	T	plain	top+stemEnd	0.05	0e0	exact	167.570250	0.001	6712.005000	0.001	true	top:true(163/163),stemEnd:true(291/291)	
+R053	T	plain	top+stemEnd	5.5	0e0	exact	13609.750000	0.001	5900.500000	0.001	true	top:true(14/163),stemEnd:true(12/291)	
+R054	T	plain	top+stemEnd	0.05	1e3	exact	167.570250	0.001	6712.005000	0.001	true	top:true(163/163),stemEnd:true(291/291)	
+R055	T	plain	top+stemEnd	5.5	1e3	exact	13609.750000	0.001	5900.500000	0.001	true	top:true(14/163),stemEnd:true(12/291)	
+R056	T	plain	top+stemEnd	0.05	1e7	tri	167.570251	0.001	6712.005000	0.001	true	top:true(163/163),stemEnd:true(291/291)	the exact surface failed its triangle check
+R057	T	plain	top+stemEnd	5.5	1e7	tri	13609.750000	0.001	5900.500000	0.001	true	top:true(14/163),stemEnd:true(12/291)	the exact surface failed its triangle check
+R058	T	plain	top+stemEnd	0.05	1e10	tri	167.569277	0.1	6712.005000	0.1	true	top:true(163/163),stemEnd:true(291/291)	the exact kernel could not offset the shell walls inward by 0.05 mm
+R059	T	plain	top+stemEnd	5.5	1e10	tri	13609.750000	0.1	5900.500000	0.1	true	top:true(14/163),stemEnd:true(12/291)	the exact kernel could not offset the shell walls inward by 5.5 mm
+R060	T	fillet	top	0.5	0e0	exact	1736.935285	0.001	7019.419238	0.001	true	top:true(167/202)	
+R061	T	fillet	top	2	0e0	exact	6295.440253	0.001	6579.255517	0.001	true	top:true(105/202)	
+R062	T	fillet	top	0.5	1e3	exact	1736.935285	0.001	7019.419238	0.001	true	top:true(167/202)	
+R063	T	fillet	top	2	1e3	exact	6295.440253	0.001	6579.255517	0.001	true	top:true(105/202)	
+R064	T	fillet	top	0.5	1e7	tri	2062.328793	100	8252.259276	1000	false	top:false(0/202)	the exact surface failed its triangle check
+R065	T	fillet	top	2	1e7	tri	6302.883758	1000	6565.806534	1000	true	top:true(104/202)	the exact surface failed its triangle check
+R066	T	chamfer	top+bot+stemEnd	1.5	0e0	exact	3860.147186	0.001	5592.877634	0.001	true	top:true(115/166),bot:true(116/166),stemEnd:true(223/291)	
+R067	T	chamfer	top+bot+stemEnd	1.5	1e3	exact	3860.147186	0.001	5592.877634	0.001	true	top:true(115/166),bot:true(116/166),stemEnd:true(223/291)	
+R068	T	chamfer	top+bot+stemEnd	1.5	1e7	tri	3860.147186	100	5592.877634	100	true	top:true(115/166),bot:true(116/166),stemEnd:true(223/291)	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+R069	step	plain	bot	0.05	0e0	exact	229.350500	0.001	9181.020000	0.001	true	bot:true(291/291)	
+R070	step	plain	bot	4.5	0e0	exact	15799.500000	0.001	7652.000000	0.001	true	bot:true(145/291)	
+R071	step	plain	bot	0.05	1e3	exact	229.350500	0.001	9181.020000	0.001	true	bot:true(291/291)	
+R072	step	plain	bot	4.5	1e3	exact	15799.500000	0.001	7652.000000	0.001	true	bot:true(145/291)	
+R073	step	plain	bot	0.05	1e7	tri	229.350501	0.001	9181.020000	0.001	true	bot:true(291/291)	the exact surface failed its triangle check
+R074	step	plain	bot	4.5	1e7	tri	15799.500000	0.001	7652.000000	0.001	true	bot:true(145/291)	the exact surface failed its triangle check
+R075	step	plain	bot	0.05	1e10	tri	229.349134	0.1	9181.020091	0.1	true	bot:true(291/291)	the exact kernel could not offset the shell walls inward by 0.05 mm
+R076	step	plain	bot	4.5	1e10	tri	15799.500000	0.1	7652.000000	0.1	true	bot:true(145/291)	the exact kernel could not offset the shell walls inward by 4.5 mm
+R077	step	plain	bot+top+posX	1	0e0	exact	3588.000000	0.001	7426.000000	0.001	true	bot:true(257/291),top:true(227/291),posX:true(227/291)	
+R078	step	plain	bot+top+posX	3	0e0	exact	10056.000000	0.001	7394.000000	0.001	true	bot:true(210/291),top:true(145/291),posX:true(158/291)	
+R079	step	plain	bot+top+posX	1	1e3	exact	3588.000000	0.001	7426.000000	0.001	true	bot:true(257/291),top:true(227/291),posX:true(227/291)	
+R080	step	plain	bot+top+posX	3	1e3	exact	10056.000000	0.001	7394.000000	0.001	true	bot:true(210/291),top:true(145/291),posX:true(158/291)	
+R081	step	plain	bot+top+posX	1	1e7	exact	3588.000000	0.001	7426.000000	0.001	true	bot:true(257/291),top:true(227/291),posX:true(227/291)	
+R082	step	plain	bot+top+posX	3	1e7	exact	10056.000000	0.001	7394.000000	0.001	true	bot:true(210/291),top:true(145/291),posX:true(158/291)	
+R083	step	chamfer	bot+top	0.5	0e0	exact	1966.128048	0.001	7987.475397	0.001	true	bot:true(291/291),top:true(274/292)	
+R084	step	chamfer	bot+top	2	0e0	exact	7388.460895	0.001	7853.313708	0.001	true	bot:true(227/291),top:true(182/292)	
+R085	step	chamfer	bot+top	0.5	1e3	exact	1966.128048	0.001	7987.475397	0.001	true	bot:true(291/291),top:true(274/292)	
+R086	step	chamfer	bot+top	2	1e3	exact	7388.460895	0.001	7853.313708	0.001	true	bot:true(227/291),top:true(182/292)	
+R087	step	chamfer	bot+top	0.5	1e7	tri	1966.128048	100	7987.475397	1000	true	bot:true(291/291),top:true(274/292)	The exact body was not taken (the exact kernel could not verify a normal offset of 0.5 mm on every shell face), so the Chamfer is cut at its size in triangles on the exact body before it.
+R088	step	chamfer	bot+top	2	1e7	exact	7388.460895	0.001	7853.313708	0.001	true	bot:true(227/291),top:true(182/292)	
+R089	step	chamfer	bot+top	0.5	1e10	refused					false		The body could not be hollowed with 0.5 mm walls. Try a thinner wall.
+R090	step	chamfer	bot+top	2	1e10	refused					false		The body could not be hollowed with 2 mm walls. Try a thinner wall.
+R091	step	fillet	bot	1	0e0	exact	4325.007737	0.001	8790.015475	0.001	true	bot:true(257/291)	
+R092	step	fillet	bot	1	1e3	exact	4325.007737	0.001	8790.015475	0.001	true	bot:true(257/291)	
+R093	step	fillet	bot	1	1e7	tri	4327.144687	1000	8789.236915	1000	true	bot:true(257/291)	the exact surface failed its triangle check
+R094	plate_boss	plain	bot	0.05	0e0	exact	202.520500	0.001	8108.820000	0.001	true	bot:true(291/291)	
+R095	plate_boss	plain	bot	4.5	0e0	exact	13144.500000	0.001	6562.000000	0.001	true	bot:true(171/291)	
+R096	plate_boss	plain	bot	0.05	1e3	exact	202.520500	0.001	8108.820000	0.001	true	bot:true(291/291)	
+R097	plate_boss	plain	bot	4.5	1e3	exact	13144.500000	0.001	6562.000000	0.001	true	bot:true(171/291)	
+R098	plate_boss	plain	bot	0.05	1e7	tri	202.520501	0.001	8108.820000	0.001	true	bot:true(291/291)	the exact surface failed its triangle check
+R099	plate_boss	plain	bot	4.5	1e7	exact	13144.500000	0.001	6562.000000	0.001	true	bot:true(171/291)	
+R100	plate_boss	plain	bot	0.05	1e10	tri	202.519567	0.1	8108.820085	1	true	bot:true(291/291)	the exact kernel could not offset the shell walls inward by 0.05 mm
+R101	plate_boss	plain	bot	4.5	1e10	tri	13144.500000	0.1	6562.000000	0.1	true	bot:true(171/291)	the exact kernel could not offset the shell walls inward by 4.5 mm
+R102	plate_boss	plain	bot+bossTop+posX	1	0e0	exact	3354.000000	0.001	6926.000000	0.001	true	bot:true(291/291),bossTop:true(227/291),posX:true(257/291)	
+R103	plate_boss	plain	bot+bossTop+posX	3.5	0e0	exact	10225.250000	0.001	6518.500000	0.001	true	bot:true(242/291),bossTop:true(51/291),posX:true(166/291)	
+R104	plate_boss	plain	bot+bossTop+posX	1	1e3	exact	3354.000000	0.001	6926.000000	0.001	true	bot:true(291/291),bossTop:true(227/291),posX:true(257/291)	
+R105	plate_boss	plain	bot+bossTop+posX	3.5	1e3	exact	10225.250000	0.001	6518.500000	0.001	true	bot:true(242/291),bossTop:true(51/291),posX:true(166/291)	
+R106	plate_boss	plain	bot+bossTop+posX	1	1e7	exact	3354.000000	0.001	6926.000000	0.001	true	bot:true(291/291),bossTop:true(227/291),posX:true(257/291)	
+R107	plate_boss	plain	bot+bossTop+posX	3.5	1e7	exact	10225.250000	0.001	6518.500000	0.001	true	bot:true(242/291),bossTop:true(51/291),posX:true(166/291)	
+R108	plate_boss	fillet	bot	0.5	0e0	exact	1960.106372	0.001	7920.651543	0.001	true	bot:true(291/291)	
+R109	plate_boss	fillet	bot	2	0e0	exact	7038.887905	0.01	7361.216808	0.001	true	bot:true(227/291)	
+R110	plate_boss	fillet	bot	0.5	1e3	exact	1960.106372	0.001	7920.651543	0.001	true	bot:true(291/291)	
+R111	plate_boss	fillet	bot	2	1e3	exact	7038.887905	0.01	7361.216808	0.001	true	bot:true(227/291)	
+R112	plate_boss	fillet	bot	0.5	1e7	tri	1960.698359	1000	7920.293560	1000	true	bot:true(291/291)	the exact surface failed its triangle check
+R113	plate_boss	fillet	bot	2	1e7	tri	7049.049067	10000	7372.262204	1000	true	bot:true(227/291)	the exact surface failed its triangle check
+R114	plate_boss	chamfer	bossTop	1	0e0	exact	5144.000000	0.001	10337.970563	0.001	true	bossTop:true(197/292)	
+R115	plate_boss	chamfer	bossTop	3	0e0	exact	13221.088312	0.001	8957.970563	0.001	true	bossTop:true(46/292)	
+R116	plate_boss	chamfer	bossTop	1	1e3	exact	5144.000000	0.001	10337.970563	0.001	true	bossTop:true(197/292)	
+R117	plate_boss	chamfer	bossTop	3	1e3	exact	13221.088312	0.001	8957.970563	0.001	true	bossTop:true(46/292)	
+R118	plate_boss	chamfer	bossTop	1	1e7	exact	5144.000000	0.001	10337.970563	0.001	true	bossTop:true(197/292)	
+R119	plate_boss	chamfer	bossTop	3	1e7	exact	13221.088312	0.001	8957.970563	0.001	true	bossTop:true(46/292)	
+R120	post	plain	bot	0.05	0e0	exact	176.243741	0.001	7054.462012	0.001	true	bot:true(289/295)	
+R121	post	plain	bot	10	0e0	exact	19634.954085	0.001	4869.468613	0.001	true	bot:true(25/295)	
+R122	post	plain	bot	0.05	1e3	exact	176.243741	0.001	7054.462012	0.001	true	bot:true(289/295)	
+R123	post	plain	bot	10	1e3	exact	19634.954085	0.001	4869.468613	0.001	true	bot:true(25/295)	
+R124	post	plain	bot	0.05	1e7	tri	176.019270	10	7054.006811	10	true	bot:true(289/295)	the exact surface failed its triangle check
+R125	post	plain	bot	10	1e7	tri	19629.184345	10000	4868.518828	1000	true	bot:true(22/295)	the exact surface failed its triangle check
+R126	post	plain	bot	0.05	1e10	tri	414.520357	10000	5407.919684	100000	true	bot:true(295/295)	the exact kernel could not verify a normal offset of 0.05 mm on every shell face (one is on its offset at its middle and not proven over the whole face)
+R127	post	plain	bot	10	1e10	tri	18849.965270	100000	5025.696946	10000	true	bot:true(22/295)	a wall of 10 mm is thicker than the part allows at [10000000005.0 -2.7 20.0]: its inside faces would cross there
+R128	post	chamfer	bot	0.5	0e0	exact	1682.454040	0.001	6776.723166	0.001	true	bot:true(273/295)	
+R129	post	chamfer	bot	2	0e0	exact	6241.607674	0.001	6426.633126	0.001	true	bot:true(223/295)	
+R130	post	chamfer	bot	0.5	1e3	exact	1682.454040	0.001	6776.723166	0.001	true	bot:true(273/295)	
+R131	post	chamfer	bot	2	1e3	exact	6241.607674	0.001	6426.633126	0.001	true	bot:true(223/295)	
+R132	post	chamfer	bot	0.5	1e7	refused					false		The shell walls do not close. Change the thickness or choose another opening.
+R133	post	chamfer	bot	2	1e7	refused					false		The shell walls do not close. Change the thickness or choose another opening.
+R134	post	fillet	bot	1	0e0	exact	3289.020445	0.001	6671.241471	0.001	true	bot:true(247/295)	
+R135	post	fillet	bot	3	0e0	exact	8912.744673	0.001	6194.219830	0.001	true	bot:true(185/295)	
+R136	post	fillet	bot	1	1e3	exact	3289.020445	0.001	6671.241471	0.001	true	bot:true(247/295)	
+R137	post	fillet	bot	3	1e3	exact	8912.744673	0.001	6194.219830	0.001	true	bot:true(185/295)	
+R138	post	fillet	bot	1	1e7	refused					false		The shell walls do not close. Change the thickness or choose another opening.
+R139	post	fillet	bot	3	1e7	refused					false		The shell walls do not close. Change the thickness or choose another opening.
+R140	post	plain	bot+top	2	0e0	exact	5277.875658	0.001	5629.734035	0.001	true	bot:true(223/295),top:true(223/295)	
+R141	post	plain	bot+top	2	1e3	exact	5277.875658	0.001	5629.734035	0.001	true	bot:true(223/295),top:true(223/295)	
+R142	post	plain	bot+top	2	1e7	refused					false		This curved multi-opening shell needs the exact kernel.
+R143	loft	plain	top	0.05	0e0	tri	200.593631	10	8022.851819	100	true	top:true(296/296)	the exact kernel could not offset the shell walls inward by 0.05 mm
+R144	loft	plain	top	7	0e0	tri	16599.721801	10000	5505.922405	10000	true	top:true(78/296)	the exact kernel could not offset the shell walls inward by 7 mm
+R145	loft	plain	top	0.05	1e3	tri	200.594299	10	8022.851819	100	true	top:true(296/296)	the exact kernel could not offset the shell walls inward by 0.05 mm
+R146	loft	plain	top	7	1e3	tri	16599.721801	10000	5505.922405	10000	true	top:true(78/296)	the exact kernel could not offset the shell walls inward by 7 mm
+R147	loft	plain	top	0.05	1e7	tri	200.593808	10	8022.855283	100	true	top:true(296/296)	the exact kernel could not offset the shell walls inward by 0.05 mm
+R148	loft	plain	top	7	1e7	tri	16599.534005	10000	5506.231518	10000	true	top:true(78/296)	the exact kernel could not offset the shell walls inward by 7 mm

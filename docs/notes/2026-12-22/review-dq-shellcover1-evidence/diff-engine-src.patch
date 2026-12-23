@@ -1,0 +1,400 @@
+diff -ru /Users/edwardtan/git/solid-new/.worktrees/new/trialB/crates/engine/src/exact/recipe.rs /Users/edwardtan/git/solid-new/.worktrees/new/agyC/crates/engine/src/exact/recipe.rs
+--- /Users/edwardtan/git/solid-new/.worktrees/new/trialB/crates/engine/src/exact/recipe.rs	2026-12-22 15:48:45
++++ /Users/edwardtan/git/solid-new/.worktrees/new/agyC/crates/engine/src/exact/recipe.rs	2026-12-22 15:48:45
+@@ -557,6 +557,7 @@
+             };
+             let normals = open.iter().copied().map(crate::finish::normal).collect::<Result<Vec<_>, _>>()?;
+             crate::shell::check_spans(&mesh, thickness, normals.iter().copied())?;
++            let mut picks = Vec::with_capacity(open.len());
+             let openings = if open.is_empty() {
+                 g::Open::Closed
+             } else {
+@@ -564,7 +565,8 @@
+                 let mut names = Vec::with_capacity(open.len());
+                 for (pick, n) in open.iter().zip(normals) {
+                     check_cancelled(stop)?;
+-                    let (tri, _) = crate::finish::outer_face(&mesh, pick.point, n)?;
++                    let (tri, cap) = crate::finish::outer_face(&mesh, pick.point, n)?;
++                    picks.push((tri, cap));
+                     let face = faces.iter().find(|f| f.id == mesh.tag(tri)).ok_or_else(unsupported)?;
+                     let name = face.names.iter().find(|name| {
+                         faces.iter().filter(|f| f.names.contains(name)).count() == 1
+@@ -576,7 +578,14 @@
+                 }
+                 g::Open::Faces(names)
+             };
+-            node(graph, Op::Shell { thickness, open: openings }, &[source])
++            let shell = node(graph, Op::Shell { thickness, open: openings }, &[source])?;
++            if !picks.is_empty() {
++                // This route can succeed independently of the preview. Check
++                // the kernel's own stock and result before any later operation.
++                let result = worker.mesh_diagnostic(g::eval::brep_steps(graph, shell), CHORD, Some(stop))?;
++                crate::shell::aperture::check(&mesh, &result, &picks, stop)?;
++            }
++            Ok(shell)
+         }
+         Solid::Rib { solid: ref body, ref path, thickness, flipped, include_stock } => {
+             let stock = child(graph, body)?;
+diff -ru /Users/edwardtan/git/solid-new/.worktrees/new/trialB/crates/engine/src/exact.rs /Users/edwardtan/git/solid-new/.worktrees/new/agyC/crates/engine/src/exact.rs
+--- /Users/edwardtan/git/solid-new/.worktrees/new/trialB/crates/engine/src/exact.rs	2026-12-22 15:48:45
++++ /Users/edwardtan/git/solid-new/.worktrees/new/agyC/crates/engine/src/exact.rs	2026-12-22 15:48:45
+@@ -1013,6 +1013,13 @@
+             let axes = std::array::from_fn(|k| turn || at[k] != 0.);
+             (axes != [false; 3]).then(|| Move { far: at.map(f64::abs), axes, turn, mirror: None })
+         }
++        // An offset works out new corners where the stock stands, even
++        // when the sketch itself was drawn there (no Place in the history).
++        // One landing, with no travel. This also follows the exact stock
++        // through triangles_moved when a later cut uses its facets.
++        BrepOp::Shell { .. } => Some(Move {
++            far: [0.; 3], axes: [true; 3], turn: false, mirror: None,
++        }),
+         BrepOp::Mirror { plane, center, .. } => {
+             let k = match plane {
+                 makepad_csg_graph::MirrorPlane::Yz => 0,
+diff -ru /Users/edwardtan/git/solid-new/.worktrees/new/trialB/crates/engine/src/feature_refusal.rs /Users/edwardtan/git/solid-new/.worktrees/new/agyC/crates/engine/src/feature_refusal.rs
+--- /Users/edwardtan/git/solid-new/.worktrees/new/trialB/crates/engine/src/feature_refusal.rs	2026-12-14 20:57:08
++++ /Users/edwardtan/git/solid-new/.worktrees/new/agyC/crates/engine/src/feature_refusal.rs	2026-12-22 15:48:45
+@@ -4,6 +4,7 @@
+ #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+ #[non_exhaustive]
+ pub enum FeatureRefusal {
++    ShellCovered,
+     FinishWidth,
+     CountersinkAngle,
+     RecessDiameter,
+@@ -25,6 +26,7 @@
+ impl FeatureRefusal {
+     pub fn message(self) -> &'static str {
+         match self {
++            Self::ShellCovered => "A picked face is still covered. Try a thinner wall or choose another opening.",
+             Self::FinishWidth => "The finish needs more room on the adjoining face.",
+             Self::CountersinkAngle => "The countersink included angle must be between 0 and 180 degrees.",
+             Self::RecessDiameter => "The recess diameter must be larger than the drill diameter.",
+diff -ru /Users/edwardtan/git/solid-new/.worktrees/new/trialB/crates/engine/src/lib.rs /Users/edwardtan/git/solid-new/.worktrees/new/agyC/crates/engine/src/lib.rs
+--- /Users/edwardtan/git/solid-new/.worktrees/new/trialB/crates/engine/src/lib.rs	2026-12-22 15:48:45
++++ /Users/edwardtan/git/solid-new/.worktrees/new/agyC/crates/engine/src/lib.rs	2026-12-22 15:48:45
+@@ -617,13 +617,13 @@
+     pub fn one_of_each_kind() -> Vec<Self> {
+         use BuildErrorKind::*;
+         use FeatureRefusal::*;
+-        let refusals = [FinishWidth, CountersinkAngle, RecessDiameter, RecessDepth, CountersinkOpensIntoFace,
++        let refusals = [ShellCovered, FinishWidth, CountersinkAngle, RecessDiameter, RecessDepth, CountersinkOpensIntoFace,
+             RibEndsDoNotEnclose, RibCrossesMaterial, RibOpenSide, RibThickness, RibOpenChain, RibStraightLines,
+             RibZeroLength, RibPlaneMissesStock, RibWallsChange, RibFirstEndOpen, RibLastEndOpen];
+         for refusal in &refusals {
+             // A refusal added to the type and not to the list above stops the build here.
+             match refusal {
+-                FinishWidth | CountersinkAngle | RecessDiameter | RecessDepth | CountersinkOpensIntoFace
++                ShellCovered | FinishWidth | CountersinkAngle | RecessDiameter | RecessDepth | CountersinkOpensIntoFace
+                 | RibEndsDoNotEnclose | RibCrossesMaterial | RibOpenSide | RibThickness | RibOpenChain
+                 | RibStraightLines | RibZeroLength | RibPlaneMissesStock | RibWallsChange | RibFirstEndOpen
+                 | RibLastEndOpen => {}
+diff -ru /Users/edwardtan/git/solid-new/.worktrees/new/trialB/crates/engine/src/mesh_engine.rs /Users/edwardtan/git/solid-new/.worktrees/new/agyC/crates/engine/src/mesh_engine.rs
+--- /Users/edwardtan/git/solid-new/.worktrees/new/trialB/crates/engine/src/mesh_engine.rs	2026-12-22 15:48:45
++++ /Users/edwardtan/git/solid-new/.worktrees/new/agyC/crates/engine/src/mesh_engine.rs	2026-12-22 15:48:45
+@@ -1164,9 +1164,33 @@
+             positive("wall thickness", *thickness)?;
+             let source = lower(graph, solid, engine, stop, picks)?;
+             let input = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
+-            let openings = open.iter().map(|&p| {
++            let mut openings = open.iter().map(|&p| {
+                 crate::finish::outer_face(&input, p.point, crate::finish::normal(p)?)
+             }).collect::<Result<Vec<_>, _>>()?;
++            // Resolve display picks and check the wall at its destination first. Every
++            // construction below (including the sampled opening union) needs the same
++            // local coordinates. A world-sized weld can leave an entire cap in place.
++            let stock_rounding = crate::shell::check_resolution(solid, &input, *thickness)?;
++            let bounds = input.bounding_box();
++            // On a displaced axis use the centre the plane solver itself uses.
++            // Taking a different origin there would round those corners twice.
++            let centre = (bounds.min + bounds.max) * 0.5;
++            let nearest = stock_origin(&input);
++            let origin = std::array::from_fn(|k| {
++                if nearest[k] == 0. { 0. } else { [centre.x, centre.y, centre.z][k] }
++            });
++            let (source, input) = if origin == [0.; 3] {
++                (source, input)
++            } else {
++                let at = origin.map(|x| -x);
++                count_moves(graph, engine, &mut picks.spread, &[(source, placement_matrix(at, [0.; 3]), false)], stop)?;
++                let local = push(graph, csg::Op::Transform { source, at, rotate: [0.; 3], scale: [1.; 3] })?;
++                let body = engine.evaluator.mesh(graph, local, Some(stop)).map_err(|e| build_error(graph, e))?;
++                for (_, pick) in &mut openings {
++                    pick.point = std::array::from_fn(|i| pick.point[i] - origin[i]);
++                }
++                (local, body)
++            };
+             let mut turns = Vec::new();
+             let shell = if let [(_, p)] = openings.as_slice() {
+                 crate::finish::open_shell(graph, source, *thickness, p.normal, &mut turns)?
+@@ -1182,7 +1206,7 @@
+             } else {
+                 use crate::shell::Construction;
+                 let construction = crate::shell::exact_shell(
+-                    graph, &mut engine.evaluator, source, solid, &input, *thickness, &openings, stop,
++                    graph, &mut engine.evaluator, source, solid, &input, stock_rounding, *thickness, &openings, stop,
+                 )?;
+                 let mesh = match construction {
+                     Construction::Direct(node) | Construction::Difference(node) => {
+@@ -1199,6 +1223,7 @@
+                         solid, &input, &mesh, *thickness, &openings, matches!(construction, Construction::Sampled), stop,
+                     )?;
+                 }
++                crate::shell::aperture::check(&input, &mesh, &openings, stop)?;
+                 crate::shell::check_volume(&input, &mesh)?;
+                 let placed = match construction {
+                     Construction::Direct(_) => crate::shell::placement_spread(&mesh),
+@@ -1225,7 +1250,11 @@
+                 // the straight lip to at most a wall at the rim.
+                 picks.spread.volume += band * thickness / 2.;
+             }
+-            csg::Op::Mesh { mesh }
++            let source = push(graph, csg::Op::Mesh { mesh })?;
++            if origin == [0.; 3] { return Ok(source); }
++            // The cached result is local. Count both translations on cache hits too.
++            count_moves(graph, engine, &mut picks.spread, &[(source, placement_matrix(origin, [0.; 3]), false)], stop)?;
++            csg::Op::Transform { source, at: origin, rotate: [0.; 3], scale: [1.; 3] }
+         }
+         Solid::Mirror { solid, plane, offset, keep } => {
+             finite("mirror offset", *offset)?;
+@@ -1311,6 +1340,13 @@
+     push(graph, op)
+ }
+ 
++// Nearest point of the stock box to zero. Leave axes already straddling zero alone.
++fn stock_origin(input: &TriMesh) -> P3 {
++    let bounds = input.bounding_box();
++    let nearest = |lo: f64, hi: f64| lo.max(0.) + hi.min(0.);
++    [nearest(bounds.min.x,bounds.max.x), nearest(bounds.min.y,bounds.max.y), nearest(bounds.min.z,bounds.max.z)]
++}
++
+ /// The mesh Boolean welds vertices in the coordinates it receives. Evaluate it in
+ /// the stock's frame so translating a thin pad cannot merge its top with the plate. The stock
+ /// and every tool are taken there and the result is taken back, each worked out again where it
+@@ -1321,9 +1357,7 @@
+     stock: csg::NodeId, tools: &[csg::NodeId], spread: &mut crate::finish_spread::FinishSpread,
+     stop: &dyn Fn() -> bool) -> Result<csg::NodeId, BuildError> {
+     let input = engine.evaluator.mesh(graph, stock, Some(stop)).map_err(|e| build_error(graph,e))?;
+-    let bounds = input.bounding_box();
+-    let nearest = |lo: f64, hi: f64| lo.max(0.) + hi.min(0.);
+-    let origin = [nearest(bounds.min.x,bounds.max.x), nearest(bounds.min.y,bounds.max.y), nearest(bounds.min.z,bounds.max.z)];
++    let origin = stock_origin(&input);
+     if origin == [0.;3] {
+         return push(graph, csg::Op::Boolean { mode, a: stock, b: tools.to_vec() });
+     }
+Only in /Users/edwardtan/git/solid-new/.worktrees/new/agyC/crates/engine/src/shell: aperture.rs
+diff -ru /Users/edwardtan/git/solid-new/.worktrees/new/trialB/crates/engine/src/shell/direct/cells.rs /Users/edwardtan/git/solid-new/.worktrees/new/agyC/crates/engine/src/shell/direct/cells.rs
+--- /Users/edwardtan/git/solid-new/.worktrees/new/trialB/crates/engine/src/shell/direct/cells.rs	2026-12-22 15:48:45
++++ /Users/edwardtan/git/solid-new/.worktrees/new/agyC/crates/engine/src/shell/direct/cells.rs	2026-12-22 15:48:45
+@@ -114,6 +114,7 @@
+     stock: &TriMesh,
+     t: f64,
+     open: &[Pick],
++    covered: &mut bool,
+     stop: &dyn Fn() -> bool,
+ ) -> Option<TriMesh> {
+     let grid = planes(stock, t)?;
+@@ -169,6 +170,7 @@
+         }
+     }
+     if !air || omit != reached {
++        *covered = air && omit != reached;
+         return None;
+     }
+     let mut out = TriMesh::new();
+diff -ru /Users/edwardtan/git/solid-new/.worktrees/new/trialB/crates/engine/src/shell/direct/convex.rs /Users/edwardtan/git/solid-new/.worktrees/new/agyC/crates/engine/src/shell/direct/convex.rs
+--- /Users/edwardtan/git/solid-new/.worktrees/new/trialB/crates/engine/src/shell/direct/convex.rs	2026-12-20 12:06:06
++++ /Users/edwardtan/git/solid-new/.worktrees/new/agyC/crates/engine/src/shell/direct/convex.rs	2026-12-22 15:48:45
+@@ -17,14 +17,14 @@
+     stock: &TriMesh,
+     t: f64,
+     open: &[Pick],
+-    allow_shut: bool,
++    covered: &mut bool,
+     stop: &dyn Fn() -> bool,
+ ) -> Option<TriMesh> {
+     let bounds = stock.bounding_box();
+     let center = (bounds.min + bounds.max) * 0.5;
+     // Work around the centre. Allow for slivers from the edge finish and
+     // roundoff at very large coordinates, always small beside the wall.
+-    let eps = (bounds.size().length() * 2e-14).max(2e-6).min(t * 0.01);
++    let eps = (bounds.size().length() * 2e-14).max(super::PLANE_TOLERANCE).min(t * 0.01);
+     let mut planes = Vec::<Plane>::new();
+     let mut ranked: Vec<_> = (0..stock.triangle_count()).collect();
+     ranked.sort_by(|&a, &b| stock.triangle_area(b).total_cmp(&stock.triangle_area(a)));
+@@ -81,9 +81,7 @@
+                 .collect::<Vec<_>>();
+             if face.len() < 3 {
+                 // A bevel may vanish, but a picked cap must have an opening.
+-                if plane.open && !allow_shut {
+-                    return None;
+-                }
++                *covered |= inside && plane.open;
+                 continue;
+             }
+             order(&mut face, plane.n);
+diff -ru /Users/edwardtan/git/solid-new/.worktrees/new/trialB/crates/engine/src/shell/direct/mod.rs /Users/edwardtan/git/solid-new/.worktrees/new/agyC/crates/engine/src/shell/direct/mod.rs
+--- /Users/edwardtan/git/solid-new/.worktrees/new/trialB/crates/engine/src/shell/direct/mod.rs	2026-12-22 15:48:45
++++ /Users/edwardtan/git/solid-new/.worktrees/new/agyC/crates/engine/src/shell/direct/mod.rs	2026-12-22 15:48:45
+@@ -7,6 +7,8 @@
+ mod cells;
+ mod convex;
+ 
++pub(super) const PLANE_TOLERANCE: f64 = 2e-6;
++
+ type Pick = (usize, FacePick);
+ 
+ pub(super) fn build(
+@@ -14,8 +16,20 @@
+     t: f64,
+     open: &[Pick],
+     stop: &dyn Fn() -> bool,
+-) -> Option<TriMesh> {
+-    convex::build(stock, t, open, false, stop).or_else(|| cells::build(stock, t, open, stop))
++) -> Result<Option<TriMesh>, crate::BuildError> {
++    // None means unsupported. Once a builder has found air but proved it
++    // unreachable, erosion must not turn that answer into a sealed success.
++    let mut covered = false;
++    let body = convex::build(stock, t, open, &mut covered, stop);
++    let body = if covered || body.is_some() {
++        body
++    } else {
++        cells::build(stock, t, open, &mut covered, stop)
++    };
++    if covered {
++        return Err(super::aperture::covered());
++    }
++    Ok(body)
+ }
+ 
+ pub(super) fn on_cap(m: &TriMesh, i: usize, pick: FacePick, eps: f64) -> bool {
+@@ -52,18 +66,22 @@
+     open: &[Pick],
+     stop: &dyn Fn() -> bool,
+ ) -> Option<TriMesh> {
+-    convex::build(stock, t, open, true, stop)
++    convex::build(stock, t, open, &mut false, stop)
+ }
+ 
+-/// Whether a wall of `t` stands where it is asked to, to a hundredth of itself, at the
+-/// stock's place: the route builds nothing it cannot place (round 3 of `shellwalls1`).
+-pub(super) fn resolved(stock: &TriMesh, t: f64) -> bool {
++// Use the same distance for placement, fallback planes and opening clearance.
++pub(super) fn rounding(stock: &TriMesh) -> f64 {
+     let bounds = stock.bounding_box();
+     let reach = [bounds.min, bounds.max]
+         .iter()
+         .flat_map(|p| [p.x, p.y, p.z])
+         .fold(0., |a: f64, c| a.max(c.abs()));
+-    t > 1e2 * crate::finish_spread::rounding(reach, bounds.size().length())
++    crate::finish_spread::rounding(reach, bounds.size().length())
++}
++
++/// The flat builder must place a wall to a hundredth of its thickness.
++pub(super) fn resolved(rounding: f64, t: f64) -> bool {
++    t > 1e2 * rounding
+ }
+ 
+ pub(super) fn single_caps(stock: &TriMesh, open: &[Pick]) -> bool {
+diff -ru /Users/edwardtan/git/solid-new/.worktrees/new/trialB/crates/engine/src/shell.rs /Users/edwardtan/git/solid-new/.worktrees/new/agyC/crates/engine/src/shell.rs
+--- /Users/edwardtan/git/solid-new/.worktrees/new/trialB/crates/engine/src/shell.rs	2026-12-22 15:48:45
++++ /Users/edwardtan/git/solid-new/.worktrees/new/agyC/crates/engine/src/shell.rs	2026-12-22 15:48:45
+@@ -12,6 +12,7 @@
+ 
+ const EPS: f64 = 1e-8; // millimetres, in a frame centred on the source
+ 
++pub(crate) mod aperture;
+ mod direct;
+ mod mitres;
+ 
+@@ -309,12 +310,22 @@
+     Sampled,
+ }
+ 
++pub(super) fn check_resolution(solid: &Solid, mesh: &TriMesh, t: f64) -> Result<f64, BuildError> {
++    let rounding = direct::rounding(mesh);
++    // An L at 5e14 with a 0.05 mm wall lost 36 percent of its area on placement.
++    if known_planar(solid) && !direct::resolved(rounding, t) {
++        return Err(BuildError::new(format!("The body could not be hollowed with {t} mm walls. Try a thinner wall.")));
++    }
++    Ok(rounding)
++}
++
+ pub(super) fn exact_shell(
+     graph: &mut Graph,
+     evaluator: &mut Evaluator,
+     source: NodeId,
+     solid: &Solid,
+     mesh: &TriMesh,
++    stock_rounding: f64,
+     t: f64,
+     open: &[(usize, FacePick)],
+     stop: &dyn Fn() -> bool,
+@@ -326,16 +337,18 @@
+     let planar = supported
+         || (open.len() > 1 && display_mesh(mesh)?.face_info.iter().all(|f| f.normal.is_some()));
+     if supported {
+-        // Far enough out, the doubles at the body's place are coarser than the wall: an L
+-        // 5e14 mm out with a 0.05 mm wall came back with 36 per cent of its area missing.
+-        if !direct::resolved(mesh, t) {
+-            return Err(BuildError::new(format!("The body could not be hollowed with {t} mm walls. Try a thinner wall.")));
+-        }
+-        if let Some(mut body) = direct::build(mesh, t, open, stop) {
++        if let Some(mut body) = direct::build(mesh, t, open, stop)? {
+             body.tags = vec![crate::topology::PLANAR; body.triangle_count()];
+             return push(graph, Op::Mesh { mesh: Arc::new(body) }).map(Construction::Direct);
+         }
+         if stop() { return Err(BuildError::cancelled()); }
++        // A displaced stock may already have lost coplanarity before
++        // translation (e.g. the many facets of one straight bevel). If the
++        // plane and cell builders cannot establish the stock, a local weld
++        // cannot recover digits the fallback needs for its plane tests.
++        if stock_rounding > direct::PLANE_TOLERANCE {
++            return Err(verify::failure());
++        }
+     }
+     let prism_tool = if open.len() <= 1 || planar {
+         prism(mesh, open, t, stop)?
+@@ -349,38 +362,9 @@
+         let mut split_cap = false;
+         for &(seed, pick) in open {
+             if opened.contains(&seed) { return Err(BuildError::new("The same shell opening was picked twice.")); }
+-            let previous = opened.len();
+-            // Coincident supporting planes can have disjoint islands. Flood only over
+-            // shared triangle edges on that plane, including across vertex seams.
+-            use crate::topology::{edge_key, weld_key};
+-            let mut neighbors = vec![Vec::new(); mesh.triangles.len()];
+-            let mut edges = std::collections::HashMap::new();
+-            let mut coplanar = 0;
+-            for (i, tri) in mesh.triangles.iter().enumerate() {
+-                let n = mesh.triangle_normal(i);
+-                let a = mesh.vertices[tri[0] as usize];
+-                if dot(pick.normal, [n.x, n.y, n.z]) < 1. - 1e-10
+-                    || dot(pick.normal, sub(pick.point, [a.x, a.y, a.z])).abs() > EPS { continue; }
+-                coplanar += 1;
+-                let corners = tri.map(|k| {
+-                    let v = mesh.vertices[k as usize];
+-                    weld_key([v.x, v.y, v.z])
+-                });
+-                for k in 0..3 {
+-                    let key = edge_key([corners[k], corners[(k + 1) % 3]]);
+-                    if key[0] != key[1] {
+-                        if let Some(j) = edges.insert(key, i) {
+-                            neighbors[i].push(j);
+-                            neighbors[j].push(i);
+-                        }
+-                    }
+-                }
+-            }
+-            let mut pending = vec![seed];
+-            while let Some(i) = pending.pop() {
+-                if opened.insert(i) { pending.extend_from_slice(&neighbors[i]); }
+-            }
+-            split_cap |= opened.len() - previous != coplanar;
++            let (patch, coplanar) = aperture::island(mesh, seed, pick, EPS);
++            split_cap |= patch.len() != coplanar;
++            opened.extend(patch);
+         }
+         if planar || (open.len() <= 1 && display_mesh(mesh)?.face_info.iter().all(|f| f.normal.is_some())) {
+             let nested = supported && solid.any_node(|s| matches!(s, Solid::Shell { .. }));

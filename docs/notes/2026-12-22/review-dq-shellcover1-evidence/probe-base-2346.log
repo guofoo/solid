@@ -1,0 +1,91 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialB/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.12s
+     Running tests/review_dq_probe.rs (target/release/build/solid-model/5543643a6691fba3/out/review_dq_probe-5543643a6691fba3)
+
+running 4 tests
+test item2_law2_both_sides ... SECTION	item2_law2_both_sides
+case	wall	route	vol	handV	diffV	stepV	all_open	open_detail	msg
+pocket_rim4	1	exact	7040.000000	7040.000000	-0.000000	0.001	true	72/128	
+pocket_rim4	1.8	exact	12600.576000	12600.576000	0.000000	0.001	false	0/128	
+pocket_rim4	1.95	exact	13638.339000	13638.339000	0.000000	0.001	false	0/128	
+pocket_rim4	2.05	tri	14156.021000	NaN	NaN	0.001	false	0/128	
+pocket_rim4	2.5	tri	15635.000000	NaN	NaN	0.001	false	0/128	
+pocket_rim4	3	tri	17136.000000	NaN	NaN	0.001	false	0/128	
+pocket_floor4	1	exact	6508.000000	6508.000000	0.000000	0.001	true	66/113	
+pocket_floor4	1.8	exact	11373.408000	11373.408000	0.000000	0.001	false	0/113	
+pocket_floor4	1.95	exact	12253.039500	12253.039500	-0.000000	0.001	false	0/113	
+pocket_floor4	2.05	tri	12684.121000	NaN	NaN	0.001	false	0/113	
+pocket_floor4	2.5	tri	13885.000000	NaN	NaN	0.001	false	0/113	
+pocket_floor4	3	tri	15096.000000	NaN	NaN	0.001	false	0/113	
+thin_lip4	1	exact	4472.000000	4472.000000	0.000000	0.001	true	137/291	
+thin_lip4	1.8	exact	7645.248000	7645.248000	-0.000000	0.001	true	15/291	
+thin_lip4	1.95	exact	8201.329500	8201.329500	-0.000000	0.001	true	15/291	
+thin_lip4	2.05	tri	8534.121000	NaN	NaN	0.001	false	0/291	
+thin_lip4	2.2	tri	8976.384000	NaN	NaN	0.001	false	0/291	
+thin_lip4	3	tri	11136.000000	NaN	NaN	0.001	false	0/291	
+narrow_boss6	1	exact	4032.000000	4032.000000	0.000000	0.001	true	123/291	
+narrow_boss6	2.5	exact	8902.500000	8902.500000	0.000000	0.001	true	9/291	
+narrow_boss6	2.9	exact	9971.476000	9971.476000	-0.000000	0.001	true	1/291	
+narrow_boss6	3.1	tri	10471.128000	NaN	NaN	0.001	false	0/291	
+narrow_boss6	3.5	tri	11411.000000	NaN	NaN	0.001	false	0/291	
+ok
+test item3_law1_far_out ... SECTION	item3_law1_far_out
+case	route	writtenV	handV	stepV	inV	writtenA	handA	stepA	inA	open	msg
+cyl_X_1e6	refused		4683.211911		false		4855.670993		false	false	The shell walls do not close. Change the thickness or choose another opening.
+cyl_Y_1e6	exact	4683.211911	4683.211911	0.001	true	4855.670993	4855.670993	0.001	true	true(184/351)	
+cyl_Y_1e6_meshonly	refused		4683.211911		false		4855.670993		false	false	The shell walls do not close. Change the thickness or choose another opening.
+cyl_Z_1e6	refused		4683.211911		false		4855.670993		false	false	The shell walls do not close. Change the thickness or choose another opening.
+cyl_diagPPP_1e6	refused		4683.211911		false		4855.670993		false	false	The shell walls do not close. Change the thickness or choose another opening.
+cyl_diagNPN_1e6	refused		4683.211911		false		4855.670993		false	false	The shell walls do not close. Change the thickness or choose another opening.
+cyl_X_1e7	refused		4683.211911		false		4855.670993		false	false	The shell walls do not close. Change the thickness or choose another opening.
+cyl_Y_1e7	refused		4683.211911		false		4855.670993		false	false	The shell walls do not close. Change the thickness or choose another opening.
+cyl_Z_1e7	refused		4683.211911		false		4855.670993		false	false	The shell walls do not close. Change the thickness or choose another opening.
+cyl_diagPPP_1e7	refused		4683.211911		false		4855.670993		false	false	The shell walls do not close. Change the thickness or choose another opening.
+cyl_diagNPN_1e7	refused		4683.211911		false		4855.670993		false	false	The shell walls do not close. Change the thickness or choose another opening.
+cyl_X_1e8	refused		4683.211911		false		4855.670993		false	false	The shell walls do not close. Change the thickness or choose another opening.
+cyl_Y_1e8	refused		4683.211911		false		4855.670993		false	false	The shell walls do not close. Change the thickness or choose another opening.
+cyl_Z_1e8	tri	5000.000000	4683.211911	1000	true	0.000000	4855.670993	10000	true	true(199/351)	a wall of 2 mm is thicker than the part allows at [12.0 -0.0 100000022.0]: its inside faces would cross there
+cyl_diagPPP_1e8	refused		4683.211911		false		4855.670993		false	false	The shell walls do not close. Change the thickness or choose another opening.
+cyl_diagNPN_1e8	refused		4683.211911		false		4855.670993		false	false	The shell walls do not close. Change the thickness or choose another opening.
+cyl_X_-1e8	refused		4683.211911		false		4855.670993		false	false	The shell walls do not close. Change the thickness or choose another opening.
+cyl_Y_-1e8	refused		4683.211911		false		4855.670993		false	false	The shell walls do not close. Change the thickness or choose another opening.
+cyl_Z_-1e8	tri	5000.000000	4683.211911	1000	true	0.000000	4855.670993	10000	true	true(199/351)	a wall of 2 mm is thicker than the part allows at [12.0 -0.0 -99999978.0]: its inside faces would cross there
+cyl_diagPPP_-1e8	refused		4683.211911		false		4855.670993		false	false	The shell walls do not close. Change the thickness or choose another opening.
+cyl_diagNPN_-1e8	refused		4683.211911		false		4855.670993		false	false	The shell walls do not close. Change the thickness or choose another opening.
+roundtrip_shell_far_1e7X_normal	refused		4683.211911		false		4855.670993		false	false	The shell walls do not close. Change the thickness or choose another opening.
+roundtrip_shell_far_1e7X_meshonly	refused		4683.211911		false		4855.670993		false	false	The shell walls do not close. Change the thickness or choose another opening.
+roundtrip_shell_far_1e8Diag_normal	refused		4683.211911		false		4855.670993		false	false	The shell walls do not close. Change the thickness or choose another opening.
+roundtrip_shell_far_1e8Diag_meshonly	refused		4683.211911		false		4855.670993		false	false	The shell walls do not close. Change the thickness or choose another opening.
+roundtrip_shell_far_neg1e8Y_normal	refused		4683.211911		false		4855.670993		false	false	The shell walls do not close. Change the thickness or choose another opening.
+roundtrip_shell_far_neg1e8Y_meshonly	refused		4683.211911		false		4855.670993		false	false	The shell walls do not close. Change the thickness or choose another opening.
+ok
+test item4_planar_fallback_limit ... SECTION	item4_planar_fallback_limit
+case	place	engine	route	vol	handV	stepV	open	msg
+beveled_L_prism_fb	0e0	normal	exact	6200.000000	6200.000000	0.001	true(129/192)	
+beveled_L_prism_fb	0e0	mesh_only	tri	6200.000000	6200.000000	0.001	true(129/192)	
+beveled_L_prism_fb	1e9	normal	tri	6200.000006	6200.000000	0.01	true(129/192)	the exact kernel could not offset the shell walls inward by 2 mm
+beveled_L_prism_fb	1e9	mesh_only	tri	6200.000006	6200.000000	0.01	true(129/192)	
+beveled_L_prism_fb	3e9	normal	refused		6200.000000		false	The shell did not leave the requested walls and cavity. Try another thickness.
+beveled_L_prism_fb	3e9	mesh_only	refused		6200.000000		false	The shell did not leave the requested walls and cavity. Try another thickness.
+beveled_L_prism_fb	8e9	normal	refused		6200.000000		false	The shell did not leave the requested walls and cavity. Try another thickness.
+beveled_L_prism_fb	8e9	mesh_only	refused		6200.000000		false	The shell did not leave the requested walls and cavity. Try another thickness.
+chamf_top_L_layers_fb	0e0	normal	exact	6236.921790	NaN	0.001	true(129/193)	
+chamf_top_L_layers_fb	0e0	mesh_only	tri	6236.921790	NaN	1000	true(129/193)	
+chamf_top_L_layers_fb	1e9	normal	refused		NaN		false	The shell did not leave the requested walls and cavity. Try another thickness.
+chamf_top_L_layers_fb	1e9	mesh_only	refused		NaN		false	The shell did not leave the requested walls and cavity. Try another thickness.
+chamf_top_L_layers_fb	3e9	normal	refused		NaN		false	The body could not be hollowed with 2 mm walls. Try a thinner wall.
+chamf_top_L_layers_fb	3e9	mesh_only	refused		NaN		false	The body could not be hollowed with 2 mm walls. Try a thinner wall.
+chamf_top_L_layers_fb	8e9	normal	refused		NaN		false	The shell did not leave the requested walls and cavity. Try another thickness.
+chamf_top_L_layers_fb	8e9	mesh_only	refused		NaN		false	The shell did not leave the requested walls and cavity. Try another thickness.
+ok
+test item6a_shell_far_posts ... SECTION	item6a_shell_far_posts
+case	route	V	errV	stepV	A	errA	stepA	open	reason
+HAND	post_r12_h20_c1.5_t2	V=3314.982918	A=3462.309258
+Chamfer2_1e7	refused							false	The shell walls do not close. Change the thickness or choose another opening.
+Chamfer2_5e7	tri	3310.396994	249.224869	1000	3461.590796	380.700212	1000	true(192/351)	"the exact kernel could not verify a normal offset of 2 mm on every shell face" (2.31s)
+Chamfer2V_3.5e7	tri	3310.400684	249.690335	1000	3461.934724	863.007889	10000	true(239/351)	"the exact kernel could not offset the shell walls inward by 2 mm" (3.49s)
+Chamfer2V_neg1e8	refused							false	The shell walls do not close. Change the thickness or choose another opening.
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 94.61s
+

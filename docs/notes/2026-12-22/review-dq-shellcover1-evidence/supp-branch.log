@@ -1,0 +1,155 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyC/crates/model)
+warning: unused import: `SQRT_2`
+ --> crates/model/tests/probe_supp.rs:6:28
+  |
+6 | use std::f64::consts::{PI, SQRT_2};
+  |                            ^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "probe_supp") generated 1 warning (run `cargo fix --test "probe_supp" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.99s
+     Running tests/probe_supp.rs (target/release/build/solid-model/86cb8dec389f9d55/out/probe_supp-86cb8dec389f9d55)
+
+running 5 tests
+test supp_item2_slit_ray_and_generate_win_docs ... SECTION	supp_item2_slits
+pocket_rim4	t=1.8	open=true	hits=[18.2, 20.0]
+pocket_rim4	t=1.95	open=true	hits=[18.05, 20.0]
+pocket_floor4	t=1.8	open=true	hits=[38.2, 40.0]
+pocket_floor4	t=1.95	open=true	hits=[38.05, 40.0]
+BEGIN_POCKET_DOC
+{
+  "format": "solid-document",
+  "version": 10,
+  "units": "mm",
+  "next_id": 4,
+  "items": [
+    {
+      "id": 1,
+      "name": "Box 1",
+      "shape": {"type": "box", "width": 40.0, "height": 20.0, "depth": 40.0},
+      "position": [0.0, 10.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Box 2",
+      "shape": {"type": "box", "width": 32.0, "height": 12.0, "depth": 32.0},
+      "position": [0.0, 16.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Cut 1",
+      "combine": {"mode": "cut", "inputs": [1, 2]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    }
+  ]
+}
+
+END_POCKET_DOC
+BEGIN_POST1E7_DOC
+{
+  "format": "solid-document",
+  "version": 10,
+  "units": "mm",
+  "next_id": 4,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {"plane": "xz", "next_ids": [2, 2, 1], "points": [{"id": 1, "at": [10000000.0, 0.0]}], "curves": [{"id": 1, "number": 1, "type": "circle", "center": 1, "radius": 12.0}], "constraints": [], "outlines": [{"id": 1, "curves": [1]}]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Extrude 1",
+      "extrude": {"sketch": 1, "height": 20.0, "both": false, "draft": 0.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Chamfer 1",
+      "chamfer": {"source": 2, "size": 1.5, "edges": [[10000012.0, 20.0, 0.0]]},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    }
+  ]
+}
+
+END_POST1E7_DOC
+ok
+test supp_item3_20_far_triangle_shells_and_roundtrip ... SECTION	supp_item3
+case	route	writtenV	handV	stepV	inV	writtenA	handA	stepA	inA	open	hits	msg
+filbox_X_1e6	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 20.0]	
+filbox_Y_1e6	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 20.0]	
+filbox_Z_1e6	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 20.0]	
+filbox_diagPPP_1e6	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 20.0]	
+filbox_diagNPN_1e6	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 20.0]	
+filbox_X_1e7	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 20.0]	
+filbox_Y_1e7	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 20.0]	
+filbox_Z_1e7	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 20.0]	
+filbox_diagPPP_1e7	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 20.0]	
+filbox_diagNPN_1e7	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 20.0]	
+filbox_X_1e8	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 20.0]	
+filbox_Y_1e8	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 20.0]	
+filbox_Z_1e8	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 20.0]	
+filbox_diagPPP_1e8	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 20.0]	
+filbox_diagNPN_1e8	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 20.0]	
+filbox_X_-1e8	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 20.0]	
+filbox_Y_-1e8	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 20.0]	
+filbox_Z_-1e8	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 20.0]	
+filbox_diagPPP_-1e8	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 20.0]	
+filbox_diagNPN_-1e8	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 20.0]	
+roundtrip_1e6X	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 20.0]	
+roundtrip_1e7Y	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 20.0]	
+roundtrip_1e8Diag	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 20.0]	
+roundtrip_neg1e8Z	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 20.0]	
+ok
+test supp_item4_z_displaced_fallback ... SECTION	supp_item4_z
+case	place	engine	route	vol	stepV	open	msg
+beveled_L_Z	1e9	normal	tri	6200.000000	0.01	true([18.0, 20.0])	the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)
+beveled_L_Z	1e9	mesh_only	tri	6200.000000	0.01	true([18.0, 20.0])	
+beveled_L_Z	3e9	normal	refused			false	The shell did not leave the requested walls and cavity. Try another thickness.
+beveled_L_Z	3e9	mesh_only	refused			false	The shell did not leave the requested walls and cavity. Try another thickness.
+beveled_L_Z	8e9	normal	refused			false	The shell did not leave the requested walls and cavity. Try another thickness.
+beveled_L_Z	8e9	mesh_only	refused			false	The shell did not leave the requested walls and cavity. Try another thickness.
+box_hole_rotZ	1e9	normal	tri	8680.000000	0.1	true([18.0, 20.0])	the exact kernel could not offset the shell walls inward by 2 mm
+box_hole_rotZ	1e9	mesh_only	tri	8680.000000	0.1	true([18.0, 20.0])	
+box_hole_rotZ	3e9	normal	refused			false	The shell did not leave the requested walls and cavity. Try another thickness.
+box_hole_rotZ	3e9	mesh_only	refused			false	The shell did not leave the requested walls and cavity. Try another thickness.
+box_hole_rotZ	8e9	normal	refused			false	The shell did not leave the requested walls and cavity. Try another thickness.
+box_hole_rotZ	8e9	mesh_only	refused			false	The shell did not leave the requested walls and cavity. Try another thickness.
+ok
+test supp_item6a_exact_shell_far_posts ... SECTION	supp_item6a
+case	route	V	errV	A	errA	open	reason
+Chamfer2_1e7	tri	3310.105026	252.075935	3461.579249	482.175094	true([18.000000000000007, 20.0])	"The exact body was not taken (the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)), so the Chamfer is cut at its size in triangles on the exact body before it."
+Chamfer2_5e7	tri	3310.107959	252.320429	3461.794908	558.962121	true([18.0, 20.0])	"The exact body was not taken (the exact kernel could not verify this shape), so the Chamfer is cut at its size in triangles on the exact body before it."
+Chamfer2V_3.5e7	tri	3310.104706	252.078224	3461.579249	550.539461	true([18.0, 20.0])	"The exact body was not taken (the exact kernel could not verify a normal offset of 2 mm on every shell face), so the Chamfer is cut at its size in triangles on the exact body before it."
+Chamfer2V_neg1e8	tri	3310.111147	252.448072	3461.913440	596.237190	true([18.0, 20.0])	"The exact body was not taken (the exact kernel could not verify this shape), so the Chamfer is cut at its size in triangles on the exact body before it."
+ok
+test supp_item6b_three_landing_rows ... SECTION	supp_item6b
+case	handV	rawV	writtenV	errV	stepV
+[15000.0, 18000.0, 9000.0] wall 0.05 mask 51	13500000.000000	13499999.999926	13500000.000000	0.005068984349	0.1
+[30000.0, 30000.0, 30000.0] wall 0.05 mask 51	90000000.000000	89999999.999509	90000000.000000	0.058345827656	1
+[70000.0, 84000.0, 42000.0] wall 0.05 mask 51	294000000.000000	294000000.006417	294000000.000000	0.515155404127	10
+ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.48s
+
