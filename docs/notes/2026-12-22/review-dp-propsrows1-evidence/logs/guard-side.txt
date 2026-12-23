@@ -1,0 +1,92 @@
+app test runs on the machine before: 1
+=== s1-in-test-mod (16:40:50, exit 0) hunks: ['@@ -1651,0 +1652 @@ mod tests {']
+   +     fn probe_in_test_module() -> Approximation { Approximation::Explained("a literal reason inside the test module only".into()) }
+   > test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1712 filtered out; finished in 0.07s
+=== s2-after-test-mod (16:40:51, exit 101) hunks: ['@@ -2754,0 +2755,2 @@ mod tests {']
+   + 
+   + fn probe_after_test_module() -> Approximation { Approximation::Explained("a literal reason on the line after the test module".into()) }
+   > thread 'mass_properties::settle::every_engine_approximation_reason_is_in_the_settle_table' (337813260) panicked at app/src/mass_properties/settle.rs:1461:5:
+   > engine approximation reasons missing from SETTLE_OUTCOMES:
+   > crates/engine/src/mesh_engine.rs:2756: Approximation::Explained("a literal reason on the line after the test module")
+   > test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1712 filtered out; finished in 0.07s
+=== s3-cfg-fn-nested (16:40:51, exit 101) hunks: ['@@ -1433,0 +1434,3 @@ pub(crate) const CHAMFER_AS_BEFORE: &str = "The exact kernel cannot keep this Ch']
+   + #[cfg(test)]
+   + fn probe_nested() -> u32 { let x = { if true { { 1 } } else { 2 } }; match x { 1 => { 3 } _ => { 4 } } }
+   + fn probe_after_nested() -> Approximation { Approximation::Explained("a reason after a test function with nested braces".into()) }
+   > thread 'mass_properties::settle::every_engine_approximation_reason_is_in_the_settle_table' (337813430) panicked at app/src/mass_properties/settle.rs:1461:5:
+   > engine approximation reasons missing from SETTLE_OUTCOMES:
+   > crates/engine/src/mesh_engine.rs:1436: Approximation::Explained("a reason after a test function with nested braces")
+   > test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1712 filtered out; finished in 0.07s
+=== s4-cfg-use (16:40:52, exit 101) hunks: ['@@ -1433,0 +1434,3 @@ pub(crate) const CHAMFER_AS_BEFORE: &str = "The exact kernel cannot keep this Ch']
+   + #[cfg(test)]
+   + use std::collections::BTreeMap as ProbeMap;
+   + fn probe_after_use() -> Approximation { Approximation::Explained("a reason after a test-only use line".into()) }
+   > thread 'mass_properties::settle::every_engine_approximation_reason_is_in_the_settle_table' (337813596) panicked at app/src/mass_properties/settle.rs:1461:5:
+   > engine approximation reasons missing from SETTLE_OUTCOMES:
+   > crates/engine/src/mesh_engine.rs:1436: Approximation::Explained("a reason after a test-only use line")
+   > test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1712 filtered out; finished in 0.07s
+=== s5-cfg-in-string (16:40:53, exit 101) hunks: ['@@ -1433,0 +1434,2 @@ pub(crate) const CHAMFER_AS_BEFORE: &str = "The exact kernel cannot keep this Ch']
+   + const PROBE_TEXT: &str = "#[cfg(test)] in a string";
+   + fn probe_after_string() -> Approximation { Approximation::Explained("a reason after a string holding the attribute".into()) }
+   > thread 'mass_properties::settle::every_engine_approximation_reason_is_in_the_settle_table' (337813778) panicked at app/src/mass_properties/settle.rs:1461:5:
+   > engine approximation reasons missing from SETTLE_OUTCOMES:
+   > crates/engine/src/mesh_engine.rs:1435: Approximation::Explained("a reason after a string holding the attribute")
+   > test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1712 filtered out; finished in 0.07s
+=== s5b-cfg-in-raw-string (16:40:53, exit 101) hunks: ['@@ -1433,0 +1434,2 @@ pub(crate) const CHAMFER_AS_BEFORE: &str = "The exact kernel cannot keep this Ch']
+   + const PROBE_RAW: &str = r#"#[cfg(test)] fn x() {"#;
+   + fn probe_after_raw() -> Approximation { Approximation::Explained("a reason after a raw string holding the attribute".into()) }
+   > thread 'mass_properties::settle::every_engine_approximation_reason_is_in_the_settle_table' (337813956) panicked at app/src/mass_properties/settle.rs:1461:5:
+   > engine approximation reasons missing from SETTLE_OUTCOMES:
+   > crates/engine/src/mesh_engine.rs:1435: Approximation::Explained("a reason after a raw string holding the attribute")
+   > test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1712 filtered out; finished in 0.07s
+=== s5c-cfg-in-char-and-lifetime (16:40:54, exit 101) hunks: ['@@ -1433,0 +1434,4 @@ pub(crate) const CHAMFER_AS_BEFORE: &str = "The exact kernel cannot keep this Ch']
+   + fn probe_life<'a>(s: &'a str) -> &'a str { let _c = '{'; s }
+   + #[cfg(test)]
+   + fn probe_t() {}
+   + fn probe_after_life() -> Approximation { Approximation::Explained("a reason after a lifetime and a brace char".into()) }
+   > thread 'mass_properties::settle::every_engine_approximation_reason_is_in_the_settle_table' (337814141) panicked at app/src/mass_properties/settle.rs:1461:5:
+   > engine approximation reasons missing from SETTLE_OUTCOMES:
+   > crates/engine/src/mesh_engine.rs:1437: Approximation::Explained("a reason after a lifetime and a brace char")
+   > test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1712 filtered out; finished in 0.07s
+=== s6-third-link (16:40:55, exit 101) hunks: ['@@ -1425,0 +1426,2 @@ pub(crate) fn chain_words(cause: &Approximation, as_before: bool) -> String {']
+   +     } else if cause == &Approximation::Volume {
+   +         "the Chamfer is cut as a third link on a body made again from its sketch in triangles"
+   > thread 'mass_properties::settle::every_engine_approximation_reason_is_in_the_settle_table' (337814312) panicked at app/src/mass_properties/settle.rs:1461:5:
+   > engine approximation reasons missing from SETTLE_OUTCOMES:
+   > crates/engine/src/mesh_engine.rs:1427 (template :1431): chain_words(General, as_before=false) missing: "approximate: The exact body was not taken (the exact kernel could not verify this shape), so the Chamfer is cut as a third link on a body made again from its sketch in triangles."
+   > crates/engine/src/mesh_engine.rs:1427 (template :1431): chain_words(CurvedRibContact, as_before=false) missing: "approximate: The exact body was not taken (a curved Rib contact requires a tessellated section), so the Chamfer is cut as a third link on a body made again from its sketch in triangles."
+   > crates/engine/src/mesh_engine.rs:1427 (template :1431): chain_words(TriangleBudget, as_before=false) missing: "approximate: The exact body was not taken (the exact surface needs too many triangles), so the Chamfer is cut as a third link on a body made again from its sketch in triangles."
+   > crates/engine/src/mesh_engine.rs:1427 (template :1431): chain_words(Triangles, as_before=false) missing: "approximate: The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut as a third link on a body made again from its sketch in triangles."
+   > crates/engine/src/mesh_engine.rs:1427 (template :1431): chain_words(Volume, as_before=false) missing: "approximate: The exact body was not taken (the exact volume could not be verified), so the Chamfer is cut as a third link on a body made again from its sketch in triangles."
+   > crates/engine/src/mesh_engine.rs:1427 (template :1431): chain_words(Finish, as_before=false) missing: "approximate: The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut as a third link on a body made again from its sketch in triangles."
+   > crates/engine/src/mesh_engine.rs:1427 (template :1431): chain_words(FinishDetail, as_before=false) not in SETTLE_OUTCOMES (ChamferChainAtSizeFinishDetail)
+   > crates/engine/src/mesh_engine.rs:1427 (template :1431): chain_words(Shell, as_before=false) missing: "approximate: The exact body was not taken (the exact shell could not be verified. Try a thinner wall), so the Chamfer is cut as a third link on a body made again from its sketch in triangles."
+   > crates/engine/src/mesh_engine.rs:1427 (template :1431): chain_words(Panicked, as_before=false) missing: "approximate: The exact body was not taken (an internal error stopped the exact build), so the Chamfer is cut as a third link on a body made again from its sketch in triangles."
+   > crates/engine/src/mesh_engine.rs:1427 (template :1431): chain_words(Explained, as_before=false) not in SETTLE_OUTCOMES (ChamferChainAtSizeExplained)
+   > test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1712 filtered out; finished in 0.07s
+=== s7-new-variant (16:40:55, exit 101) hunks: ['@@ -29,0 +30 @@ pub(crate) enum Approximation {', '@@ -67,0 +69 @@ impl Approximation {']
+   +     Overrun,
+   +             Self::Overrun => "the exact build ran past the end of its plan, which is a sentence long enough to wrap onto more rows than the table has for any short reason",
+   > thread 'mass_properties::settle::every_engine_approximation_reason_is_in_the_settle_table' (337814481) panicked at app/src/mass_properties/settle.rs:1461:5:
+   > engine approximation reasons missing from SETTLE_OUTCOMES:
+   > crates/engine/src/mesh_engine.rs:1427 (template :1429): chain_words(Overrun, as_before=false) missing: "approximate: The exact body was not taken (the exact build ran past the end of its plan, which is a sentence long enough to wrap onto more rows than the table has for any short reason), so the Chamfer is cut at its size in triangles on the exact body before it."
+   > test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1712 filtered out; finished in 0.07s
+=== s7b-reworded-fixed-reason (16:40:56, exit 0) hunks: ['@@ -63 +63 @@ impl Approximation {']
+   +             Self::Watchdog => "the exact build stopped at its elapsed time limit, which a busy machine can reach on any part with many features. Choose Rebuild in the row's menu (right button) to try 
+   > test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1712 filtered out; finished in 0.07s
+=== s8-format-elsewhere (16:40:57, exit 101) hunks: ['@@ -575,0 +576,2 @@ mod seams;']
+   + 
+   + fn probe_fmt(n: usize) -> crate::approximation::Approximation { crate::approximation::Approximation::Explained(format!("a shell of {n} walls on a lofted face is built from triangles").into()) }
+   > thread 'mass_properties::settle::every_engine_approximation_reason_is_in_the_settle_table' (337814846) panicked at app/src/mass_properties/settle.rs:1461:5:
+   > engine approximation reasons missing from SETTLE_OUTCOMES:
+   > crates/engine/src/shell.rs:577: Approximation::Explained("a shell of {n} walls on a lofted face is built from triangles")
+   > test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1712 filtered out; finished in 0.07s
+=== s8b-format-via-binding (16:40:57, exit 0) hunks: ['@@ -1433,0 +1434 @@ pub(crate) const CHAMFER_AS_BEFORE: &str = "The exact kernel cannot keep this Ch']
+   + fn probe_bound(n: usize) -> Approximation { let why: std::sync::Arc<str> = format!("{n} copies of a feature on a curved face are built from triangles").into(); Approximation::Explained(why) }
+   > test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1712 filtered out; finished in 0.07s
+=== s8c-finishdetail-literal (16:40:58, exit 0) hunks: ['@@ -1433,0 +1434 @@ pub(crate) const CHAMFER_AS_BEFORE: &str = "The exact kernel cannot keep this Ch']
+   + fn probe_fd() -> Approximation { Approximation::FinishDetail("a finish on a seam edge of a revolved face is built from triangles".into()) }
+   > test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1712 filtered out; finished in 0.07s
+=== s8d-workerstopped-literal (16:40:58, exit 0) hunks: ['@@ -1433,0 +1434 @@ pub(crate) const CHAMFER_AS_BEFORE: &str = "The exact kernel cannot keep this Ch']
+   + fn probe_ws() -> Approximation { Approximation::WorkerStopped("The exact refinement worker was stopped by the system".into()) }
+   > test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1712 filtered out; finished in 0.07s

@@ -1,0 +1,480 @@
+16:21:36 [WINDOW] tree=trial tag=law1-flange pid=78995 opened=16:21:20 ended=16:21:36 quit_rc=0 out={"ok":1} proc_exit=0
+16:21:36 [WINDOW] tree=main tag=law1-flange pid=78996 opened=16:21:20 ended=16:21:36 quit_rc=0 out={"ok":1} proc_exit=0
+16:21:36 LAW1 samples/flange.solid 1320x820 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:21:36 LAW1 samples/flange.solid 1320x820 row='Cylinder 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:21:36 LAW1 samples/flange.solid 1320x820 row='Cut 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:21:36 LAW1 samples/flange.solid 1320x820 row='Cylinder 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:21:36 LAW1 samples/flange.solid 1320x820 row='Pattern 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:21:36 LAW1 samples/flange.solid 1320x820 row='Chamfer 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:21:36 LAW1 samples/flange.solid 1320x820 row='Union 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:21:36 LAW1 samples/flange.solid 1320x820 row='Box 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:21:36 LAW1 samples/flange.solid 1320x820 row='Mirror 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:21:36 LAW1 samples/flange.solid 960x700 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:21:36 LAW1 samples/flange.solid 960x700 row='Cylinder 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:21:36 LAW1 samples/flange.solid 960x700 row='Cut 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:21:36 LAW1 samples/flange.solid 960x700 row='Cylinder 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:21:36 LAW1 samples/flange.solid 960x700 row='Pattern 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:21:36 LAW1 samples/flange.solid 960x700 row='Chamfer 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:21:36 LAW1 samples/flange.solid 960x700 row='Union 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:21:36 LAW1 samples/flange.solid 960x700 row='Box 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:21:36 LAW1 samples/flange.solid 960x700 row='Mirror 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:21:36 LAW1 samples/flange.solid 1600x1000 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:21:36 LAW1 samples/flange.solid 1600x1000 row='Cylinder 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:21:36 LAW1 samples/flange.solid 1600x1000 row='Cut 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:21:36 LAW1 samples/flange.solid 1600x1000 row='Cylinder 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:21:36 LAW1 samples/flange.solid 1600x1000 row='Pattern 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:21:36 LAW1 samples/flange.solid 1600x1000 row='Chamfer 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:21:36 LAW1 samples/flange.solid 1600x1000 row='Union 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:21:36 LAW1 samples/flange.solid 1600x1000 row='Box 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:21:36 LAW1 samples/flange.solid 1600x1000 row='Mirror 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:21:36 LAW1 SUMMARY frames=27 differing=0
+16:22:03 [WINDOW] tree=main tag=law1-flange pid=79724 opened=16:21:46 ended=16:22:03 quit_rc=0 out={"ok":1} proc_exit=0
+16:22:03 [WINDOW] tree=trial tag=law1-flange pid=79723 opened=16:21:46 ended=16:22:03 quit_rc=0 out={"ok":1} proc_exit=0
+16:22:03 LAW1 samples/flange.solid 1320x820 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:03 LAW1 samples/flange.solid 1320x820 row='Cylinder 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:03 LAW1 samples/flange.solid 1320x820 row='Cut 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:03 LAW1 samples/flange.solid 1320x820 row='Cylinder 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:03 LAW1 samples/flange.solid 1320x820 row='Pattern 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:03 LAW1 samples/flange.solid 1320x820 row='Chamfer 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:03 LAW1 samples/flange.solid 1320x820 row='Union 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:03 LAW1 samples/flange.solid 1320x820 row='Box 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:03 LAW1 samples/flange.solid 1320x820 row='Mirror 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:03 LAW1 samples/flange.solid 960x700 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:03 LAW1 samples/flange.solid 960x700 row='Cylinder 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:03 LAW1 samples/flange.solid 960x700 row='Cut 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:03 LAW1 samples/flange.solid 960x700 row='Cylinder 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:03 LAW1 samples/flange.solid 960x700 row='Pattern 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:03 LAW1 samples/flange.solid 960x700 row='Chamfer 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:03 LAW1 samples/flange.solid 960x700 row='Union 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:03 LAW1 samples/flange.solid 960x700 row='Box 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:03 LAW1 samples/flange.solid 960x700 row='Mirror 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:03 LAW1 samples/flange.solid 1600x1000 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:03 LAW1 samples/flange.solid 1600x1000 row='Cylinder 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:03 LAW1 samples/flange.solid 1600x1000 row='Cut 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:03 LAW1 samples/flange.solid 1600x1000 row='Cylinder 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:03 LAW1 samples/flange.solid 1600x1000 row='Pattern 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:03 LAW1 samples/flange.solid 1600x1000 row='Chamfer 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:03 LAW1 samples/flange.solid 1600x1000 row='Union 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:03 LAW1 samples/flange.solid 1600x1000 row='Box 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:03 LAW1 samples/flange.solid 1600x1000 row='Mirror 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:03 LAW1 samples/flange.solid 560x640 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:03 LAW1 samples/flange.solid 560x640 row='Cylinder 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:03 LAW1 samples/flange.solid 560x640 row='Cut 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:03 LAW1 samples/flange.solid 560x640 row='Cylinder 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:03 LAW1 samples/flange.solid 560x640 row='Pattern 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:03 LAW1 samples/flange.solid 560x640 row='Chamfer 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:03 LAW1 samples/flange.solid 560x640 row='Union 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 [WINDOW] tree=trial tag=law1-bracket pid=80407 opened=16:22:03 ended=16:22:24 quit_rc=0 out={"ok":1} proc_exit=0
+16:22:24 [WINDOW] tree=main tag=law1-bracket pid=80406 opened=16:22:03 ended=16:22:24 quit_rc=0 out={"ok":1} proc_exit=0
+16:22:24 LAW1 samples/bracket.solid 1320x820 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 1320x820 row='Extrude 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 1320x820 row='Sketch 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 1320x820 row='Union 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 1320x820 row='Extrude 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 1320x820 row='Sketch 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 1320x820 row='Hole 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 1320x820 row='Cut 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 1320x820 row='Cylinder 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 1320x820 row='Linear Pattern 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 1320x820 row='Mirror 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 1320x820 row='Fillet 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 1320x820 row='Chamfer 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 960x700 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 960x700 row='Extrude 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 960x700 row='Sketch 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 960x700 row='Union 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 960x700 row='Extrude 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 960x700 row='Sketch 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 960x700 row='Hole 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 960x700 row='Cut 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 960x700 row='Cylinder 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 960x700 row='Linear Pattern 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 960x700 row='Mirror 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 960x700 row='Fillet 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 960x700 row='Chamfer 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 1600x1000 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 1600x1000 row='Extrude 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 1600x1000 row='Sketch 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 1600x1000 row='Union 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 1600x1000 row='Extrude 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 1600x1000 row='Sketch 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 1600x1000 row='Hole 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 1600x1000 row='Cut 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 1600x1000 row='Cylinder 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 1600x1000 row='Linear Pattern 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 1600x1000 row='Mirror 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 1600x1000 row='Fillet 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 1600x1000 row='Chamfer 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 560x640 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 560x640 row='Extrude 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 560x640 row='Sketch 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 560x640 row='Union 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 560x640 row='Extrude 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 560x640 row='Sketch 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:24 LAW1 samples/bracket.solid 560x640 row='Hole 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:34 [WINDOW] tree=main tag=law1-plate pid=81303 opened=16:22:24 ended=16:22:34 quit_rc=0 out={"ok":1} proc_exit=0
+16:22:34 [WINDOW] tree=trial tag=law1-plate pid=81302 opened=16:22:24 ended=16:22:34 quit_rc=0 out={"ok":1} proc_exit=0
+16:22:34 LAW1 samples/plate.solid 1320x820 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:34 LAW1 samples/plate.solid 1320x820 row='Extrude 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:34 LAW1 samples/plate.solid 1320x820 row='Sketch 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:34 LAW1 samples/plate.solid 1320x820 row='Union 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:34 LAW1 samples/plate.solid 1320x820 row='Revolve 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:34 LAW1 samples/plate.solid 1320x820 row='Sketch 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:34 LAW1 samples/plate.solid 960x700 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:34 LAW1 samples/plate.solid 960x700 row='Extrude 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:34 LAW1 samples/plate.solid 960x700 row='Sketch 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:34 LAW1 samples/plate.solid 960x700 row='Union 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:34 LAW1 samples/plate.solid 960x700 row='Revolve 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:34 LAW1 samples/plate.solid 960x700 row='Sketch 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:34 LAW1 samples/plate.solid 1600x1000 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:34 LAW1 samples/plate.solid 1600x1000 row='Extrude 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:34 LAW1 samples/plate.solid 1600x1000 row='Sketch 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:34 LAW1 samples/plate.solid 1600x1000 row='Union 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:34 LAW1 samples/plate.solid 1600x1000 row='Revolve 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:34 LAW1 samples/plate.solid 1600x1000 row='Sketch 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:34 LAW1 samples/plate.solid 560x640 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:34 LAW1 samples/plate.solid 560x640 row='Extrude 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:34 LAW1 samples/plate.solid 560x640 row='Sketch 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:34 LAW1 samples/plate.solid 560x640 row='Union 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:34 LAW1 samples/plate.solid 560x640 row='Revolve 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:34 LAW1 samples/plate.solid 560x640 row='Sketch 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 [WINDOW] tree=main tag=law1-handle-and-funnel pid=81763 opened=16:22:34 ended=16:22:51 quit_rc=0 out={"ok":1} proc_exit=0
+16:22:51 [WINDOW] tree=trial tag=law1-handle-and-funnel pid=81762 opened=16:22:34 ended=16:22:51 quit_rc=0 out={"ok":1} proc_exit=0
+16:22:51 LAW1 samples/handle-and-funnel.solid 1320x820 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 1320x820 row='Sweep 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 1320x820 row='Sketch 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 1320x820 row='Sketch 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 1320x820 row='Part 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 1320x820 row='Loft 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 1320x820 row='Sketch 3'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 1320x820 row='Sketch 4'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 1320x820 row='Part 3'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 1320x820 row='Extrude 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 1320x820 row='Sketch 5'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 960x700 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 960x700 row='Sweep 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 960x700 row='Sketch 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 960x700 row='Sketch 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 960x700 row='Part 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 960x700 row='Loft 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 960x700 row='Sketch 3'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 960x700 row='Sketch 4'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 960x700 row='Part 3'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 960x700 row='Extrude 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 960x700 row='Sketch 5'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 1600x1000 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 1600x1000 row='Sweep 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 1600x1000 row='Sketch 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 1600x1000 row='Sketch 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 1600x1000 row='Part 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 1600x1000 row='Loft 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 1600x1000 row='Sketch 3'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 1600x1000 row='Sketch 4'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 1600x1000 row='Part 3'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 1600x1000 row='Extrude 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 1600x1000 row='Sketch 5'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 560x640 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 560x640 row='Sweep 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 560x640 row='Sketch 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 560x640 row='Sketch 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 560x640 row='Part 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 560x640 row='Loft 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:22:51 LAW1 samples/handle-and-funnel.solid 560x640 row='Sketch 3'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 [WINDOW] tree=trial tag=law1-history-plate pid=82488 opened=16:22:51 ended=16:23:11 quit_rc=0 out={"ok":1} proc_exit=0
+16:23:11 [WINDOW] tree=main tag=law1-history-plate pid=82487 opened=16:22:51 ended=16:23:11 quit_rc=0 out={"ok":1} proc_exit=0
+16:23:11 LAW1 demos/fixtures/history-plate.solid 1320x820 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 1320x820 row='Extrude 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 1320x820 row='Sketch 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 1320x820 row='Union 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 1320x820 row='Extrude 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 1320x820 row='Sketch 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 1320x820 row='Hole 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 1320x820 row='Mirror 1 (2 of 2 cut)'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 1320x820 row='Fillet 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 1320x820 row='Chamfer 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 1320x820 row='Fillet 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 1320x820 row='Shell 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 960x700 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 960x700 row='Extrude 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 960x700 row='Sketch 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 960x700 row='Union 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 960x700 row='Extrude 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 960x700 row='Sketch 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 960x700 row='Hole 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 960x700 row='Mirror 1 (2 of 2 cut)'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 960x700 row='Fillet 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 960x700 row='Chamfer 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 960x700 row='Fillet 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 960x700 row='Shell 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 1600x1000 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 1600x1000 row='Extrude 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 1600x1000 row='Sketch 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 1600x1000 row='Union 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 1600x1000 row='Extrude 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 1600x1000 row='Sketch 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 1600x1000 row='Hole 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 1600x1000 row='Mirror 1 (2 of 2 cut)'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 1600x1000 row='Fillet 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 1600x1000 row='Chamfer 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 1600x1000 row='Fillet 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 1600x1000 row='Shell 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 560x640 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 560x640 row='Extrude 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 560x640 row='Sketch 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 560x640 row='Union 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 560x640 row='Extrude 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 560x640 row='Sketch 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:11 LAW1 demos/fixtures/history-plate.solid 560x640 row='Hole 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:20 [WINDOW] tree=trial tag=law1-v034-shaft pid=83333 opened=16:23:11 ended=16:23:20 quit_rc=0 out={"ok":1} proc_exit=0
+16:23:20 [WINDOW] tree=main tag=law1-v034-shaft pid=83332 opened=16:23:11 ended=16:23:20 quit_rc=0 out={"ok":1} proc_exit=0
+16:23:20 LAW1 demos/fixtures/v034-shaft.solid 1320x820 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:20 LAW1 demos/fixtures/v034-shaft.solid 1320x820 row='Revolve 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:20 LAW1 demos/fixtures/v034-shaft.solid 1320x820 row='Sketch 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:20 LAW1 demos/fixtures/v034-shaft.solid 1320x820 row='Chamfer 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:20 LAW1 demos/fixtures/v034-shaft.solid 1320x820 row='Sketch 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:20 LAW1 demos/fixtures/v034-shaft.solid 960x700 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:20 LAW1 demos/fixtures/v034-shaft.solid 960x700 row='Revolve 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:20 LAW1 demos/fixtures/v034-shaft.solid 960x700 row='Sketch 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:20 LAW1 demos/fixtures/v034-shaft.solid 960x700 row='Chamfer 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:20 LAW1 demos/fixtures/v034-shaft.solid 960x700 row='Sketch 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:20 LAW1 demos/fixtures/v034-shaft.solid 1600x1000 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:20 LAW1 demos/fixtures/v034-shaft.solid 1600x1000 row='Revolve 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:20 LAW1 demos/fixtures/v034-shaft.solid 1600x1000 row='Sketch 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:20 LAW1 demos/fixtures/v034-shaft.solid 1600x1000 row='Chamfer 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:20 LAW1 demos/fixtures/v034-shaft.solid 1600x1000 row='Sketch 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:20 LAW1 demos/fixtures/v034-shaft.solid 560x640 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:20 LAW1 demos/fixtures/v034-shaft.solid 560x640 row='Revolve 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:20 LAW1 demos/fixtures/v034-shaft.solid 560x640 row='Sketch 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:20 LAW1 demos/fixtures/v034-shaft.solid 560x640 row='Chamfer 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:20 LAW1 demos/fixtures/v034-shaft.solid 560x640 row='Sketch 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:29 [WINDOW] tree=trial tag=law1-v034-sheave pid=83712 opened=16:23:20 ended=16:23:29 quit_rc=0 out={"ok":1} proc_exit=0
+16:23:29 [WINDOW] tree=main tag=law1-v034-sheave pid=83713 opened=16:23:20 ended=16:23:29 quit_rc=0 out={"ok":1} proc_exit=0
+16:23:29 LAW1 demos/fixtures/v034-sheave.solid 1320x820 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:29 LAW1 demos/fixtures/v034-sheave.solid 1320x820 row='Revolve 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:29 LAW1 demos/fixtures/v034-sheave.solid 1320x820 row='Sketch 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:29 LAW1 demos/fixtures/v034-sheave.solid 1320x820 row='Sketch 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:29 LAW1 demos/fixtures/v034-sheave.solid 960x700 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:29 LAW1 demos/fixtures/v034-sheave.solid 960x700 row='Revolve 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:29 LAW1 demos/fixtures/v034-sheave.solid 960x700 row='Sketch 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:29 LAW1 demos/fixtures/v034-sheave.solid 960x700 row='Sketch 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:29 LAW1 demos/fixtures/v034-sheave.solid 1600x1000 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:29 LAW1 demos/fixtures/v034-sheave.solid 1600x1000 row='Revolve 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:29 LAW1 demos/fixtures/v034-sheave.solid 1600x1000 row='Sketch 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:29 LAW1 demos/fixtures/v034-sheave.solid 1600x1000 row='Sketch 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:29 LAW1 demos/fixtures/v034-sheave.solid 560x640 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:29 LAW1 demos/fixtures/v034-sheave.solid 560x640 row='Revolve 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:29 LAW1 demos/fixtures/v034-sheave.solid 560x640 row='Sketch 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:29 LAW1 demos/fixtures/v034-sheave.solid 560x640 row='Sketch 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:39 ERROR trial law1-enclosure: RuntimeError('press \'Mirror 1\': 1 \'{"err":"no such node (ui find lists matches)"}\\n\'')
+16:23:39 [WINDOW] tree=trial tag=law1-enclosure pid=84037 opened=16:23:29 ended=16:23:39 quit_rc=0 out={"ok":1} proc_exit=0
+16:23:39 ERROR main law1-enclosure: RuntimeError('press \'Mirror 1\': 1 \'{"err":"no such node (ui find lists matches)"}\\n\'')
+16:23:39 [WINDOW] tree=main tag=law1-enclosure pid=84038 opened=16:23:29 ended=16:23:39 quit_rc=0 out={"ok":1} proc_exit=0
+16:23:39 LAW1 tools/gate/parts/enclosure.solid 1320x820 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:39 LAW1 tools/gate/parts/enclosure.solid 1320x820 row='Extrude 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:39 LAW1 tools/gate/parts/enclosure.solid 1320x820 row='Sketch 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:39 LAW1 tools/gate/parts/enclosure.solid 1320x820 row='Fillet 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:39 LAW1 tools/gate/parts/enclosure.solid 1320x820 row='Shell 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:39 LAW1 tools/gate/parts/enclosure.solid 1320x820 row='Union 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:39 LAW1 tools/gate/parts/enclosure.solid 1320x820 row='Extrude 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:39 LAW1 tools/gate/parts/enclosure.solid 1320x820 row='Sketch 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:39 LAW1 tools/gate/parts/enclosure.solid 1320x820 row='Hole 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:23:39 LAW1 tools/gate/parts/enclosure.solid 1320x820 row='Hole 1 (M3 tapped)'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:17 [WINDOW] tree=main tag=law1-knob2 pid=84323 opened=16:23:39 ended=16:24:17 quit_rc=0 out={"ok":1} proc_exit=0
+16:24:18 [WINDOW] tree=trial tag=law1-knob2 pid=84324 opened=16:23:39 ended=16:24:18 quit_rc=0 out={"ok":1} proc_exit=0
+16:24:18 LAW1 tools/gate/parts/knob2.solid 1320x820 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 1320x820 row='Extrude 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 1320x820 row='Sketch 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 1320x820 row='Union 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 1320x820 row='Extrude 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 1320x820 row='Sketch 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 1320x820 row='Fillet 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 1320x820 row='Cut 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 1320x820 row='Extrude 3'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 1320x820 row='Sketch 3'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 1320x820 row='Cut 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 1320x820 row='Extrude 4'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 1320x820 row='Sketch 4'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 1320x820 row='Circular Pattern 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 960x700 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 960x700 row='Extrude 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 960x700 row='Sketch 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 960x700 row='Union 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 960x700 row='Extrude 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 960x700 row='Sketch 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 960x700 row='Fillet 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 960x700 row='Cut 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 960x700 row='Extrude 3'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 960x700 row='Sketch 3'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 960x700 row='Cut 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 960x700 row='Extrude 4'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 960x700 row='Sketch 4'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 960x700 row='Circular Pattern 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 1600x1000 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 1600x1000 row='Extrude 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 1600x1000 row='Sketch 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 1600x1000 row='Union 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 1600x1000 row='Extrude 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 1600x1000 row='Sketch 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 1600x1000 row='Fillet 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 1600x1000 row='Cut 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 1600x1000 row='Extrude 3'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 1600x1000 row='Sketch 3'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 1600x1000 row='Cut 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 1600x1000 row='Extrude 4'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 1600x1000 row='Sketch 4'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 1600x1000 row='Circular Pattern 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 560x640 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 560x640 row='Extrude 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 560x640 row='Sketch 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 560x640 row='Union 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 560x640 row='Extrude 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 560x640 row='Sketch 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:18 LAW1 tools/gate/parts/knob2.solid 560x640 row='Fillet 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:45 [WINDOW] tree=trial tag=law1-exchange-coupon pid=85625 opened=16:24:18 ended=16:24:45 quit_rc=0 out={"ok":1} proc_exit=0
+16:24:46 [WINDOW] tree=main tag=law1-exchange-coupon pid=85626 opened=16:24:18 ended=16:24:46 quit_rc=0 out={"ok":1} proc_exit=0
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 1320x820 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 1320x820 row='Base'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 1320x820 row='Hub and base'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 1320x820 row='Hub'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 1320x820 row='Hub fillet'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 1320x820 row='Exchange gauge'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 1320x820 row='Coupon blank'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 1320x820 row='Corner radii'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 1320x820 row='Taper'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 1320x820 row='Exchange coupon'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 1320x820 row='Leaning boss'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 1320x820 row='Round section 0'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 1320x820 row='Round section 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 960x700 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 960x700 row='Base'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 960x700 row='Hub and base'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 960x700 row='Hub'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 960x700 row='Hub fillet'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 960x700 row='Exchange gauge'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 960x700 row='Coupon blank'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 960x700 row='Corner radii'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 960x700 row='Taper'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 960x700 row='Exchange coupon'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 960x700 row='Leaning boss'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 960x700 row='Round section 0'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 960x700 row='Round section 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 1600x1000 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 1600x1000 row='Base'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 1600x1000 row='Hub and base'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 1600x1000 row='Hub'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 1600x1000 row='Hub fillet'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 1600x1000 row='Exchange gauge'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 1600x1000 row='Coupon blank'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 1600x1000 row='Corner radii'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 1600x1000 row='Taper'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 1600x1000 row='Exchange coupon'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 1600x1000 row='Leaning boss'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 1600x1000 row='Round section 0'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 1600x1000 row='Round section 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 560x640 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 560x640 row='Base'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 560x640 row='Hub and base'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 560x640 row='Hub'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 560x640 row='Hub fillet'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 560x640 row='Exchange gauge'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 app/tests/data/exchange-coupon.solid 560x640 row='Coupon blank'#0 pixels_differing=0 box=None props_tree_same=True
+16:24:46 LAW1 SUMMARY frames=328 differing=0
+16:25:11 [WINDOW] tree=trial tag=enc-look pid=87153 opened=16:25:10 ended=16:25:11 quit_rc=0 out={"ok":1} proc_exit=0
+16:25:30 SKIP trial law1-enclosure 1320x820 'Mirror 1': press 'Mirror 1': 1 '{"err":"no such node (ui find lists matches)"}\n'
+16:25:30 SKIP main law1-enclosure 1320x820 'Mirror 1': press 'Mirror 1': 1 '{"err":"no such node (ui find lists matches)"}\n'
+16:25:30 SKIP main law1-enclosure 1320x820 'Mirror 2': press 'Mirror 2': 1 '{"err":"no such node (ui find lists matches)"}\n'
+16:25:30 SKIP trial law1-enclosure 1320x820 'Mirror 2': press 'Mirror 2': 1 '{"err":"no such node (ui find lists matches)"}\n'
+16:26:04 [WINDOW] tree=main tag=law1-enclosure pid=87273 opened=16:25:19 ended=16:26:04 quit_rc=0 out={"ok":1} proc_exit=0
+16:26:04 [WINDOW] tree=trial tag=law1-enclosure pid=87272 opened=16:25:19 ended=16:26:04 quit_rc=0 out={"ok":1} proc_exit=0
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1320x820 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1320x820 row='Extrude 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1320x820 row='Sketch 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1320x820 row='Fillet 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1320x820 row='Shell 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1320x820 row='Union 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1320x820 row='Extrude 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1320x820 row='Sketch 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1320x820 row='Hole 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1320x820 row='Hole 1 (M3 tapped)'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1320x820 row='Mirror 1'#0 skipped trial=None main=None
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1320x820 row='Mirror 2'#0 skipped trial=None main=None
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1320x820 row='Cut 3'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1320x820 row='Extrude 5'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1320x820 row='Sketch 5'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1320x820 row='Cut 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1320x820 row='Extrude 3'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1320x820 row='Sketch 3'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1320x820 row='Cut 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1320x820 row='Extrude 4'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 960x700 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 960x700 row='Extrude 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 960x700 row='Sketch 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 960x700 row='Fillet 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 960x700 row='Shell 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 960x700 row='Union 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 960x700 row='Extrude 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 960x700 row='Sketch 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 960x700 row='Hole 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 960x700 row='Hole 1 (M3 tapped)'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 960x700 row='Mirror 1 (2 of 2 cut)'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 960x700 row='Mirror 2 (4 of 4 cut)'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 960x700 row='Cut 3'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 960x700 row='Extrude 5'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1600x1000 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1600x1000 row='Extrude 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1600x1000 row='Sketch 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1600x1000 row='Fillet 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1600x1000 row='Shell 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1600x1000 row='Union 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1600x1000 row='Extrude 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1600x1000 row='Sketch 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1600x1000 row='Hole 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1600x1000 row='Hole 1 (M3 tapped)'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1600x1000 row='Mirror 1 (2 of 2 cut)'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1600x1000 row='Mirror 2 (4 of 4 cut)'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1600x1000 row='Cut 3'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1600x1000 row='Extrude 5'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1600x1000 row='Sketch 5'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1600x1000 row='Cut 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1600x1000 row='Extrude 3'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1600x1000 row='Sketch 3'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1600x1000 row='Cut 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1600x1000 row='Extrude 4'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1600x1000 row='Sketch 4'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 1600x1000 row='Chamfer 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 560x640 row='Part 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 560x640 row='Extrude 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 560x640 row='Sketch 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 560x640 row='Fillet 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 560x640 row='Shell 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 560x640 row='Union 1'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 tools/gate/parts/enclosure.solid 560x640 row='Extrude 2'#0 pixels_differing=0 box=None props_tree_same=True
+16:26:04 LAW1 SUMMARY frames=61 differing=0
+16:27:34 [WINDOW] tree=trial tag=ff-first-rebuild-1320x820 pid=89209 opened=16:26:45 ended=16:27:34 quit_rc=0 out={"ok":1} proc_exit=0
+16:27:34 FF trial 1320x820 want_seen=True rec=(0, '{"dir":"/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-dp/win/trial/ff-first-rebuild-1320x820/rec","frames":151,"missing":2524,"slots":2675,"fps":60,"sz":[660,410],"device_dropped":0,"device_ms":44559}', '')
+16:31:02 [WINDOW] tree=main tag=ff-first-rebuild-1320x820 pid=89767 opened=16:27:40 ended=16:31:02 quit_rc=0 out={"ok":1} proc_exit=0
+16:31:02 FF main 1320x820 want_seen=True rec=None
+16:32:22 [WINDOW] tree=trial tag=ff-first-rebuild-560x640 pid=91849 opened=16:32:18 ended=16:32:22 quit_rc=0 out={"ok":1} proc_exit=0
+16:39:01 [WINDOW] tree=trial tag=ff-first-rebuild-1600x1000 pid=91848 opened=16:32:18 ended=16:39:01 quit_rc=0 out={"ok":1} proc_exit=0
+16:39:01 FF trial 1600x1000 want_seen=True rec=None
+16:39:02 [WINDOW] tree=trial tag=ff-first-rebuild-960x700 pid=91847 opened=16:32:18 ended=16:39:02 quit_rc=0 out={"ok":1} proc_exit=0
+16:39:02 FF trial 960x700 want_seen=True rec=None
+16:45:35 [WINDOW] tree=trial tag=d6-shell4 pid=2286 opened=16:45:28 ended=16:45:35 quit_rc=0 out={"ok":1} proc_exit=0
+16:46:03 [WINDOW] tree=trial tag=d6-shell6 pid=2442 opened=16:45:35 ended=16:46:03 quit_rc=0 out={"ok":1} proc_exit=0
+16:46:12 typed into Spacing node 159: rc=0 out=handled: #159 text_field ="510" focusable,focused,editable sel=1..1 1154,336 156x22 [focus,set_value,set_text_selection, readback={"trees":[{"window":"1:0","root":"47","focus":"159","updates":10,"since":21,"nodes":[{"id":"159","role":"text_field","name":"","value":"510","text":"510","states":"focusable,focused,editable","actions":"focus,set_value,set_text_selection,replace_text","toggle":"","path":"body.1.property_scroll.props
+16:52:55 [WINDOW] tree=trial tag=d6-shaft5 pid=3222 opened=16:46:10 ended=16:52:55 quit_rc=0 out={"ok":1} proc_exit=0
+16:53:10 typed into Spacing node 159: before='10' rc=0 readback='5'
+16:53:13 [WINDOW] tree=trial tag=d6-shaft5 pid=13711 opened=16:53:07 ended=16:53:13 quit_rc=0 out={"ok":1} proc_exit=0
+16:53:34 typed into Thickness node 154: before='4' rc=0 readback='15.6'
+16:53:35 [WINDOW] tree=trial tag=d6-shell156 pid=13916 opened=16:53:32 ended=16:53:35 quit_rc=0 out={"ok":1} proc_exit=0
+16:53:40 typed into Radius node 154: before='3' rc=0 readback='50'
+16:53:42 [WINDOW] tree=trial tag=d6-fillet50 pid=14022 opened=16:53:35 ended=16:53:42 quit_rc=0 out={"ok":1} proc_exit=0
+16:53:54 typed into Thickness node 154: before='4' rc=0 readback='15.6'
+16:53:56 [WINDOW] tree=main tag=d6-shell156 pid=14248 opened=16:53:53 ended=16:53:56 quit_rc=0 out={"ok":1} proc_exit=0
+16:54:00 typed into Radius node 154: before='3' rc=0 readback='50'
+16:54:01 [WINDOW] tree=main tag=d6-fillet50 pid=14320 opened=16:53:56 ended=16:54:01 quit_rc=0 out={"ok":1} proc_exit=0
+16:54:22 [WINDOW] tree=trial tag=d6-ordinary pid=14478 opened=16:54:13 ended=16:54:22 quit_rc=0 out={"ok":1} proc_exit=0
+16:54:58 [WINDOW] tree=main tag=d6-shell4 pid=14848 opened=16:54:52 ended=16:54:58 quit_rc=0 out={"ok":1} proc_exit=0
+16:55:36 [WINDOW] tree=main tag=d6-shell6 pid=14963 opened=16:54:58 ended=16:55:36 quit_rc=0 out={"ok":1} proc_exit=0
+16:55:39 typed into Spacing node 159: before='10' rc=0 readback='5'
+16:55:41 [WINDOW] tree=main tag=d6-shaft5 pid=15928 opened=16:55:37 ended=16:55:41 quit_rc=0 out={"ok":1} proc_exit=0

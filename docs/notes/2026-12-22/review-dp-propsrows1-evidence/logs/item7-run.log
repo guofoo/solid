@@ -1,0 +1,317 @@
+start Tue Dec 22 16:49:23 PST 2026
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:124:1
+    |
+124 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:124:1
+    |
+124 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused import: `show_number`
+ --> app/src/mass_properties.rs:2:35
+  |
+2 | use crate::{fields::measure_text, show_number, State};
+  |                                   ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `press_down` and `press_up` are never used
+   --> app/src/tests/focus_held/win.rs:128:19
+    |
+ 20 | impl Win {
+    | -------- methods in this implementation
+...
+128 |     pub(super) fn press_down(&mut self, abs: DVec2) {
+    |                   ^^^^^^^^^^
+...
+133 |     pub(super) fn press_up(&mut self, abs: DVec2) {
+    |                   ^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 5 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 12.87s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 401 tests
+test dimensions::ask_ends::wait::press::input::senders::held_digit_across_answer ... ok
+test dimensions::ask_ends::wait::press::input::senders::replies ... ok
+test edit_gate::tests::the_table_holds_every_input ... ok
+test dimensions::ask_ends::wait::press::input::senders::held ... ok
+test editor_entry::tests::endings::every_end_as_shown ... ok
+test editor_entry::tests::transition::support_replies_keep_the_tool_ending ... ok
+test mass_properties::a_build_status_or_long_mass_readout_cannot_move_the_position_field ... ok
+test mass_properties::a_combination_shows_which_density_its_mass_uses_in_both_orders ... ok
+test mass_properties::a_feature_inside_a_part_takes_its_mass_area_and_centre_from_the_body_its_volume_is_read_from ... ok
+test mass_properties::a_parts_density_stays_in_the_panel_and_the_status_answers_the_last_thing_done ... ok
+test mass_properties::a_settled_approximate_body_names_the_obstacle_on_its_measure_block ... ok
+test editor_entry::tests::endings::every_end_with_every_bar_reply ... ok
+test mass_properties::about::digits::centre_uses_the_written_step_on_each_world_axis ... ok
+test mass_properties::about::digits::each_side_keeps_only_positive_digits ... ok
+test dimensions::ask_ends::wait::press::input::senders::field_exits has been running for over 60 seconds
+test dimensions::ask_ends::wait::press::input::senders::saves has been running for over 60 seconds
+test mass_properties::about::digits::mixed_centre_fits_slot ... ok
+test mass_properties::about::digits::oblique_support_planes ... ok
+test mass_properties::about::digits::openings_at_three_scales ... ok
+test mass_properties::about::digits::picked_face_and_selection_total ... ok
+test mass_properties::about::digits::slit_centres_and_doubt_below_display_precision ... ok
+test mass_properties::about::digits::tiny_edge_and_total ... ok
+test mass_properties::about::digits::volume_mass_area_and_coordinates ... ok
+test mass_properties::about::carried_by_each_operation ... ok
+test mass_properties::about::original_readings_without_finishes ... ok
+test mass_properties::about::review_bq_saved_files ... ok
+test dimensions::ask_ends::wait::press::input::senders::saves ... ok
+test mass_properties::about::size_between_facets_and_on_slivers ... ok
+test mass_properties::about::walls::a_right_shell_with_collapsed_triangles_is_built ... ok
+test mass_properties::about::walls::a_shell_placed_far_and_turned_is_written_within_its_step_where_it_stands ... ok
+test mass_properties::about::wall_sweep ... ok
+test mass_properties::about::walls::outside_the_shell_range ... ok
+test mass_properties::about::walls::the_named_thin_shells_are_refused_or_right ... ok
+test mass_properties::about::whole_run_removal_matches_the_chamfer_runs_table ... ok
+test mass_properties::an_approximation_with_parentheses_keeps_the_numbers_and_its_full_reason ... ok
+test mass_properties::cut_and_intersect_report_mixed_density_and_equal_inputs_keep_the_usual_status ... ok
+test mass_properties::every_number_of_a_body_of_triangles_says_about_and_all_come_from_one_body ... ok
+test mass_properties::fallback_primitive_properties_label_triangle_estimates ... ok
+test mass_properties::measured_volume_and_density_give_grams_and_then_kilograms ... ok
+test mass_properties::no_volume_or_mass_when_the_precision_leaves_no_significant_digit ... ok
+test mass_properties::settle::every_engine_approximation_reason_is_in_the_settle_table ... ok
+test mass_properties::about::interpolated_lofts_and_exact_twins ... ok
+test dimensions::ask_ends::wait::press::input::senders::field_exits ... ok
+test mass_properties::tests::a_translated_box_keeps_the_original_measure_line_and_reports_mass_on_its_own_line ... ok
+test mass_properties::tests::rotating_a_built_body_moves_its_reported_centre_and_keeps_its_original_measure_line ... ok
+test mass_properties::tests::selecting_a_nested_primitive_builds_its_area_and_uses_its_ancestors_current_placement ... ok
+test mass_properties::tests::the_mass_note_is_hidden_until_the_current_body_mesh_is_ready ... ok
+test mass_properties::tests::the_properties_panel_scrolls_both_measurement_lines_and_the_fields_below_them ... ok
+test mass_properties::the_retry_row_covers_a_missing_preview_and_clears_when_exact_arrives ... ok
+test mass_properties::the_size_readout_preserves_fractional_millimetres_on_large_parts_and_every_axis_on_small_ones ... ok
+test mass_properties::settle::settle_keeps_fitting_panels_still_and_only_grows_non_fitting_ones ... ok
+test mass_properties::the_volume_the_window_writes_is_true_to_its_last_digit ... ok
+test mass_properties::wrap::every_full_width_label_in_properties_is_in_the_table ... ok
+test mass_properties::wrap::every_properties_label_wraps_whole_at_every_width ... ok
+test mass_properties::wrap::real_documents_wrap_whole_in_properties_across_window_widths ... ok
+test mass_properties::about::walls::ordinary_shell_walls has been running for over 60 seconds
+test mass_properties::settle::real_documents_settle_by_whole_rows_for_shell_detail_and_chamfer_chain has been running for over 60 seconds
+test mass_properties::settle::real_documents_settle_by_whole_rows_for_shell_detail_and_chamfer_chain ... ok
+test refresh::tests::a_failure_in_the_first_feature_with_a_mirror_after_it ... ok
+test refresh::tests::a_first_solid_that_cannot_build_is_the_one_failure_and_what_stands_on_it_waits ... ok
+test refresh::tests::a_fit_pressed_before_the_first_part_is_shown_fits_the_part_when_it_arrives ... ok
+test refresh::tests::a_failure_in_the_last_feature_and_two_in_one_round_are_named_as_they_are ... ok
+test refresh::tests::an_approximate_feature_in_the_middle_of_a_failing_round_never_reads_failed ... ok
+test refresh::tests::a_repair_by_undo_before_the_last_answer_and_a_second_part_that_is_fine ... ok
+test refresh::tests::approx1::routes_come_from_the_code_s_list ... ok
+test refresh::tests::an_undo_while_the_round_runs_leaves_nothing_failed ... ok
+test refresh::tests::approx1::table_bracket_chamfer ... ok
+test mass_properties::the_volume_the_window_writes_for_a_body_of_triangles_is_true_to_its_last_digit has been running for over 60 seconds
+test refresh::tests::approx1::table_bracket_fillet_at_11_2 ... ok
+test refresh::tests::approx1::table_bracket_fillet_at_50 ... ok
+test refresh::tests::approx1::table_cap_chamfer_2 ... ok
+test refresh::tests::approx1::table_enclosure_fillet ... ok
+test refresh::tests::approx1::table_enclosure_chamfer ... ok
+test refresh::tests::approx1::table_flange_fillet ... ok
+test refresh::tests::approx1::table_link_at_5_5_0 ... ok
+test refresh::tests::approx1::table_link_at_5_5_1 ... ok
+test refresh::tests::approx1::table_enclosure_shell_at_20 ... ok
+test refresh::tests::approx1::table_link_at_5_5_2 ... ok
+test refresh::tests::approx1::table_link_at_5_5_3 ... ok
+test refresh::tests::approx1::table_link_at_6_0 ... ok
+test refresh::tests::approx1::table_link_at_6_1 ... ok
+test refresh::tests::approx1::table_link_at_6_2 ... ok
+test refresh::tests::approx1::table_link_at_6_3 ... ok
+test mass_properties::the_volume_the_window_writes_for_a_body_of_triangles_is_true_to_its_last_digit ... ok
+test refresh::tests::approx1::table_link_chamfered_0 ... ok
+test refresh::tests::approx1::table_link_chamfered_1 ... ok
+test refresh::tests::approx1::table_link_chamfered_2 ... ok
+test refresh::tests::approx1::table_link_chamfered_3 ... ok
+test refresh::tests::approx1::table_link_in_a_union_0 ... ok
+test refresh::tests::approx1::table_link_in_a_union_1 ... ok
+test refresh::tests::approx1::table_link_in_a_union_2 ... ok
+test refresh::tests::approx1::table_twofail_fillet_1 ... ok
+test refresh::tests::approx1::table_twofail_fillet_2 ... ok
+test refresh::tests::approx1::table_shaft_pattern_at_5 ... ok
+test refresh::tests::approx1::the_record_holds_every_cell_of_every_document_and_each_equals_its_open_cell ... ok
+test refresh::tests::approx1::the_typed_route_takes_no_preview_after_its_final_failure ... ok
+test refresh::tests::approx1::the_link_typed_to_5_5_and_the_same_file_opened_show_the_same_failure ... ok
+test refresh::tests::bar_answers::a_click_before_the_failure_names_the_measured_stock ... ok
+test refresh::tests::approx1::table_link_in_a_union_3 ... ok
+test refresh::tests::bar_answers::every_omission_leads_to_the_whole_notice ... ok
+test refresh::tests::bar_answers::finish::selecting_a_failed_row_keeps_its_piece_after_the_face_answer ... ok
+test refresh::tests::bar_answers::finish::middle has been running for over 60 seconds
+test refresh::tests::bar_answers::finish::narrow has been running for over 60 seconds
+test refresh::tests::bar_answers::finish::wide has been running for over 60 seconds
+test refresh::tests::bar_answers::finish::middle ... ok
+test refresh::tests::bar_answers::finish::narrow ... ok
+test refresh::tests::bar_answers::hidden::the_refused_click_names_the_part_and_does_not_select_it ... ok
+test refresh::tests::bar_answers::numbers::conversions_beside_the_receipt ... ok
+test refresh::tests::bar_answers::numbers::every_construction_word_survives_the_bar ... ok
+test refresh::tests::bar_answers::finish::wide ... ok
+test refresh::tests::bar_answers::refused_shell_names_the_body_in_properties_on_every_selection ... ok
+test refresh::tests::bar_answers::saved_thin_shell_opens_on_its_stock ... ok
+test refresh::tests::bar_answers::several_failed_rows_name_the_measured_stock ... ok
+test refresh::tests::bar_answers::support::a_click_before_replacement_with_no_selected_body_asks_to_wait ... ok
+test refresh::tests::bar_answers::support::a_plane_still_building_can_be_clicked_when_ready ... ok
+test refresh::tests::bar_answers::support::circular_sweep_beside_its_field ... ok
+test refresh::tests::bar_answers::support::every_named_direction_keeps_its_step ... ok
+test refresh::tests::bar_answers::support::first_loft_section ... ok
+test refresh::tests::bar_answers::support::new_midplane_on_perpendicular_faces ... ok
+test refresh::tests::bar_answers::support::nonzero_spacing_receipt ... ok
+test refresh::tests::bar_answers::hidden::every_omission_leads_to_the_whole_notice_even_when_hidden has been running for over 60 seconds
+test refresh::tests::bar_answers::numbers::placement_from_documents has been running for over 60 seconds
+test refresh::tests::bar_answers::support::rebuilding_on_both_routes has been running for over 60 seconds
+test refresh::tests::bar_answers::numbers::placement_from_documents ... ok
+test refresh::tests::bar_answers::support::rib_thickness_beside_its_field ... ok
+test refresh::tests::bar_answers::support::several_rows_do_not_identify_one_face ... ok
+test refresh::tests::bar_answers::support::rebuilding_on_both_routes ... ok
+test refresh::tests::bar_answers::support::sweep_words_identify_the_built_arrangement ... ok
+test refresh::tests::bar_answers::support::thresholds_in_other_size_fields ... ok
+test refresh::tests::bar_fit::a_panel_sentence_of_more_than_two_lines_is_shown_whole ... ok
+test refresh::tests::bar_fit::a_prompt_of_more_than_three_lines_keeps_its_beginning_and_ends_in_an_ellipsis ... ok
+test refresh::tests::bar_fit::a_receipt_of_more_than_three_lines_keeps_its_first_words_and_ends_in_an_ellipsis ... ok
+test refresh::tests::bar_fit::a_tree_caption_of_forty_letters_ends_with_an_ellipsis_on_its_one_line ... ok
+test refresh::tests::bar_fit::ask_wait_note_widths ... ok
+test refresh::tests::bar_fit::every_kind_of_status_takes_at_most_three_lines_at_every_width ... ok
+test refresh::tests::bar_fit::readout::dragging_the_constrained_corner_keeps_the_canvas_in_place ... ok
+test refresh::tests::bar_fit::readout::finish_and_face_answer_share_at_most_three_rows ... ok
+test refresh::tests::bar_fit::readout::first_draw_keeps_numbers_whole ... ok
+test refresh::tests::bar_fit::readout::the_ellipsis_cannot_turn_fourteen_into_one ... ok
+test refresh::tests::bar_fit::the_637_characters_take_three_lines_at_900_wide ... ok
+test refresh::tests::bar_fit::the_bar_leaves_out_whole_rows_pieces_and_never_cuts_inside_one ... ok
+test refresh::tests::bar_fit::the_hint_takes_what_the_status_leaves_of_the_bars_line ... ok
+test refresh::tests::bar_fit::the_linear_pattern_after_count_9_gives_its_notice_as_a_rows_piece_at_900 ... ok
+test refresh::tests::bar_fit::the_panel_says_how_far_a_fillet_runs_whether_its_part_builds_or_fails ... ok
+test refresh::tests::bar_fit::the_reversed_brackets_sketch_4_gives_its_notice_as_a_rows_piece_at_900 ... ok
+test refresh::tests::bar_fit::the_status_keeps_grouped_numbers_whole ... ok
+test refresh::tests::bar_history::finish_face_answers_and_interruptions_ignore_the_previous_companion ... ok
+test refresh::tests::bar_history::the_same_message_hint_and_width_give_the_same_bar ... ok
+test refresh::tests::drafts::a_radial_holes_angle_field_and_its_sentence_say_one_number ... ok
+test refresh::tests::drafts::a_radial_holes_from_end_and_angle_survive_coordinate_refreshes ... ok
+test refresh::tests::drafts::a_save_confirmation_refreshes_the_panel_without_taking_the_next_draft ... ok
+test refresh::tests::drafts::a_sketch_dimension_being_typed_survives_its_parts_failed_history ... ok
+test refresh::tests::drafts::changing_the_section_plane_preserves_an_uncommitted_offset ... ok
+test refresh::tests::drafts::committed_chamfer_drops_stale_history_and_escape_restores_the_newest_size ... ok
+test refresh::tests::bar_answers::support::supports_on_both_routes ... ok
+test refresh::tests::drafts::opening_a_file_commits_the_old_names_draft_before_confirming_the_switch ... ok
+test refresh::tests::drafts::pattern_count_and_placement_keep_their_drafts_across_refresh ... ok
+test refresh::tests::drafts::tab_to_name_then_click_another_row_commits_both_fields_to_the_chamfer ... ok
+test refresh::tests::drafts::undo_while_typing_preserves_the_draft_and_escape_uses_the_undone_value ... ok
+test refresh::tests::drafts::failed_history_preserves_the_chamfer_draft_through_return_and_save ... ok
+test refresh::tests::field_numbers::intent::operations::bt_empty_operations ... ok
+test refresh::tests::field_numbers::intent::operations::changes_back_to_the_given_text ... ok
+test refresh::tests::field_numbers::intent::operations::handover::changed_without_the_event ... ok
+test refresh::tests::field_numbers::intent::operations::handover::operations_at_each_handover ... ok
+test refresh::tests::field_numbers::intent::operations::handover::question_focus_and_save ... ok
+test refresh::tests::bar_answers::hidden::every_omission_leads_to_the_whole_notice_even_when_hidden ... ok
+test refresh::tests::field_numbers::intent::operations::text_input_operations_stay_in_the_table ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_across_rows ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_across_visits ... ok
+test refresh::tests::field_numbers::every_number_field_says_its_value_as_it_shows_it_accepted_or_refused has been running for over 60 seconds
+test refresh::tests::field_numbers::intent::operations::operation_by_selection_row_and_exit has been running for over 60 seconds
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_a_click has been running for over 60 seconds
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_a_click ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_cmd_s has been running for over 60 seconds
+test mass_properties::about::walls::ordinary_shell_walls ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_escape has been running for over 60 seconds
+test refresh::tests::field_numbers::every_number_field_says_its_value_as_it_shows_it_accepted_or_refused ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_cmd_s ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_return has been running for over 60 seconds
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_escape ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_save has been running for over 60 seconds
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_tab has been running for over 60 seconds
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_return ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_an_exit_with_the_focus_staying ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_arrival_print ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_box_volume_by_hand ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_composition_at_save ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_controls ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_meaning_changes_under_the_focus ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_section ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_sketch_pattern ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::exits::law_u_a_a_refusal_keeps_no_other_fields_history ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::exits::law_u_e_a_closed_form_takes_its_refused_draft_with_it ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_b_an_apply_with_nothing_to_change ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_e_refused_entries_keep_their_visit ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_g_a_refused_entry ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_g_across_visits ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_g_inside_one_visit ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::a_later_press_cannot_refuse_an_earlier_departure ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::ended_records ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_departures ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_drawing ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_first_point ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_forms ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_tab ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_open_forms ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_other_pick_commands ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_picks ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_row ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_save ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_input_kinds ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_support ... ok
+test refresh::tests::field_numbers::intent::operations::visits::law_u_after_save ... ok
+test refresh::tests::field_numbers::intent::operations::operation_by_selection_row_and_exit ... ok
+test refresh::tests::field_numbers::intent::what_was_typed_is_what_save_holds ... ok
+test refresh::tests::health_table::a_free_plane_sketch_s_unheld_end_and_a_split_whole_edge_are_health_in_every_order has been running for over 60 seconds
+test refresh::tests::health_table::a_full_count_is_the_tree_s_and_its_own_receipt_s_in_every_order has been running for over 60 seconds
+test refresh::tests::health_table::a_notice_is_said_in_the_take_the_tree_shows_it_while_a_long_build_is_pending_chamfer ... ok
+test refresh::tests::health_table::a_notice_is_said_in_the_take_the_tree_shows_it_while_a_long_build_is_pending_mirrors has been running for over 60 seconds
+test refresh::tests::health_table::a_notice_is_said_in_the_take_the_tree_shows_it_while_a_long_build_is_pending_point ... ok
+test refresh::tests::health_table::a_free_plane_sketch_s_unheld_end_and_a_split_whole_edge_are_health_in_every_order ... ok
+test refresh::tests::health_table::an_unheld_end_is_health_on_a_fillet_in_every_order ... ok
+test refresh::tests::health_table::an_unheld_end_is_health_on_a_chamfer_in_every_order ... ok
+test refresh::tests::health_table::an_unheld_end_is_health_on_a_sketch_in_every_order has been running for over 60 seconds
+test refresh::tests::health_table::finding_a_an_edit_at_once_after_opening has been running for over 60 seconds
+test refresh::tests::health_table::finding_a_an_edit_at_once_after_opening ... ok
+test refresh::tests::health_table::finding_b_a_failing_size_before_the_last_edit_s_counts has been running for over 60 seconds
+test refresh::tests::health_table::a_full_count_is_the_tree_s_and_its_own_receipt_s_in_every_order ... ok
+test refresh::tests::health_table::a_notice_is_said_in_the_take_the_tree_shows_it_while_a_long_build_is_pending_mirrors ... ok
+test refresh::tests::health_table::an_unheld_end_is_health_on_a_sketch_in_every_order ... ok
+test refresh::tests::health_table::finding_b_a_rename_before_the_last_edit_s_counts has been running for over 60 seconds
+test refresh::tests::health_table::finding_b_a_suppress_before_the_last_edit_s_counts has been running for over 60 seconds
+test refresh::tests::health_table::finding_c_a_cancel_after_the_counts has been running for over 60 seconds
+test refresh::tests::health_table::finding_b_a_failing_size_before_the_last_edit_s_counts ... ok
+test refresh::tests::health_table::finding_c_a_selection_after_the_counts has been running for over 60 seconds
+test refresh::tests::health_table::finding_b_a_rename_before_the_last_edit_s_counts ... ok
+test refresh::tests::health_table::finding_c_a_cancel_after_the_counts ... ok
+test refresh::tests::health_table::finding_d_a_sketch_s_cue has been running for over 60 seconds
+test refresh::tests::health_table::finding_b_a_suppress_before_the_last_edit_s_counts ... ok
+test refresh::tests::health_table::finding_d_delete_s_question has been running for over 60 seconds
+test refresh::tests::health_table::finding_d_new_s_question has been running for over 60 seconds
+test refresh::tests::health_table::finding_c_a_selection_after_the_counts ... ok
+test refresh::tests::health_table::finding_d_new_while_a_short_count_arrives ... ok
+test refresh::tests::health_table::health_a_failing_part_beside_a_part_that_only_waits has been running for over 60 seconds
+test refresh::tests::health_table::finding_d_a_sketch_s_cue ... ok
+test refresh::tests::health_table::finding_d_delete_s_question ... ok
+test refresh::tests::health_table::finding_d_new_s_question ... ok
+test refresh::tests::health_table::health_a_failing_row_and_a_suppressed_row has been running for over 60 seconds
+test refresh::tests::health_table::health_a_failing_row_in_the_middle has been running for over 60 seconds
+test refresh::tests::health_table::health_a_failing_part_beside_a_part_that_only_waits ... ok
+test refresh::tests::health_table::health_five_failing_parts has been running for over 60 seconds
+test refresh::tests::health_table::health_a_failing_row_and_a_suppressed_row ... ok
+test refresh::tests::health_table::health_one_part_nothing_failing has been running for over 60 seconds
+test refresh::tests::health_table::health_rolled_back_above_the_failure has been running for over 60 seconds
+test refresh::tests::health_table::health_one_part_nothing_failing ... ok
+test refresh::tests::health_table::health_rolled_back_below_the_failure has been running for over 60 seconds
+test refresh::tests::health_table::health_a_failing_row_in_the_middle ... ok
+test refresh::tests::health_table::health_the_first_row_failing has been running for over 60 seconds
+test refresh::tests::health_table::health_rolled_back_above_the_failure ... ok
+test refresh::tests::health_table::health_the_last_row_failing has been running for over 60 seconds
+test refresh::tests::health_table::health_the_first_row_failing ... ok
+test refresh::tests::health_table::health_three_failing_parts has been running for over 60 seconds
+test refresh::tests::health_table::health_rolled_back_below_the_failure ... ok
+test refresh::tests::health_table::health_two_parts_failing_alike has been running for over 60 seconds
