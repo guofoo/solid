@@ -1,0 +1,33 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewRm/vendor/csg_brep_model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.77s
+     Running unittests src/lib.rs (target/release/build/makepad-csg-brep-model/c7a2a8346f875b34/out/makepad_csg_brep_model-c7a2a8346f875b34)
+
+running 9 tests
+test ops::shell_check::tests::law_v_cone_checks_the_parent_net_including_a_cylinder ... FAILED
+test ops::shell_check::tests::law_v_cone_base_turn_is_in_the_angle_bound ... ok
+test ops::shell_check::tests::law_v_cone_axis_shift_is_in_the_angle_bound ... ok
+test ops::shell_check::tests::law_v_cone_charges_one_spacing_over_the_surviving_leg ... ok
+test ops::shell_check::tests::law_v_cone_net_spacing_does_not_relax_distance ... ok
+test ops::shell_check::tests::law_v_cone_refuses_face_range_past_generator_knots ... ok
+test ops::shell_check::tests::law_v_cone_holds_the_net_on_both_sides_of_the_spacing_limit ... ok
+test ops::shell_check::tests::law_v_cone_generator_runs_one_way_on_every_span ... ok
+test ops::shell_check::tests::law_v_cone_class_refuses_hidden_bumps ... ok
+
+failures:
+
+---- ops::shell_check::tests::law_v_cone_checks_the_parent_net_including_a_cylinder stdout ----
+
+thread '<unnamed>' (336451544) panicked at vendor/csg_brep_model/src/ops/shell_check.rs:3923:17:
+edited 12
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'ops::shell_check::tests::law_v_cone_checks_the_parent_net_including_a_cylinder' (336451542) panicked at vendor/csg_brep_model/src/ops/shell_check.rs:2312:14:
+called `Result::unwrap()` on an `Err` value: Internal("edited 12")
+
+
+failures:
+    ops::shell_check::tests::law_v_cone_checks_the_parent_net_including_a_cylinder
+
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 2.23s
+
+error: test failed, to rerun pass `-p makepad-csg-brep-model --lib`

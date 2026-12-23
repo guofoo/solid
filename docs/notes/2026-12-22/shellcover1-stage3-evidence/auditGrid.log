@@ -1,0 +1,6 @@
+gridMain 620 Counter({'tri': 269, 'exact': 210, 'refused': 141, 'coarser': 19})
+gridEdges 220 Counter({'tri': 208, 'exact': 12, 'coarser': 4})
+other 10 identical True
+independent 12 identical True
+fees 6 identical True
+loftprobe 12 identical True

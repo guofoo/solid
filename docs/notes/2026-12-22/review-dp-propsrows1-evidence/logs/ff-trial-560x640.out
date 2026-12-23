@@ -1,0 +1,7 @@
+[WINDOW] tree=trial tag=ff-first-rebuild-560x640 pid=91849 opened=16:32:18 ended=16:32:22 quit_rc=0 out={"ok":1} proc_exit=0
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-dp/probes/first_frame.py", line 33, in <module>
+    w.press(row)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-dp/probes/wl.py", line 85, in press
+    raise RuntimeError(f"press {name!r}: {rc} {out!r}")
+RuntimeError: press 'Shell 1': 1 '{"err":"no such node (ui find lists matches)"}\n'

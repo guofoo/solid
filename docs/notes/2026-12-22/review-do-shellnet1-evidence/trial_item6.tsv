@@ -1,0 +1,11 @@
+name	exact	cpu_ms_run1	cpu_ms_run2	cpu_ms_median	booleans	vol_integrals	faces
+1_post_chamfer_orig	true	2480.954	2441.669	2454.817	0	4	25
+2_post_chamfer_262160	true	2899.750	2890.743	2890.743	0	4	25
+3_post_chamfer_3500000	true	3357.446	3346.583	3346.583	0	4	25
+4_cone_45_orig	true	1570.185	1574.287	1570.185	0	4	18
+5_cone_45_rot37_1kmY	true	1536.877	1520.888	1525.013	0	4	18
+6_cone_straight_orig	true	4968.744	4905.050	4936.944	0	4	18
+7_revolve_slant_1kmY	true	1915.666	1942.698	1920.348	0	4	18
+8_csk_hole_orig	true	7119.075	7507.258	7228.948	2	9	84
+9_fillet_rim_orig	true	4133.965	3997.838	3997.991	0	4	25
+10_post_plain_1kmY	false	119.587	120.129	119.587	0	4	18

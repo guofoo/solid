@@ -1,0 +1,15 @@
+set -e
+S=$(dirname "$0")
+clean(){ git status --short; test -z "$(git status --short)"; }
+clean
+git apply "$S/frame.patch"
+test ! -e crates/engine/tests/netout.rs
+cp "$S/netall.rs" crates/engine/tests/netout.rs
+bash "$S/run" out cargo test --release --offline -p solid-engine --test shell_far --test netout --no-fail-fast -- --nocapture || true
+mv crates/engine/tests/netout.rs "$S/netout.rs"
+git apply -R "$S/frame.patch"
+clean
+git apply "$S/ref.patch"
+bash "$S/suite" ref cargo test --release --offline -p solid-engine --test shell_flat --test shell_openings -- table:: || true
+git apply -R "$S/ref.patch"
+clean

@@ -1,0 +1,26 @@
+start Tue Dec 22 14:18:10 PST 2026
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.95s
+     Running tests/copy_frames.rs (target/release/build/solid-model/c2a7ee8511033239/out/copy_frames-c2a7ee8511033239)
+
+running 1 test
+test extents::axial_limits_belong_to_one_cylinder ... FAILED
+
+failures:
+
+---- extents::axial_limits_belong_to_one_cylinder stdout ----
+
+thread 'extents::axial_limits_belong_to_one_cylinder' (336426270) panicked at crates/model/tests/copy_frames.rs:31:5:
+material at [9.266672100510728e-8, 8.601110168218353e-9, 5.0000000374241065], expected [0.0, 0.0, 15.0]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    extents::axial_limits_belong_to_one_cylinder
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.44s
+
+error: test failed, to rerun pass `-p solid-model --test copy_frames`
+
+exit 101 secs 4 end Tue Dec 22 14:18:14 PST 2026

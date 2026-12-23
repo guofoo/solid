@@ -1,0 +1,36 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewR/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.62s
+     Running tests/shell_far.rs (target/release/build/solid-engine/4df777514ba5afcb/out/shell_far-4df777514ba5afcb)
+
+running 1 test
+test far_shells_keep_their_route_and_their_figures ... FAILED
+
+failures:
+
+---- far_shells_keep_their_route_and_their_figures stdout ----
+
+thread 'far_shells_keep_their_route_and_their_figures' (336364749) panicked at crates/engine/tests/shell_far.rs:277:5:
+14 of 54 far rows wrong:
+Chamfer2 at 1e7: AtSize("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)"), the table says Triangles("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")
+Chamfer2 at 3.5e7: AtSize("the exact kernel could not offset the shell walls inward by 2 mm"), the table says Triangles("the exact kernel could not offset the shell walls inward by 2 mm")
+Chamfer2 at 5e7: triangles, Some("The exact body was not taken (the exact kernel could not verify this shape), so the Chamfer is cut at its size in triangles on the exact body before it.")
+Chamfer2 at 5e7: Triangles(""), the table says Refused("The shell walls do not close. Change the thickness or choose another opening.")
+Chamfer2 at 1e8: triangles, Some("The exact body was not taken (the exact kernel could not verify this shape), so the Chamfer is cut at its size in triangles on the exact body before it.")
+Chamfer2 at 1e8: Triangles(""), the table says Refused("The shell walls do not close. Change the thickness or choose another opening.")
+Chamfer2 at -1e8: AtSize("the exact kernel could not offset the shell walls inward by 2 mm"), the table says Refused("The shell walls do not close. Change the thickness or choose another opening.")
+Chamfer2V at 1e7: AtSize("the exact surface failed its triangle check"), the table says Triangles("the exact surface failed its triangle check")
+Chamfer2V at 3.5e7: AtSize("the exact kernel could not verify a normal offset of 2 mm on every shell face"), the table says Triangles("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+Chamfer2V at 5e7: AtSize("the exact kernel could not offset the shell walls inward by 2 mm"), the table says Refused("The shell walls do not close. Change the thickness or choose another opening.")
+Chamfer2V at 1e8: triangles, Some("The exact body was not taken (the exact kernel could not verify this shape), so the Chamfer is cut at its size in triangles on the exact body before it.")
+Chamfer2V at 1e8: Triangles(""), the table says Refused("The shell walls do not close. Change the thickness or choose another opening.")
+Chamfer2V at -1e8: triangles, Some("The exact body was not taken (the exact kernel could not verify this shape), so the Chamfer is cut at its size in triangles on the exact body before it.")
+Chamfer2V at -1e8: Triangles(""), the table says Refused("The shell walls do not close. Change the thickness or choose another opening.")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    far_shells_keep_their_route_and_their_figures
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 49.49s
+
+error: test failed, to rerun pass `-p solid-engine --test shell_far`

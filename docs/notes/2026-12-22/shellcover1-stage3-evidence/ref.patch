@@ -1,0 +1,13 @@
+--- a/crates/engine/src/shell/direct/mod.rs
++++ b/crates/engine/src/shell/direct/mod.rs
+@@ -66,7 +66,9 @@
+     open: &[Pick],
+     stop: &dyn Fn() -> bool,
+ ) -> Option<TriMesh> {
+-    convex::build(stock, t, open, &mut false, stop)
++    let mut covered = false;
++    let body = convex::build(stock, t, open, &mut covered, stop);
++    if covered { None } else { body }
+ }
+ 
+ // Use the same distance for placement, fallback planes and opening clearance.

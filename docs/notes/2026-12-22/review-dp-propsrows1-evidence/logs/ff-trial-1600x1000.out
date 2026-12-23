@@ -1,0 +1,63 @@
+Exception in thread Thread-1:
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/threading.py", line 973, in _bootstrap_inner
+    self.run()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/threading.py", line 910, in run
+    self._target(*self._args, **self._kwargs)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-dp/probes/first_frame.py", line 22, in rec
+    r = subprocess.run([w.__class__.__module__ and R + f"/bin/{tree}/solid-remote", str(w.pid), "rec",
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 507, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 1134, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 1980, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 1178, in _check_timeout
+    raise TimeoutExpired(
+subprocess.TimeoutExpired: Command '['/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-dp/bin/trial/solid-remote', '91848', 'rec', 'out=/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-dp/win/trial/ff-first-rebuild-1600x1000/rec', 'seconds=120', 'fps=60', 'codec=png']' timed out after 400 seconds
+[WINDOW] tree=trial tag=ff-first-rebuild-1600x1000 pid=91848 opened=16:32:18 ended=16:39:01 quit_rc=0 out={"ok":1} proc_exit=0
+FF trial 1600x1000 want_seen=True rec=None
+static_text "Properties" 1363,132 71x30
+  #135 static_text "Name" 1363,174 62x22
+  #136 text_field ="Shell 1" focusable,editable 1434,174 156x22 [focus,set_value,set_text_selection,replace_text]
+  #151 static_text "Size (mm)" 1363,216 224x30
+  #153 static_text "Thickness" 1363,256 62x22
+  #154 text_field ="1.2" focusable,editable 1434,256 156x22 [focus,set_value,set_text_selection,replace_text]
+  #187 check_box "Suppressed" off focusable 1360,285 100x28 [focus,toggle]
+  #189 button "Remove Feature" focusable 1360,320 110x22 [focus,press]
+  #194 static_text "about 80 x 30 x 80 mm, about 20000 mm3" 1363,352 217x38
+  #196 scroll_bar 0/0..2.2 vertical 1570,352 10x36 [set_value,scroll]
+  #197 static_text "Mass about 20 g" 1363,394 214x20
+  #199 static_text "about 30000 mm2, centre unavailable (approximate)" 1360,420 220x38
+  #19b scroll_bar 0/0..2.2 vertical 1570,420 10x36 [set_value,scroll]
+  #1a1 button "Rebuild" focusable 1522,462 58x22 [focus,press]
+  #19e static_text "approximate: the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again" 1363,462 155x115
+  #1a3 static_text "Part 2 position (mm)" 1363,606 224x30
+  #1a5 static_text "X" 1363,646 62x22
+  #1a6 text_field ="0" focusable,editable 1434,646 156x22 [focus,set_value,set_text_selection,replace_text]
+  #1a9 static_text "Y" 1363,678 62x22
+  #1aa text_field ="0" focusable,editable 1434,678 156x22 [focus,set_value,set_text_selection,replace_text]
+  #1ad static_text "Z" 1363,710 62x22
+  #1ae text_field ="0" focusable,editable 1434,710 156x22 [focus,set_value,set_text_selection,replace_text]
+  #1b0 static_text "Rotation (degrees)" 1363,750 120x30
+  #1b2 static_text "X" 1363,790 62x22
+  #1b3 text_field ="0" focusable,editable 1434,790 156x22 [focus,set_value,set_text_selection,replace_text]
+  #1b6 static_text "Y" 1363,822 62x22
+  #1b7 text_field ="0" focusable,editable 1434,822 156x22 [focus,set_value,set_text_selection,replace_text]
+  #1ba static_text "Z" 1363,854 62x22
+  #1bb text_field ="0" focusable,editable 1434,854 156x22 [focus,set_value,set_text_selection,replace_text]
+  #1be static_text "Density (g/cm³)" 1363,886 99x22
+  #1bf text_field ="1" focusable,editable 1471,886 119x22 [focus,set_value,set_text_selection,replace_text]
+  #1c2 static_text "Colour" 1363,926 47x30
+  #1c4 button focusable,offscreen [focus,press]
+  #1c5 button focusable,offscreen [focus,press]
+  #1c6 button focusable,offscreen [focus,press]
+  #1c7 button focusable,offscreen [focus,press]
+  #1c8 button focusable,offscreen [focus,press]
+  #1c9 button focusable,offscreen [focus,press]
+  #1ca button focusable,offscreen [focus,press]
+  #1cb button focusable,offscreen [focus,press]
+  #1cd scroll_bar 0/0..41.6 vertical 1590,124 10x832 [set_value,scroll]
+  #105 canvas "3D view" 231,121 1118x838
+-- 116 shown of 116 nodes
+

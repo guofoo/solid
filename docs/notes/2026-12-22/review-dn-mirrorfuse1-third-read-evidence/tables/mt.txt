@@ -1,0 +1,10 @@
+c5ddb5d30532b1d3102de2b389ee81e6798b6964
+100644 9db43425d71b2ea02e8000ea9273e64cf3aa4606 1	CHANGELOG.md
+100644 bd93f3270595fa1ce0e61bc2260b5402be5d772e 2	CHANGELOG.md
+100644 5719ad027058a24c0ab6fb5d9ae604a92c373763 3	CHANGELOG.md
+
+Auto-merging CHANGELOG.md
+CONFLICT (content): Merge conflict in CHANGELOG.md
+Auto-merging crates/engine/src/display.rs
+Auto-merging crates/engine/src/exact.rs
+Auto-merging crates/engine/src/lib.rs

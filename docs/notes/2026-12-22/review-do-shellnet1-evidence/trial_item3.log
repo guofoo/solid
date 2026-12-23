@@ -1,0 +1,17 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewRm/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewRm/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 16.52s
+     Running tests/review_do_probe.rs (target/release/build/solid-engine/9593577eadde1e0c/out/review_do_probe-9593577eadde1e0c)
+
+running 4 tests
+test item3_shard0 has been running for over 60 seconds
+test item3_shard1 has been running for over 60 seconds
+test item3_shard2 has been running for over 60 seconds
+test item3_shard3 has been running for over 60 seconds
+test item3_shard1 ... ok
+test item3_shard3 ... ok
+test item3_shard2 ... ok
+test item3_shard0 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 352.97s
+

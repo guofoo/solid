@@ -1,0 +1,13 @@
+start Tue Dec 22 14:18:14 PST 2026
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.13s
+     Running tests/copy_frames.rs (target/release/build/solid-model/c2a7ee8511033239/out/copy_frames-c2a7ee8511033239)
+
+running 1 test
+test extents::axial_limits_belong_to_one_cylinder ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 22 filtered out; finished in 12.90s
+
+
+exit 0 secs 17 end Tue Dec 22 14:18:31 PST 2026

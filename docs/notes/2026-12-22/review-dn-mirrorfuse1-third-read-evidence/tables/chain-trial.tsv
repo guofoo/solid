@@ -1,0 +1,3 @@
+C_chamfer	vol=1339.007260	exact=false	box=None	faults=[]
+C_mirror	vol=2678.014520	exact=false	box=None	faults=[]
+C_copy_cap_face	Some(None)

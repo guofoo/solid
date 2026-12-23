@@ -1,0 +1,12 @@
+start Tue Dec 22 14:19:25 PST 2026
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.64s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 1 test
+test names::frames::copy_path_before_sketch_holes_resolve_their_entries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 175 filtered out; finished in 0.00s
+
+
+exit 0 secs 4 end Tue Dec 22 14:19:30 PST 2026

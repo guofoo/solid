@@ -1,0 +1,37 @@
+name	width	dist_mm	wall	status	exact	vol	shown_v	err_v	hand_v	diff_v	v_in_step	area	shown_a	err_a	hand_a	diff_a	a_in_step	reason
+inner_bevel_y_w0.01_d1e7_t2	0.01	1e7	2	ok	false	3969.3637071007	3966.2232450108	2.1926e2	3342.0183998413	6.2420e2	true	3985.2247806626	3986.5806742556	6.2888e2	3489.3447397881	4.9724e2	true	the exact surface failed its triangle check
+outer_bevel_y_w0.01_d1e7_t2	0.01	1e7	2	ok	false	4020.1961665369	4017.5651030873	1.6891e2	3392.9162970130	6.2465e2	true	4038.7379224385	4040.1275307815	4.8601e2	3543.2747105517	4.9685e2	true	the exact kernel could not verify this shape
+revolve_step_y_w0.01_d1e7_t2	0.01	1e7	2	err	false	-	-	-	95266.4136705853	-	-	-	-	-	96020.3959074471	-	-	The shell walls do not close. Change the thickness or choose another opening.
+inner_bevel_y_w0.001_d1e7_t2	0.001	1e7	2	ok	false	3970.1198668699	3966.8158872598	2.1833e2	3342.7748592501	6.2404e2	true	3985.6447387674	3987.0011616131	6.4761e2	3490.1011991969	4.9690e2	true	the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)
+outer_bevel_y_w0.001_d1e7_t2	0.001	1e7	2	ok	false	4020.2005761996	4019.0521776998	1.7044e2	3392.9200281789	6.2613e2	true	4039.1340972399	4040.4995526898	5.5972e2	3543.6723446911	4.9683e2	true	the exact kernel could not verify this shape
+revolve_step_y_w0.001_d1e7_t2	0.001	1e7	2	err	false	-	-	-	95277.0410756485	-	-	-	-	-	96031.0233125101	-	-	The shell walls do not close. Change the thickness or choose another opening.
+inner_bevel_y_w0.0001_d1e7_t2	0.0001	1e7	2	ok	false	3970.1895762170	3967.3013641491	2.1867e2	3342.8504820020	6.2445e2	true	3985.6984982355	3987.0549814791	5.3852e2	3490.1768219488	4.9688e2	true	the exact surface failed its triangle check
+outer_bevel_y_w0.0001_d1e7_t2	0.0001	1e7	2	ok	false	4020.1997287499	4019.0411282172	1.6888e2	3392.9200655000	6.2612e2	true	4039.1740780571	4040.2785898265	5.3943e2	3543.7120965106	4.9657e2	true	the exact kernel could not verify this shape
+revolve_step_y_w0.0001_d1e7_t2	0.0001	1e7	2	err	false	-	-	-	95278.1039049323	-	-	-	-	-	96032.0861417938	-	-	The shell walls do not close. Change the thickness or choose another opening.
+inner_bevel_y_w0.01_d1e7_t20	0.01	1e7	20	ok	false	704931.3451112247	704460.3428980176	1.0889e5	704621.0363165536	1.6069e2	true	77917.9532251197	77929.3843283398	2.5705e4	77654.9152577192	2.7447e2	true	the exact kernel could not verify a normal offset of 20 mm on every shell face (one is on its offset at its middle and not proven over the whole face)
+outer_bevel_y_w0.01_d1e7_t20	0.01	1e7	20	err	false	-	-	-	728849.4767843232	-	-	-	-	-	80422.5634389269	-	-	The 0.01 mm chamfer did not change one of the selected edges.
+revolve_step_y_w0.01_d1e7_t20	0.01	1e7	20	err	false	-	-	-	728744.6625350314	-	-	-	-	-	80414.2886221187	-	-	The shell walls do not close. Change the thickness or choose another opening.
+inner_bevel_y_w0.001_d1e7_t20	0.001	1e7	20	ok	true	704656.9085308147	704656.9085308147	1.5301e-4	704656.9085372711	6.4564e-6	true	77658.5024797084	77658.5024797084	7.7659e-5	77658.5024797910	8.2597e-8	true	
+outer_bevel_y_w0.001_d1e7_t20	0.001	1e7	20	err	false	-	-	-	728849.4954443375	-	-	-	-	-	80424.5510943131	-	-	The 0.001 mm chamfer did not change one of the selected edges.
+revolve_step_y_w0.001_d1e7_t20	0.001	1e7	20	err	false	-	-	-	728839.0114263109	-	-	-	-	-	80423.7235112466	-	-	The shell walls do not close. Change the thickness or choose another opening.
+inner_bevel_y_w0.0001_d1e7_t20	0.0001	1e7	20	ok	false	704970.4856493114	704499.2052376720	1.0884e5	704660.4955274530	1.6129e2	true	77919.0116232814	77930.4437696719	2.5673e4	77658.8611788092	2.7158e2	true	the exact kernel could not verify a normal offset of 20 mm on every shell face
+outer_bevel_y_w0.0001_d1e7_t20	0.0001	1e7	20	err	false	-	-	-	728849.4956309471	-	-	-	-	-	80424.7498482573	-	-	The 0.0001 mm chamfer did not change one of the selected edges.
+revolve_step_y_w0.0001_d1e7_t20	0.0001	1e7	20	err	false	-	-	-	728848.4472032125	-	-	-	-	-	80424.6670889368	-	-	The shell walls do not close. Change the thickness or choose another opening.
+inner_bevel_y_w0.01_d1e9_t2	0.01	1e9	2	err	false	-	-	-	3342.0183998413	-	-	-	-	-	3489.3447397881	-	-	The shell walls do not close. Change the thickness or choose another opening.
+outer_bevel_y_w0.01_d1e9_t2	0.01	1e9	2	err	false	-	-	-	3392.9162970130	-	-	-	-	-	3543.2747105517	-	-	The shell walls do not close. Change the thickness or choose another opening.
+revolve_step_y_w0.01_d1e9_t2	0.01	1e9	2	err	false	-	-	-	95266.4136705853	-	-	-	-	-	96020.3959074471	-	-	The shell walls do not close. Change the thickness or choose another opening.
+inner_bevel_y_w0.001_d1e9_t2	0.001	1e9	2	err	false	-	-	-	3342.7748592501	-	-	-	-	-	3490.1011991969	-	-	The shell walls do not close. Change the thickness or choose another opening.
+outer_bevel_y_w0.001_d1e9_t2	0.001	1e9	2	err	false	-	-	-	3392.9200281789	-	-	-	-	-	3543.6723446911	-	-	The shell walls do not close. Change the thickness or choose another opening.
+revolve_step_y_w0.001_d1e9_t2	0.001	1e9	2	err	false	-	-	-	95277.0410756485	-	-	-	-	-	96031.0233125101	-	-	The shell walls do not close. Change the thickness or choose another opening.
+inner_bevel_y_w0.0001_d1e9_t2	0.0001	1e9	2	err	false	-	-	-	3342.8504820020	-	-	-	-	-	3490.1768219488	-	-	The shell walls do not close. Change the thickness or choose another opening.
+outer_bevel_y_w0.0001_d1e9_t2	0.0001	1e9	2	err	false	-	-	-	3392.9200655000	-	-	-	-	-	3543.7120965106	-	-	The shell walls do not close. Change the thickness or choose another opening.
+revolve_step_y_w0.0001_d1e9_t2	0.0001	1e9	2	err	false	-	-	-	95278.1039049323	-	-	-	-	-	96032.0861417938	-	-	The shell walls do not close. Change the thickness or choose another opening.
+inner_bevel_y_w0.01_d1e9_t20	0.01	1e9	20	err	false	-	-	-	704621.0363165536	-	-	-	-	-	77654.9152577192	-	-	The shell walls do not close. Change the thickness or choose another opening.
+outer_bevel_y_w0.01_d1e9_t20	0.01	1e9	20	err	false	-	-	-	728849.4767843232	-	-	-	-	-	80422.5634389269	-	-	The 0.01 mm chamfer did not change one of the selected edges.
+revolve_step_y_w0.01_d1e9_t20	0.01	1e9	20	err	false	-	-	-	728744.6625350314	-	-	-	-	-	80414.2886221187	-	-	The shell walls do not close. Change the thickness or choose another opening.
+inner_bevel_y_w0.001_d1e9_t20	0.001	1e9	20	err	false	-	-	-	704656.9085372711	-	-	-	-	-	77658.5024797910	-	-	The shell walls do not close. Change the thickness or choose another opening.
+outer_bevel_y_w0.001_d1e9_t20	0.001	1e9	20	err	false	-	-	-	728849.4954443375	-	-	-	-	-	80424.5510943131	-	-	The 0.001 mm chamfer did not change one of the selected edges.
+revolve_step_y_w0.001_d1e9_t20	0.001	1e9	20	err	false	-	-	-	728839.0114263109	-	-	-	-	-	80423.7235112466	-	-	The shell walls do not close. Change the thickness or choose another opening.
+inner_bevel_y_w0.0001_d1e9_t20	0.0001	1e9	20	err	false	-	-	-	704660.4955274530	-	-	-	-	-	77658.8611788092	-	-	The shell walls do not close. Change the thickness or choose another opening.
+outer_bevel_y_w0.0001_d1e9_t20	0.0001	1e9	20	err	false	-	-	-	728849.4956309471	-	-	-	-	-	80424.7498482573	-	-	The 0.0001 mm chamfer did not change one of the selected edges.
+revolve_step_y_w0.0001_d1e9_t20	0.0001	1e9	20	err	false	-	-	-	728848.4472032125	-	-	-	-	-	80424.6670889368	-	-	The shell walls do not close. Change the thickness or choose another opening.

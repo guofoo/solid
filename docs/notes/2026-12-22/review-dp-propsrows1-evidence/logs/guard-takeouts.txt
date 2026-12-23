@@ -1,0 +1,43 @@
+app test runs on the machine before: 0
+=== 2a (16:40:39, exit 101) hunks: ['@@ -1000,0 +1001 @@ fn shell_refused(k: &Kernel, b: &Body, open: &[FaceId], t: f64, wrong: ShellWron']
+   +             (None, Some((r, _))) if r > 1e9 => detail(format!("a wall of {} cannot follow a synthetic probe ridge", mm(t))),
+   > thread 'mass_properties::settle::every_engine_approximation_reason_is_in_the_settle_table' (337811896) panicked at app/src/mass_properties/settle.rs:1461:5:
+   > engine approximation reasons missing from SETTLE_OUTCOMES:
+   > vendor/csg_brep_model/src/ops.rs:1001: ShellDetail "a wall of {} cannot follow a synthetic probe ridge"
+   > test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1712 filtered out; finished in 0.10s
+=== 2b (16:40:40, exit 101) hunks: ['@@ -1427 +1427 @@ pub(crate) fn chain_words(cause: &Approximation, as_before: bool) -> String {']
+   +         "the Chamfer is cut at its exact size in triangles on the exact body before it"
+   > thread 'mass_properties::settle::every_engine_approximation_reason_is_in_the_settle_table' (337812075) panicked at app/src/mass_properties/settle.rs:1461:5:
+   > engine approximation reasons missing from SETTLE_OUTCOMES:
+   > crates/engine/src/mesh_engine.rs:1427 (template :1429): chain_words(General, as_before=false) missing: "approximate: The exact body was not taken (the exact kernel could not verify this shape), so the Chamfer is cut at its exact size in triangles on the exact body before it."
+   > crates/engine/src/mesh_engine.rs:1427 (template :1429): chain_words(CurvedRibContact, as_before=false) missing: "approximate: The exact body was not taken (a curved Rib contact requires a tessellated section), so the Chamfer is cut at its exact size in triangles on the exact body before it."
+   > crates/engine/src/mesh_engine.rs:1427 (template :1429): chain_words(TriangleBudget, as_before=false) missing: "approximate: The exact body was not taken (the exact surface needs too many triangles), so the Chamfer is cut at its exact size in triangles on the exact body before it."
+   > crates/engine/src/mesh_engine.rs:1427 (template :1429): chain_words(Triangles, as_before=false) missing: "approximate: The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its exact size in triangles on the exact body before it."
+   > crates/engine/src/mesh_engine.rs:1427 (template :1429): chain_words(Volume, as_before=false) missing: "approximate: The exact body was not taken (the exact volume could not be verified), so the Chamfer is cut at its exact size in triangles on the exact body before it."
+   > crates/engine/src/mesh_engine.rs:1427 (template :1429): chain_words(Finish, as_before=false) missing: "approximate: The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its exact size in triangles on the exact body before it."
+   > crates/engine/src/mesh_engine.rs:1427 (template :1429): chain_words(FinishDetail, as_before=false) not in SETTLE_OUTCOMES (ChamferChainAtSizeFinishDetail)
+   > crates/engine/src/mesh_engine.rs:1427 (template :1429): chain_words(Shell, as_before=false) missing: "approximate: The exact body was not taken (the exact shell could not be verified. Try a thinner wall), so the Chamfer is cut at its exact size in triangles on the exact body before it."
+   > crates/engine/src/mesh_engine.rs:1427 (template :1429): chain_words(Panicked, as_before=false) missing: "approximate: The exact body was not taken (an internal error stopped the exact build), so the Chamfer is cut at its exact size in triangles on the exact body before it."
+   > crates/engine/src/mesh_engine.rs:1427 (template :1429): chain_words(Explained, as_before=false) not in SETTLE_OUTCOMES (ChamferChainAtSizeExplained)
+   > test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1712 filtered out; finished in 0.07s
+=== 2c (16:40:40, exit 101) hunks: ['@@ -1433,0 +1434 @@ pub(crate) const CHAMFER_AS_BEFORE: &str = "The exact kernel cannot keep this Ch']
+   + fn probe_after_early_cfg_test() -> Approximation { Approximation::Explained("a literal reason placed after an early cfg test marker".into()) }
+   > thread 'mass_properties::settle::every_engine_approximation_reason_is_in_the_settle_table' (337812251) panicked at app/src/mass_properties/settle.rs:1461:5:
+   > engine approximation reasons missing from SETTLE_OUTCOMES:
+   > crates/engine/src/mesh_engine.rs:1434: Approximation::Explained("a literal reason placed after an early cfg test marker")
+   > test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1712 filtered out; finished in 0.07s
+=== 2d-i (16:40:41, exit 101) hunks: ['@@ -160,0 +161 @@ impl DisplayWorker {']
+   +             |exit| preview.on_exit("display probe", exit),
+   > thread 'mass_properties::settle::every_engine_approximation_reason_is_in_the_settle_table' (337812458) panicked at app/src/mass_properties/settle.rs:1461:5:
+   > engine approximation reasons missing from SETTLE_OUTCOMES:
+   > crates/engine/src/display_worker.rs:161 (template :78) × crates/worker/src/lib.rs:20: "approximate: The display probe worker stopped"
+   > crates/engine/src/display_worker.rs:161 (template :78) × crates/worker/src/lib.rs:21: "approximate: The display probe worker panicked"
+   > test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1712 filtered out; finished in 0.07s
+=== 2d-ii (16:40:42, exit 101) hunks: ['@@ -14,0 +15 @@ pub enum Exit {', '@@ -21,0 +23 @@ impl fmt::Display for Exit {']
+   +     Killed,
+   +             Self::Killed => "worker killed",
+   > thread 'mass_properties::settle::every_engine_approximation_reason_is_in_the_settle_table' (337812622) panicked at app/src/mass_properties/settle.rs:1461:5:
+   > engine approximation reasons missing from SETTLE_OUTCOMES:
+   > crates/engine/src/display_worker.rs:160 (template :78) × crates/worker/src/lib.rs:23: "approximate: The display preview worker killed"
+   > crates/engine/src/display_worker.rs:363 (template :78) × crates/worker/src/lib.rs:23: "approximate: The display refinement worker killed"
+   > test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1712 filtered out; finished in 0.07s

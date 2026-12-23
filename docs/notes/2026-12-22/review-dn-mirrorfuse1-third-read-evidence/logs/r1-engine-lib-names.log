@@ -1,0 +1,15 @@
+Tue Dec 22 13:38:16 PST 2026
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 17.25s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 4 tests
+test names::tests::a_linear_repeat_preserves_the_rotation_of_each_entry_in_the_original_row ... ok
+test names::frames::copy_path_before_hole_to_next_resolves_its_depth ... ok
+test names::frames::copy_path_before_sketch_holes_resolve_their_entries ... ok
+test exact::names::tests::be_unknown_side_is_never_guessed ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 172 filtered out; finished in 0.00s
+
+exit 0 secs 18
+Tue Dec 22 13:38:34 PST 2026

@@ -1,0 +1,40 @@
+red cargo test --offline --release -p solid-engine --test shell_far
+paths cargo build --offline --release -p solid-model --message-format=json
+cNet python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/ctest net /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/net.rs
+net /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/net --exact the_stored_bevel_net_keeps_the_far_posts_and_their_walls
+cAll python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/ctest netall /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/netall.rs
+netall /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/netall --exact the_stored_bevel_net_keeps_the_far_posts_and_their_walls --nocapture
+green cargo test --offline --release -p solid-engine --test shell_far
+out cargo test --release --offline -p solid-engine --test shell_far --test netout --no-fail-fast -- --nocapture
+netdiff python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/netdiff.py
+ref cargo test --release --offline -p solid-engine --test shell_flat --test shell_openings -- table::
+exactBase cargo test --release --offline -p solid-engine --test shell_flat exact_volume_at_the_body_coordinates -- --nocapture
+exactFixed cargo test --release --offline -p solid-engine --test shell_flat exact_volume_at_the_body_coordinates -- --nocapture
+engine cargo test --release --offline -p solid-engine --no-fail-fast
+model cargo test --release --offline -p solid-model --test shell_documents --test shell_walls --test chamfer_runs --no-fail-fast
+round cargo test --release --offline -p solid-model every_tracked_part_round_trips
+volumes tools/gate/volumes.sh
+lFixed cargo test --release --offline -p solid-model --test shell_documents a_moved_exact_body_pays_for_its_move_and_not_for_its_size
+modelFixed cargo test --release --offline -p solid-model --test shell_documents --test shell_walls --test chamfer_runs --no-fail-fast
+rlibs cargo build --release --offline -p solid-model --message-format=json
+cfees python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/compile fees
+fees /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/fees
+cother python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/compile other
+other /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/other
+cloftprobe python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/compile loftprobe
+loftprobe /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/loftprobe
+cindependent python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/compile independent
+independent /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/independent
+clegacy python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/compile legacy
+grid /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/legacy
+hand python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/analyse.py gridMain gridEdges
+cMeter bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/compiles
+auditGrid python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/audit.py grid
+cMeterFixed bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/compiles
+scan /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/scan
+shell_flat /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/shell_flat --show-output
+shell_documents /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/shell_documents --show-output
+shell_walls /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/shell_walls --show-output
+chamfer_runs /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/chamfer_runs --show-output
+comparison python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/compare.py newScan:scan new-shell_flat:shell_flat new-shell_documents:shell_documents new-shell_walls:shell_walls new-chamfer_runs:chamfer_runs
+audit python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/audit.py

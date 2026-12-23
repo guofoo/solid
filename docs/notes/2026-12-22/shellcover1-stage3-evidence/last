@@ -1,0 +1,11 @@
+set -e
+S=$(dirname "$0")
+D=$(dirname "$S")
+test -z "$(git status --short)"
+bash "$S/run" cMeterFixed bash "$S/compiles"
+bash "$S/run" scan "$S/scan" < "$S/files"
+for p in shell_flat shell_documents shell_walls chamfer_runs; do
+ bash "$S/run" "$p" "$S/$p" --show-output
+done
+bash "$S/run" comparison python3 "$S/compare.py" newScan:scan new-shell_flat:shell_flat new-shell_documents:shell_documents new-shell_walls:shell_walls new-chamfer_runs:chamfer_runs
+bash "$S/run" audit python3 "$S/audit.py"

@@ -1,0 +1,7 @@
++mod finish_spread;
+-pub use pick_words::{FaceWords, RepeatKind, RepeatName};
++pub use pick_words::{EntryName, FaceWords, Place, RepeatKind, RepeatName};
+-    pub(crate) item_frames: std::collections::HashMap<u64, (names::Axes, P3)>,
++    pub(crate) item_frames: names::frames::ItemFrames,
++    /// Saved copies contributing to a common face. None means multiple faces.
++    pub(crate) joined_faces: std::collections::HashMap<SurfaceName, Option<usize>>,

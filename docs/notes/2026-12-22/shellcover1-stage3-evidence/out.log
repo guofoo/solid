@@ -1,0 +1,69 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewR/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.03s
+     Running tests/netout.rs (target/release/build/solid-engine/9df36c4d1c21ad84/out/netout-9df36c4d1c21ad84)
+
+running 2 tests
+test far_shells_keep_their_route_and_their_figures ... ignored
+ROW	250000	0	Exact	true	None	3314.9829176978756	0.000002228918654344996	3462.3092576466074	0.00000410450804024807
+ROW	0	200000	Exact	true	None	3314.98291769118	0.0000020559415589200225	3462.3092576457107	0.00000397474506584305
+ROW	0	225000	Exact	true	None	3314.9829176899552	0.000002142430106626041	3462.3092576445097	0.000004021128566777998
+ROW	130000	130000	Exact	true	None	3314.9829176985522	0.0000018344742683120298	3462.3092576474014	0.0000039091795302755236
+ROW	0	262144	Exact	true	None	3314.9829176965573	0.000002270931331292866	3462.3092576514086	0.00000414135316956651
+ROW	262144	0	AtSize("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")	false	Some(("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)", true))	3310.116739126351	252.05724934581949	3461.5789683099474	385.7827125317546
+ROW	262144	262144	AtSize("the exact kernel could not verify a normal offset of 2 mm on every shell face")	false	Some(("the exact kernel could not verify a normal offset of 2 mm on every shell face", true))	3310.113177920092	252.06076318691865	3461.5789671897087	386.7957295191547
+ROW	0	262160	Exact	true	None	3314.98291768685	0.0000022709866839617327	3462.3092576495033	0.000004165143301898986
+ROW	262160	0	AtSize("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")	false	Some(("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)", true))	3310.119949876076	252.05865251747198	3461.5789657214627	390.7742880863175
+ROW	262160	262160	AtSize("the exact kernel could not verify a normal offset of 2 mm on every shell face")	false	Some(("the exact kernel could not verify a normal offset of 2 mm on every shell face", true))	3310.1113018659503	252.06359532135744	3461.578973029682	393.9307134078284
+ROW	0	500000	Exact	true	None	3314.9829176783933	0.0000030938041317866257	3462.3092576499143	0.000004713256658168557
+ROW	500000	0	AtSize("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")	false	Some(("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)", true))	3310.1214114796294	252.05431119220344	3461.5789498491445	389.629446741871
+ROW	500000	500000	AtSize("the exact kernel could not verify a normal offset of 2 mm on every shell face")	false	Some(("the exact kernel could not verify a normal offset of 2 mm on every shell face", true))	3310.1181395712147	252.06262527667505	3461.578948581166	394.86172556724654
+ROW	0	3500000	Exact	true	None	3314.9829176468065	0.000013472429863412616	3462.309257652569	0.000012498324913935803
+ROW	3500000	0	AtSize("the exact kernel could not verify a normal offset of 2 mm on every shell face")	false	Some(("the exact kernel could not verify a normal offset of 2 mm on every shell face", true))	3310.108983962033	252.19687019568184	3461.662261761255	420.98107524982584
+ROW	3500000	3500000	AtSize("the exact kernel could not verify a normal offset of 2 mm on every shell face")	false	Some(("the exact kernel could not verify a normal offset of 2 mm on every shell face", true))	3310.104701113895	252.49200682011406	3461.6672647750925	453.75123758631065
+ROW	0	4000000	AtSize("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")	false	Some(("the exact surface failed its triangle check", true))	3310.0873724414714	252.12663487185878	3461.619841372176	419.89121138823697
+ROW	4000000	0	AtSize("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")	false	Some(("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)", true))	3310.0927615625674	252.12992008287776	3461.615737243259	431.2228372303177
+ROW	4000000	4000000	AtSize("the exact kernel could not verify a normal offset of 2 mm on every shell face")	false	Some(("the exact kernel could not verify a normal offset of 2 mm on every shell face", true))	3310.086375930558	252.30325405823035	3461.619512837914	455.38517011686
+ROW	0	20000000	AtSize("the exact kernel could not verify a normal offset of 2 mm on every shell face")	false	Some(("the exact kernel could not verify a normal offset of 2 mm on every shell face", true))	3309.600123468583	253.32780875623325	3461.309853163598	508.62374951876814
+ROW	20000000	0	AtSize("the exact kernel could not verify a normal offset of 2 mm on every shell face")	false	Some(("the exact kernel could not verify a normal offset of 2 mm on every shell face", true))	3309.603117133034	253.3788660365232	3461.336854934163	523.1517319963026
+test the_stored_bevel_net_keeps_the_far_posts_and_their_walls has been running for over 60 seconds
+ROW	20000000	20000000	AtSize("the exact kernel could not offset the shell walls inward by 2 mm")	false	Some(("the exact kernel could not offset the shell walls inward by 2 mm", true))	3309.576645494731	254.5490905454003	3461.380533279256	560.5483397013027
+test the_stored_bevel_net_keeps_the_far_posts_and_their_walls ... ok
+
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 64.58s
+
+     Running tests/shell_far.rs (target/release/build/solid-engine/4df777514ba5afcb/out/shell_far-4df777514ba5afcb)
+
+running 1 test
+test far_shells_keep_their_route_and_their_figures has been running for over 60 seconds
+
+thread 'far_shells_keep_their_route_and_their_figures' (336413923) panicked at crates/engine/tests/shell_far.rs:261:5:
+16 of 54 far rows wrong:
+Chamfer2 at 1e7: refused, "A picked face is still covered. Try a thinner wall or choose another opening."
+Chamfer2 at 1e7: Refused(""), the table says AtSize("the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)")
+Chamfer2 at 3.5e7: Triangles("the exact kernel could not offset the shell walls inward by 2 mm"), the table says AtSize("the exact kernel could not offset the shell walls inward by 2 mm")
+Chamfer2 at 5e7: Refused("The shell walls do not close. Change the thickness or choose another opening."), the table says AtSize("the exact kernel could not verify this shape")
+Chamfer2 at 1e8: refused, "A picked face is still covered. Try a thinner wall or choose another opening."
+Chamfer2 at 1e8: Refused(""), the table says AtSize("the exact kernel could not verify this shape")
+Chamfer2 at -1e8: refused, "A picked face is still covered. Try a thinner wall or choose another opening."
+Chamfer2 at -1e8: Refused(""), the table says AtSize("the exact kernel could not offset the shell walls inward by 2 mm")
+Chamfer2V at 1e7: refused, "A picked face is still covered. Try a thinner wall or choose another opening."
+Chamfer2V at 1e7: Refused(""), the table says AtSize("the exact surface failed its triangle check")
+Chamfer2V at 3.5e7: Triangles("the exact kernel could not verify a normal offset of 2 mm on every shell face"), the table says AtSize("the exact kernel could not verify a normal offset of 2 mm on every shell face")
+Chamfer2V at 5e7: Refused("The shell walls do not close. Change the thickness or choose another opening."), the table says AtSize("the exact kernel could not offset the shell walls inward by 2 mm")
+Chamfer2V at 1e8: refused, "A picked face is still covered. Try a thinner wall or choose another opening."
+Chamfer2V at 1e8: Refused(""), the table says AtSize("the exact kernel could not verify this shape")
+Chamfer2V at -1e8: refused, "A picked face is still covered. Try a thinner wall or choose another opening."
+Chamfer2V at -1e8: Refused(""), the table says AtSize("the exact kernel could not verify this shape")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test far_shells_keep_their_route_and_their_figures ... FAILED
+
+failures:
+
+failures:
+    far_shells_keep_their_route_and_their_figures
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 110.07s
+
+error: test failed, to rerun pass `-p solid-engine --test shell_far`
+error: 1 target failed:
+    `-p solid-engine --test shell_far`

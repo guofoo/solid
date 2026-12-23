@@ -1,0 +1,26 @@
+start Tue Dec 22 14:17:19 PST 2026
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.89s
+     Running tests/copy_frames.rs (target/release/build/solid-model/c2a7ee8511033239/out/copy_frames-c2a7ee8511033239)
+
+running 1 test
+test trimmed::only_the_exposed_boss_top_centres_the_hole ... FAILED
+
+failures:
+
+---- trimmed::only_the_exposed_boss_top_centres_the_hole stdout ----
+
+thread 'trimmed::only_the_exposed_boss_top_centres_the_hole' (336414120) panicked at crates/model/tests/copy_frames.rs:31:5:
+material at [-20.000000000907875, -4.999999997298375, 19.000000000041688], expected [-18.0, -5.0, 19.0]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    trimmed::only_the_exposed_boss_top_centres_the_hole
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.32s
+
+error: test failed, to rerun pass `-p solid-model --test copy_frames`
+
+exit 101 secs 7 end Tue Dec 22 14:17:26 PST 2026

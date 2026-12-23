@@ -1,0 +1,14 @@
+one round ends, made None, edit None, copy 0: removed 6.283185307 at (2.500000000, 0.000000000, 9.000000000); pick FacePick { point: [2.5, 0.0, 10.0], normal: [0.0, 0.0, 1.0] }
+one round ends, made Some(30.0), edit None, copy 0: removed 6.283185308 at (2.500000000, 0.000000002, 9.000000000); pick FacePick { point: [2.5, 0.0, 10.0], normal: [0.0, 0.0, 1.0] }
+one round ends, made Some(30.0), edit None, copy 1: removed 6.283185308 at (32.500000000, 0.000000002, 9.000000000); pick FacePick { point: [32.5, 0.0, 10.0], normal: [0.0, 0.0, 1.0] }
+one round ends, made Some(30.0), edit Some(12.0), copy 0: removed 6.283185307 at (8.499999999, 0.000000003, 9.000000000); pick FacePick { point: [2.5, 0.0, 10.0], normal: [0.0, 0.0, 1.0] }
+one round ends, made Some(30.0), edit Some(12.0), copy 1: hole: Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+one round ends, made Some(30.0), edit Some(14.0), copy 0: removed 6.283185306 at (9.499999999, 0.000000003, 9.000000000); pick FacePick { point: [2.5, 0.0, 10.0], normal: [0.0, 0.0, 1.0] }
+one round ends, made Some(30.0), edit Some(14.0), copy 1: hole: Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+two round ends, made None, edit None, copy 0: removed 6.283185307 at (-0.000000000, 0.000000001, 9.000000000); pick FacePick { point: [0.0, 0.0, 10.0], normal: [0.0, 0.0, 1.0] }
+two round ends, made Some(30.0), edit None, copy 0: removed 6.283185307 at (-0.000000000, 0.000000002, 9.000000000); pick FacePick { point: [0.0, 0.0, 10.0], normal: [0.0, 0.0, 1.0] }
+two round ends, made Some(30.0), edit None, copy 1: removed 6.283185307 at (30.000000000, 0.000000002, 9.000000000); pick FacePick { point: [30.0, 0.0, 10.0], normal: [0.0, 0.0, 1.0] }
+two round ends, made Some(30.0), edit Some(12.0), copy 0: removed 6.283185309 at (6.000000002, 0.000000003, 9.000000000); pick FacePick { point: [0.0, 0.0, 10.0], normal: [0.0, 0.0, 1.0] }
+two round ends, made Some(30.0), edit Some(12.0), copy 1: hole: Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+two round ends, made Some(30.0), edit Some(14.0), copy 0: removed 6.283185310 at (7.000000003, 0.000000004, 8.999999999); pick FacePick { point: [0.0, 0.0, 10.0], normal: [0.0, 0.0, 1.0] }
+two round ends, made Some(30.0), edit Some(14.0), copy 1: hole: Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.

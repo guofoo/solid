@@ -1,0 +1,26 @@
+start Tue Dec 22 14:17:36 PST 2026
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.14s
+     Running tests/copy_frames.rs (target/release/build/solid-model/c2a7ee8511033239/out/copy_frames-c2a7ee8511033239)
+
+running 1 test
+test trimmed::visible_ends_of_joined_cylinders ... FAILED
+
+failures:
+
+---- trimmed::visible_ends_of_joined_cylinders stdout ----
+
+thread 'trimmed::visible_ends_of_joined_cylinders' (336416112) panicked at crates/model/tests/copy_frames.rs:31:5:
+material at [1.1728789840731199e-7, 1.135074437547039e-8, 5.500000064172869], expected [0.0, 0.0, 9.5]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    trimmed::visible_ends_of_joined_cylinders
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.86s
+
+error: test failed, to rerun pass `-p solid-model --test copy_frames`
+
+exit 101 secs 4 end Tue Dec 22 14:17:39 PST 2026

@@ -1,0 +1,64 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewRm/vendor/csg_brep_model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.53s
+     Running unittests src/lib.rs (target/release/build/makepad-csg-brep-model/c7a2a8346f875b34/out/makepad_csg_brep_model-c7a2a8346f875b34)
+
+running 1 test
+Y=0	1dB_wide_push_2_1_hull_0.95	pass=true	fast=false	mid=false	rev_ok=false	cone_net=[None]	verdict=PASS
+Y=0	1dB_wide_push_2_1_hull_1.05	pass=true	fast=false	mid=false	rev_ok=false	cone_net=[None]	verdict=PASS
+test ops::shell_check::tests::review_do_item1::review_do_item1_wrong_nets has been running for over 60 seconds
+Y=0	1dB_wide_push_2_1_surf_1.05	pass=true	fast=false	mid=false	rev_ok=false	cone_net=[None]	verdict=PASS
+Y=262160	1dB_wide_push_2_1_hull_0.95	pass=true	fast=false	mid=false	rev_ok=false	cone_net=[None]	verdict=PASS
+Y=262160	1dB_wide_push_2_1_hull_1.05	pass=true	fast=false	mid=false	rev_ok=false	cone_net=[None]	verdict=PASS
+Y=262160	1dB_wide_push_2_1_surf_1.05	pass=true	fast=false	mid=false	rev_ok=false	cone_net=[None]	verdict=PASS
+# NET INFO: n=8 m=3 deg=(2, 3) rational=true dom=[0.000000..1.000000, 0.390524..0.609476]
+#   i=0: j=0 (10.0000,-0.0000,17.6716,w=1.000000) j=1 (9.8905,-0.0000,17.7810,w=1.000000)
+#   i=1: j=0 (10.0000,10.0000,17.6716,w=0.707107) j=1 (9.8905,9.8905,17.7810,w=0.707107)
+#   i=2: j=0 (0.0000,10.0000,17.6716,w=1.000000) j=1 (0.0000,9.8905,17.7810,w=1.000000)
+#   i=3: j=0 (-10.0000,10.0000,17.6716,w=0.707107) j=1 (-9.8905,9.8905,17.7810,w=0.707107)
+#   i=4: j=0 (-10.0000,0.0000,17.6716,w=1.000000) j=1 (-9.8905,0.0000,17.7810,w=1.000000)
+#   i=5: j=0 (-10.0000,-10.0000,17.6716,w=0.707107) j=1 (-9.8905,-9.8905,17.7810,w=0.707107)
+#   i=6: j=0 (-0.0000,-10.0000,17.6716,w=1.000000) j=1 (-0.0000,-9.8905,17.7810,w=1.000000)
+#   i=7: j=0 (10.0000,-10.0000,17.6716,w=0.707107) j=1 (9.8905,-9.8905,17.7810,w=0.707107)
+#   i=8: j=0 (10.0000,-0.0000,17.6716,w=1.000000) j=1 (9.8905,-0.0000,17.7810,w=1.000000)
+Y=0	baseline	pass=true	fast=false	mid=true	rev_ok=true	cone_net=[dist=1.0390e-13 (bud=1.0000e-6), ang=4.5542e-14, sp=1.0817e-14, chg=3.4724e-14 (bud=9.9968e-11)]	verdict=PASS
+# Y=0: ang_limit=9.997920e-11 (budget_a=9.996838e-11 + sp=1.081736e-14, base_ang=4.554155e-14), dist_limit=9.999992e-7
+Y=0	1a_tilt_i2_under_0.95	pass=true	fast=false	mid=true	rev_ok=true	cone_net=[dist=3.6194e-11 (bud=1.0000e-6), ang=9.5024e-11, sp=1.0817e-14, chg=9.5013e-11 (bud=9.9968e-11)]	verdict=PASS
+Y=0	1a_tilt_i2_over_1.05	pass=false	fast=false	mid=true	rev_ok=false	cone_net=[dist=3.9993e-11 (bud=1.0000e-6), ang=1.0502e-10, sp=1.0817e-14, chg=1.0501e-10 (bud=9.9968e-11)]	verdict=the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)
+Y=0	1a_tilt_i1_under_0.90	pass=true	fast=false	mid=true	rev_ok=true	cone_net=[dist=2.9260e-11 (bud=1.0000e-6), ang=9.0401e-11, sp=1.0817e-14, chg=9.0391e-11 (bud=9.9968e-11)]	verdict=PASS
+Y=0	1a_tilt_i1_over_1.10	pass=false	fast=false	mid=true	rev_ok=false	cone_net=[dist=3.5745e-11 (bud=1.0000e-6), ang=1.1014e-10, sp=1.0817e-14, chg=1.1012e-10 (bud=9.9968e-11)]	verdict=the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)
+Y=0	1b_twist_j1_under_0.95_th=2.0507e-6	pass=true	fast=false	mid=true	rev_ok=true	cone_net=[dist=3.0496e-11 (bud=1.0000e-6), ang=9.8470e-11, sp=1.0817e-14, chg=9.8459e-11 (bud=9.9968e-11)]	verdict=PASS
+Y=0	1b_twist_j1_over_1.05_th=2.1560e-6	pass=false	fast=false	mid=true	rev_ok=false	cone_net=[dist=3.3696e-11 (bud=1.0000e-6), ang=1.0528e-10, sp=1.0817e-14, chg=1.0527e-10 (bud=9.9968e-11)]	verdict=the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)
+Y=0	1b_twist_j1_over_2x_th=2.9755e-6	pass=false	fast=false	mid=true	rev_ok=false	cone_net=[dist=6.4105e-11 (bud=1.0000e-6), ang=2.0051e-10, sp=1.0817e-14, chg=2.0050e-10 (bud=9.9968e-11)]	verdict=the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)
+Y=0	1c_weight_1_1_under_0.85_eps=1.0966e-11	pass=true	fast=false	mid=true	rev_ok=true	cone_net=[dist=6.2819e-11 (bud=1.0000e-6), ang=8.5386e-11, sp=1.0817e-14, chg=8.5375e-11 (bud=9.9968e-11)]	verdict=PASS
+Y=0	1c_weight_1_1_under_0.95_eps=1.2256e-11	pass=true	fast=false	mid=true	rev_ok=true	cone_net=[dist=7.0202e-11 (bud=1.0000e-6), ang=9.5429e-11, sp=1.0817e-14, chg=9.5418e-11 (bud=9.9968e-11)]	verdict=PASS
+Y=0	1c_weight_1_1_over_1.05_eps=1.3546e-11	pass=false	fast=false	mid=true	rev_ok=false	cone_net=[dist=7.7579e-11 (bud=1.0000e-6), ang=1.0513e-10, sp=1.0817e-14, chg=1.0512e-10 (bud=9.9968e-11)]	verdict=the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)
+Y=0	1c_weight_1_1_over_1.20_eps=1.5481e-11	pass=false	fast=false	mid=true	rev_ok=false	cone_net=[dist=8.8652e-11 (bud=1.0000e-6), ang=1.2015e-10, sp=1.0817e-14, chg=1.2014e-10 (bud=9.9968e-11)]	verdict=the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)
+Y=0	1dA_narrow_push_2_1_dist_0.95	pass=false	fast=false	mid=true	rev_ok=false	cone_net=[dist=5.2461e-6 (bud=1.0000e-6), ang=1.3806e-5, sp=1.0817e-14, chg=1.3806e-5 (bud=9.9968e-11)]	verdict=the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)
+Y=0	1dA_narrow_push_2_1_dist_1.05	pass=false	fast=false	mid=true	rev_ok=false	cone_net=[dist=5.7984e-6 (bud=1.0000e-6), ang=1.5259e-5, sp=1.0817e-14, chg=1.5259e-5 (bud=9.9968e-11)]	verdict=the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)
+Y=0	1e_reversed_orient	pass=false	fast=false	mid=false	rev_ok=false	cone_net=[None]	verdict=the exact kernel could not verify a normal offset of 2 mm on every shell face
+Y=0	1f_nan_z	pass=false	fast=false	mid=false	rev_ok=false	cone_net=[None]	verdict=the exact kernel could not verify a normal offset of 2 mm on every shell face
+Y=0	1f_zero_w	pass=false	fast=false	mid=false	rev_ok=false	cone_net=[None]	verdict=the exact kernel could not verify a normal offset of 2 mm on every shell face
+Y=0	1f_neg_w	pass=false	fast=false	mid=true	rev_ok=false	cone_net=[None]	verdict=the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)
+Y=262160	baseline	pass=true	fast=false	mid=true	rev_ok=true	cone_net=[dist=6.2277e-11 (bud=9.9255e-7), ang=1.2246e-10, sp=1.7723e-10, chg=0.0000e0 (bud=9.9835e-11)]	verdict=PASS
+# Y=262160: ang_limit=2.770670e-10 (budget_a=9.983539e-11 + sp=1.772316e-10, base_ang=1.224638e-10), dist_limit=9.925484e-7
+Y=262160	1a_tilt_i2_under_0.95	pass=true	fast=false	mid=true	rev_ok=true	cone_net=[dist=6.2277e-11 (bud=9.9255e-7), ang=1.4081e-10, sp=1.7723e-10, chg=0.0000e0 (bud=9.9835e-11)]	verdict=PASS
+Y=262160	1a_tilt_i2_over_1.05	pass=true	fast=false	mid=true	rev_ok=true	cone_net=[dist=6.7457e-11 (bud=9.9255e-7), ang=1.6851e-10, sp=1.7723e-10, chg=0.0000e0 (bud=9.9835e-11)]	verdict=PASS
+Y=262160	1a_tilt_i1_under_0.90	pass=true	fast=false	mid=true	rev_ok=true	cone_net=[dist=8.1471e-11 (bud=9.9255e-7), ang=2.0610e-10, sp=1.7723e-10, chg=2.8872e-11 (bud=9.9835e-11)]	verdict=PASS
+Y=262160	1a_tilt_i1_over_1.10	pass=true	fast=false	mid=true	rev_ok=true	cone_net=[dist=9.9445e-11 (bud=9.9255e-7), ang=2.6031e-10, sp=1.7723e-10, chg=8.3083e-11 (bud=9.9835e-11)]	verdict=PASS
+Y=262160	1b_twist_j1_under_0.95_th=3.4139e-6	pass=false	fast=false	mid=true	rev_ok=false	cone_net=[dist=1.2374e-10 (bud=9.9255e-7), ang=3.9330e-10, sp=1.7723e-10, chg=2.1606e-10 (bud=9.9835e-11)]	verdict=the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)
+Y=262160	1b_twist_j1_over_1.05_th=3.5890e-6	pass=false	fast=false	mid=true	rev_ok=false	cone_net=[dist=1.2374e-10 (bud=9.9255e-7), ang=4.0838e-10, sp=1.7723e-10, chg=2.3114e-10 (bud=9.9835e-11)]	verdict=the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)
+Y=262160	1b_twist_j1_over_2x_th=4.9533e-6	pass=false	fast=false	mid=true	rev_ok=false	cone_net=[dist=2.0886e-10 (bud=9.9255e-7), ang=6.7733e-10, sp=1.7723e-10, chg=5.0009e-10 (bud=9.9835e-11)]	verdict=the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)
+Y=262160	1c_weight_1_1_under_0.85_eps=3.0388e-11	pass=true	fast=false	mid=true	rev_ok=true	cone_net=[dist=1.5878e-10 (bud=9.9255e-7), ang=1.8363e-10, sp=1.7723e-10, chg=6.4029e-12 (bud=9.9835e-11)]	verdict=PASS
+Y=262160	1c_weight_1_1_under_0.95_eps=3.3963e-11	pass=true	fast=false	mid=true	rev_ok=true	cone_net=[dist=1.9712e-10 (bud=9.9255e-7), ang=2.4903e-10, sp=1.7723e-10, chg=7.1796e-11 (bud=9.9835e-11)]	verdict=PASS
+Y=262160	1c_weight_1_1_over_1.05_eps=3.7538e-11	pass=true	fast=false	mid=true	rev_ok=true	cone_net=[dist=2.1165e-10 (bud=9.9255e-7), ang=2.6368e-10, sp=1.7723e-10, chg=8.6447e-11 (bud=9.9835e-11)]	verdict=PASS
+Y=262160	1c_weight_1_1_over_1.20_eps=4.2901e-11	pass=false	fast=false	mid=true	rev_ok=false	cone_net=[dist=2.3344e-10 (bud=9.9255e-7), ang=2.8565e-10, sp=1.7723e-10, chg=1.0842e-10 (bud=9.9835e-11)]	verdict=the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)
+Y=262160	1dA_narrow_push_2_1_dist_0.95	pass=false	fast=false	mid=true	rev_ok=false	cone_net=[dist=5.2070e-6 (bud=9.9255e-7), ang=1.3703e-5, sp=1.7723e-10, chg=1.3703e-5 (bud=9.9835e-11)]	verdict=the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)
+Y=262160	1dA_narrow_push_2_1_dist_1.05	pass=false	fast=false	mid=true	rev_ok=false	cone_net=[dist=5.7551e-6 (bud=9.9255e-7), ang=1.5146e-5, sp=1.7723e-10, chg=1.5146e-5 (bud=9.9835e-11)]	verdict=the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)
+Y=262160	1e_reversed_orient	pass=false	fast=false	mid=false	rev_ok=false	cone_net=[None]	verdict=the exact kernel could not verify a normal offset of 2 mm on every shell face
+Y=262160	1f_nan_z	pass=false	fast=false	mid=false	rev_ok=false	cone_net=[None]	verdict=the exact kernel could not verify a normal offset of 2 mm on every shell face
+Y=262160	1f_zero_w	pass=false	fast=false	mid=false	rev_ok=false	cone_net=[None]	verdict=the exact kernel could not verify a normal offset of 2 mm on every shell face
+Y=262160	1f_neg_w	pass=false	fast=false	mid=true	rev_ok=false	cone_net=[None]	verdict=the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)
+test ops::shell_check::tests::review_do_item1::review_do_item1_wrong_nets ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 41 filtered out; finished in 173.29s
+

@@ -1,0 +1,389 @@
+samples/flange.solid	1320x820	Part 1	0	0	None	True
+samples/flange.solid	1320x820	Cylinder 1	0	0	None	True
+samples/flange.solid	1320x820	Cut 1	0	0	None	True
+samples/flange.solid	1320x820	Cylinder 2	0	0	None	True
+samples/flange.solid	1320x820	Pattern 1	0	0	None	True
+samples/flange.solid	1320x820	Chamfer 1	0	0	None	True
+samples/flange.solid	1320x820	Union 1	0	0	None	True
+samples/flange.solid	1320x820	Box 1	0	0	None	True
+samples/flange.solid	1320x820	Mirror 1	0	0	None	True
+samples/flange.solid	960x700	Part 1	0	0	None	True
+samples/flange.solid	960x700	Cylinder 1	0	0	None	True
+samples/flange.solid	960x700	Cut 1	0	0	None	True
+samples/flange.solid	960x700	Cylinder 2	0	0	None	True
+samples/flange.solid	960x700	Pattern 1	0	0	None	True
+samples/flange.solid	960x700	Chamfer 1	0	0	None	True
+samples/flange.solid	960x700	Union 1	0	0	None	True
+samples/flange.solid	960x700	Box 1	0	0	None	True
+samples/flange.solid	960x700	Mirror 1	0	0	None	True
+samples/flange.solid	1600x1000	Part 1	0	0	None	True
+samples/flange.solid	1600x1000	Cylinder 1	0	0	None	True
+samples/flange.solid	1600x1000	Cut 1	0	0	None	True
+samples/flange.solid	1600x1000	Cylinder 2	0	0	None	True
+samples/flange.solid	1600x1000	Pattern 1	0	0	None	True
+samples/flange.solid	1600x1000	Chamfer 1	0	0	None	True
+samples/flange.solid	1600x1000	Union 1	0	0	None	True
+samples/flange.solid	1600x1000	Box 1	0	0	None	True
+samples/flange.solid	1600x1000	Mirror 1	0	0	None	True
+samples/flange.solid	560x640	Part 1	0	0	None	True
+samples/flange.solid	560x640	Cylinder 1	0	0	None	True
+samples/flange.solid	560x640	Cut 1	0	0	None	True
+samples/flange.solid	560x640	Cylinder 2	0	0	None	True
+samples/flange.solid	560x640	Pattern 1	0	0	None	True
+samples/flange.solid	560x640	Chamfer 1	0	0	None	True
+samples/flange.solid	560x640	Union 1	0	0	None	True
+samples/bracket.solid	1320x820	Part 1	0	0	None	True
+samples/bracket.solid	1320x820	Extrude 1	0	0	None	True
+samples/bracket.solid	1320x820	Sketch 1	0	0	None	True
+samples/bracket.solid	1320x820	Union 1	0	0	None	True
+samples/bracket.solid	1320x820	Extrude 2	0	0	None	True
+samples/bracket.solid	1320x820	Sketch 2	0	0	None	True
+samples/bracket.solid	1320x820	Hole 1	0	0	None	True
+samples/bracket.solid	1320x820	Cut 1	0	0	None	True
+samples/bracket.solid	1320x820	Cylinder 1	0	0	None	True
+samples/bracket.solid	1320x820	Linear Pattern 1	0	0	None	True
+samples/bracket.solid	1320x820	Mirror 1	0	0	None	True
+samples/bracket.solid	1320x820	Fillet 1	0	0	None	True
+samples/bracket.solid	1320x820	Chamfer 1	0	0	None	True
+samples/bracket.solid	960x700	Part 1	0	0	None	True
+samples/bracket.solid	960x700	Extrude 1	0	0	None	True
+samples/bracket.solid	960x700	Sketch 1	0	0	None	True
+samples/bracket.solid	960x700	Union 1	0	0	None	True
+samples/bracket.solid	960x700	Extrude 2	0	0	None	True
+samples/bracket.solid	960x700	Sketch 2	0	0	None	True
+samples/bracket.solid	960x700	Hole 1	0	0	None	True
+samples/bracket.solid	960x700	Cut 1	0	0	None	True
+samples/bracket.solid	960x700	Cylinder 1	0	0	None	True
+samples/bracket.solid	960x700	Linear Pattern 1	0	0	None	True
+samples/bracket.solid	960x700	Mirror 1	0	0	None	True
+samples/bracket.solid	960x700	Fillet 1	0	0	None	True
+samples/bracket.solid	960x700	Chamfer 1	0	0	None	True
+samples/bracket.solid	1600x1000	Part 1	0	0	None	True
+samples/bracket.solid	1600x1000	Extrude 1	0	0	None	True
+samples/bracket.solid	1600x1000	Sketch 1	0	0	None	True
+samples/bracket.solid	1600x1000	Union 1	0	0	None	True
+samples/bracket.solid	1600x1000	Extrude 2	0	0	None	True
+samples/bracket.solid	1600x1000	Sketch 2	0	0	None	True
+samples/bracket.solid	1600x1000	Hole 1	0	0	None	True
+samples/bracket.solid	1600x1000	Cut 1	0	0	None	True
+samples/bracket.solid	1600x1000	Cylinder 1	0	0	None	True
+samples/bracket.solid	1600x1000	Linear Pattern 1	0	0	None	True
+samples/bracket.solid	1600x1000	Mirror 1	0	0	None	True
+samples/bracket.solid	1600x1000	Fillet 1	0	0	None	True
+samples/bracket.solid	1600x1000	Chamfer 1	0	0	None	True
+samples/bracket.solid	560x640	Part 1	0	0	None	True
+samples/bracket.solid	560x640	Extrude 1	0	0	None	True
+samples/bracket.solid	560x640	Sketch 1	0	0	None	True
+samples/bracket.solid	560x640	Union 1	0	0	None	True
+samples/bracket.solid	560x640	Extrude 2	0	0	None	True
+samples/bracket.solid	560x640	Sketch 2	0	0	None	True
+samples/bracket.solid	560x640	Hole 1	0	0	None	True
+samples/plate.solid	1320x820	Part 1	0	0	None	True
+samples/plate.solid	1320x820	Extrude 1	0	0	None	True
+samples/plate.solid	1320x820	Sketch 1	0	0	None	True
+samples/plate.solid	1320x820	Union 1	0	0	None	True
+samples/plate.solid	1320x820	Revolve 1	0	0	None	True
+samples/plate.solid	1320x820	Sketch 2	0	0	None	True
+samples/plate.solid	960x700	Part 1	0	0	None	True
+samples/plate.solid	960x700	Extrude 1	0	0	None	True
+samples/plate.solid	960x700	Sketch 1	0	0	None	True
+samples/plate.solid	960x700	Union 1	0	0	None	True
+samples/plate.solid	960x700	Revolve 1	0	0	None	True
+samples/plate.solid	960x700	Sketch 2	0	0	None	True
+samples/plate.solid	1600x1000	Part 1	0	0	None	True
+samples/plate.solid	1600x1000	Extrude 1	0	0	None	True
+samples/plate.solid	1600x1000	Sketch 1	0	0	None	True
+samples/plate.solid	1600x1000	Union 1	0	0	None	True
+samples/plate.solid	1600x1000	Revolve 1	0	0	None	True
+samples/plate.solid	1600x1000	Sketch 2	0	0	None	True
+samples/plate.solid	560x640	Part 1	0	0	None	True
+samples/plate.solid	560x640	Extrude 1	0	0	None	True
+samples/plate.solid	560x640	Sketch 1	0	0	None	True
+samples/plate.solid	560x640	Union 1	0	0	None	True
+samples/plate.solid	560x640	Revolve 1	0	0	None	True
+samples/plate.solid	560x640	Sketch 2	0	0	None	True
+samples/handle-and-funnel.solid	1320x820	Part 1	0	0	None	True
+samples/handle-and-funnel.solid	1320x820	Sweep 1	0	0	None	True
+samples/handle-and-funnel.solid	1320x820	Sketch 2	0	0	None	True
+samples/handle-and-funnel.solid	1320x820	Sketch 1	0	0	None	True
+samples/handle-and-funnel.solid	1320x820	Part 2	0	0	None	True
+samples/handle-and-funnel.solid	1320x820	Loft 1	0	0	None	True
+samples/handle-and-funnel.solid	1320x820	Sketch 3	0	0	None	True
+samples/handle-and-funnel.solid	1320x820	Sketch 4	0	0	None	True
+samples/handle-and-funnel.solid	1320x820	Part 3	0	0	None	True
+samples/handle-and-funnel.solid	1320x820	Extrude 1	0	0	None	True
+samples/handle-and-funnel.solid	1320x820	Sketch 5	0	0	None	True
+samples/handle-and-funnel.solid	960x700	Part 1	0	0	None	True
+samples/handle-and-funnel.solid	960x700	Sweep 1	0	0	None	True
+samples/handle-and-funnel.solid	960x700	Sketch 2	0	0	None	True
+samples/handle-and-funnel.solid	960x700	Sketch 1	0	0	None	True
+samples/handle-and-funnel.solid	960x700	Part 2	0	0	None	True
+samples/handle-and-funnel.solid	960x700	Loft 1	0	0	None	True
+samples/handle-and-funnel.solid	960x700	Sketch 3	0	0	None	True
+samples/handle-and-funnel.solid	960x700	Sketch 4	0	0	None	True
+samples/handle-and-funnel.solid	960x700	Part 3	0	0	None	True
+samples/handle-and-funnel.solid	960x700	Extrude 1	0	0	None	True
+samples/handle-and-funnel.solid	960x700	Sketch 5	0	0	None	True
+samples/handle-and-funnel.solid	1600x1000	Part 1	0	0	None	True
+samples/handle-and-funnel.solid	1600x1000	Sweep 1	0	0	None	True
+samples/handle-and-funnel.solid	1600x1000	Sketch 2	0	0	None	True
+samples/handle-and-funnel.solid	1600x1000	Sketch 1	0	0	None	True
+samples/handle-and-funnel.solid	1600x1000	Part 2	0	0	None	True
+samples/handle-and-funnel.solid	1600x1000	Loft 1	0	0	None	True
+samples/handle-and-funnel.solid	1600x1000	Sketch 3	0	0	None	True
+samples/handle-and-funnel.solid	1600x1000	Sketch 4	0	0	None	True
+samples/handle-and-funnel.solid	1600x1000	Part 3	0	0	None	True
+samples/handle-and-funnel.solid	1600x1000	Extrude 1	0	0	None	True
+samples/handle-and-funnel.solid	1600x1000	Sketch 5	0	0	None	True
+samples/handle-and-funnel.solid	560x640	Part 1	0	0	None	True
+samples/handle-and-funnel.solid	560x640	Sweep 1	0	0	None	True
+samples/handle-and-funnel.solid	560x640	Sketch 2	0	0	None	True
+samples/handle-and-funnel.solid	560x640	Sketch 1	0	0	None	True
+samples/handle-and-funnel.solid	560x640	Part 2	0	0	None	True
+samples/handle-and-funnel.solid	560x640	Loft 1	0	0	None	True
+samples/handle-and-funnel.solid	560x640	Sketch 3	0	0	None	True
+demos/fixtures/history-plate.solid	1320x820	Part 1	0	0	None	True
+demos/fixtures/history-plate.solid	1320x820	Extrude 1	0	0	None	True
+demos/fixtures/history-plate.solid	1320x820	Sketch 1	0	0	None	True
+demos/fixtures/history-plate.solid	1320x820	Union 1	0	0	None	True
+demos/fixtures/history-plate.solid	1320x820	Extrude 2	0	0	None	True
+demos/fixtures/history-plate.solid	1320x820	Sketch 2	0	0	None	True
+demos/fixtures/history-plate.solid	1320x820	Hole 1	0	0	None	True
+demos/fixtures/history-plate.solid	1320x820	Mirror 1 (2 of 2 cut)	0	0	None	True
+demos/fixtures/history-plate.solid	1320x820	Fillet 1	0	0	None	True
+demos/fixtures/history-plate.solid	1320x820	Chamfer 1	0	0	None	True
+demos/fixtures/history-plate.solid	1320x820	Fillet 2	0	0	None	True
+demos/fixtures/history-plate.solid	1320x820	Shell 1	0	0	None	True
+demos/fixtures/history-plate.solid	960x700	Part 1	0	0	None	True
+demos/fixtures/history-plate.solid	960x700	Extrude 1	0	0	None	True
+demos/fixtures/history-plate.solid	960x700	Sketch 1	0	0	None	True
+demos/fixtures/history-plate.solid	960x700	Union 1	0	0	None	True
+demos/fixtures/history-plate.solid	960x700	Extrude 2	0	0	None	True
+demos/fixtures/history-plate.solid	960x700	Sketch 2	0	0	None	True
+demos/fixtures/history-plate.solid	960x700	Hole 1	0	0	None	True
+demos/fixtures/history-plate.solid	960x700	Mirror 1 (2 of 2 cut)	0	0	None	True
+demos/fixtures/history-plate.solid	960x700	Fillet 1	0	0	None	True
+demos/fixtures/history-plate.solid	960x700	Chamfer 1	0	0	None	True
+demos/fixtures/history-plate.solid	960x700	Fillet 2	0	0	None	True
+demos/fixtures/history-plate.solid	960x700	Shell 1	0	0	None	True
+demos/fixtures/history-plate.solid	1600x1000	Part 1	0	0	None	True
+demos/fixtures/history-plate.solid	1600x1000	Extrude 1	0	0	None	True
+demos/fixtures/history-plate.solid	1600x1000	Sketch 1	0	0	None	True
+demos/fixtures/history-plate.solid	1600x1000	Union 1	0	0	None	True
+demos/fixtures/history-plate.solid	1600x1000	Extrude 2	0	0	None	True
+demos/fixtures/history-plate.solid	1600x1000	Sketch 2	0	0	None	True
+demos/fixtures/history-plate.solid	1600x1000	Hole 1	0	0	None	True
+demos/fixtures/history-plate.solid	1600x1000	Mirror 1 (2 of 2 cut)	0	0	None	True
+demos/fixtures/history-plate.solid	1600x1000	Fillet 1	0	0	None	True
+demos/fixtures/history-plate.solid	1600x1000	Chamfer 1	0	0	None	True
+demos/fixtures/history-plate.solid	1600x1000	Fillet 2	0	0	None	True
+demos/fixtures/history-plate.solid	1600x1000	Shell 1	0	0	None	True
+demos/fixtures/history-plate.solid	560x640	Part 1	0	0	None	True
+demos/fixtures/history-plate.solid	560x640	Extrude 1	0	0	None	True
+demos/fixtures/history-plate.solid	560x640	Sketch 1	0	0	None	True
+demos/fixtures/history-plate.solid	560x640	Union 1	0	0	None	True
+demos/fixtures/history-plate.solid	560x640	Extrude 2	0	0	None	True
+demos/fixtures/history-plate.solid	560x640	Sketch 2	0	0	None	True
+demos/fixtures/history-plate.solid	560x640	Hole 1	0	0	None	True
+demos/fixtures/v034-shaft.solid	1320x820	Part 1	0	0	None	True
+demos/fixtures/v034-shaft.solid	1320x820	Revolve 1	0	0	None	True
+demos/fixtures/v034-shaft.solid	1320x820	Sketch 1	0	0	None	True
+demos/fixtures/v034-shaft.solid	1320x820	Chamfer 1	0	0	None	True
+demos/fixtures/v034-shaft.solid	1320x820	Sketch 2	0	0	None	True
+demos/fixtures/v034-shaft.solid	960x700	Part 1	0	0	None	True
+demos/fixtures/v034-shaft.solid	960x700	Revolve 1	0	0	None	True
+demos/fixtures/v034-shaft.solid	960x700	Sketch 1	0	0	None	True
+demos/fixtures/v034-shaft.solid	960x700	Chamfer 1	0	0	None	True
+demos/fixtures/v034-shaft.solid	960x700	Sketch 2	0	0	None	True
+demos/fixtures/v034-shaft.solid	1600x1000	Part 1	0	0	None	True
+demos/fixtures/v034-shaft.solid	1600x1000	Revolve 1	0	0	None	True
+demos/fixtures/v034-shaft.solid	1600x1000	Sketch 1	0	0	None	True
+demos/fixtures/v034-shaft.solid	1600x1000	Chamfer 1	0	0	None	True
+demos/fixtures/v034-shaft.solid	1600x1000	Sketch 2	0	0	None	True
+demos/fixtures/v034-shaft.solid	560x640	Part 1	0	0	None	True
+demos/fixtures/v034-shaft.solid	560x640	Revolve 1	0	0	None	True
+demos/fixtures/v034-shaft.solid	560x640	Sketch 1	0	0	None	True
+demos/fixtures/v034-shaft.solid	560x640	Chamfer 1	0	0	None	True
+demos/fixtures/v034-shaft.solid	560x640	Sketch 2	0	0	None	True
+demos/fixtures/v034-sheave.solid	1320x820	Part 1	0	0	None	True
+demos/fixtures/v034-sheave.solid	1320x820	Revolve 1	0	0	None	True
+demos/fixtures/v034-sheave.solid	1320x820	Sketch 1	0	0	None	True
+demos/fixtures/v034-sheave.solid	1320x820	Sketch 2	0	0	None	True
+demos/fixtures/v034-sheave.solid	960x700	Part 1	0	0	None	True
+demos/fixtures/v034-sheave.solid	960x700	Revolve 1	0	0	None	True
+demos/fixtures/v034-sheave.solid	960x700	Sketch 1	0	0	None	True
+demos/fixtures/v034-sheave.solid	960x700	Sketch 2	0	0	None	True
+demos/fixtures/v034-sheave.solid	1600x1000	Part 1	0	0	None	True
+demos/fixtures/v034-sheave.solid	1600x1000	Revolve 1	0	0	None	True
+demos/fixtures/v034-sheave.solid	1600x1000	Sketch 1	0	0	None	True
+demos/fixtures/v034-sheave.solid	1600x1000	Sketch 2	0	0	None	True
+demos/fixtures/v034-sheave.solid	560x640	Part 1	0	0	None	True
+demos/fixtures/v034-sheave.solid	560x640	Revolve 1	0	0	None	True
+demos/fixtures/v034-sheave.solid	560x640	Sketch 1	0	0	None	True
+demos/fixtures/v034-sheave.solid	560x640	Sketch 2	0	0	None	True
+tools/gate/parts/enclosure.solid	1320x820	Part 1	0	0	None	True
+tools/gate/parts/enclosure.solid	1320x820	Extrude 1	0	0	None	True
+tools/gate/parts/enclosure.solid	1320x820	Sketch 1	0	0	None	True
+tools/gate/parts/enclosure.solid	1320x820	Fillet 1	0	0	None	True
+tools/gate/parts/enclosure.solid	1320x820	Shell 1	0	0	None	True
+tools/gate/parts/enclosure.solid	1320x820	Union 1	0	0	None	True
+tools/gate/parts/enclosure.solid	1320x820	Extrude 2	0	0	None	True
+tools/gate/parts/enclosure.solid	1320x820	Sketch 2	0	0	None	True
+tools/gate/parts/enclosure.solid	1320x820	Hole 2	0	0	None	True
+tools/gate/parts/enclosure.solid	1320x820	Hole 1 (M3 tapped)	0	0	None	True
+tools/gate/parts/knob2.solid	1320x820	Part 1	0	0	None	True
+tools/gate/parts/knob2.solid	1320x820	Extrude 1	0	0	None	True
+tools/gate/parts/knob2.solid	1320x820	Sketch 1	0	0	None	True
+tools/gate/parts/knob2.solid	1320x820	Union 1	0	0	None	True
+tools/gate/parts/knob2.solid	1320x820	Extrude 2	0	0	None	True
+tools/gate/parts/knob2.solid	1320x820	Sketch 2	0	0	None	True
+tools/gate/parts/knob2.solid	1320x820	Fillet 1	0	0	None	True
+tools/gate/parts/knob2.solid	1320x820	Cut 1	0	0	None	True
+tools/gate/parts/knob2.solid	1320x820	Extrude 3	0	0	None	True
+tools/gate/parts/knob2.solid	1320x820	Sketch 3	0	0	None	True
+tools/gate/parts/knob2.solid	1320x820	Cut 2	0	0	None	True
+tools/gate/parts/knob2.solid	1320x820	Extrude 4	0	0	None	True
+tools/gate/parts/knob2.solid	1320x820	Sketch 4	0	0	None	True
+tools/gate/parts/knob2.solid	1320x820	Circular Pattern 1	0	0	None	True
+tools/gate/parts/knob2.solid	960x700	Part 1	0	0	None	True
+tools/gate/parts/knob2.solid	960x700	Extrude 1	0	0	None	True
+tools/gate/parts/knob2.solid	960x700	Sketch 1	0	0	None	True
+tools/gate/parts/knob2.solid	960x700	Union 1	0	0	None	True
+tools/gate/parts/knob2.solid	960x700	Extrude 2	0	0	None	True
+tools/gate/parts/knob2.solid	960x700	Sketch 2	0	0	None	True
+tools/gate/parts/knob2.solid	960x700	Fillet 1	0	0	None	True
+tools/gate/parts/knob2.solid	960x700	Cut 1	0	0	None	True
+tools/gate/parts/knob2.solid	960x700	Extrude 3	0	0	None	True
+tools/gate/parts/knob2.solid	960x700	Sketch 3	0	0	None	True
+tools/gate/parts/knob2.solid	960x700	Cut 2	0	0	None	True
+tools/gate/parts/knob2.solid	960x700	Extrude 4	0	0	None	True
+tools/gate/parts/knob2.solid	960x700	Sketch 4	0	0	None	True
+tools/gate/parts/knob2.solid	960x700	Circular Pattern 1	0	0	None	True
+tools/gate/parts/knob2.solid	1600x1000	Part 1	0	0	None	True
+tools/gate/parts/knob2.solid	1600x1000	Extrude 1	0	0	None	True
+tools/gate/parts/knob2.solid	1600x1000	Sketch 1	0	0	None	True
+tools/gate/parts/knob2.solid	1600x1000	Union 1	0	0	None	True
+tools/gate/parts/knob2.solid	1600x1000	Extrude 2	0	0	None	True
+tools/gate/parts/knob2.solid	1600x1000	Sketch 2	0	0	None	True
+tools/gate/parts/knob2.solid	1600x1000	Fillet 1	0	0	None	True
+tools/gate/parts/knob2.solid	1600x1000	Cut 1	0	0	None	True
+tools/gate/parts/knob2.solid	1600x1000	Extrude 3	0	0	None	True
+tools/gate/parts/knob2.solid	1600x1000	Sketch 3	0	0	None	True
+tools/gate/parts/knob2.solid	1600x1000	Cut 2	0	0	None	True
+tools/gate/parts/knob2.solid	1600x1000	Extrude 4	0	0	None	True
+tools/gate/parts/knob2.solid	1600x1000	Sketch 4	0	0	None	True
+tools/gate/parts/knob2.solid	1600x1000	Circular Pattern 1	0	0	None	True
+tools/gate/parts/knob2.solid	560x640	Part 1	0	0	None	True
+tools/gate/parts/knob2.solid	560x640	Extrude 1	0	0	None	True
+tools/gate/parts/knob2.solid	560x640	Sketch 1	0	0	None	True
+tools/gate/parts/knob2.solid	560x640	Union 1	0	0	None	True
+tools/gate/parts/knob2.solid	560x640	Extrude 2	0	0	None	True
+tools/gate/parts/knob2.solid	560x640	Sketch 2	0	0	None	True
+tools/gate/parts/knob2.solid	560x640	Fillet 1	0	0	None	True
+app/tests/data/exchange-coupon.solid	1320x820	Part 1	0	0	None	True
+app/tests/data/exchange-coupon.solid	1320x820	Base	0	0	None	True
+app/tests/data/exchange-coupon.solid	1320x820	Hub and base	0	0	None	True
+app/tests/data/exchange-coupon.solid	1320x820	Hub	0	0	None	True
+app/tests/data/exchange-coupon.solid	1320x820	Hub fillet	0	0	None	True
+app/tests/data/exchange-coupon.solid	1320x820	Exchange gauge	0	0	None	True
+app/tests/data/exchange-coupon.solid	1320x820	Coupon blank	0	0	None	True
+app/tests/data/exchange-coupon.solid	1320x820	Corner radii	0	0	None	True
+app/tests/data/exchange-coupon.solid	1320x820	Taper	0	0	None	True
+app/tests/data/exchange-coupon.solid	1320x820	Exchange coupon	0	0	None	True
+app/tests/data/exchange-coupon.solid	1320x820	Leaning boss	0	0	None	True
+app/tests/data/exchange-coupon.solid	1320x820	Round section 0	0	0	None	True
+app/tests/data/exchange-coupon.solid	1320x820	Round section 1	0	0	None	True
+app/tests/data/exchange-coupon.solid	960x700	Part 1	0	0	None	True
+app/tests/data/exchange-coupon.solid	960x700	Base	0	0	None	True
+app/tests/data/exchange-coupon.solid	960x700	Hub and base	0	0	None	True
+app/tests/data/exchange-coupon.solid	960x700	Hub	0	0	None	True
+app/tests/data/exchange-coupon.solid	960x700	Hub fillet	0	0	None	True
+app/tests/data/exchange-coupon.solid	960x700	Exchange gauge	0	0	None	True
+app/tests/data/exchange-coupon.solid	960x700	Coupon blank	0	0	None	True
+app/tests/data/exchange-coupon.solid	960x700	Corner radii	0	0	None	True
+app/tests/data/exchange-coupon.solid	960x700	Taper	0	0	None	True
+app/tests/data/exchange-coupon.solid	960x700	Exchange coupon	0	0	None	True
+app/tests/data/exchange-coupon.solid	960x700	Leaning boss	0	0	None	True
+app/tests/data/exchange-coupon.solid	960x700	Round section 0	0	0	None	True
+app/tests/data/exchange-coupon.solid	960x700	Round section 1	0	0	None	True
+app/tests/data/exchange-coupon.solid	1600x1000	Part 1	0	0	None	True
+app/tests/data/exchange-coupon.solid	1600x1000	Base	0	0	None	True
+app/tests/data/exchange-coupon.solid	1600x1000	Hub and base	0	0	None	True
+app/tests/data/exchange-coupon.solid	1600x1000	Hub	0	0	None	True
+app/tests/data/exchange-coupon.solid	1600x1000	Hub fillet	0	0	None	True
+app/tests/data/exchange-coupon.solid	1600x1000	Exchange gauge	0	0	None	True
+app/tests/data/exchange-coupon.solid	1600x1000	Coupon blank	0	0	None	True
+app/tests/data/exchange-coupon.solid	1600x1000	Corner radii	0	0	None	True
+app/tests/data/exchange-coupon.solid	1600x1000	Taper	0	0	None	True
+app/tests/data/exchange-coupon.solid	1600x1000	Exchange coupon	0	0	None	True
+app/tests/data/exchange-coupon.solid	1600x1000	Leaning boss	0	0	None	True
+app/tests/data/exchange-coupon.solid	1600x1000	Round section 0	0	0	None	True
+app/tests/data/exchange-coupon.solid	1600x1000	Round section 1	0	0	None	True
+app/tests/data/exchange-coupon.solid	560x640	Part 1	0	0	None	True
+app/tests/data/exchange-coupon.solid	560x640	Base	0	0	None	True
+app/tests/data/exchange-coupon.solid	560x640	Hub and base	0	0	None	True
+app/tests/data/exchange-coupon.solid	560x640	Hub	0	0	None	True
+app/tests/data/exchange-coupon.solid	560x640	Hub fillet	0	0	None	True
+app/tests/data/exchange-coupon.solid	560x640	Exchange gauge	0	0	None	True
+app/tests/data/exchange-coupon.solid	560x640	Coupon blank	0	0	None	True
+tools/gate/parts/enclosure.solid	1320x820	Part 1	0	0	None	True
+tools/gate/parts/enclosure.solid	1320x820	Extrude 1	0	0	None	True
+tools/gate/parts/enclosure.solid	1320x820	Sketch 1	0	0	None	True
+tools/gate/parts/enclosure.solid	1320x820	Fillet 1	0	0	None	True
+tools/gate/parts/enclosure.solid	1320x820	Shell 1	0	0	None	True
+tools/gate/parts/enclosure.solid	1320x820	Union 1	0	0	None	True
+tools/gate/parts/enclosure.solid	1320x820	Extrude 2	0	0	None	True
+tools/gate/parts/enclosure.solid	1320x820	Sketch 2	0	0	None	True
+tools/gate/parts/enclosure.solid	1320x820	Hole 2	0	0	None	True
+tools/gate/parts/enclosure.solid	1320x820	Hole 1 (M3 tapped)	0	0	None	True
+tools/gate/parts/enclosure.solid	1320x820	Cut 3	0	0	None	True
+tools/gate/parts/enclosure.solid	1320x820	Extrude 5	0	0	None	True
+tools/gate/parts/enclosure.solid	1320x820	Sketch 5	0	0	None	True
+tools/gate/parts/enclosure.solid	1320x820	Cut 1	0	0	None	True
+tools/gate/parts/enclosure.solid	1320x820	Extrude 3	0	0	None	True
+tools/gate/parts/enclosure.solid	1320x820	Sketch 3	0	0	None	True
+tools/gate/parts/enclosure.solid	1320x820	Cut 2	0	0	None	True
+tools/gate/parts/enclosure.solid	1320x820	Extrude 4	0	0	None	True
+tools/gate/parts/enclosure.solid	960x700	Part 1	0	0	None	True
+tools/gate/parts/enclosure.solid	960x700	Extrude 1	0	0	None	True
+tools/gate/parts/enclosure.solid	960x700	Sketch 1	0	0	None	True
+tools/gate/parts/enclosure.solid	960x700	Fillet 1	0	0	None	True
+tools/gate/parts/enclosure.solid	960x700	Shell 1	0	0	None	True
+tools/gate/parts/enclosure.solid	960x700	Union 1	0	0	None	True
+tools/gate/parts/enclosure.solid	960x700	Extrude 2	0	0	None	True
+tools/gate/parts/enclosure.solid	960x700	Sketch 2	0	0	None	True
+tools/gate/parts/enclosure.solid	960x700	Hole 2	0	0	None	True
+tools/gate/parts/enclosure.solid	960x700	Hole 1 (M3 tapped)	0	0	None	True
+tools/gate/parts/enclosure.solid	960x700	Mirror 1 (2 of 2 cut)	0	0	None	True
+tools/gate/parts/enclosure.solid	960x700	Mirror 2 (4 of 4 cut)	0	0	None	True
+tools/gate/parts/enclosure.solid	960x700	Cut 3	0	0	None	True
+tools/gate/parts/enclosure.solid	960x700	Extrude 5	0	0	None	True
+tools/gate/parts/enclosure.solid	1600x1000	Part 1	0	0	None	True
+tools/gate/parts/enclosure.solid	1600x1000	Extrude 1	0	0	None	True
+tools/gate/parts/enclosure.solid	1600x1000	Sketch 1	0	0	None	True
+tools/gate/parts/enclosure.solid	1600x1000	Fillet 1	0	0	None	True
+tools/gate/parts/enclosure.solid	1600x1000	Shell 1	0	0	None	True
+tools/gate/parts/enclosure.solid	1600x1000	Union 1	0	0	None	True
+tools/gate/parts/enclosure.solid	1600x1000	Extrude 2	0	0	None	True
+tools/gate/parts/enclosure.solid	1600x1000	Sketch 2	0	0	None	True
+tools/gate/parts/enclosure.solid	1600x1000	Hole 2	0	0	None	True
+tools/gate/parts/enclosure.solid	1600x1000	Hole 1 (M3 tapped)	0	0	None	True
+tools/gate/parts/enclosure.solid	1600x1000	Mirror 1 (2 of 2 cut)	0	0	None	True
+tools/gate/parts/enclosure.solid	1600x1000	Mirror 2 (4 of 4 cut)	0	0	None	True
+tools/gate/parts/enclosure.solid	1600x1000	Cut 3	0	0	None	True
+tools/gate/parts/enclosure.solid	1600x1000	Extrude 5	0	0	None	True
+tools/gate/parts/enclosure.solid	1600x1000	Sketch 5	0	0	None	True
+tools/gate/parts/enclosure.solid	1600x1000	Cut 1	0	0	None	True
+tools/gate/parts/enclosure.solid	1600x1000	Extrude 3	0	0	None	True
+tools/gate/parts/enclosure.solid	1600x1000	Sketch 3	0	0	None	True
+tools/gate/parts/enclosure.solid	1600x1000	Cut 2	0	0	None	True
+tools/gate/parts/enclosure.solid	1600x1000	Extrude 4	0	0	None	True
+tools/gate/parts/enclosure.solid	1600x1000	Sketch 4	0	0	None	True
+tools/gate/parts/enclosure.solid	1600x1000	Chamfer 1	0	0	None	True
+tools/gate/parts/enclosure.solid	560x640	Part 1	0	0	None	True
+tools/gate/parts/enclosure.solid	560x640	Extrude 1	0	0	None	True
+tools/gate/parts/enclosure.solid	560x640	Sketch 1	0	0	None	True
+tools/gate/parts/enclosure.solid	560x640	Fillet 1	0	0	None	True
+tools/gate/parts/enclosure.solid	560x640	Shell 1	0	0	None	True
+tools/gate/parts/enclosure.solid	560x640	Union 1	0	0	None	True
+tools/gate/parts/enclosure.solid	560x640	Extrude 2	0	0	None	True

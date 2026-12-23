@@ -1,0 +1,35 @@
+start Tue Dec 22 14:18:56 PST 2026
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+warning: unused variable: `reduced`
+   --> crates/engine/src/exact/names.rs:286:57
+    |
+286 | ...mes: &mut Vec<PickName>, reduced: &mut HashMap<SurfaceName, SurfaceName>, mut merged: Option<&mut HashSet<(SurfaceName, u64)>>) {
+    |                             ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_reduced`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+warning: `solid-engine` (lib) generated 1 warning (run `cargo fix --lib -p solid-engine` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.72s
+     Running tests/copy_frames.rs (target/release/build/solid-model/c2a7ee8511033239/out/copy_frames-c2a7ee8511033239)
+
+running 1 test
+test joined::keep_joins_the_marked_top_to_the_original ... FAILED
+
+failures:
+
+---- joined::keep_joins_the_marked_top_to_the_original stdout ----
+
+thread 'joined::keep_joins_the_marked_top_to_the_original' (336442861) panicked at crates/model/tests/copy_frames/joined.rs:79:9:
+Sketch at [-10.0, -15.0, 20.0]: [Some("Sketch 3: the end of Extrude 2, the copy of Mirror 1 is gone. Pick a flat face.")]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    joined::keep_joins_the_marked_top_to_the_original
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.06s
+
+error: test failed, to rerun pass `-p solid-model --test copy_frames`
+
+exit 101 secs 7 end Tue Dec 22 14:19:04 PST 2026

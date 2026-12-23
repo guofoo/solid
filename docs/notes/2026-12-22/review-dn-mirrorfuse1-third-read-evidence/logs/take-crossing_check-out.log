@@ -1,0 +1,28 @@
+start Tue Dec 22 14:17:53 PST 2026
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.61s
+     Running tests/copy_frames.rs (target/release/build/solid-model/c2a7ee8511033239/out/copy_frames-c2a7ee8511033239)
+
+running 1 test
+test trimmed::a_crossing_copy_cannot_recentre_a_hole ... FAILED
+
+failures:
+
+---- trimmed::a_crossing_copy_cannot_recentre_a_hole stdout ----
+
+thread 'trimmed::a_crossing_copy_cannot_recentre_a_hole' (336421725) panicked at crates/model/tests/copy_frames/trimmed.rs:226:9:
+assertion `left == right` failed
+  left: None
+ right: Some("Hole 1: the end of Extrude 1 is gone. The saved pick needs a replacement.")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    trimmed::a_crossing_copy_cannot_recentre_a_hole
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.17s
+
+error: test failed, to rerun pass `-p solid-model --test copy_frames`
+
+exit 101 secs 8 end Tue Dec 22 14:18:02 PST 2026

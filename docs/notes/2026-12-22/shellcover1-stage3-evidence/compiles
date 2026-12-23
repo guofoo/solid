@@ -1,0 +1,7 @@
+set -e
+cd "$D"
+python3 compile scan
+for p in engine/tests/shell_flat/main model/tests/{shell_documents/main,shell_walls,chamfer_runs}; do
+name=$(basename "${p%/main}")
+python3 ctest "$name" "crates/$p.rs"
+done

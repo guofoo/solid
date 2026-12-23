@@ -1,0 +1,46 @@
+warning: constant `COVERED` is never used
+ --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/fees.rs:9:7
+  |
+9 | const COVERED: &str =
+  |       ^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `ray` is never used
+   --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/fees.rs:124:4
+    |
+124 | fn ray(m: &Mesh, f: FacePick, du: f64, dv: f64) -> Vec<f64> {
+    |    ^^^
+
+warning: function `check` is never used
+   --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/fees.rs:225:4
+    |
+225 | fn check(k: &str, o: &str, t: f64, x: f64, y: f64) {
+    |    ^^^^^
+
+warning: function `signed_placements_and_weld_transitions` is never used
+   --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/fees.rs:290:4
+    |
+290 | fn signed_placements_and_weld_transitions() {
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `openings_by_stock_and_wall` is never used
+   --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/fees.rs:340:4
+    |
+340 | fn openings_by_stock_and_wall() {
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `lean` is never used
+   --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/fees.rs:373:4
+    |
+373 | fn lean(g: f64, t: f64, p: f64) {
+    |    ^^^^
+
+warning: function `equal_l_lofts_open_at_the_top` is never used
+   --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s3/fees.rs:427:4
+    |
+427 | fn equal_l_lofts_open_at_the_top() {
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: 7 warnings emitted
+

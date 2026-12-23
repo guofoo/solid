@@ -1,0 +1,44 @@
+  window cyl_embed_h12-1 pid 49158 ended by quit, exit 0
+  window cyl_embed_h12-2 pid 49302 ended by quit, exit 0
+WIN cyl_embed_h12 [trial]
+  made: row='Hole 1' status='Selected Hole 1. Linear Pattern 1: The repeated feature leaves pieces that do not touch' vols=['40 x 40 x 32 mm, volume 7939.54 mm3'] props=['Size (mm) · On cylindrical face', 'Diameter=2', 'From end=5.5', 'Angle=0']
+  edit: row='Hole 1' status='Selected Hole 1' vols=['40 x 40 x 24 mm, volume 7939.538 mm3'] props=['Size (mm) · On cylindrical face', 'Diameter=2', 'From end=5.5', 'Angle=0']
+  undo: row='Hole 1' status='Selected Hole 1. Linear Pattern 1: The repeated feature leaves pieces that do not touch' vols=['40 x 40 x 32 mm, volume 7939.54 mm3'] props=['Size (mm) · On cylindrical face', 'Diameter=2', 'From end=5.5', 'Angle=0']
+  redo: row='Hole 1' status='Selected Hole 1' vols=['40 x 40 x 24 mm, volume 7939.538 mm3'] props=['Size (mm) · On cylindrical face', 'Diameter=2', 'From end=5.5', 'Angle=0']
+  reopen: row='Hole 1' status='Selected Hole 1' vols=['40 x 40 x 24 mm, volume 7939.538 mm3'] props=['Size (mm) · On cylindrical face', 'Diameter=2', 'From end=5.5', 'Angle=0']
+  file after edit: opened	(0.000000,0.000000,9.500000)	-31.258050	7939.538277	true		bytes_same=true
+  file after undo: opened	(0.000000,0.000000,9.500000)	-31.258050	7939.538277	true		bytes_same=true
+  file after redo: opened	(0.000000,0.000000,9.500000)	-31.258050	7939.538277	true		bytes_same=true
+  file reopened: opened	(0.000000,0.000000,9.500000)	-31.258050	7939.538277	true		bytes_same=true
+  window stock_wall-1 pid 49349 ended by quit, exit 0
+  window stock_wall-2 pid 49479 ended by quit, exit 0
+WIN stock_wall [trial]
+  made: row='Hole 1' status='Selected Hole 1' vols=['100 x 100 x 30 mm, volume 159193.717 mm3'] props=['Size (mm) · Centred on face', 'Diameter=2', 'X=-18', 'Y=-15']
+  edit: row='Hole 1' status='Selected Hole 1' vols=['100 x 100 x 30 mm, volume 159193.717 mm3'] props=['Size (mm) · Centred on face', 'Diameter=2', 'X=-18', 'Y=-15']
+  undo: row='Hole 1' status='Selected Hole 1' vols=['100 x 100 x 30 mm, volume 159193.717 mm3'] props=['Size (mm) · Centred on face', 'Diameter=2', 'X=-18', 'Y=-15']
+  redo: row='Hole 1' status='Selected Hole 1' vols=['100 x 100 x 30 mm, volume 159193.717 mm3'] props=['Size (mm) · Centred on face', 'Diameter=2', 'X=-18', 'Y=-15']
+  reopen: row='Hole 1' status='Selected Hole 1' vols=['100 x 100 x 30 mm, volume 159193.717 mm3'] props=['Size (mm) · Centred on face', 'Diameter=2', 'X=-18', 'Y=-15']
+  file after edit: opened	(-18.000000,-5.000000,19.000000)	-6.283185	159193.716815	true		bytes_same=true
+  file after undo: opened	(-18.000000,5.000000,19.000000)	-6.283185	159193.716815	true		bytes_same=true
+  file after redo: opened	(-18.000000,-5.000000,19.000000)	-6.283185	159193.716815	true		bytes_same=true
+  file reopened: opened	(-18.000000,-5.000000,19.000000)	-6.283185	159193.716815	true		bytes_same=true
+  window mirror_cut2mm-1 pid 49513 ended by quit, exit 0
+  window mirror_cut2mm-2 pid 49641 ended by quit, exit 0
+WIN mirror_cut2mm [trial]
+  made: row='Hole 1' status='Selected Hole 1' vols=['10 x 10 x 8 mm, volume 597.06 mm3'] props=['Size (mm) · On cylindrical face', 'Diameter=2', 'From end=4', 'Angle=0']
+  edit: row='Hole 1' status='Selected Hole 1' vols=['10 x 10 x 18 mm, volume 1382.46 mm3'] props=['Size (mm) · On cylindrical face', 'Diameter=2', 'From end=4', 'Angle=0']
+  undo: row='Hole 1' status='Selected Hole 1' vols=['10 x 10 x 8 mm, volume 597.06 mm3'] props=['Size (mm) · On cylindrical face', 'Diameter=2', 'From end=4', 'Angle=0']
+  redo: row='Hole 1' status='Selected Hole 1' vols=['10 x 10 x 18 mm, volume 1382.46 mm3'] props=['Size (mm) · On cylindrical face', 'Diameter=2', 'From end=4', 'Angle=0']
+  reopen: row='Hole 1' status='Selected Hole 1' vols=['10 x 10 x 18 mm, volume 1382.46 mm3'] props=['Size (mm) · On cylindrical face', 'Diameter=2', 'From end=4', 'Angle=0']
+  file after edit: opened	(-0.000000,-0.000000,14.000000)	-31.258049	1382.458645	true		bytes_same=true
+  file after undo: opened	(0.000000,-0.000000,14.000000)	-31.258049	597.060481	true		bytes_same=true
+  file after redo: opened	(-0.000000,-0.000000,14.000000)	-31.258049	1382.458645	true		bytes_same=true
+  file reopened: opened	(-0.000000,-0.000000,14.000000)	-31.258049	1382.458645	true		bytes_same=true
+  window three pid 49706 ended by quit, exit 0
+WIN three_bosses [trial]
+  made: {'row': 'Hole 1', 'status': 'Selected Hole 1', 'vols': ['100 x 100 x 20 mm, volume 102993.717 mm3'], 'props': ['Size (mm) · Centred on face', 'Diameter=2', 'X=-20', 'Y=-15']}
+  sp15: {'row': 'Hole 1', 'status': 'Selected Hole 1', 'vols': ['100 x 100 x 20 mm, volume 102993.717 mm3'], 'props': ['Size (mm) · Centred on face', 'Diameter=2', 'X=-20', 'Y=-15'], 'tree': ['Sketch Front', 'Sketch Top', 'Sketch Right', 'Sketch on Face', 'Extrude', 'Extrude Cut', 'Hole', 'Linear Pattern', 'Extrude 1', 'Sketch 1', 'Extrude 2', 'Sketch 2', 'Linear Pattern 1', 'Hole 1', 'Sketch points']}
+  sp12: {'row': 'Hole 1', 'status': 'Selected Hole 1', 'vols': ['100 x 100 x 20 mm, volume 102993.717 mm3'], 'props': ['Size (mm) · Centred on face', 'Diameter=2', 'X=-20', 'Y=-15'], 'tree': ['Sketch Front', 'Sketch Top', 'Sketch Right', 'Sketch on Face', 'Extrude', 'Extrude Cut', 'Hole', 'Linear Pattern', 'Extrude 1', 'Sketch 1', 'Extrude 2', 'Sketch 2', 'Linear Pattern 1', 'Hole 1', 'Sketch points']}
+  sp10: {'row': 'Hole 1', 'status': 'Selected Hole 1', 'vols': ['100 x 100 x 20 mm, volume 102993.717 mm3'], 'props': ['Size (mm) · Centred on face', 'Diameter=2', 'X=-20', 'Y=-15'], 'tree': ['Sketch Front', 'Sketch Top', 'Sketch Right', 'Sketch on Face', 'Extrude', 'Extrude Cut', 'Hole', 'Linear Pattern', 'Extrude 1', 'Sketch 1', 'Extrude 2', 'Sketch 2', 'Linear Pattern 1', 'Hole 1', 'Sketch points']}
+  file at 10: opened	(-0.000000,-15.000000,19.000000)	-6.283185	102993.716815	true		bytes_same=true
+PIDS [49158, 49302, 49349, 49479, 49513, 49641, 49706]

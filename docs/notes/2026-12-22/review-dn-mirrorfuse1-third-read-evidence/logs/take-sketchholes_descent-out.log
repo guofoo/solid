@@ -1,0 +1,27 @@
+start Tue Dec 22 14:19:21 PST 2026
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.30s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 1 test
+test names::frames::copy_path_before_sketch_holes_resolve_their_entries ... FAILED
+
+failures:
+
+---- names::frames::copy_path_before_sketch_holes_resolve_their_entries stdout ----
+
+thread 'names::frames::copy_path_before_sketch_holes_resolve_their_entries' (336447161) panicked at crates/engine/src/names/frames.rs:338:5:
+assertion `left == right` failed: SketchHoles lost the stock's repeat path
+  left: []
+ right: [2]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    names::frames::copy_path_before_sketch_holes_resolve_their_entries
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 175 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p solid-engine --lib`
+
+exit 101 secs 5 end Tue Dec 22 14:19:25 PST 2026

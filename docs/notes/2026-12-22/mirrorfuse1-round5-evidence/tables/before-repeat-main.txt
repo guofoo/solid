@@ -1,0 +1,40 @@
+cylinder, radial measured from the upper end, pattern on the seed 20 -> 10 (order 1,2,3,4):
+  alone: on row 2: removed 9.345839 at (3.487543, -0.000000, 7.000000)
+  after Pattern at 20: on row 4: removed 9.345840 at (3.487543, 0.000000, 7.000000)
+  after edit to 10: on row 4: removed 9.345839 at (3.487543, -0.000000, 17.000000)
+  reopened: on row 4: removed 9.345839 at (3.487543, -0.000000, 17.000000)
+cylinder, radial measured from the upper end, pattern on the seed 10 -> 20 (order 1,2,3,4):
+  alone: on row 2: removed 9.345839 at (3.487543, -0.000000, 7.000000)
+  after Pattern at 10: on row 4: removed 9.345839 at (3.487543, -0.000000, 17.000000)
+  after edit to 20: on row 4: removed 9.345840 at (3.487543, 0.000000, 7.000000)
+  reopened: on row 4: removed 9.345840 at (3.487543, 0.000000, 7.000000)
+cylinder, radial measured from the lower end, pattern on the seed 20 -> 10 (order 1,2,3,4):
+  alone: on row 2: removed 9.345839 at (3.487543, -0.000000, 7.000000)
+  after Pattern at 20: on row 4: removed 9.345840 at (3.487543, 0.000000, 7.000000)
+  after edit to 10: on row 4: removed 9.345840 at (3.487543, 0.000000, 7.000000)
+  reopened: on row 4: removed 9.345840 at (3.487543, 0.000000, 7.000000)
+cylinder, radial measured from the lower end, pattern on the seed 10 -> 20 (order 1,2,3,4):
+  alone: on row 2: removed 9.345839 at (3.487543, -0.000000, 7.000000)
+  after Pattern at 10: on row 4: removed 9.345840 at (3.487543, 0.000000, 7.000000)
+  after edit to 20: on row 4: removed 9.345840 at (3.487543, 0.000000, 7.000000)
+  reopened: on row 4: removed 9.345840 at (3.487543, 0.000000, 7.000000)
+boss 10 x 10 on a plate, Hole at the centre on its top, pattern on the boss 20 -> 10 (order 1,2,3,4,5,6,7):
+  alone: on row 5: removed 6.283185 at (-20.000000, -15.000000, 19.000000)
+  after Pattern at 20: on row 7: removed 6.283185 at (-20.000000, -15.000000, 19.000000)
+  after edit to 10: on row 7: removed 6.283185 at (-15.000000, -15.000000, 19.000000)
+  reopened: on row 7: removed 6.283185 at (-15.000000, -15.000000, 19.000000)
+boss 10 x 10 on a plate, Hole at the centre on its top, pattern on the boss 10 -> 20 (order 1,2,3,4,5,6,7):
+  alone: on row 5: removed 6.283185 at (-20.000000, -15.000000, 19.000000)
+  after Pattern at 10: on row 7: removed 6.283185 at (-15.000000, -15.000000, 19.000000)
+  after edit to 20: on row 7: removed 6.283185 at (-20.000000, -15.000000, 19.000000)
+  reopened: on row 7: removed 6.283185 at (-20.000000, -15.000000, 19.000000)
+boss 10 x 10 on a plate, Hole offset 1 from the centre on its top, pattern on the boss 20 -> 10 (order 1,2,3,4,5,6,7):
+  alone: on row 5: removed 6.283185 at (-19.000000, -15.000000, 19.000000)
+  after Pattern at 20: on row 7: removed 6.283185 at (-19.000000, -15.000000, 19.000000)
+  after edit to 10: on row 7: removed 6.283185 at (-14.000000, -15.000000, 19.000000)
+  reopened: on row 7: removed 6.283185 at (-14.000000, -15.000000, 19.000000)
+boss 10 x 10 on a plate, Hole offset 1 from the centre on its top, pattern on the boss 10 -> 20 (order 1,2,3,4,5,6,7):
+  alone: on row 5: removed 6.283185 at (-19.000000, -15.000000, 19.000000)
+  after Pattern at 10: on row 7: removed 6.283185 at (-14.000000, -15.000000, 19.000000)
+  after edit to 20: on row 7: removed 6.283185 at (-19.000000, -15.000000, 19.000000)
+  reopened: on row 7: removed 6.283185 at (-19.000000, -15.000000, 19.000000)
