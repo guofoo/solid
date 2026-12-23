@@ -1,0 +1,10 @@
+step to the side	guard	caught	evidence
+a new variant of Approximation (DxProbe, enum only)	settle every_engine_approximation_reason_is_in_the_settle_table	yes: "Approximation::DxProbe" and "has no parsed reason() arm"	guard-probes.txt G1
+a reason made in another file of the engine (shell.rs, literal in Approximation::Explained)	settle guard	yes, with its line (shell.rs:580)	guard-probes.txt G2a
+a reason passed into Approximation::Explained through a function parameter (shell.rs)	settle guard	NO (green): only let/const bindings are traced	guard-probes.txt G2b
+a facade sentence in a function the scan does not name (ops.rs dx_probe_failure)	settle guard	NO (green): only blend_failure, corner_failure, check_solid and const CHAMFER_*_REFUSAL are read	guard-probes.txt G3
+one word after {size} changed to a short word ('mm' -> 'in')	settle guard	yes (pieces are matched in order)	guard-probes.txt G4a
+one word after {at} changed ('selected' -> 'chosen')	settle guard	yes	guard-probes.txt G4b
+one word after {what} changed ('cannot end at' -> 'can end at')	settle guard	yes	guard-probes.txt G4c
+a text widget of a kind the list does not have (Labelbold{width: Fill}, the platform's Label-derived widget)	wrap every_full_width_label_in_properties_is_in_the_table	NO (green): templates are resolved only through app/src, not the platform's own Label children (Text, TextBox, Labelbold, FormFieldLabel ...)	takeout-G5G6.log
+a template in property_scroll that is not full width (PropertyNote{width: 120}, wraps at 120)	wrap guard	NO (green): only width Fill is counted	takeout-G5G6.log

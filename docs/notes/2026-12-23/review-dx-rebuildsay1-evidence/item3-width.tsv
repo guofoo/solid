@@ -1,0 +1,22 @@
+case	win	n_boundary_truth	n_boundary_frame1	n_boundary_frame3	rebuild_drawn_w	clipped_at
+theme	483	21	21	21	58.17	
+theme	1320	21	21	21	58.17	
+theme	1600	21	21	21	58.17	
+padding 0	483	24	24	24	46.17	
+padding 0	1320	24	24	24	46.17	
+padding 0	1600	24	24	24	46.17	
+padding 30	483	7	7	7	106.17	
+padding 30	1320	7	7	7	106.17	
+padding 30	1600	7	7	7	106.17	
+fixed width 90	483	12	12	12	90.00	
+fixed width 90	1320	12	12	12	90.00	
+fixed width 90	1600	12	12	12	90.00	
+margin 10+10	483	15	15	15	58.17	
+margin 10+10	1320	15	15	15	58.17	
+margin 10+10	1600	15	15	15	58.17	
+label 'Rebuild the part'	483	6	6	6	109.05	
+label 'Rebuild the part'	1320	6	6	6	109.05	
+label 'Rebuild the part'	1600	6	6	6	109.05	
+label 'Go'	483	29	29	29	28.81	
+label 'Go'	1320	29	29	29	28.81	
+label 'Go'	1600	29	29	29	28.81	

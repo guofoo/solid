@@ -1,0 +1,17 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 18.43s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 9 tests
+test approximation::tests::an_unclassified_backend_error_does_not_take_its_kind_from_its_words ... ok
+test display_worker::a_display_worker_that_cannot_start_finalizes_each_requested_body_with_an_error ... ok
+test approximation::tests::a_shared_preview_keeps_its_own_reason_when_another_attempt_times_out ... ok
+test approximation::tests::exact_worker_failed_is_true_for_worker_failures_only_and_given_up_is_unchanged ... ok
+test approximation::tests::a_ball_that_exceeds_the_triangle_budget_explains_its_approximation ... ok
+test display_worker::retry_tests::a_refused_outline_keeps_its_error_at_the_last_allowance ... ok
+test display_worker::retry_tests::a_build_past_its_first_allowance_says_so_once_and_ends_exact ... ok
+test display_worker::a_lost_display_stage_finalizes_the_batch_and_keeps_any_published_preview ... ok
+test display_worker::a_failed_refiner_start_marks_the_batch_and_allows_the_next_start ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 172 filtered out; finished in 0.42s
+

@@ -1,0 +1,11 @@
+after draw 1: calls=1 slow=1
+after draw 2: calls=2 slow=1
+after draw 3: calls=3 slow=1
+after draw 4: calls=4 slow=1
+after draw 5: calls=5 slow=1
+  (hidden for one draw, shown again)
+after draw 6: calls=6 slow=1
+after draw 7: calls=7 slow=1
+after draw 8: calls=8 slow=1
+after draw 9: calls=9 slow=1
+after draw 10: calls=10 slow=1

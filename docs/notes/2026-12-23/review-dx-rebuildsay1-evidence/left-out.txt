@@ -1,0 +1,8 @@
+Left out of this copy (in the reviewer's folder, which a reboot clears):
+./win/watchdog-1320-after-rebuild.png (408921 bytes)
+./win/watchdog-1600-settled.png (478848 bytes)
+./win/watchdog-1320-settled.png (408976 bytes)
+./win/watchdog-1600-after-rebuild.png (478822 bytes)
+./win/ordinary-1320-settled.png (328712 bytes)
+./win/ordinary-1600-settled.png (388353 bytes)
+Also left out: lock and data folders of its windows.

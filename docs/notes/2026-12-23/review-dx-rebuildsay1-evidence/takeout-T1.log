@@ -1,0 +1,249 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:124:1
+    |
+124 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:124:1
+    |
+124 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused import: `show_number`
+ --> app/src/mass_properties.rs:2:35
+  |
+2 | use crate::{fields::measure_text, show_number, State};
+  |                                   ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `press_down` and `press_up` are never used
+   --> app/src/tests/focus_held/win.rs:128:19
+    |
+ 20 | impl Win {
+    | -------- methods in this implementation
+...
+128 |     pub(super) fn press_down(&mut self, abs: DVec2) {
+    |                   ^^^^^^^^^^
+...
+133 |     pub(super) fn press_up(&mut self, abs: DVec2) {
+    |                   ^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 5 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 9.91s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 1 test
+test mass_properties::settle::settle_keeps_fitting_panels_still_and_only_grows_non_fitting_ones ... FAILED
+
+failures:
+
+---- mass_properties::settle::settle_keeps_fitting_panels_still_and_only_grows_non_fitting_ones stdout ----
+
+thread 'solid-refine' (341259108) panicked at crates/engine/src/display_worker.rs:106:13:
+test: display build panicked
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+[settle-table] total=1476 (law3=579, law4=897), failed=6, row_step=19.20
+[settle-law4-growth] 1-row measure & 1-row note | ChamferAsBefore: +76.8 px (+4 rows)
+[settle-law4-growth] 1-row measure & 1-row note | ChamferChainAsBeforeFinish: +96.0 px (+5 rows)
+[settle-law4-growth] 1-row measure & 1-row note | ChamferChainAsBeforeTriangleBudget: +76.8 px (+4 rows)
+[settle-law4-growth] 1-row measure & 1-row note | ChamferChainAsBeforeTriangles: +76.8 px (+4 rows)
+[settle-law4-growth] 1-row measure & 1-row note | ChamferChainAsBeforeVolume: +76.8 px (+4 rows)
+[settle-law4-growth] 1-row measure & 1-row note | ChamferChainAtSizeCurvedRibContact: +57.6 px (+3 rows)
+[settle-law4-growth] 1-row measure & 1-row note | ChamferChainAtSizeExplained: +115.2 px (+6 rows)
+[settle-law4-growth] 1-row measure & 1-row note | ChamferChainAtSizeFinish: +57.6 px (+3 rows)
+[settle-law4-growth] 1-row measure & 1-row note | ChamferChainAtSizeFinishDetail: +115.2 px (+6 rows)
+[settle-law4-growth] 1-row measure & 1-row note | ChamferChainAtSizeGeneral: +38.4 px (+2 rows)
+[settle-law4-growth] 1-row measure & 1-row note | ChamferChainAtSizePanicked: +38.4 px (+2 rows)
+[settle-law4-growth] 1-row measure & 1-row note | ChamferChainAtSizeShell: +57.6 px (+3 rows)
+[settle-law4-growth] 1-row measure & 1-row note | ChamferChainAtSizeTriangleBudget: +38.4 px (+2 rows)
+[settle-law4-growth] 1-row measure & 1-row note | ChamferChainAtSizeTriangles: +38.4 px (+2 rows)
+[settle-law4-growth] 1-row measure & 1-row note | ChamferChainAtSizeVolume: +38.4 px (+2 rows)
+[settle-law4-growth] 1-row measure & 1-row note | Explained: +19.2 px (+1 rows)
+[settle-law4-growth] 1-row measure & 1-row note | FinishDetail: +57.6 px (+3 rows)
+[settle-law4-growth] 1-row measure & 1-row note | FinishDetailChamferCurved: +19.2 px (+1 rows)
+[settle-law4-growth] 1-row measure & 1-row note | FinishDetailChamferRailSize: +19.2 px (+1 rows)
+[settle-law4-growth] 1-row measure & 1-row note | FinishDetailChamferUntargeted: +19.2 px (+1 rows)
+[settle-law4-growth] 1-row measure & 1-row note | FinishDetailChamferVarying: +19.2 px (+1 rows)
+[settle-law4-growth] 1-row measure & 1-row note | FinishDetailCornerEnds: +19.2 px (+1 rows)
+[settle-law4-growth] 1-row measure & 1-row note | FinishDetailCornerMeet: +38.4 px (+2 rows)
+[settle-law4-growth] 1-row measure & 1-row note | FinishDetailCornerRunsOn: +57.6 px (+3 rows)
+[settle-law4-growth] 1-row measure & 1-row note | FinishDetailCornerUnknown: +19.2 px (+1 rows)
+[settle-law4-growth] 1-row measure & 1-row note | FinishDetailNoRoom: +38.4 px (+2 rows)
+[settle-law4-growth] 1-row measure & 1-row note | FinishDetailTrim: +57.6 px (+3 rows)
+[settle-law4-growth] 1-row measure & 1-row note | RefusalFailedLong: +115.2 px (+6 rows)
+[settle-law4-growth] 1-row measure & 1-row note | RefusalRecoveredLong: +76.8 px (+4 rows)
+[settle-law4-growth] 1-row measure & 1-row note | ShellDetailCrossed: +19.2 px (+1 rows)
+[settle-law4-growth] 1-row measure & 1-row note | ShellDetailJustOver: +57.6 px (+3 rows)
+[settle-law4-growth] 1-row measure & 1-row note | ShellDetailUnproved: +38.4 px (+2 rows)
+[settle-law4-growth] 1-row measure & 1-row note | Stuck: +76.8 px (+4 rows)
+[settle-law4-growth] 1-row measure & 1-row note | Watchdog: +57.6 px (+3 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | ChamferAsBefore: +76.8 px (+4 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | ChamferChainAsBeforeFinish: +96.0 px (+5 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | ChamferChainAsBeforeTriangleBudget: +76.8 px (+4 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | ChamferChainAsBeforeTriangles: +76.8 px (+4 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | ChamferChainAsBeforeVolume: +76.8 px (+4 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | ChamferChainAtSizeCurvedRibContact: +57.6 px (+3 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | ChamferChainAtSizeExplained: +115.2 px (+6 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | ChamferChainAtSizeFinish: +57.6 px (+3 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | ChamferChainAtSizeFinishDetail: +115.2 px (+6 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | ChamferChainAtSizeGeneral: +38.4 px (+2 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | ChamferChainAtSizePanicked: +38.4 px (+2 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | ChamferChainAtSizeShell: +57.6 px (+3 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | ChamferChainAtSizeTriangleBudget: +38.4 px (+2 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | ChamferChainAtSizeTriangles: +38.4 px (+2 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | ChamferChainAtSizeVolume: +38.4 px (+2 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | Explained: +19.2 px (+1 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | FinishDetail: +57.6 px (+3 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | FinishDetailChamferCurved: +19.2 px (+1 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | FinishDetailChamferRailSize: +19.2 px (+1 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | FinishDetailChamferUntargeted: +19.2 px (+1 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | FinishDetailChamferVarying: +19.2 px (+1 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | FinishDetailCornerEnds: +19.2 px (+1 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | FinishDetailCornerMeet: +38.4 px (+2 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | FinishDetailCornerRunsOn: +57.6 px (+3 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | FinishDetailCornerUnknown: +19.2 px (+1 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | FinishDetailNoRoom: +38.4 px (+2 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | FinishDetailTrim: +57.6 px (+3 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | RefusalFailedLong: +115.2 px (+6 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | RefusalRecoveredLong: +76.8 px (+4 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | ShellDetailCrossed: +19.2 px (+1 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | ShellDetailJustOver: +57.6 px (+3 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | ShellDetailUnproved: +38.4 px (+2 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | Stuck: +76.8 px (+4 rows)
+[settle-law4-growth] 2-row measure & 2-row note (Loft 1) | Watchdog: +57.6 px (+3 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | ChamferAsBefore: +76.8 px (+4 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | ChamferChainAsBeforeFinish: +96.0 px (+5 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | ChamferChainAsBeforeTriangleBudget: +76.8 px (+4 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | ChamferChainAsBeforeTriangles: +76.8 px (+4 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | ChamferChainAsBeforeVolume: +76.8 px (+4 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | ChamferChainAtSizeCurvedRibContact: +57.6 px (+3 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | ChamferChainAtSizeExplained: +115.2 px (+6 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | ChamferChainAtSizeFinish: +57.6 px (+3 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | ChamferChainAtSizeFinishDetail: +115.2 px (+6 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | ChamferChainAtSizeGeneral: +38.4 px (+2 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | ChamferChainAtSizePanicked: +38.4 px (+2 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | ChamferChainAtSizeShell: +57.6 px (+3 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | ChamferChainAtSizeTriangleBudget: +38.4 px (+2 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | ChamferChainAtSizeTriangles: +38.4 px (+2 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | ChamferChainAtSizeVolume: +38.4 px (+2 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | Explained: +19.2 px (+1 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | FinishDetail: +57.6 px (+3 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | FinishDetailChamferCurved: +19.2 px (+1 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | FinishDetailChamferRailSize: +19.2 px (+1 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | FinishDetailChamferUntargeted: +19.2 px (+1 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | FinishDetailChamferVarying: +19.2 px (+1 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | FinishDetailCornerEnds: +19.2 px (+1 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | FinishDetailCornerMeet: +38.4 px (+2 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | FinishDetailCornerRunsOn: +57.6 px (+3 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | FinishDetailCornerUnknown: +19.2 px (+1 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | FinishDetailNoRoom: +38.4 px (+2 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | FinishDetailTrim: +57.6 px (+3 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | RefusalFailedLong: +115.2 px (+6 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | RefusalRecoveredLong: +76.8 px (+4 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | ShellDetailCrossed: +19.2 px (+1 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | ShellDetailJustOver: +57.6 px (+3 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | ShellDetailUnproved: +38.4 px (+2 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | Stuck: +76.8 px (+4 rows)
+[settle-law4-growth] 2-row to 1-row ordinary (40x20x10) | Watchdog: +57.6 px (+3 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | ChamferAsBefore: +76.8 px (+4 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | ChamferChainAsBeforeFinish: +96.0 px (+5 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | ChamferChainAsBeforeTriangleBudget: +76.8 px (+4 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | ChamferChainAsBeforeTriangles: +76.8 px (+4 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | ChamferChainAsBeforeVolume: +76.8 px (+4 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | ChamferChainAtSizeCurvedRibContact: +57.6 px (+3 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | ChamferChainAtSizeExplained: +115.2 px (+6 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | ChamferChainAtSizeFinish: +57.6 px (+3 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | ChamferChainAtSizeFinishDetail: +115.2 px (+6 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | ChamferChainAtSizeGeneral: +38.4 px (+2 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | ChamferChainAtSizePanicked: +38.4 px (+2 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | ChamferChainAtSizeShell: +57.6 px (+3 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | ChamferChainAtSizeTriangleBudget: +38.4 px (+2 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | ChamferChainAtSizeTriangles: +38.4 px (+2 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | ChamferChainAtSizeVolume: +38.4 px (+2 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | Explained: +19.2 px (+1 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | FinishDetail: +57.6 px (+3 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | FinishDetailChamferCurved: +19.2 px (+1 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | FinishDetailChamferRailSize: +19.2 px (+1 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | FinishDetailChamferUntargeted: +19.2 px (+1 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | FinishDetailChamferVarying: +19.2 px (+1 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | FinishDetailCornerEnds: +19.2 px (+1 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | FinishDetailCornerMeet: +38.4 px (+2 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | FinishDetailCornerRunsOn: +57.6 px (+3 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | FinishDetailCornerUnknown: +19.2 px (+1 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | FinishDetailNoRoom: +38.4 px (+2 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | FinishDetailTrim: +57.6 px (+3 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | RefusalFailedLong: +76.8 px (+4 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | RefusalRecoveredLong: +76.8 px (+4 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | ShellDetailCrossed: +19.2 px (+1 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | ShellDetailJustOver: +57.6 px (+3 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | ShellDetailUnproved: +38.4 px (+2 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | Stuck: +76.8 px (+4 rows)
+[settle-law4-growth] 3-row measure & 3-row note (box3 / 99999 Extrude) | Watchdog: +57.6 px (+3 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | ChamferAsBefore: +76.8 px (+4 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | ChamferChainAsBeforeFinish: +96.0 px (+5 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | ChamferChainAsBeforeTriangleBudget: +76.8 px (+4 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | ChamferChainAsBeforeTriangles: +76.8 px (+4 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | ChamferChainAsBeforeVolume: +76.8 px (+4 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | ChamferChainAtSizeCurvedRibContact: +57.6 px (+3 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | ChamferChainAtSizeExplained: +115.2 px (+6 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | ChamferChainAtSizeFinish: +57.6 px (+3 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | ChamferChainAtSizeFinishDetail: +115.2 px (+6 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | ChamferChainAtSizeGeneral: +38.4 px (+2 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | ChamferChainAtSizePanicked: +38.4 px (+2 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | ChamferChainAtSizeShell: +57.6 px (+3 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | ChamferChainAtSizeTriangleBudget: +38.4 px (+2 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | ChamferChainAtSizeTriangles: +38.4 px (+2 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | ChamferChainAtSizeVolume: +38.4 px (+2 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | Explained: +19.2 px (+1 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | FinishDetail: +57.6 px (+3 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | FinishDetailChamferCurved: +19.2 px (+1 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | FinishDetailChamferRailSize: +19.2 px (+1 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | FinishDetailChamferUntargeted: +19.2 px (+1 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | FinishDetailChamferVarying: +19.2 px (+1 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | FinishDetailCornerEnds: +19.2 px (+1 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | FinishDetailCornerMeet: +38.4 px (+2 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | FinishDetailCornerRunsOn: +57.6 px (+3 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | FinishDetailCornerUnknown: +19.2 px (+1 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | FinishDetailNoRoom: +38.4 px (+2 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | FinishDetailTrim: +57.6 px (+3 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | RefusalFailedLong: +19.2 px (+1 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | RefusalRecoveredLong: +76.8 px (+4 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | ShellDetailCrossed: +19.2 px (+1 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | ShellDetailJustOver: +57.6 px (+3 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | ShellDetailUnproved: +38.4 px (+2 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | Stuck: +76.8 px (+4 rows)
+[settle-law4-growth] 4-row to 3-row shrinking long figures (law 4 hold) | Watchdog: +57.6 px (+3 rows)
+
+thread 'mass_properties::settle::settle_keeps_fitting_panels_still_and_only_grows_non_fitting_ones' (341258761) panicked at app/src/mass_properties/settle.rs:2641:5:
+6 of 1476 settle rows failed (first 12):
+[win=483 | first-frame Rebuild padding=5] rebuild pad=5 position_heading f1=809.6 f3=809.6, expected 752.0 (rb_w=56.17); rebuild pad=5 build_state_row f1=131.6 f3=131.6, expected 74.0
+[win=483 | first-frame Rebuild padding=14] rebuild pad=14 position_heading f1=752.0 f3=809.6, expected 809.6 (rb_w=74.17); rebuild pad=14 build_state_row f1=74.0 f3=131.6, expected 131.6
+[win=1320 | first-frame Rebuild padding=5] rebuild pad=5 position_heading f1=605.6 f3=605.6, expected 548.0 (rb_w=56.17); rebuild pad=5 build_state_row f1=131.6 f3=131.6, expected 74.0
+[win=1320 | first-frame Rebuild padding=14] rebuild pad=14 position_heading f1=548.0 f3=605.6, expected 605.6 (rb_w=74.17); rebuild pad=14 build_state_row f1=74.0 f3=131.6, expected 131.6
+[win=1600 | first-frame Rebuild padding=5] rebuild pad=5 position_heading f1=605.6 f3=605.6, expected 548.0 (rb_w=56.17); rebuild pad=5 build_state_row f1=131.6 f3=131.6, expected 74.0
+[win=1600 | first-frame Rebuild padding=14] rebuild pad=14 position_heading f1=548.0 f3=605.6, expected 605.6 (rb_w=74.17); rebuild pad=14 build_state_row f1=74.0 f3=131.6, expected 131.6
+
+
+failures:
+    mass_properties::settle::settle_keeps_fitting_panels_still_and_only_grows_non_fitting_ones
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1714 filtered out; finished in 4.94s
+
+error: test failed, to rerun pass `-p solid --bin solid`

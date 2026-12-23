@@ -1,0 +1,56 @@
+=== watchdog: s2-shell-5row-all.solid.unchecked row 'Shell 1' env {'SOLID_TEST_HANG_SECONDS': '1'}
+  [window] watchdog-483 pid=79934 opened Wed Dec 23 01:53:43 PST 2026
+  resize 483x820: rc 0 {"resize":[483,820]}
+  settled: bs="approximate: the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again" bs_rect=(246.0, 666.0, 154.82666, 113.00001) rebuild=(404.82666, 666.0, 58.173332, 22.0) heading_y=None
+  first poll with Rebuild: heading_y=None rebuild=(404.82666, 666.0, 58.173332, 22.0); 3 reads after: heading_y=[None, None, None]
+  heading_y over the polls from the press: [752.0]
+  grab watchdog-483-settled.png rc 0
+  click Rebuild at (434,677): rc 0 {"ok":1}
+  started again: bs='checking exact geometry: the exact body is still being built' status='Rebuilding Part 2' rebuild=None
+  settled again: bs="approximate: the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again" rebuild=(404.82666, 666.0, 58.173332, 22.0) heading_y=None; 3 reads after: [None, None, None]; status='Rebuilding Part 2'
+  grab watchdog-483-after-rebuild.png rc 0
+  [window] watchdog-483 pid=79934 ended Wed Dec 23 01:54:25 PST 2026 by quit (rc 0), process exit 0, pgrep after: none
+  [window] watchdog-1320 pid=83149 opened Wed Dec 23 01:54:25 PST 2026
+  resize 1320x820: rc 0 {"resize":[1320,820]}
+  settled: bs="approximate: the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again" bs_rect=(1083.0, 462.0, 154.82666, 114.999985) rebuild=(1241.8267, 462.0, 58.173332, 22.0) heading_y=605.6
+  first poll with Rebuild: heading_y=605.6 rebuild=(1241.8267, 462.0, 58.173332, 22.0); 3 reads after: heading_y=[605.6, 605.6, 605.6]
+  heading_y over the polls from the press: [548.0, 605.6]
+  grab watchdog-1320-settled.png rc 0
+  click Rebuild at (1271,473): rc 0 {"ok":1}
+  started again: bs='checking exact geometry: the exact body is still being built' status='Rebuilding Part 2' rebuild=None
+  settled again: bs="approximate: the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again" rebuild=(1241.8267, 462.0, 58.173332, 22.0) heading_y=605.6; 3 reads after: [605.6, 605.6, 605.6]; status='Rebuilding Part 2'
+  grab watchdog-1320-after-rebuild.png rc 0
+  [window] watchdog-1320 pid=83149 ended Wed Dec 23 01:55:09 PST 2026 by quit (rc 0), process exit 0, pgrep after: none
+  [window] watchdog-1600 pid=85621 opened Wed Dec 23 01:55:09 PST 2026
+  resize 1600x820: rc 0 {"resize":[1600,820]}
+  settled: bs="approximate: the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again" bs_rect=(1363.0, 462.0, 154.82666, 114.999985) rebuild=(1521.8267, 462.0, 58.173332, 22.0) heading_y=605.6
+  first poll with Rebuild: heading_y=605.6 rebuild=(1521.8267, 462.0, 58.173332, 22.0); 3 reads after: heading_y=[605.6, 605.6, 605.6]
+  heading_y over the polls from the press: [548.0, 605.6]
+  grab watchdog-1600-settled.png rc 0
+  click Rebuild at (1551,473): rc 0 {"ok":1}
+  started again: bs='checking exact geometry: the exact body is still being built' status='Rebuilding Part 2' rebuild=None
+  settled again: bs="approximate: the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again" rebuild=(1521.8267, 462.0, 58.173332, 22.0) heading_y=605.6; 3 reads after: [605.6, 605.6, 605.6]; status='Rebuilding Part 2'
+  grab watchdog-1600-after-rebuild.png rc 0
+  [window] watchdog-1600 pid=85621 ended Wed Dec 23 01:55:58 PST 2026 by quit (rc 0), process exit 0, pgrep after: none
+=== ordinary: s2-ordinary.solid.unchecked row 'Part 1' env {}
+  [window] ordinary-483 pid=86881 opened Wed Dec 23 01:55:59 PST 2026
+  resize 483x820: rc 0 {"resize":[483,820]}
+  settled: bs='' bs_rect=(246.0, 522.0, 217.0, 19.0) rebuild=None heading_y=608.0
+  first poll with Rebuild: heading_y=None rebuild=None; 3 reads after: heading_y=[608.0, 608.0, 608.0]
+  heading_y over the polls from the press: [608.0]
+  grab ordinary-483-settled.png rc 0
+  [window] ordinary-483 pid=86881 ended Wed Dec 23 01:56:08 PST 2026 by quit (rc 0), process exit 0, pgrep after: none
+  [window] ordinary-1320 pid=87089 opened Wed Dec 23 01:56:09 PST 2026
+  resize 1320x820: rc 0 {"resize":[1320,820]}
+  settled: bs='' bs_rect=(1083.0, 318.0, 217.0, 19.0) rebuild=None heading_y=404.0
+  first poll with Rebuild: heading_y=None rebuild=None; 3 reads after: heading_y=[404.0, 404.0, 404.0]
+  heading_y over the polls from the press: [404.0]
+  grab ordinary-1320-settled.png rc 0
+  [window] ordinary-1320 pid=87089 ended Wed Dec 23 01:56:17 PST 2026 by quit (rc 0), process exit 0, pgrep after: none
+  [window] ordinary-1600 pid=87298 opened Wed Dec 23 01:56:17 PST 2026
+  resize 1600x820: rc 0 {"resize":[1600,820]}
+  settled: bs='' bs_rect=(1363.0, 318.0, 217.0, 19.0) rebuild=None heading_y=404.0
+  first poll with Rebuild: heading_y=None rebuild=None; 3 reads after: heading_y=[404.0, 404.0, 404.0]
+  heading_y over the polls from the press: [404.0]
+  grab ordinary-1600-settled.png rc 0
+  [window] ordinary-1600 pid=87298 ended Wed Dec 23 01:56:26 PST 2026 by quit (rc 0), process exit 0, pgrep after: none

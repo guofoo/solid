@@ -1,0 +1,20 @@
+=== watchdog: s2-shell-5row-all.solid.unchecked row 'Shell 1' env {'SOLID_TEST_HANG_SECONDS': '1'}
+  [window] watchdog-483 pid=28117 opened Wed Dec 23 01:32:39 PST 2026
+  resize 483x820: rc 0 {"resize":[483,820]}
+  ERROR watchdog-483: [Errno 2] No such file or directory: '/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/target/release/solid-remote'
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-dx/probes/windows.py", line 165, in <module>
+    run("watchdog", os.path.join(SRC, "s2-shell-5row-all.solid.unchecked"), "Shell 1", {"SOLID_TEST_HANG_SECONDS": "1"}, "elapsed time limit", True)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-dx/probes/windows.py", line 159, in run
+    quit_window(wtag, proc, pid, logf)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-dx/probes/windows.py", line 95, in quit_window
+    code, out, err = rc(pid, "quit")
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-dx/probes/windows.py", line 31, in rc
+    r = subprocess.run([REMOTE, str(pid), *args], capture_output=True, text=True)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 505, in run
+    with Popen(*popenargs, **kwargs) as process:
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 951, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 1821, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/target/release/solid-remote'

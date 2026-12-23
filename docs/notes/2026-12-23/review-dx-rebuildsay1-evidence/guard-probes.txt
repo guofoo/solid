@@ -1,0 +1,102 @@
+=== T3a reworded fixed reason (Watchdog)
+  file crates/engine/src/approximation.rs; start Wed Dec 23 01:27:20 PST 2026; app-test runs before: 1; exit 101
+  test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1714 filtered out; finished in 0.10s
+  | thread 'mass_properties::settle::every_engine_approximation_reason_is_in_the_settle_table' (341210992) panicked at app/src/mass_properties/settle.rs:1869:5:
+  | engine approximation reasons missing from SETTLE_OUTCOMES:
+  | crates/engine/src/approximation.rs:70: Approximation::Watchdog text differs from SETTLE_OUTCOMES (engine says "approximate: the exact build stopped at its elapsed time limit after a very long wait while checking the geometry. Choose Rebuild in the row's menu (right button) to try again")
+  | note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+  restored: git status --short empty: True
+
+=== T3b literal FinishDetail and WorkerStopped
+  file crates/engine/src/approximation.rs; start Wed Dec 23 01:27:21 PST 2026; app-test runs before: 1; exit 101
+  test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1714 filtered out; finished in 0.07s
+  | thread 'mass_properties::settle::every_engine_approximation_reason_is_in_the_settle_table' (341211153) panicked at app/src/mass_properties/settle.rs:1869:5:
+  | engine approximation reasons missing from SETTLE_OUTCOMES:
+  | crates/engine/src/approximation.rs:81: Approximation::FinishDetail("probe literal finish detail")
+  | crates/engine/src/approximation.rs:81: Approximation::WorkerStopped("probe literal worker stopped")
+  | note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+  restored: git status --short empty: True
+
+=== T3c new facade sentence in blend_failure
+  file vendor/csg_brep_model/src/ops.rs; start Wed Dec 23 01:27:21 PST 2026; app-test runs before: 1; exit 101
+  test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1714 filtered out; finished in 0.08s
+  | thread 'mass_properties::settle::every_engine_approximation_reason_is_in_the_settle_table' (341211304) panicked at app/src/mass_properties/settle.rs:1869:5:
+  | engine approximation reasons missing from SETTLE_OUTCOMES:
+  | vendor/csg_brep_model/src/ops.rs:556: facade blend_failure FinishDetail "the {size} mm {what} hit a probe facade failure"
+  | note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+  restored: git status --short empty: True
+
+=== T3d reason built in a binding
+  file crates/engine/src/approximation.rs; start Wed Dec 23 01:27:22 PST 2026; app-test runs before: 1; exit 101
+  test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1714 filtered out; finished in 0.07s
+  | thread 'mass_properties::settle::every_engine_approximation_reason_is_in_the_settle_table' (341211462) panicked at app/src/mass_properties/settle.rs:1869:5:
+  | engine approximation reasons missing from SETTLE_OUTCOMES:
+  | crates/engine/src/approximation.rs:81: Approximation::Explained(why) -> "a binding wrapped later for {n} sides"
+  | note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+  restored: git status --short empty: True
+
+=== T3e format with short words
+  file crates/engine/src/approximation.rs; start Wed Dec 23 01:27:22 PST 2026; app-test runs before: 1; exit 101
+  test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1714 filtered out; finished in 0.07s
+  | thread 'mass_properties::settle::every_engine_approximation_reason_is_in_the_settle_table' (341211629) panicked at app/src/mass_properties/settle.rs:1869:5:
+  | engine approximation reasons missing from SETTLE_OUTCOMES:
+  | crates/engine/src/approximation.rs:81: unsupported("more than {n} faces")
+  | note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+  restored: git status --short empty: True
+
+=== G1 a new variant of Approximation
+  file crates/engine/src/approximation.rs; start Wed Dec 23 01:27:23 PST 2026; app-test runs before: 1; exit 101
+  test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1714 filtered out; finished in 0.07s
+  | thread 'mass_properties::settle::every_engine_approximation_reason_is_in_the_settle_table' (341211784) panicked at app/src/mass_properties/settle.rs:1869:5:
+  | engine approximation reasons missing from SETTLE_OUTCOMES:
+  | Approximation::DxProbe
+  | crates/engine/src/approximation.rs: fixed variant Approximation::DxProbe has no parsed reason() arm
+  | note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+  restored: git status --short empty: True
+
+=== G2a a reason made in another file of the engine (shell.rs, literal)
+  file crates/engine/src/shell.rs; start Wed Dec 23 01:27:23 PST 2026; app-test runs before: 1; exit 101
+  test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1714 filtered out; finished in 0.08s
+  | thread 'mass_properties::settle::every_engine_approximation_reason_is_in_the_settle_table' (341211961) panicked at app/src/mass_properties/settle.rs:1869:5:
+  | engine approximation reasons missing from SETTLE_OUTCOMES:
+  | crates/engine/src/shell.rs:580: Approximation::Explained("a probe reason made in the shell's own file")
+  | note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+  restored: git status --short empty: True
+
+=== G2b a reason passed through a function parameter (shell.rs)
+  file crates/engine/src/shell.rs; start Wed Dec 23 01:27:24 PST 2026; app-test runs before: 1; exit 0
+  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1714 filtered out; finished in 0.08s
+  restored: git status --short empty: True
+
+=== G3 a facade sentence in a function the scan does not name
+  file vendor/csg_brep_model/src/ops.rs; start Wed Dec 23 01:27:24 PST 2026; app-test runs before: 1; exit 0
+  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1714 filtered out; finished in 0.08s
+  restored: git status --short empty: True
+
+=== G4a one word after {size} changed to a short word found later in the row ('mm' -> 'in')
+  file vendor/csg_brep_model/src/ops.rs; start Wed Dec 23 01:27:25 PST 2026; app-test runs before: 1; exit 101
+  test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1714 filtered out; finished in 0.08s
+  | thread 'mass_properties::settle::every_engine_approximation_reason_is_in_the_settle_table' (341212522) panicked at app/src/mass_properties/settle.rs:1869:5:
+  | engine approximation reasons missing from SETTLE_OUTCOMES:
+  | vendor/csg_brep_model/src/ops.rs:606: facade corner_failure FinishDetail "the {size} in {what} cannot end at {at}, where the selected edge ends"
+  | note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+  restored: git status --short empty: True
+
+=== G4b one word after {at} changed ('selected' -> 'chosen')
+  file vendor/csg_brep_model/src/ops.rs; start Wed Dec 23 01:27:25 PST 2026; app-test runs before: 1; exit 101
+  test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1714 filtered out; finished in 0.08s
+  | thread 'mass_properties::settle::every_engine_approximation_reason_is_in_the_settle_table' (341212691) panicked at app/src/mass_properties/settle.rs:1869:5:
+  | engine approximation reasons missing from SETTLE_OUTCOMES:
+  | vendor/csg_brep_model/src/ops.rs:606: facade corner_failure FinishDetail "the {size} mm {what} cannot end at {at}, where the chosen edge ends"
+  | note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+  restored: git status --short empty: True
+
+=== G4c one word after {what} changed by a word found later ('cannot end at' -> 'can end at')
+  file vendor/csg_brep_model/src/ops.rs; start Wed Dec 23 01:27:26 PST 2026; app-test runs before: 1; exit 101
+  test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1714 filtered out; finished in 0.08s
+  | thread 'mass_properties::settle::every_engine_approximation_reason_is_in_the_settle_table' (341212842) panicked at app/src/mass_properties/settle.rs:1869:5:
+  | engine approximation reasons missing from SETTLE_OUTCOMES:
+  | vendor/csg_brep_model/src/ops.rs:606: facade corner_failure FinishDetail "the {size} mm {what} can end at {at}, where the selected edge ends"
+  | note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+  restored: git status --short empty: True
+

@@ -1,0 +1,439 @@
+diff --git a/app/src/mass_properties/settle.rs b/app/src/mass_properties/settle.rs
+index 15c126c7..ea4d7220 100644
+--- a/app/src/mass_properties/settle.rs
++++ b/app/src/mass_properties/settle.rs
+@@ -2932,3 +2932,241 @@ fn real_documents_settle_by_whole_rows_for_shell_detail_and_chamfer_chain() {
+         failures.join("\n")
+     );
+ }
++
++// ---- review DX probe (removed after the run): the Rebuild width one step to the side ----
++fn dx_case_app(case: usize, win_w: f64, text: &str, pre_warm: bool) -> (f64, f64, f64, f64, f64) {
++    let (mut fcx, mut fapp) = crate::tests::widget_tree_without_a_window();
++    let fid = fapp.s.doc.add(ShapeKind::Box);
++    let fmesh = MeshEngine::new().build(&fapp.s.doc.solid_of(fid).unwrap());
++    assert_eq!(fapp.s.accept_body(fid, fmesh), None);
++    fapp.s.set_input_rows(vec![fid]);
++    fapp.refresh_panels(&mut fcx);
++    {
++        let mut rb = fapp.ui.button(&fcx, ids!(rebuild));
++        let fcx_ref = &mut fcx;
++        match case {
++            0 => {}
++            1 => {
++                let pad = Inset { left: 0.0, right: 0.0, top: 3.0, bottom: 3.0 };
++                script_apply_eval!(fcx_ref, rb, { padding: #(pad) });
++            }
++            2 => {
++                let pad = Inset { left: 30.0, right: 30.0, top: 3.0, bottom: 3.0 };
++                script_apply_eval!(fcx_ref, rb, { padding: #(pad) });
++            }
++            3 => {
++                script_apply_eval!(fcx_ref, rb, { width: 90 });
++            }
++            4 => {
++                let m = Inset { left: 10.0, right: 10.0, top: 0.0, bottom: 0.0 };
++                script_apply_eval!(fcx_ref, rb, { margin: #(m) });
++            }
++            5 => {
++                script_apply_eval!(fcx_ref, rb, { text: "Rebuild the part" });
++            }
++            6 => {
++                script_apply_eval!(fcx_ref, rb, { text: "Go" });
++            }
++            _ => unreachable!(),
++        }
++    }
++    fapp.ui.widget(&fcx, ids!(rebuild)).set_visible(&mut fcx, true);
++    let mut ft = UiCheckTarget::new(&mut fcx);
++    let fbody = fapp.ui.widget(&fcx, ids!(body));
++    if pre_warm {
++        fapp.ui.label(&fcx, ids!(build_state)).set_text(&mut fcx, "x");
++        for _ in 0..3 {
++            ft.draw(&mut fcx, &fbody, dvec2(win_w, 1050.));
++        }
++    }
++    fapp.ui.label(&fcx, ids!(build_state)).set_text(&mut fcx, text);
++    ft.draw(&mut fcx, &fbody, dvec2(win_w, 1050.));
++    let bsr_f1 = rect_of(&fcx, &fapp, "build_state_row").size.y;
++    for _ in 0..2 {
++        ft.draw(&mut fcx, &fbody, dvec2(win_w, 1050.));
++    }
++    let bsr_f3 = rect_of(&fcx, &fapp, "build_state_row").size.y;
++    let rb_w = rect_of(&fcx, &fapp, "rebuild").size.x;
++    let bs_w = rect_of(&fcx, &fapp, "build_state").size.x;
++    // the rows the label really lays out at its drawn width, against the rows its slot holds
++    let (rows_real, step) = measure_rows(&mut fcx, &fapp, "build_state", bs_w, text);
++    let slot_rows = ((bsr_f3 - 74.0) / step).round() + 3.0;
++    (bsr_f1, bsr_f3, rb_w, rows_real as f64, slot_rows)
++}
++
++fn dx_text(n: usize) -> String {
++    let line = format!("Rebuild probe {}", "i".repeat(n));
++    format!("{line}\n{line}\n{line}")
++}
++
++#[test]
++fn probe_dx_rebuild_width_steps() {
++    let names = ["theme", "padding 0", "padding 30", "fixed width 90", "margin 10+10", "label 'Rebuild the part'", "label 'Go'"];
++    let mut rows = vec!["case\twin\tn_boundary_truth\tn_boundary_frame1\tn_boundary_frame3\trebuild_drawn_w\tclipped_at".to_string()];
++    let mut bad = Vec::new();
++    for case in 0..names.len() {
++        for &win_w in &WINDOW_WIDTHS {
++            // boundary: least n at which the slot grows past 74
++            let search = |pick: &dyn Fn(usize) -> bool| -> usize {
++                let (mut lo, mut hi) = (0usize, 160usize);
++                assert!(pick(hi), "160 i's do not wrap");
++                while lo < hi {
++                    let mid = (lo + hi) / 2;
++                    if pick(mid) { hi = mid } else { lo = mid + 1 }
++                }
++                lo
++            };
++            let truth = search(&|n| dx_case_app(case, win_w, &dx_text(n), true).1 > 74.5);
++            let f1 = search(&|n| dx_case_app(case, win_w, &dx_text(n), false).0 > 74.5);
++            let f3 = search(&|n| dx_case_app(case, win_w, &dx_text(n), false).1 > 74.5);
++            let (_, _, rb_w, _, _) = dx_case_app(case, win_w, &dx_text(truth), true);
++            // clipping: any n near the boundary where the label lays out more rows than its slot holds
++            let mut clipped = Vec::new();
++            for n in truth.saturating_sub(4)..truth + 4 {
++                for warm in [false] {
++                    let (_, _, _, real, slot) = dx_case_app(case, win_w, &dx_text(n), warm);
++                    if real > slot + 0.5 {
++                        clipped.push(format!("n={n}{} real={real} slot={slot}", if warm { "w" } else { "" }));
++                    }
++                }
++            }
++            rows.push(format!("{}\t{win_w}\t{truth}\t{f1}\t{f3}\t{rb_w:.2}\t{}", names[case], clipped.join(",")));
++            if truth != f1 || truth != f3 || !clipped.is_empty() {
++                bad.push(format!("{} @ {win_w}: truth {truth} f1 {f1} f3 {f3} clipped {clipped:?}", names[case]));
++            }
++        }
++    }
++    let out = std::path::Path::new("/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-dx/item3-width.tsv");
++    std::fs::write(out, rows.join("\n") + "\n").unwrap();
++    // cost in counts: draws of a fresh panel against the slow path of rebuild_width_now
++    let (mut fcx, mut fapp) = crate::tests::widget_tree_without_a_window();
++    let fid = fapp.s.doc.add(ShapeKind::Box);
++    let fmesh = MeshEngine::new().build(&fapp.s.doc.solid_of(fid).unwrap());
++    assert_eq!(fapp.s.accept_body(fid, fmesh), None);
++    fapp.s.set_input_rows(vec![fid]);
++    fapp.refresh_panels(&mut fcx);
++    fapp.ui.widget(&fcx, ids!(rebuild)).set_visible(&mut fcx, true);
++    fapp.ui.label(&fcx, ids!(build_state)).set_text(&mut fcx, "approximate: the exact worker could not start");
++    let mut ft = UiCheckTarget::new(&mut fcx);
++    let fbody = fapp.ui.widget(&fcx, ids!(body));
++    crate::readouts::DX_CALLS.with(|c| c.set((0, 0)));
++    let mut counts = Vec::new();
++    for i in 0..10 {
++        ft.draw(&mut fcx, &fbody, dvec2(1320., 1050.));
++        let (all, slow) = crate::readouts::DX_CALLS.with(|c| c.get());
++        counts.push(format!("after draw {}: calls={all} slow={slow}", i + 1));
++        if i == 4 {
++            // hidden then shown again (as after a press and a second failure)
++            fapp.ui.widget(&fcx, ids!(rebuild)).set_visible(&mut fcx, false);
++            ft.draw(&mut fcx, &fbody, dvec2(1320., 1050.));
++            fapp.ui.widget(&fcx, ids!(rebuild)).set_visible(&mut fcx, true);
++            counts.push("  (hidden for one draw, shown again)".into());
++        }
++    }
++    std::fs::write(
++        "/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-dx/item3-width-cost.txt",
++        counts.join("\n") + "\n",
++    )
++    .unwrap();
++    assert!(bad.is_empty(), "width probe rows not equal:\n{}", bad.join("\n"));
++}
++
++// ---- review DX probe (removed after the run): FinishDetail rows against real documents ----
++#[test]
++fn probe_dx_finish_detail_rows_on_real_documents() {
++    use solid_engine::{Outline, Plane};
++    let budget = std::time::Duration::from_secs(120);
++    let mut docs: Vec<(&str, solid_model::Document, ItemId)> = Vec::new();
++    // 1. about.rs's flat Loft, Fillet 2 on the bottom +Z edge, Chamfer 1 on the side (N-465)
++    {
++        let mut d = solid_model::Document::new();
++        let mut ids = vec![];
++        for (y, r) in [(0., 8.), (40., 15.)] {
++            let s = d.add_sketch_placed(Plane::Xz, [0., y, 0.], [0.; 3]).unwrap();
++            d.sketch_add(s, Outline::Rect { center: [0.; 2], size: [2. * r, r] }).unwrap();
++            ids.push(s);
++        }
++        let mut id = d.loft(&ids).unwrap();
++        id = d.fillet(id, 2., vec![[0., 0., 4.]]).unwrap();
++        id = d.chamfer(id, 1., vec![[11.5, 20., 5.75]]).unwrap();
++        docs.push(("loft-fillet2-chamfer1", d, id));
++    }
++    // 2..: a 20 mm cube (its bounds read from its own triangles), Fillet R on one edge,
++    // Chamfer S over R on the tangent chain (N-511); a Fillet on the three edges of a corner;
++    // a Fillet larger than the cube allows
++    let cube = || {
++        let mut d = solid_model::Document::new();
++        let b = d.add(ShapeKind::Box);
++        d.set_shape(b, Shape::Box { width: 20., height: 20., depth: 20. });
++        let m = MeshEngine::new().build(&d.solid_of(b).unwrap()).unwrap();
++        let mut lo = [f64::MAX; 3];
++        let mut hi = [f64::MIN; 3];
++        for p in &m.positions {
++            for k in 0..3 { lo[k] = lo[k].min(p[k] as f64); hi[k] = hi[k].max(p[k] as f64); }
++        }
++        (d, b, lo, hi)
++    };
++    let mid = |lo: f64, hi: f64| (lo + hi) / 2.;
++    for (r, s) in [(2.0, 3.0), (1.0, 1.5), (3.0, 4.0)] {
++        let (mut d, b, lo, hi) = cube();
++        let f = d.fillet(b, r, vec![[mid(lo[0], hi[0]), lo[1], hi[2]]]).unwrap();
++        let c = d.chamfer(f, s, vec![[hi[0], mid(lo[1], hi[1]), hi[2]]]).unwrap();
++        let name: &'static str = Box::leak(format!("cube-fillet{r}-chamfer{s}").into_boxed_str());
++        docs.push((name, d, c));
++    }
++    for r in [6.0, 9.0, 9.99, 10.5] {
++        let (mut d, b, lo, hi) = cube();
++        let f = d.fillet(b, r, vec![[mid(lo[0], hi[0]), hi[1], hi[2]], [hi[0], hi[1], mid(lo[2], hi[2])], [hi[0], mid(lo[1], hi[1]), hi[2]]]).unwrap();
++        let name: &'static str = Box::leak(format!("cube-corner-fillet{r}").into_boxed_str());
++        docs.push((name, d, f));
++    }
++    for r in [15.0, 25.0] {
++        let (mut d, b, lo, hi) = cube();
++        let f = d.fillet(b, r, vec![[mid(lo[0], hi[0]), lo[1], hi[2]]]).unwrap();
++        let name: &'static str = Box::leak(format!("cube-edge-fillet{r}").into_boxed_str());
++        docs.push((name, d, f));
++    }
++    let mut rows = vec!["document\tengine answer\twin\tpanel text\tpanel rows\ttable key\ttable text\ttable rows".to_string()];
++    for (name, doc, id) in docs {
++        let solid = doc.tagged_solid_of(id).unwrap();
++        let settled = MeshEngine::new().build_within(&solid, budget);
++        let answer = match &settled {
++            Ok(m) if m.exact => "exact".to_string(),
++            Ok(m) => format!("about: {}", m.approximation_reason().unwrap_or("")),
++            Err(e) => format!("failed: {}", e.message),
++        };
++        let json = doc.to_json();
++        for &win_w in &WINDOW_WIDTHS {
++            let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
++            app.s.doc = solid_model::Document::from_json(&json).unwrap();
++            app.s.set_input_rows(vec![id]);
++            let _ = app.s.accept_body(id, settled.clone());
++            app.refresh_panels(&mut cx);
++            let mut target = UiCheckTarget::new(&mut cx);
++            let body = app.ui.widget(&cx, ids!(body));
++            for _ in 0..3 {
++                target.draw(&mut cx, &body, dvec2(win_w, 1050.));
++            }
++            let text = app.ui.label(&cx, ids!(build_state)).text();
++            let w = rect_of(&cx, &app, "build_state").size.x;
++            let (panel_rows, _) = measure_rows(&mut cx, &app, "build_state", w, &text);
++            // the table's row: the FinishDetail* row whose words differ only in figures
++            let strip = |t: &str| t.chars().filter(|c| !c.is_ascii_digit() && *c != '.' && *c != '-').collect::<String>()
++                .replace("fillet", "TOOL").replace("chamfer", "TOOL");
++            let row = SETTLE_OUTCOMES.iter().find(|o| strip(o.text) == strip(&text));
++            let (key, ttext, trows) = match row {
++                Some(o) => {
++                    let (n, _) = measure_rows(&mut cx, &app, "build_state", w, o.text);
++                    (o.key, o.text, n.to_string())
++                }
++                None => ("(none)", "", "-".into()),
++            };
++            rows.push(format!("{name}\t{answer}\t{win_w}\t{text}\t{panel_rows}\t{key}\t{ttext}\t{trows}"));
++        }
++    }
++    std::fs::write(
++        "/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-dx/item4-table.tsv",
++        rows.join("\n") + "\n",
++    )
++    .unwrap();
++}
+diff --git a/app/src/readouts.rs b/app/src/readouts.rs
+index e803b745..8dff0859 100644
+--- a/app/src/readouts.rs
++++ b/app/src/readouts.rs
+@@ -28,6 +28,9 @@ script_mod! {
+     }
+ }
+ 
++#[cfg(test)]
++thread_local! { pub(crate) static DX_CALLS: std::cell::Cell<(usize, usize)> = const { std::cell::Cell::new((0, 0)) }; }
++
+ #[derive(Default, Clone, Copy)]
+ struct Hold {
+     item: Option<ItemId>,
+@@ -64,9 +67,13 @@ impl ReadoutBox {
+     }
+ 
+     fn rebuild_width_now(&self, cx: &mut Cx) -> f64 {
++        #[cfg(test)]
++        DX_CALLS.with(|c| { let (a, s) = c.get(); c.set((a + 1, s)); });
+         if self.rebuild_width > 0.0 {
+             return self.rebuild_width;
+         }
++        #[cfg(test)]
++        DX_CALLS.with(|c| { let (a, s) = c.get(); c.set((a, s + 1)); });
+         let button = self.view.button(cx, ids!(rebuild));
+         let (fixed_w, pad_and_margin_x) = button
+             .borrow_mut()
+diff --git a/app/src/tests/new_features.rs b/app/src/tests/new_features.rs
+index 70ad6c7a..90b02386 100644
+--- a/app/src/tests/new_features.rs
++++ b/app/src/tests/new_features.rs
+@@ -272,3 +272,160 @@ fn a_cut_from_a_plane_above_the_cover_is_answered_in_words_or_makes_its_row() {
+     assert!(removed > 1., "{before} -> {removed}");
+     let _ = std::fs::remove_dir_all(dir);
+ }
++
++// ---- review DX probe (removed after the run): the Rebuild button one step to the side ----
++fn dx_press(cx: &mut Cx, app: &mut App, id: ItemId) {
++    let button = app.ui.widget(cx, ids!(rebuild));
++    let mut target = makepad_widgets::widget::WidgetActionData::default();
++    target.set(Some(id));
++    let actions = cx.capture_actions(|cx| {
++        cx.widget_action_with_data(&target, button.widget_uid(), ButtonAction::Clicked(Default::default()))
++    });
++    app.apply_actions(cx, &actions);
++}
++
++fn dx_state(cx: &Cx, app: &App, id: ItemId, what: &str) -> String {
++    let body = app.s.bodies.get(&id);
++    format!(
++        "{what}: rev={} modified={} can_undo={} items={} builds_rev={} pending={} visible={} target={:?} exact={:?} worker_failed={:?} given_up={:?} failure={:?} state={:?} status={:?}",
++        app.s.doc.revision(),
++        app.s.doc.is_modified(),
++        app.s.doc.can_undo(),
++        app.s.doc.items().len(),
++        app.s.root_builds.revision,
++        app.s.root_builds.pending.contains(&id),
++        app.ui.widget(cx, ids!(rebuild)).visible(),
++        app.s.panel_rebuild_target(),
++        body.map(|b| (b.current, b.mesh.exact)),
++        body.map(|b| b.mesh.exact_worker_failed()),
++        app.s.exact_given_up(id),
++        app.s.failures.get(&id).map(|e| e.message.clone()),
++        app.ui.label(cx, ids!(build_state)).text(),
++        app.ui.label(cx, ids!(status)).text(),
++    )
++}
++
++#[test]
++fn probe_dx_rebuild_button_steps() {
++    let settled = |id: ItemId| move |app: &App| !app.s.root_builds.pending.contains(&id) && app.s.bodies.get(&id).is_some_and(|b| b.current);
++    let mut log = Vec::new();
++    let (mut cx, mut app) = widget_tree_without_a_window();
++    let stock = app.s.doc.add(ShapeKind::Box);
++    let id = app.s.doc.fillet(stock, 1., vec![]).unwrap();
++    let worker = display_worker();
++    worker.fail_next_exact_start();
++    app.s.worker = Some(worker);
++    app.s.set_input_rows(vec![id]);
++    app.document_changed(&mut cx);
++    until(&mut cx, &mut app, "first WorkerStart", settled(id));
++    log.push(dx_state(&cx, &app, id, "a. first failure settled"));
++    let rev0 = app.s.doc.revision();
++    let mod0 = app.s.doc.is_modified();
++
++    // b. a second failure after the press
++    app.s.worker.as_ref().unwrap().fail_next_exact_start();
++    dx_press(&mut cx, &mut app, id);
++    log.push(dx_state(&cx, &app, id, "b. pressed, second failure armed"));
++    until(&mut cx, &mut app, "second WorkerStart", settled(id));
++    log.push(dx_state(&cx, &app, id, "b. second failure settled"));
++
++    // c. pressed, then pressed again while the build is pending
++    dx_press(&mut cx, &mut app, id);
++    log.push(dx_state(&cx, &app, id, "c. first press"));
++    dx_press(&mut cx, &mut app, id);
++    log.push(dx_state(&cx, &app, id, "c. second press while pending"));
++    until(&mut cx, &mut app, "exact after the presses", settled(id));
++    log.push(dx_state(&cx, &app, id, "c. settled"));
++    let same = app.s.doc.revision() == rev0 && app.s.doc.is_modified() == mod0;
++    log.push(format!("c. revision and modified unchanged by three presses: {same}"));
++
++    // d. Undo and Redo after the presses
++    app.command(&mut cx, Command::Undo);
++    log.push(dx_state(&cx, &app, id, "d. after Undo"));
++    log.push(format!("d. fillet still in the document after Undo: {}", app.s.doc.item(id).is_some()));
++    app.command(&mut cx, Command::Redo);
++    log.push(dx_state(&cx, &app, id, "d. after Redo"));
++    log.push(format!("d. fillet back after Redo: {}", app.s.doc.item(id).is_some()));
++    if app.s.doc.item(id).is_some() {
++        app.s.set_input_rows(vec![id]);
++        until(&mut cx, &mut app, "exact after Redo", settled(id));
++        app.refresh_panels(&mut cx);
++        log.push(dx_state(&cx, &app, id, "d. settled after Redo"));
++    }
++
++    // e. a rolled-back document: the failure, then the bar above the Fillet
++    app.s.worker.as_ref().unwrap().fail_next_exact_start();
++    app.s.set_input_rows(vec![id]);
++    app.command(&mut cx, Command::RebuildSelected);
++    until(&mut cx, &mut app, "WorkerStart before the roll back", settled(id));
++    log.push(dx_state(&cx, &app, id, "e. failure before the roll back"));
++    app.s.rollback = Some(id);
++    app.s.set_input_rows(vec![id]);
++    app.refresh_panels(&mut cx);
++    log.push(dx_state(&cx, &app, id, "e. rolled back above the Fillet, Fillet selected"));
++    app.s.set_input_rows(vec![stock]);
++    app.refresh_panels(&mut cx);
++    log.push(dx_state(&cx, &app, stock, "e. rolled back, Box selected"));
++    app.s.rollback = None;
++    app.s.set_input_rows(vec![id]);
++    app.document_changed(&mut cx);
++    until(&mut cx, &mut app, "after roll forward", settled(id));
++    app.refresh_panels(&mut cx);
++    log.push(dx_state(&cx, &app, id, "e. rolled forward"));
++
++    // f. the worker stopped with a preview, then a failure with no preview (as on_exit gives it)
++    app.s.worker.as_ref().unwrap().panic_next_exact_stage();
++    app.command(&mut cx, Command::RebuildSelected);
++    until(&mut cx, &mut app, "WorkerStopped", settled(id));
++    log.push(dx_state(&cx, &app, id, "f. WorkerStopped settled (worker stopped)"));
++    log.push(format!("f. worker stopped(): {}", app.s.worker.as_ref().unwrap().stopped()));
++    app.s.bodies.remove(&id);
++    app.s.failures.insert(id, solid_engine::BuildError::new("The display refinement worker panicked"));
++    app.refresh_panels(&mut cx);
++    let row = app.s.tree_rows().into_iter().find(|r| r.id == id && !r.heading).map(|r| r.name);
++    log.push(dx_state(&cx, &app, id, "f. no-preview failure"));
++    log.push(format!("f. tree row: {row:?}"));
++    app.command(&mut cx, Command::RebuildSelected);
++    log.push(dx_state(&cx, &app, id, "f. Ctrl+B pressed"));
++    log.push(format!("f. worker stopped() after Ctrl+B: {}", app.s.worker.as_ref().unwrap().stopped()));
++    until(&mut cx, &mut app, "exact after Ctrl+B", settled(id));
++    log.push(dx_state(&cx, &app, id, "f. settled after Ctrl+B"));
++
++    std::fs::write(
++        "/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-dx/item3-button.txt",
++        log.join("\n") + "\n",
++    )
++    .unwrap();
++}
++
++#[test]
++fn probe_dx_rebuild_button_rolled_back() {
++    let settled = |id: ItemId| move |app: &App| !app.s.root_builds.pending.contains(&id) && app.s.bodies.get(&id).is_some_and(|b| b.current);
++    let mut log = Vec::new();
++    let (mut cx, mut app) = widget_tree_without_a_window();
++    let stock = app.s.doc.add(ShapeKind::Box);
++    let id = app.s.doc.fillet(stock, 1., vec![]).unwrap();
++    let worker = display_worker();
++    worker.fail_next_exact_start();
++    app.s.worker = Some(worker);
++    app.s.set_input_rows(vec![id]);
++    app.document_changed(&mut cx);
++    until(&mut cx, &mut app, "WorkerStart", settled(id));
++    log.push(dx_state(&cx, &app, id, "e. failure, Fillet selected"));
++    app.s.rollback = Some(id);
++    app.s.set_input_rows(vec![id]);
++    app.document_changed(&mut cx);
++    app.refresh_panels(&mut cx);
++    log.push(dx_state(&cx, &app, id, "e. rolled back above the Fillet, Fillet selected"));
++    app.s.set_input_rows(vec![stock]);
++    app.refresh_panels(&mut cx);
++    log.push(dx_state(&cx, &app, stock, "e. rolled back, Box selected"));
++    for _ in 0..200 { app.take_built(&mut cx); if !app.s.root_builds.pending.contains(&stock) && !app.s.root_builds.pending.contains(&id) { break; } std::thread::sleep(std::time::Duration::from_millis(5)); }
++    app.refresh_panels(&mut cx);
++    log.push(dx_state(&cx, &app, stock, "e. rolled back, Box selected, after its build"));
++    std::fs::write(
++        "/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-dx/item3-button-rollback.txt",
++        log.join("\n") + "\n",
++    )
++    .unwrap();
++}
