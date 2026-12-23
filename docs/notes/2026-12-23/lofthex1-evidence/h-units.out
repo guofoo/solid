@@ -1,0 +1,18 @@
+
+running 13 tests
+test shell::mitres::tests::contact_counts_patches_holes_and_their_edges ... ok
+test shell::mitres::tests::four_planes_have_to_agree_after_the_move ... ok
+test shell::mitres::tests::a_bevel_needs_both_shifted_supports ... ok
+test shell::seams::a_rounding_difference_from_the_stock_is_not_a_cavity ... ok
+test shell::aperture::tests::only_the_picked_island_can_supply_the_aperture ... ok
+test shell::seams::pairing_does_not_establish_positive_material ... ok
+test shell::aperture::tests::neither_an_existing_bore_nor_another_opening_counts ... ok
+test shell::seams::seams_have_the_same_reach_at_every_scale ... ok
+test shell::seams::closure_is_asked_of_the_kept_triangles ... ok
+test shell::seams::short_paired_edges_are_preserved_even_with_an_unmatched_seam ... ok
+test shell::seams::split_edge_is_sealed_only_if_the_opposing_segments_cover_it ... ok
+test shell::seams::wall_range_includes_both_endpoints ... ok
+test shell::seams::closure_belongs_to_the_triangles ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 172 filtered out; finished in 0.09s
+

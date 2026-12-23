@@ -1,0 +1,90 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.30s
+     Running tests/hmatrix/main.rs (target/release/build/solid-model/24c9bb501fe41181/out/hmatrix-24c9bb501fe41181)
+START	arm/0.05/Top
+TRACE prism
+ROW	arm/0.05/Top	0.034328	257.74050000000716	10316.82	exact	257.7404999999908	10316.820000000002	257.74	10316.82	0.001	0.001	true	true
+START	arm/0.05/Bottom
+TRACE prism
+ROW	arm/0.05/Bottom	0.027035	257.74050000000716	10316.82	exact	257.7404999999944	10316.82	257.74	10316.82	0.001	0.001	true	true
+START	arm/0.05/Both
+TRACE prism
+ROW	arm/0.05/Both	0.027813	215.70000000000437	8642.38	exact	215.69999999999948	8642.380000000001	215.7	8642.38	0.001	0.001	true	true
+START	arm/0.05/Side
+TRACE cutter
+ROW	arm/0.05/Side	0.025971	270.0305000000044	10806.219999999998	exact	270.0304999999971	10806.22	270.03	10806.22	0.001	0.001	true	true
+START	arm/0.5/Top
+TRACE prism
+ROW	arm/0.5/Top	0.027824	2518.5	10146	exact	2518.5000000000073	10146	2518.5	10146	0.001	0.001	true	true
+START	arm/0.5/Bottom
+TRACE prism
+ROW	arm/0.5/Bottom	0.026996	2518.5	10146	exact	2518.5000000000036	10146	2518.5	10146	0.001	0.001	true	true
+START	arm/0.5/Both
+TRACE prism
+ROW	arm/0.5/Both	0.026629	2130	8662	exact	2130.000000000002	8662	2130	8662	0.001	0.001	true	true
+START	arm/0.5/Side
+TRACE cutter
+ROW	arm/0.5/Side	0.025666	2631.5	10576	exact	2631.500000000002	10576	2631.5	10576	0.001	0.001	true	true
+START	arm/2/Top
+TRACE cutter
+TRACE square
+ROW	arm/2/Top	0.098497	9312	8928	tri	9311.999999999985	8927.999999999989	9312	8928	0.001	0.001	true	true
+START	arm/2/Bottom
+TRACE cutter
+TRACE square
+ROW	arm/2/Bottom	0.071104	9312	8928	refused	The shell walls do not close. Change the thickness or choose another opening.
+START	arm/2/Both
+TRACE cutter
+TRACE square
+ROW	arm/2/Both	0.063814	8160	7984	tri	8159.999999999975	7983.999999999986	8160	7984	0.001	0.001	true	true
+START	arm/2/Side
+TRACE cutter
+TRACE square
+ROW	arm/2/Side	0.082934	9632	9208	tri	9631.999999999965	9207.999999999998	9632	9208	0.001	0.001	true	true
+START	arm/3/Top
+TRACE cutter
+TRACE square
+ROW	arm/3/Top	0.067058	12588	8608	tri	12587.999999999965	8607.999999999995	12588	8608	0.001	0.001	true	true
+START	arm/3/Bottom
+TRACE cutter
+TRACE square
+ROW	arm/3/Bottom	0.079006	12588	8608	tri	12587.999999999998	8607.999999999993	12588	8608	0.001	0.001	true	true
+START	arm/3/Both
+TRACE cutter
+TRACE square
+ROW	arm/3/Both	0.054303	11160	7944	tri	11159.999999999969	7943.9999999999945	11160	7944	0.001	0.001	true	true
+START	arm/3/Side
+TRACE cutter
+TRACE square
+ROW	arm/3/Side	0.070699	13008	8828	tri	13007.999999999956	8827.999999999987	13008	8828	0.001	0.001	true	true
+START	arm/9.9/Top
+TRACE cutter
+TRACE square
+ROW	arm/9.9/Top	0.060402	25358.796000000002	6836.08	tri	25358.796000000777	6836.080000000151	25358.796	6836.08	0.001	0.001	true	true
+START	arm/9.9/Bottom
+TRACE cutter
+TRACE square
+ROW	arm/9.9/Bottom	0.066548	25358.796000000002	6836.08	tri	25358.796000000002	6836.080000000006	25358.796	6836.08	0.001	0.001	true	true
+START	arm/9.9/Both
+TRACE cutter
+TRACE square
+ROW	arm/9.9/Both	0.050328	25318.8	7231.92	tri	25318.80000000077	7231.920000000151	25318.8	7231.92	0.001	0.001	true	true
+START	arm/9.9/Side
+TRACE cutter
+TRACE square
+ROW	arm/9.9/Side	0.063259	25378.596	6642.08	tri	25378.595999999987	6642.079999999993	25378.596	6642.08	0.001	0.001	true	true
+START	many/0.05/Top
+TRACE cutter
+TRACE convex
+ROW	many/0.05/Top	1845.342597	820.3180809632177	32822.88797293177	refused	The shell did not leave the requested walls and cavity. Try another thickness.
+START	many/0.5/Top
+TRACE cutter
+TRACE convex
+error: test failed, to rerun pass `-p solid-model --test hmatrix`
+
+Caused by:
+  process didn't exit successfully: `/Users/edwardtan/git/solid-new/.worktrees/new/runR1/tools/gate/cargo-runner.sh /Users/edwardtan/git/solid-new/.worktrees/new/runR1/target/release/build/solid-model/24c9bb501fe41181/out/hmatrix-24c9bb501fe41181 --nocapture --test-threads=1 review controls` (signal: 24)
+real 1196.19
+user 3561.74
+sys 56.88

@@ -1,0 +1,18 @@
+
+running 1 test
+test cover::rectangular_loft_opens_and_closed_short_arm_stays_covered ... FAILED
+
+failures:
+
+---- cover::rectangular_loft_opens_and_closed_short_arm_stays_covered stdout ----
+
+thread 'cover::rectangular_loft_opens_and_closed_short_arm_stays_covered' (345808784) panicked at crates/model/tests/shell_documents/cover.rs:505:18:
+called `Result::unwrap()` on an `Err` value: BuildError { message: "The shell walls do not close. Change the thickness or choose another opening.", hole_failure: None, feature: None, kind: General, exact_failure: None, beside: None, lost: None }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    cover::rectangular_loft_opens_and_closed_short_arm_stays_covered
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.02s
+

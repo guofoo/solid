@@ -1,0 +1,8 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.47s
+     Running tests/shell_documents/main.rs (target/release/build/solid-model/948bbb671cdf35d5/out/shell_documents-948bbb671cdf35d5)
+error: test failed, to rerun pass `-p solid-model --test shell_documents`
+real 5.96
+user 8.26
+sys 0.94

@@ -1,0 +1,15 @@
+id	cpu	handV	handA	route	V	A	writtenV	writtenA	stepV	stepA	within	raw	error	tool
+arm/2/Top/0.1/0/0	0.005825	25.440000000000005	56.16000000000001	refused	-	-	-	-	-	-	-	-	A 2 mm wall fills the body along a 4.000 mm span.	-
+arm/2/Bottom/0.1/0/0	0.001945	25.440000000000005	56.16000000000001	refused	-	-	-	-	-	-	-	-	A 2 mm wall fills the body along a 4.000 mm span.	-
+arm/2/Both/0.1/0/0	0.001916	25.440000000000005	48.16000000000001	refused	-	-	-	-	-	-	-	-	A 2 mm wall fills the body along a 4.000 mm span.	-
+arm/2/Side/0.1/0/0	0.001702	21.440000000000005	48.16000000000001	refused	-	-	-	-	-	-	-	-	A 2 mm wall fills the body along a 3.200 mm span.	-
+arm/2/Top/0.1/1000/0	0.00192	25.440000000000005	56.16000000000001	refused	-	-	-	-	-	-	-	-	A 2 mm wall fills the body along a 4.000 mm span.	-
+arm/2/Bottom/0.1/1000/0	0.001889	25.440000000000005	56.16000000000001	refused	-	-	-	-	-	-	-	-	A 2 mm wall fills the body along a 4.000 mm span.	-
+arm/2/Both/0.1/1000/0	0.001865	25.440000000000005	48.16000000000001	refused	-	-	-	-	-	-	-	-	A 2 mm wall fills the body along a 4.000 mm span.	-
+arm/2/Side/0.1/1000/0	0.001853	21.440000000000005	48.16000000000001	refused	-	-	-	-	-	-	-	-	A 2 mm wall fills the body along a 3.200 mm span.	-
+arm/2/Top/0.1/0/17	0.001844	25.440000000000005	56.16000000000001	refused	-	-	-	-	-	-	-	-	A 2 mm wall fills the body along a 4.000 mm span.	-
+arm/2/Bottom/0.1/0/17	0.001844	25.440000000000005	56.16000000000001	refused	-	-	-	-	-	-	-	-	A 2 mm wall fills the body along a 4.000 mm span.	-
+arm/2/Both/0.1/0/17	0.001826	25.440000000000005	48.16000000000001	refused	-	-	-	-	-	-	-	-	A 2 mm wall fills the body along a 4.000 mm span.	-
+arm/2/Side/0.1/0/17	0.001818	21.440000000000005	48.16000000000001	refused	-	-	-	-	-	-	-	-	A 2 mm wall fills the body along a 3.937 mm span.	-
+shallow/3	11.065422	1420.7727304545115	56844.35066082899	tri	1437.8427073896164	56832.62320599708	2000	60000	1000	10000	true	false	-	-
+shallow/4	12.50572	1342.1241481128964	53699.123707646126	tri	1354.4626361247647	53691.819596588255	1000	50000	1000	10000	true	false	-	-

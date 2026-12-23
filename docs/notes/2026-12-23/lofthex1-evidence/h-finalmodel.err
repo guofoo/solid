@@ -1,0 +1,15 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 8.07s
+     Running tests/chamfer_runs.rs (target/release/build/solid-model/f310c76a71262764/out/chamfer_runs-f310c76a71262764)
+     Running tests/shell_corners.rs (target/release/build/solid-model/cb2a69271a3375d1/out/shell_corners-cb2a69271a3375d1)
+     Running tests/shell_documents/main.rs (target/release/build/solid-model/948bbb671cdf35d5/out/shell_documents-948bbb671cdf35d5)
+     Running tests/shell_flush/main.rs (target/release/build/solid-model/80ba33217dd88588/out/shell_flush-80ba33217dd88588)
+     Running tests/shell_loft/main.rs (target/release/build/solid-model/4e1f536aab6150be/out/shell_loft-4e1f536aab6150be)
+     Running tests/shell_mitres/main.rs (target/release/build/solid-model/7c6e92a884c3d5b9/out/shell_mitres-7c6e92a884c3d5b9)
+     Running tests/shell_walls.rs (target/release/build/solid-model/45f39c7ecf261189/out/shell_walls-45f39c7ecf261189)
+     Running tests/topo_far.rs (target/release/build/solid-model/3fc67c96ce025817/out/topo_far-3fc67c96ce025817)
+     Running tests/topo_sections/main.rs (target/release/build/solid-model/26c5742ca8131d0b/out/topo_sections-26c5742ca8131d0b)
+real 575.64
+user 2204.57
+sys 30.60

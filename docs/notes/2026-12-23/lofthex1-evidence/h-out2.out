@@ -1,0 +1,25 @@
+
+running 2 tests
+test hexagons_at_the_open_rim ... FAILED
+test convex_lofts_by_section_opening_wall_scale_and_placement ... FAILED
+
+failures:
+
+---- hexagons_at_the_open_rim stdout ----
+
+thread 'hexagons_at_the_open_rim' (345453081) panicked at crates/model/tests/shell_loft/main.rs:123:17:
+two/0.5/Top raw [2047.9676665098013, 8234.423676303584], expected [2048.0809513187014, 8236.954387568578], wrote 2047.968 at 0.001 for measure 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- convex_lofts_by_section_opening_wall_scale_and_placement stdout ----
+
+thread 'convex_lofts_by_section_opening_wall_scale_and_placement' (345453080) panicked at crates/model/tests/shell_loft/main.rs:123:17:
+3/0/12/Side/1/0.05/0/0 raw [1254.8574359654838, 50213.45429206121], expected [1254.8574359350605, 50213.45429311675], wrote 50213.454 at 0.001 for measure 1
+
+
+failures:
+    convex_lofts_by_section_opening_wall_scale_and_placement
+    hexagons_at_the_open_rim
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 3 filtered out; finished in 5.56s
+

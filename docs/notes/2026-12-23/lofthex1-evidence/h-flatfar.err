@@ -1,0 +1,7 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.32s
+     Running tests/shell_far.rs (target/release/build/solid-engine/4df777514ba5afcb/out/shell_far-4df777514ba5afcb)
+     Running tests/shell_flat/main.rs (target/release/build/solid-engine/681582ce56c53c25/out/shell_flat-681582ce56c53c25)
+real 697.08
+user 1030.48
+sys 5.28

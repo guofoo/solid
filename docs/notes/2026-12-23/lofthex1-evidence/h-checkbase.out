@@ -1,0 +1,13 @@
+
+running 3 tests
+test controls::arm ... ok
+test matrix ... ok
+test review ... FAILED
+
+failures:
+
+failures:
+    review
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 25.17s
+

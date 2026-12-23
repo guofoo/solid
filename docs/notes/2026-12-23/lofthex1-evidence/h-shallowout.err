@@ -1,0 +1,11 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.32s
+     Running tests/hmatrix/main.rs (target/release/build/solid-model/24c9bb501fe41181/out/hmatrix-24c9bb501fe41181)
+START	shallow/3
+ROW	shallow/3	18.660197	1420.7727304545115	56844.35066082899	tri	1437.8427073896164	56832.62320599708	2000	60000	1000	10000	true	false
+START	shallow/4
+ROW	shallow/4	21.09777	1342.1241481128964	53699.123707646126	tri	1354.4626361247647	53691.819596588255	1000	50000	1000	10000	true	false
+real 42.80
+user 41.77
+sys 2.18

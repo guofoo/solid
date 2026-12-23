@@ -1,0 +1,38 @@
+
+running 2 tests
+test a_step_at_a_slope ... FAILED
+test different_histories_and_related_corners ... FAILED
+
+failures:
+
+---- a_step_at_a_slope stdout ----
+
+thread 'a_step_at_a_slope' (344885568) panicked at crates/model/tests/shell_flush/main.rs:133:5:
+counts [47, 0, 5, 1, 0, 1]
+Case { shape: Single, slope: 0.01, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } outside claimed error: [Bounded { value: 2346.0781978101586, error: 1.919945936897366 }, Bounded { value: 93949.76634847587, error: 0.06615124547259017 }], expected [2347.998123148107, 93949.92527567034]
+Case { shape: Single, slope: 0.02, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } outside claimed error: [Bounded { value: 2340.6042855689575, error: 3.8394233905739266 }, Bounded { value: 93807.43324964843, error: 0.13653130917874737 }], expected [2344.4436883919407, 93807.74893454401]
+Case { shape: Single, slope: 0.05, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } outside claimed error: [Bounded { value: 2324.357187212966, error: 9.590702390992028 }, Bounded { value: 93387.15089493559, error: 0.37293969025431667 }], expected [2333.9478691281984, 93387.92350350393]
+Case { shape: Single, slope: 0.05, wall: 0.5, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } outside claimed error: [Bounded { value: 23150.16589735943, error: 9.590702292666833 }, Bounded { value: 92938.34053710557, error: 0.37293959201173144 }], expected [23159.75657927501, 92939.11314567388]
+Case { shape: Single, slope: 0.05, wall: 0.5, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 23200, 92938 at [100.0, 1.0], expected [23159.75657927501, 92939.11314567388]
+Case { shape: Single, slope: 0.05, wall: 2.0, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } outside claimed error: [Bounded { value: 90256.54099099002, error: 9.590701970041104 }, Bounded { value: 91465.69897694656, error: 0.3729392696570767 }], expected [90266.13167290564, 91466.47158551482]
+Case { shape: Single, slope: 0.01, wall: 1.0, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } outside claimed error: [Bounded { value: 46195.80946717736, error: 1.9199457277947374 }, Bounded { value: 92995.30675791379, error: 0.06615103654581933 }], expected [46197.729392515146, 92995.46568510827]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- different_histories_and_related_corners stdout ----
+
+thread 'different_histories_and_related_corners' (344885569) panicked at crates/model/tests/shell_flush/main.rs:133:5:
+counts [18, 0, 7, 0, 0, 0]
+Case { shape: Draft, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } outside claimed error: [Bounded { value: 1979.466659907459, error: 46.87893819102185 }, Bounded { value: 81081.47393007716, error: 2.834426891563089 }], expected [2026.345580334426, 81084.74461754897]
+Case { shape: Draft, slope: 0.25, wall: 1.0, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } outside claimed error: [Bounded { value: 39828.23470082063, error: 46.87893803398412 }, Bounded { value: 80364.66719172904, error: 2.834426734651875 }], expected [39875.1136212477, 80367.93787920086]
+Case { shape: Draft, slope: 0.05, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } outside claimed error: [Bounded { value: 2268.342077627499, error: 9.590701884080293 }, Bounded { value: 91146.57487628266, error: 0.372939198812012 }], expected [2277.9327595431823, 91147.347484851]
+Case { shape: Draft, slope: 0.1, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } outside claimed error: [Bounded { value: 2189.619136633707, error: 19.125837902589318 }, Bounded { value: 88378.45911365713, error: 0.849234672254964 }], expected [2208.744955174043, 88379.94708784836]
+Case { shape: Draft, slope: 0.1, wall: 1.0, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } outside claimed error: [Bounded { value: 43444.73121452639, error: 19.12583771647268 }, Bounded { value: 87528.92024115135, error: 0.8492344862918612 }], expected [43463.85703306692, 87530.4082153425]
+Case { shape: Draft, slope: 0.25, wall: 2.0, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } outside claimed error: [Bounded { value: 78344.77172909756, error: 46.8789378713446 }, Bounded { value: 79622.29082118942, error: 2.834426572143406 }], expected [78391.65064952441, 79625.56150866124]
+
+
+failures:
+    a_step_at_a_slope
+    different_histories_and_related_corners
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.79s
+

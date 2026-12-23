@@ -1,0 +1,12 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.60s
+     Running tests/planar_triangles.rs (target/release/build/solid-model/31d5e9ce6dbbbcd7/out/planar_triangles-31d5e9ce6dbbbcd7)
+     Running tests/scale_stock.rs (target/release/build/solid-model/5729bae052f46468/out/scale_stock-5729bae052f46468)
+     Running tests/shell_flush/main.rs (target/release/build/solid-model/80ba33217dd88588/out/shell_flush-80ba33217dd88588)
+     Running tests/shell_mitres/main.rs (target/release/build/solid-model/7c6e92a884c3d5b9/out/shell_mitres-7c6e92a884c3d5b9)
+     Running tests/topo_far.rs (target/release/build/solid-model/3fc67c96ce025817/out/topo_far-3fc67c96ce025817)
+     Running tests/topo_sections/main.rs (target/release/build/solid-model/26c5742ca8131d0b/out/topo_sections-26c5742ca8131d0b)
+real 35.97
+user 50.57
+sys 3.01

@@ -1,0 +1,140 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:124:1
+    |
+124 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:124:1
+    |
+124 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused import: `show_number`
+ --> app/src/mass_properties.rs:2:35
+  |
+2 | use crate::{fields::measure_text, show_number, State};
+  |                                   ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid") generated 4 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid` to apply 1 suggestion)
+warning: methods `press_down` and `press_up` are never used
+   --> app/src/tests/focus_held/win.rs:128:19
+    |
+ 20 | impl Win {
+    | -------- methods in this implementation
+...
+128 |     pub(super) fn press_down(&mut self, abs: DVec2) {
+    |                   ^^^^^^^^^^
+...
+133 |     pub(super) fn press_up(&mut self, abs: DVec2) {
+    |                   ^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 5 warnings (4 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.50s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 5 tests
+test finish::reach_table::saved_approx_document_opens_with_fillet_failed_and_unchanged_on_save ... FAILED
+test finish::reach_table::all_three_failures_stay_on_the_bar_after_the_stack_chamfer ... ok
+test finish::reach_table::a_branch_the_kernel_will_not_round_says_its_reach_then_that_it_is_not_known ... FAILED
+test finish::reach_table::a_flared_arc_the_kernel_refuses_says_its_reach_then_that_it_is_not_known ... ok
+test refresh::tests::bar_answers::support::supports_on_both_routes ... ok
+
+failures:
+
+---- finish::reach_table::saved_approx_document_opens_with_fillet_failed_and_unchanged_on_save stdout ----
+[bar-longest] 11 chars, 1 lines at 1320: Opening ...
+[bar-longest] 29 chars, 1 lines at 1320: Opened approx.solid.unchecked
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+
+thread 'finish::reach_table::saved_approx_document_opens_with_fillet_failed_and_unchanged_on_save' (345902239) panicked at app/src/finish/reach_table.rs:614:5:
+assertion `left == right` failed
+  left: [("Part 1", Built), ("Box 1", Built), ("Union 1", Built), ("Cylinder 1", Built), ("Fillet 1", Built)]
+ right: [("Part 1", Built), ("Box 1", Built), ("Union 1", Built), ("Cylinder 1", Built), ("Fillet 1 (failed)", Failed)]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- finish::reach_table::a_branch_the_kernel_will_not_round_says_its_reach_then_that_it_is_not_known stdout ----
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 4 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+
+thread 'finish::reach_table::a_branch_the_kernel_will_not_round_says_its_reach_then_that_it_is_not_known' (345902236) panicked at app/src/finish/reach_table.rs:518:5:
+10 of 12 cells of the branch failed:
+branch / ToolThenClick / Fillet: the receipt is "Created Fillet 1, which runs on round the edges tangent to the pick: 4 edges, 122.832 mm in all", expected "The exact kernel reports that the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet."
+branch / ToolThenClick / Fillet: item count is 4, expected 3 (no item added)
+branch / ToolThenClick / Fillet: part body is None, expected (true, 27141.59265360248)
+branch / ToolThenClick / Chamfer: the receipt is "Created Chamfer 1, which runs on round the edges tangent to the pick: 4 edges, 122.832 mm in all", expected "The exact kernel reports that the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet."
+branch / ToolThenClick / Chamfer: item count is 4, expected 3 (no item added)
+branch / ToolThenClick / Chamfer: part body is None, expected (true, 27141.59265360248)
+branch / SelectedThenTool / Fillet: the receipt is "Created Fillet 1, which runs on round the edges tangent to the pick: 4 edges, 122.832 mm in all", expected "The exact kernel reports that the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet."
+branch / SelectedThenTool / Fillet: item count is 4, expected 3 (no item added)
+branch / SelectedThenTool / Fillet: part body is None, expected (true, 27141.59265360248)
+branch / SelectedThenTool / Chamfer: the receipt is "Created Chamfer 1, which runs on round the edges tangent to the pick: 4 edges, 122.832 mm in all", expected "The exact kernel reports that the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet."
+branch / SelectedThenTool / Chamfer: item count is 4, expected 3 (no item added)
+branch / SelectedThenTool / Chamfer: part body is None, expected (true, 27141.59265360248)
+branch / EdgesAdd / Fillet: the receipt is "Fillet 1 now has 2 edges", expected "Fillet 1 now has 2 edges, and it failed: The exact kernel reports that the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet. Undo takes the edit back"
+branch / EdgesAdd / Fillet: failure is None, expected "The exact kernel reports that the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet."
+branch / EdgesAdd / Fillet: body of failed Fillet 1 should not be drawn
+branch / EdgesAdd / Fillet: part body is None, expected (true, 27141.59265360248)
+branch / EdgesAdd / Fillet: the row says Some("2 edges picked. How far Fillet 1 runs on round the edges tangent to them is not known on an approximate body"), not "2 edges picked" ... ". How far Fillet 1 runs on round the edges tangent to them is not known while Fillet 1 fails"
+branch / EdgesAdd / Chamfer: the receipt is "Chamfer 1 now has 2 edges", expected "Chamfer 1 now has 2 edges, and it failed: The exact kernel reports that the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet. Undo takes the edit back"
+branch / EdgesAdd / Chamfer: failure is None, expected "The exact kernel reports that the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet."
+branch / EdgesAdd / Chamfer: body of failed Chamfer 1 should not be drawn
+branch / EdgesAdd / Chamfer: part body is None, expected (true, 27141.59265360248)
+branch / EdgesAdd / Chamfer: the row says Some("2 edges picked. How far Chamfer 1 runs on round the edges tangent to them is not known on an approximate body"), not "2 edges picked" ... ". How far Chamfer 1 runs on round the edges tangent to them is not known while Chamfer 1 fails"
+branch / EdgesTakeAway / Fillet: the receipt is "Fillet 1 now has 1 edge", expected "Fillet 1 now has 1 edge, and it failed: The exact kernel reports that the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet. Undo takes the edit back"
+branch / EdgesTakeAway / Fillet: failure is None, expected "The exact kernel reports that the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet."
+branch / EdgesTakeAway / Fillet: body of failed Fillet 1 should not be drawn
+branch / EdgesTakeAway / Fillet: part body is None, expected (true, 27141.59265360248)
+branch / EdgesTakeAway / Fillet: the row says Some("1 edge picked: Box 1 edge (front / top). How far Fillet 1 runs on round the edges tangent to it is not known on an approximate body"), not "1 edge picked" ... ". How far Fillet 1 runs on round the edges tangent to it is not known while Fillet 1 fails"
+branch / EdgesTakeAway / Chamfer: the receipt is "Chamfer 1 now has 1 edge", expected "Chamfer 1 now has 1 edge, and it failed: The exact kernel reports that the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet. Undo takes the edit back"
+branch / EdgesTakeAway / Chamfer: failure is None, expected "The exact kernel reports that the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet."
+branch / EdgesTakeAway / Chamfer: body of failed Chamfer 1 should not be drawn
+branch / EdgesTakeAway / Chamfer: part body is None, expected (true, 27141.59265360248)
+branch / EdgesTakeAway / Chamfer: the row says Some("1 edge picked: Box 1 edge (front / top). How far Chamfer 1 runs on round the edges tangent to it is not known on an approximate body"), not "1 edge picked" ... ". How far Chamfer 1 runs on round the edges tangent to it is not known while Chamfer 1 fails"
+branch / UsePick / Fillet: the receipt is "Updated Fillet 1", expected "The exact kernel reports that the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet."
+branch / UsePick / Fillet: Fillet 1 should remain suppressed
+branch / UsePick / Fillet: Fillet 1 edges changed from seed
+branch / UsePick / Fillet: passed-on body is Some((false, 27095.47796919658)), expected (true, 27141.59265360248)
+branch / UsePick / Fillet: the row says Some("1 edge picked: Box 1 edge (front / top). How far Fillet 1 runs on round the edges tangent to it is not known on an approximate body")
+branch / UsePick / Chamfer: the receipt is "Updated Chamfer 1", expected "The exact kernel reports that the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet."
+branch / UsePick / Chamfer: Chamfer 1 should remain suppressed
+branch / UsePick / Chamfer: Chamfer 1 edges changed from seed
+branch / UsePick / Chamfer: passed-on body is Some((false, 27119.698514088504)), expected (true, 27141.59265360248)
+branch / UsePick / Chamfer: the row says Some("1 edge picked: Box 1 edge (front / top). How far Chamfer 1 runs on round the edges tangent to it is not known on an approximate body")
+
+
+failures:
+    finish::reach_table::a_branch_the_kernel_will_not_round_says_its_reach_then_that_it_is_not_known
+    finish::reach_table::saved_approx_document_opens_with_fillet_failed_and_unchanged_on_save
+
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 1712 filtered out; finished in 51.91s
+
+error: test failed, to rerun pass `-p solid --bin solid`

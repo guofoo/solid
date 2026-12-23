@@ -1,0 +1,11 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.98s
+     Running tests/chamfer_branch.rs (target/release/build/solid-model/722b1767f0745a6b/out/chamfer_branch-722b1767f0745a6b)
+
+running 2 tests
+test tangent_branch_is_refused_on_both_routes ... ok
+test clear_foot_builds_at_hand_figure_within_doubt ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+

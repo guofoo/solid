@@ -1,0 +1,8 @@
+
+running 3 tests
+test controls::arm ... ok
+test matrix ... ok
+test review ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 543.00s
+

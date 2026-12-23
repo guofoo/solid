@@ -1,0 +1,43 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.76s
+     Running tests/hmatrix/main.rs (target/release/build/solid-model/24c9bb501fe41181/out/hmatrix-24c9bb501fe41181)
+START	two/0.5/Top/0
+TRACE cutter
+TRACE convex
+ROW	two/0.5/Top/0	0.111052	2048.0809513187014	8236.954387568578	tri	2047.9676665098013	8234.423676303584	2047.968	8234.424	0.001	0.001	false	false
+START	two/0.5/Top/1000000
+ROW	two/0.5/Top/1000000	0.000029	2048.0809513187014	8236.954387568578	refused	There is no flat outer face at the picked point. Pick a flat outer face to open.
+START	two/0.5/Top/100000000
+ROW	two/0.5/Top/100000000	0.000018	2048.0809513187014	8236.954387568578	refused	There is no flat outer face at the picked point. Pick a flat outer face to open.
+START	two/2/Both/0
+TRACE cutter
+TRACE convex
+ROW	two/2/Both/0	0.054982	5530.56827363234	5955.996602373312	tri	5528.992986949258	5947.336514560166	5528.993	5947.337	0.001	0.001	false	false
+START	three/0.5/Top/0
+TRACE cutter
+TRACE convex
+ROW	three/0.5/Top/0	0.230685	2328.8782501163805	9374.719905162343	tri	2327.8268346596465	9360.873991792416	2327.827	9360.874	0.001	0.001	false	false
+START	three/2/Top/0
+TRACE cutter
+TRACE convex
+ROW	three/2/Top/0	0.200249	8678.81834721766	8907.183741934505	tri	8664.015601555031	8859.875521739883	8664.016	8859.876	0.001	0.001	false	false
+START	three/1/Bottom/0
+TRACE cutter
+TRACE convex
+ROW	three/1/Bottom/0	0.217244	4198.450661015835	8528.586078462742	tri	4197.373386479849	8518.14776874024	4197.373	8518.148	0.001	0.001	false	false
+START	three/1.5/Both/0
+TRACE cutter
+TRACE convex
+ROW	three/1.5/Both/0	0.168907	5339.517320815372	7476.769770785404	tri	5328.466592737837	7424.189748738192	5328.467	7424.19	0.001	0.001	false	false
+START	straight2/0.5/Top/0
+TRACE cutter
+TRACE convex
+ROW	straight2/0.5/Top/0	0.060861	2019.6555309004834	8122.3469975870075	tri	2019.65553090051	8122.346997587007	2019.656	8122.347	0.001	0.001	true	true
+START	straight3/2/Top/0
+TRACE cutter
+TRACE convex
+ROW	straight3/2/Top/0	0.192739	8573.967706314143	8800.169443950703	tri	8562.37924594444	8766.701973805455	8562.379	8766.702	0.001	0.001	false	false
+real 4.78
+user 2.86
+sys 1.66

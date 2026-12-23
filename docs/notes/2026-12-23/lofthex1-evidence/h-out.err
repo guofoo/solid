@@ -1,0 +1,8 @@
+error: unexpected argument 'convex_lofts_by_section' found
+
+Usage: cargo test [OPTIONS] [TESTNAME] [-- [ARGS]...]
+
+For more information, try '--help'.
+real 0.03
+user 0.01
+sys 0.01

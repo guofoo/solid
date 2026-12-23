@@ -1,0 +1,10 @@
+
+running 5 tests
+test hexagons_at_the_open_rim ... ok
+test shallow_bands_are_flat_even_below_the_display_crease ... ok
+test controls::drafted_polygon_exceeds_the_direct_plane_limit ... ok
+test controls::orthogonal_arm_fills_at_two ... ok
+test convex_lofts_by_section_opening_wall_scale_and_placement ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 46.82s
+

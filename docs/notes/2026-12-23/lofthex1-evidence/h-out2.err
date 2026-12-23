@@ -1,0 +1,8 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 8.98s
+     Running tests/shell_loft/main.rs (target/release/build/solid-model/4e1f536aab6150be/out/shell_loft-4e1f536aab6150be)
+error: test failed, to rerun pass `-p solid-model --test shell_loft`
+real 15.24
+user 18.70
+sys 1.88

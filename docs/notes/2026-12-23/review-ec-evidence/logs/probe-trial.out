@@ -1,0 +1,77 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.58s
+     Running tests/review_ec_probe.rs (target/release/build/solid-model/c9ba8b47a363bcd5/out/review_ec_probe-c9ba8b47a363bcd5)
+
+running 1 test
+ROW	c10_F2_half_stock	exact	OK	exact=true	raw_V=27141.592654	shown_V=27141.592654	err=0.000002	down_y5ps=0.0000	down_y5=0.0000	reason=None
+ROW	c10_F2_half_stock	mesh_only	OK	exact=false	raw_V=27137.606739	shown_V=27141.502864	err=0.312189	down_y5ps=0.0000	down_y5=0.0000	reason=None
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+ROW	c10_F2_half	exact	ERR	The exact kernel reports that the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet.
+ROW	c10_F2_half	mesh_only	ERR	The triangle model could not verify the 2 mm fillet.
+ROW	c10_C1_half_stock	exact	OK	exact=true	raw_V=27141.592654	shown_V=27141.592654	err=0.000002	down_y5ps=0.0000	down_y5=0.0000	reason=None
+ROW	c10_C1_half_stock	mesh_only	OK	exact=false	raw_V=27137.606739	shown_V=27141.502864	err=0.312189	down_y5ps=0.0000	down_y5=0.0000	reason=None
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+ROW	c10_C1_half	exact	ERR	The exact kernel reports that the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet.
+ROW	c10_C1_half	mesh_only	ERR	The triangle model could not verify the 1 mm chamfer.
+ROW	z12_F2_half_stock	exact	OK	exact=true	raw_V=27141.592654	shown_V=27141.592654	err=0.000002	down_y5ps=0.0000	down_y5=16.2803	reason=None
+ROW	z12_F2_half_stock	mesh_only	OK	exact=false	raw_V=27137.606739	shown_V=27141.540605	err=0.236033	down_y5ps=0.0000	down_y5=16.2692	reason=None
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (6.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+ROW	z12_F2_half	exact	ERR	The exact kernel reports that the 2 mm fillet cannot close the corner at (6.000, 5.000, 20.000), where 2 of the selected edges meet.
+ROW	z12_F2_half	mesh_only	ERR	The triangle model could not verify the 2 mm fillet.
+ROW	z12_C1_half_stock	exact	OK	exact=true	raw_V=27141.592654	shown_V=27141.592654	err=0.000002	down_y5ps=0.0000	down_y5=16.2803	reason=None
+ROW	z12_C1_half_stock	mesh_only	OK	exact=false	raw_V=27137.606739	shown_V=27141.540605	err=0.236033	down_y5ps=0.0000	down_y5=16.2692	reason=None
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (6.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+ROW	z12_C1_half	exact	ERR	The exact kernel reports that the 1 mm chamfer cannot close the corner at (6.000, 5.000, 20.000), where 2 of the selected edges meet.
+ROW	z12_C1_half	mesh_only	ERR	The triangle model could not verify the 1 mm chamfer.
+ROW	z14_F2_half_stock	exact	OK	exact=true	raw_V=27141.592654	shown_V=27141.592654	err=0.000002	down_y5ps=0.0000	down_y5=44.6773	reason=None
+ROW	z14_F2_half_stock	mesh_only	OK	exact=false	raw_V=27137.606739	shown_V=27141.563100	err=0.237382	down_y5ps=0.0000	down_y5=44.6113	reason=None
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (8.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+ROW	z14_F2_half	exact	ERR	The exact kernel reports that the 2 mm fillet cannot close the corner at (8.000, 5.000, 20.000), where 2 of the selected edges meet.
+ROW	z14_F2_half	mesh_only	ERR	The triangle model could not verify the 2 mm fillet.
+ROW	z14_C1_half_stock	exact	OK	exact=true	raw_V=27141.592654	shown_V=27141.592654	err=0.000002	down_y5ps=0.0000	down_y5=44.6773	reason=None
+ROW	z14_C1_half_stock	mesh_only	OK	exact=false	raw_V=27137.606739	shown_V=27141.563100	err=0.237382	down_y5ps=0.0000	down_y5=44.6113	reason=None
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (8.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+ROW	z14_C1_half	exact	ERR	The exact kernel reports that the 1 mm chamfer cannot close the corner at (8.000, 5.000, 20.000), where 2 of the selected edges meet.
+ROW	z14_C1_half	mesh_only	ERR	The triangle model could not verify the 1 mm chamfer.
+ROW	z9.5_F2_stock	exact	OK	exact=true	raw_V=27141.592654	shown_V=27141.592654	err=0.000002	down_y5ps=0.0000	down_y5=0.0000	reason=None
+ROW	z9.5_F2_stock	mesh_only	OK	exact=false	raw_V=27137.606739	shown_V=27141.568325	err=0.237696	down_y5ps=0.0000	down_y5=0.0000	reason=None
+ROW	z9.5_F2	exact	ERR	The face of Box 1 is 0.5 mm wide beside this edge. A 2 mm fillet needs 2 mm.
+ROW	z9.5_F2	mesh_only	ERR	The triangle model could not verify the 2 mm fillet.
+ROW	z9.5_C1_stock	exact	OK	exact=true	raw_V=27141.592654	shown_V=27141.592654	err=0.000002	down_y5ps=0.0000	down_y5=0.0000	reason=None
+ROW	z9.5_C1_stock	mesh_only	OK	exact=false	raw_V=27137.606739	shown_V=27141.568325	err=0.237696	down_y5ps=0.0000	down_y5=0.0000	reason=None
+ROW	z9.5_C1	exact	ERR	The face of Box 1 is 0.5 mm wide beside this edge. A 1 mm chamfer needs 1 mm.
+ROW	z9.5_C1	mesh_only	ERR	The triangle model could not verify the 1 mm chamfer.
+ROW	x10_F2_half_stock	exact	OK	exact=true	raw_V=27141.592654	shown_V=27141.592654	err=0.000002	down_y5ps=0.0000	down_y5=0.0000	reason=None
+ROW	x10_F2_half_stock	mesh_only	OK	exact=false	raw_V=27137.606739	shown_V=27141.516395	err=0.313001	down_y5ps=0.0000	down_y5=0.0000	reason=None
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (10.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+ROW	x10_F2_half	exact	ERR	The exact kernel reports that the 2 mm fillet cannot close the corner at (10.000, 5.000, 20.000), where 2 of the selected edges meet.
+ROW	x10_F2_half	mesh_only	ERR	The triangle model could not verify the 2 mm fillet.
+ROW	x10_C1_half_stock	exact	OK	exact=true	raw_V=27141.592654	shown_V=27141.592654	err=0.000002	down_y5ps=0.0000	down_y5=0.0000	reason=None
+ROW	x10_C1_half_stock	mesh_only	OK	exact=false	raw_V=27137.606739	shown_V=27141.516395	err=0.313001	down_y5ps=0.0000	down_y5=0.0000	reason=None
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (10.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+ROW	x10_C1_half	exact	ERR	The exact kernel reports that the 1 mm chamfer cannot close the corner at (10.000, 5.000, 20.000), where 2 of the selected edges meet.
+ROW	x10_C1_half	mesh_only	ERR	The triangle model could not verify the 1 mm chamfer.
+ROW	r5_F2_half_stock	exact	OK	exact=true	raw_V=24785.398163	shown_V=24785.398163	err=0.000002	down_y5ps=0.0000	down_y5=0.0000	reason=None
+ROW	r5_F2_half_stock	mesh_only	OK	exact=false	raw_V=24784.401685	shown_V=24785.379099	err=0.078251	down_y5ps=0.0000	down_y5=0.0000	reason=None
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+ROW	r5_F2_half	exact	ERR	The exact kernel reports that the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet.
+ROW	r5_F2_half	mesh_only	ERR	The triangle model could not verify the 2 mm fillet.
+ROW	r5_C1_half_stock	exact	OK	exact=true	raw_V=24785.398163	shown_V=24785.398163	err=0.000002	down_y5ps=0.0000	down_y5=0.0000	reason=None
+ROW	r5_C1_half_stock	mesh_only	OK	exact=false	raw_V=24784.401685	shown_V=24785.379099	err=0.078251	down_y5ps=0.0000	down_y5=0.0000	reason=None
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+ROW	r5_C1_half	exact	ERR	The exact kernel reports that the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet.
+ROW	r5_C1_half	mesh_only	ERR	The triangle model could not verify the 1 mm chamfer.
+ROW	x10_F2_whole_stock	exact	OK	exact=true	raw_V=27141.592654	shown_V=27141.592654	err=0.000002	down_y5ps=0.0000	down_y5=0.0000	reason=None
+ROW	x10_F2_whole_stock	mesh_only	OK	exact=false	raw_V=27137.606739	shown_V=27141.516395	err=0.313001	down_y5ps=0.0000	down_y5=0.0000	reason=None
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (10.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+ROW	x10_F2_whole	exact	OK	exact=false	raw_V=27053.349199	shown_V=27057.811159	err=88.719500	down_y5ps=16.2692	down_y5=0.0000	reason=Some("The exact kernel reports that the 2 mm fillet cannot close the corner at (10.000, 5.000, 20.000), where 2 of the selected edges meet.")
+ROW	x10_F2_whole	mesh_only	OK	exact=false	raw_V=27053.349199	shown_V=27057.811159	err=88.719500	down_y5ps=16.2692	down_y5=0.0000	reason=None
+ROW	r5_C1_whole_stock	exact	OK	exact=true	raw_V=24785.398163	shown_V=24785.398163	err=0.000002	down_y5ps=0.0000	down_y5=0.0000	reason=None
+ROW	r5_C1_whole_stock	mesh_only	OK	exact=false	raw_V=24784.401685	shown_V=24785.379099	err=0.078251	down_y5ps=0.0000	down_y5=0.0000	reason=None
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+ROW	r5_C1_whole	exact	OK	exact=false	raw_V=24747.621143	shown_V=24752.235131	err=38.682163	down_y5ps=4.0562	down_y5=0.0000	reason=Some("The exact body was not taken (The exact kernel reports that the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet), so the Chamfer is cut at its size in triangles on the exact body before it.")
+ROW	r5_C1_whole	mesh_only	OK	exact=false	raw_V=24750.334379	shown_V=24751.382179	err=35.115107	down_y5ps=4.0673	down_y5=0.0000	reason=None
+test review_ec_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.24s
+

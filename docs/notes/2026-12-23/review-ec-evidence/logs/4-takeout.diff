@@ -1,0 +1,13 @@
+diff --git a/crates/engine/src/finish.rs b/crates/engine/src/finish.rs
+index 75088a7a4..5acf397d3 100644
+--- a/crates/engine/src/finish.rs
++++ b/crates/engine/src/finish.rs
+@@ -730,7 +730,7 @@ fn straight_tool(
+     if !c.concave && constant {
+         for (i, end, out) in [(0, a, -axis), (1, b, axis)] {
+             if !joined(end) {
+-                reach[i] = rails::trace(mesh, end, out, &points, rails).ok_or("unverified end")?;
++                reach[i] = rails::trace(mesh, end, out, &points, rails).unwrap_or(0.);
+             }
+         }
+     }

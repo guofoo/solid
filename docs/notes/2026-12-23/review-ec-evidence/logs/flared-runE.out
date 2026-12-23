@@ -1,0 +1,15 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runE/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.70s
+     Running tests/review_ec_flared.rs (target/release/build/solid-model/aa4aa448013780ac/out/review_ec_flared-aa4aa448013780ac)
+
+running 1 test
+FL	stock	exact	exact=true	raw_V=2526.349541	shown=2526.349541±0.000000
+FL	stock	mesh_only	exact=false	raw_V=2526.100421	shown=2526.420593±0.320172
+FL	F2	exact	exact=false	raw_V=2509.035702	shown=2524.991140±33.020156	runs=[]	reason=Some("The exact kernel reports that the 2 mm fillet runs into a neighbouring face it cannot trim against (often too large for the material beside the edge: try a smaller size) (Fillet Merge Failure: Result Is Not A Closed Manifold Solid).")
+FL	F2	mesh_only	exact=false	raw_V=2509.035702	shown=2524.991140±33.020156	runs=[]	reason=None
+FL	C1	exact	exact=false	raw_V=2514.024020	shown=2515.014639±12.376532	runs=[FinishRun { owner: 3, picked: 1, edges: 3, length: 23.25398163604895 }]	reason=Some("The exact body was not taken (The exact kernel reports that chamfer: the result is not a closed solid), so the Chamfer is cut at its size in triangles on the exact body before it.")
+FL	C1	mesh_only	exact=false	raw_V=2514.730093	shown=2514.868209±11.508488	runs=[]	reason=None
+test review_ec_flared ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+

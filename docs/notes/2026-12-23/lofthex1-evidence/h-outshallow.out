@@ -1,0 +1,18 @@
+
+running 1 test
+test shallow_bands_are_flat_even_below_the_display_crease ... FAILED
+
+failures:
+
+---- shallow_bands_are_flat_even_below_the_display_crease stdout ----
+
+thread 'shallow_bands_are_flat_even_below_the_display_crease' (345443992) panicked at crates/model/tests/shell_loft/main.rs:123:17:
+shallow/3 raw [1437.8427073896164, 56832.62320599708], expected [1420.7727304545115, 56844.35066082899], wrote 2000 at 1000 for measure 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    shallow_bands_are_flat_even_below_the_display_crease
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 14.40s
+

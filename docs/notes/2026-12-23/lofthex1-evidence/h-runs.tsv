@@ -1,0 +1,39 @@
+h-dzout	2026-12-23 08:45:29 PST	101	24	38	cargo test --release --offline -p solid-model --test shell_flush
+h-dz	2026-12-23 08:45:53 PST	0	36	49	cargo test --release --offline -p solid-model --test shell_flush --test shell_mitres --test topo_sections --test topo_far --test planar_triangles --test scale_stock
+h-lib	2026-12-23 08:46:29 PST	0	15	190	cargo test --release --offline -p solid-engine --lib
+h-dzguards	2026-12-23 08:46:44 PST	0	38	78	cargo test --release --offline -p solid -- tests::seam:: tests::clocks:: tests::temp_places:: tests::sources:: tests::new_features:: tests::window:: tests::demo_lines::
+h-rim	2026-12-23 08:47:28 PST	0	1	6	cargo test --release --offline -p solid-model --test hrim -- --nocapture
+h-baseparts	2026-12-23 08:47:42 PST	0	1449	7	cargo test --release --offline -p solid-model --test hroots -- --nocapture
+h-bsample	2026-12-23 09:11:56 PST	101	1196	3	cargo test --release --offline -p solid-model --test hmatrix -- --nocapture --test-threads=1 review controls
+h-brev	2026-12-23 09:31:57 PST	0	5	6	cargo test --release --offline -p solid-model --test hmatrix -- --nocapture --test-threads=1 review
+h-bmatrix	2026-12-23 09:32:02 PST	101	1396	2	cargo test --release --offline -p solid-model --test hmatrix -- --nocapture --test-threads=1 matrix
+h-checkbase	2026-12-23 09:55:24 PST	101	31	13	cargo test --release --offline -p solid-model --test hmatrix -- --nocapture --test-threads=1 review matrix arm
+h-baseline	2026-12-23 09:56:08 PST	0	548	8	cargo test --release --offline -p solid-model --test hmatrix -- --nocapture --test-threads=1 review matrix arm
+h-candidate	2026-12-23 10:05:23 PST	0	72	9	cargo test --release --offline -p solid-model --test hmatrix -- --nocapture --test-threads=1
+h-shallowout	2026-12-23 10:07:03 PST	0	43	6	cargo test --release --offline -p solid-model --test hmatrix -- --nocapture --test-threads=1 shallow
+h-shallow	2026-12-23 10:07:52 PST	0	13	6	cargo test --release --offline -p solid-model --test hmatrix shallow -- --nocapture --test-threads=1
+h-test1	2026-12-23 10:09:02 PST	0	48	10	cargo test --release --offline -p solid-model --test shell_loft
+h-filled	2026-12-23 10:09:56 PST	0	2	6	cargo test --release --offline -p solid-model --test hmatrix arm -- --nocapture --test-threads=1
+h-arm	2026-12-23 10:10:12 PST	0	10	6	cargo test --release --offline -p solid-model --test shell_loft orthogonal_arm
+h-out	2026-12-23 10:10:34 PST	1	0	0	cargo test --release --offline -p solid-model --test shell_loft hexagons_at_the_open_rim convex_lofts_by_section
+h-outshallow	2026-12-23 10:10:35 PST	101	23	18	cargo test --release --offline -p solid-model --test shell_loft shallow_bands
+h-restored	2026-12-23 10:10:59 PST	0	62	10	cargo test --release --offline -p solid-model --test shell_loft
+h-out2	2026-12-23 10:12:04 PST	101	15	25	cargo test --release --offline -p solid-model --test shell_loft -- hexagons_at_the_open_rim convex_lofts_by_section
+h-head	2026-12-23 10:12:20 PST	0	70	10	cargo test --release --offline -p solid-model --test hmatrix -- --nocapture --test-threads=1
+h-green	2026-12-23 10:13:31 PST	0	57	10	cargo test --release --offline -p solid-model --test shell_loft
+h-fixedrim	2026-12-23 10:14:28 PST	0	3	6	cargo test --release --offline -p solid-model --test hrim -- --nocapture
+h-headparts	2026-12-23 10:14:31 PST	0	1801	7	cargo test --release --offline -p solid-model --test hroots -- --nocapture
+h-oldextra	2026-12-23 10:44:39 PST	0	29	7	cargo test --release --offline -p solid-model --test hmatrix -- --nocapture --test-threads=1 shallow arm
+h-model	2026-12-23 10:45:27 PST	101	489	93	cargo test --release --offline -p solid-model --test shell_flush --test shell_mitres --test shell_documents --test shell_corners --test shell_walls --test topo_sections --test topo_far --test chamfer_runs
+h-units	2026-12-23 10:53:36 PST	0	9	18	cargo test --release --offline -p solid-engine --lib shell::
+h-flatfar	2026-12-23 10:53:45 PST	0	697	29	cargo test --release --offline -p solid-engine --test shell_far --test shell_flat
+h-volumes	2026-12-23 11:05:22 PST	0	163	21	tools/gate/volumes.sh
+h-guards	2026-12-23 11:08:05 PST	0	64	78	cargo test --release --offline -p solid -- tests::seam:: tests::clocks:: tests::temp_places:: tests::sources:: tests::new_features:: tests::window:: tests::demo_lines::
+h-coverprobe	2026-12-23 11:09:14 PST	0	1	6	cargo test --release --offline -p solid-model --test shell_documents rectangular_loft_opens -- --nocapture
+h-coverout	2026-12-23 11:09:24 PST	101	6	18	cargo test --release --offline -p solid-model --test shell_documents rectangular_loft_opens
+h-finalmodel	2026-12-23 11:09:31 PST	0	575	137	cargo test --release --offline -p solid-model --test shell_loft --test shell_flush --test shell_mitres --test shell_documents --test shell_corners --test shell_walls --test topo_sections --test topo_far --test chamfer_runs
+h-finalguards	2026-12-23 11:19:06 PST	0	66	78	cargo test --release --offline -p solid -- tests::seam:: tests::clocks:: tests::temp_places:: tests::sources:: tests::new_features:: tests::window:: tests::demo_lines::
+h-finalunits	2026-12-23 11:20:20 PST	0	3	18	cargo test --release --offline -p solid-engine --lib shell::
+h-finalvolumes	2026-12-23 11:20:23 PST	0	122	21	tools/gate/volumes.sh
+h-finalflatfar	2026-12-23 11:22:25 PST	0	713	29	cargo test --release --offline -p solid-engine --test shell_far --test shell_flat
+h-coords	2026-12-23 11:34:41 PST	0	1	6	cargo test --release --offline -p solid-model --test hcoords -- --nocapture
