@@ -1,0 +1,7 @@
+
+running 2 tests
+test square_stock_keeps_a_filled_rib ... ok
+test alternatives ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 2.33s
+

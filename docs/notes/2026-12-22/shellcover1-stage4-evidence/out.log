@@ -1,0 +1,26 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewR/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewR/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.14s
+     Running tests/shell_documents/main.rs (target/release/build/solid-model/948bbb671cdf35d5/out/shell_documents-948bbb671cdf35d5)
+
+running 1 test
+test cover::unclosed_loft_and_closed_short_arm_have_distinct_refusals ... FAILED
+
+failures:
+
+---- cover::unclosed_loft_and_closed_short_arm_have_distinct_refusals stdout ----
+
+thread 'cover::unclosed_loft_and_closed_short_arm_have_distinct_refusals' (338681738) panicked at crates/model/tests/shell_documents/cover.rs:501:5:
+Loft scale 1 wall 1.1: A picked face is still covered. Try a thinner wall or choose another opening.
+Loft scale 1 wall 1.6: A picked face is still covered. Try a thinner wall or choose another opening.
+Loft scale 2 wall 1.1: A picked face is still covered. Try a thinner wall or choose another opening.
+Loft scale 2 wall 1.6: A picked face is still covered. Try a thinner wall or choose another opening.
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    cover::unclosed_loft_and_closed_short_arm_have_distinct_refusals
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.09s
+
+error: test failed, to rerun pass `-p solid-model --test shell_documents`

@@ -1,0 +1,729 @@
+case	entry	wall	other passing walls
+draft-15_equal_open_4	cmd	4	0.05,3.95
+draft-15_equal_open_4	mesh	4	0.05,3.95
+draft-15_equal_open_4	new	4	0.05,3.95
+draft-15_equal_open_4.05	cmd	4.05	0.05,3.95
+draft-15_equal_open_4.05	mesh	4.05	0.05,3.95
+draft-15_equal_open_4.05	new	4.05	0.05,3.95
+draft-15_four_2	cmd	2	0.05,1.95
+draft-15_four_2	mesh	2	0.05,1.95
+draft-15_four_2	new	2	0.05,1.95
+draft-15_four_2.05	cmd	2.05	0.05,1.95
+draft-15_four_2.05	mesh	2.05	0.05,1.95
+draft-15_four_2.05	new	2.05	0.05,1.95
+draft-15_four_2.95	cmd	2.95	0.05,1.95
+draft-15_four_2.95	mesh	2.95	0.05,1.95
+draft-15_four_2.95	new	2.95	0.05,1.95
+draft-15_four_3	cmd	3	0.05,1.95
+draft-15_four_3	mesh	3	0.05,1.95
+draft-15_four_3	new	3	0.05,1.95
+draft-15_four_3.05	cmd	3.05	0.05,1.95
+draft-15_four_3.05	mesh	3.05	0.05,1.95
+draft-15_four_3.05	new	3.05	0.05,1.95
+draft-15_four_3.95	cmd	3.95	0.05,1.95
+draft-15_four_3.95	mesh	3.95	0.05,1.95
+draft-15_four_3.95	new	3.95	0.05,1.95
+draft-15_four_4	cmd	4	0.05,1.95
+draft-15_four_4	mesh	4	0.05,1.95
+draft-15_four_4	new	4	0.05,1.95
+draft-15_four_4.05	cmd	4.05	0.05,1.95
+draft-15_four_4.05	mesh	4.05	0.05,1.95
+draft-15_four_4.05	new	4.05	0.05,1.95
+draft-15_island_4	cmd	4	0.05,3.95
+draft-15_island_4	mesh	4	0.05,3.95
+draft-15_island_4	new	4	0.05,3.95
+draft-15_island_4.05	cmd	4.05	0.05,3.95
+draft-15_island_4.05	mesh	4.05	0.05,3.95
+draft-15_island_4.05	new	4.05	0.05,3.95
+draft-15_neck_2	cmd	2	0.05,1.95
+draft-15_neck_2	mesh	2	0.05,1.95
+draft-15_neck_2	new	2	0.05,1.95
+draft-15_neck_2.05	cmd	2.05	0.05,1.95
+draft-15_neck_2.05	mesh	2.05	0.05,1.95
+draft-15_neck_2.05	new	2.05	0.05,1.95
+draft-15_neck_3.95	cmd	3.95	0.05,1.95
+draft-15_neck_3.95	mesh	3.95	0.05,1.95
+draft-15_neck_3.95	new	3.95	0.05,1.95
+draft-15_neck_4	cmd	4	0.05,1.95
+draft-15_neck_4	mesh	4	0.05,1.95
+draft-15_neck_4	new	4	0.05,1.95
+draft-15_neck_4.05	cmd	4.05	0.05,1.95
+draft-15_neck_4.05	mesh	4.05	0.05,1.95
+draft-15_neck_4.05	new	4.05	0.05,1.95
+draft-15_one_4	cmd	4	0.05,3.95
+draft-15_one_4	mesh	4	0.05,3.95
+draft-15_one_4	new	4	0.05,3.95
+draft-15_one_4.05	cmd	4.05	0.05,3.95
+draft-15_one_4.05	mesh	4.05	0.05,3.95
+draft-15_one_4.05	new	4.05	0.05,3.95
+draft-15_touch_4	cmd	4	0.05,3.95
+draft-15_touch_4	mesh	4	0.05,3.95
+draft-15_touch_4	new	4	0.05,3.95
+draft-15_touch_4.05	cmd	4.05	0.05,3.95
+draft-15_touch_4.05	mesh	4.05	0.05,3.95
+draft-15_touch_4.05	new	4.05	0.05,3.95
+draft-2_equal_open_4	cmd	4	0.05,3.95
+draft-2_equal_open_4	mesh	4	0.05,3.95
+draft-2_equal_open_4	new	4	0.05,3.95
+draft-2_equal_open_4.05	cmd	4.05	0.05,3.95
+draft-2_equal_open_4.05	mesh	4.05	0.05,3.95
+draft-2_equal_open_4.05	new	4.05	0.05,3.95
+draft-2_four_2	cmd	2	0.05,1.95
+draft-2_four_2	mesh	2	0.05,1.95
+draft-2_four_2	new	2	0.05,1.95
+draft-2_four_2.05	cmd	2.05	0.05,1.95
+draft-2_four_2.05	mesh	2.05	0.05,1.95
+draft-2_four_2.05	new	2.05	0.05,1.95
+draft-2_four_2.95	cmd	2.95	0.05,1.95
+draft-2_four_2.95	mesh	2.95	0.05,1.95
+draft-2_four_2.95	new	2.95	0.05,1.95
+draft-2_four_3	cmd	3	0.05,1.95
+draft-2_four_3	mesh	3	0.05,1.95
+draft-2_four_3	new	3	0.05,1.95
+draft-2_four_3.05	cmd	3.05	0.05,1.95
+draft-2_four_3.05	mesh	3.05	0.05,1.95
+draft-2_four_3.05	new	3.05	0.05,1.95
+draft-2_four_3.95	cmd	3.95	0.05,1.95
+draft-2_four_3.95	mesh	3.95	0.05,1.95
+draft-2_four_3.95	new	3.95	0.05,1.95
+draft-2_four_4	cmd	4	0.05,1.95
+draft-2_four_4	mesh	4	0.05,1.95
+draft-2_four_4	new	4	0.05,1.95
+draft-2_four_4.05	cmd	4.05	0.05,1.95
+draft-2_four_4.05	mesh	4.05	0.05,1.95
+draft-2_four_4.05	new	4.05	0.05,1.95
+draft-2_island_4	cmd	4	0.05,3.95
+draft-2_island_4	mesh	4	0.05,3.95
+draft-2_island_4	new	4	0.05,3.95
+draft-2_island_4.05	cmd	4.05	0.05,3.95
+draft-2_island_4.05	mesh	4.05	0.05,3.95
+draft-2_island_4.05	new	4.05	0.05,3.95
+draft-2_neck_2	cmd	2	0.05,1.95
+draft-2_neck_2	mesh	2	0.05,1.95
+draft-2_neck_2	new	2	0.05,1.95
+draft-2_neck_2.05	cmd	2.05	0.05,1.95
+draft-2_neck_2.05	mesh	2.05	0.05,1.95
+draft-2_neck_2.05	new	2.05	0.05,1.95
+draft-2_neck_3.95	cmd	3.95	0.05,1.95
+draft-2_neck_3.95	mesh	3.95	0.05,1.95
+draft-2_neck_3.95	new	3.95	0.05,1.95
+draft-2_neck_4	cmd	4	0.05,1.95
+draft-2_neck_4	mesh	4	0.05,1.95
+draft-2_neck_4	new	4	0.05,1.95
+draft-2_neck_4.05	cmd	4.05	0.05,1.95
+draft-2_neck_4.05	mesh	4.05	0.05,1.95
+draft-2_neck_4.05	new	4.05	0.05,1.95
+draft-2_one_4	cmd	4	0.05,3.95
+draft-2_one_4	mesh	4	0.05,3.95
+draft-2_one_4	new	4	0.05,3.95
+draft-2_one_4.05	cmd	4.05	0.05,3.95
+draft-2_one_4.05	mesh	4.05	0.05,3.95
+draft-2_one_4.05	new	4.05	0.05,3.95
+draft-2_touch_4	cmd	4	0.05,3.95
+draft-2_touch_4	mesh	4	0.05,3.95
+draft-2_touch_4	new	4	0.05,3.95
+draft-2_touch_4.05	cmd	4.05	0.05,3.95
+draft-2_touch_4.05	mesh	4.05	0.05,3.95
+draft-2_touch_4.05	new	4.05	0.05,3.95
+draft-30_equal_open_4	cmd	4	0.05,3.95
+draft-30_equal_open_4	mesh	4	0.05,3.95
+draft-30_equal_open_4	new	4	0.05,3.95
+draft-30_equal_open_4.05	cmd	4.05	0.05,3.95
+draft-30_equal_open_4.05	mesh	4.05	0.05,3.95
+draft-30_equal_open_4.05	new	4.05	0.05,3.95
+draft-30_four_2	cmd	2	0.05,1.95
+draft-30_four_2	mesh	2	0.05,1.95
+draft-30_four_2	new	2	0.05,1.95
+draft-30_four_2.05	cmd	2.05	0.05,1.95
+draft-30_four_2.05	mesh	2.05	0.05,1.95
+draft-30_four_2.05	new	2.05	0.05,1.95
+draft-30_four_2.95	cmd	2.95	0.05,1.95
+draft-30_four_2.95	mesh	2.95	0.05,1.95
+draft-30_four_2.95	new	2.95	0.05,1.95
+draft-30_four_3	cmd	3	0.05,1.95
+draft-30_four_3	mesh	3	0.05,1.95
+draft-30_four_3	new	3	0.05,1.95
+draft-30_four_3.05	cmd	3.05	0.05,1.95
+draft-30_four_3.05	mesh	3.05	0.05,1.95
+draft-30_four_3.05	new	3.05	0.05,1.95
+draft-30_four_3.95	cmd	3.95	0.05,1.95
+draft-30_four_3.95	mesh	3.95	0.05,1.95
+draft-30_four_3.95	new	3.95	0.05,1.95
+draft-30_four_4	cmd	4	0.05,1.95
+draft-30_four_4	mesh	4	0.05,1.95
+draft-30_four_4	new	4	0.05,1.95
+draft-30_four_4.05	cmd	4.05	0.05,1.95
+draft-30_four_4.05	mesh	4.05	0.05,1.95
+draft-30_four_4.05	new	4.05	0.05,1.95
+draft-30_island_4	cmd	4	0.05,3.95
+draft-30_island_4	mesh	4	0.05,3.95
+draft-30_island_4	new	4	0.05,3.95
+draft-30_island_4.05	cmd	4.05	0.05,3.95
+draft-30_island_4.05	mesh	4.05	0.05,3.95
+draft-30_island_4.05	new	4.05	0.05,3.95
+draft-30_neck_2	cmd	2	0.05,1.95
+draft-30_neck_2	mesh	2	0.05,1.95
+draft-30_neck_2	new	2	0.05,1.95
+draft-30_neck_2.05	cmd	2.05	0.05,1.95
+draft-30_neck_2.05	mesh	2.05	0.05,1.95
+draft-30_neck_2.05	new	2.05	0.05,1.95
+draft-30_neck_3.95	cmd	3.95	0.05,1.95
+draft-30_neck_3.95	mesh	3.95	0.05,1.95
+draft-30_neck_3.95	new	3.95	0.05,1.95
+draft-30_neck_4	cmd	4	0.05,1.95
+draft-30_neck_4	mesh	4	0.05,1.95
+draft-30_neck_4	new	4	0.05,1.95
+draft-30_neck_4.05	cmd	4.05	0.05,1.95
+draft-30_neck_4.05	mesh	4.05	0.05,1.95
+draft-30_neck_4.05	new	4.05	0.05,1.95
+draft-30_one_4	cmd	4	0.05,3.95
+draft-30_one_4	mesh	4	0.05,3.95
+draft-30_one_4	new	4	0.05,3.95
+draft-30_one_4.05	cmd	4.05	0.05,3.95
+draft-30_one_4.05	mesh	4.05	0.05,3.95
+draft-30_one_4.05	new	4.05	0.05,3.95
+draft-30_touch_4	cmd	4	0.05,3.95
+draft-30_touch_4	mesh	4	0.05,3.95
+draft-30_touch_4	new	4	0.05,3.95
+draft-30_touch_4.05	cmd	4.05	0.05,3.95
+draft-30_touch_4.05	mesh	4.05	0.05,3.95
+draft-30_touch_4.05	new	4.05	0.05,3.95
+draft-5_equal_open_4	cmd	4	0.05,3.95
+draft-5_equal_open_4	mesh	4	0.05,3.95
+draft-5_equal_open_4	new	4	0.05,3.95
+draft-5_equal_open_4.05	cmd	4.05	0.05,3.95
+draft-5_equal_open_4.05	mesh	4.05	0.05,3.95
+draft-5_equal_open_4.05	new	4.05	0.05,3.95
+draft-5_four_2	cmd	2	0.05,1.95
+draft-5_four_2	mesh	2	0.05,1.95
+draft-5_four_2	new	2	0.05,1.95
+draft-5_four_2.05	cmd	2.05	0.05,1.95
+draft-5_four_2.05	mesh	2.05	0.05,1.95
+draft-5_four_2.05	new	2.05	0.05,1.95
+draft-5_four_2.95	cmd	2.95	0.05,1.95
+draft-5_four_2.95	mesh	2.95	0.05,1.95
+draft-5_four_2.95	new	2.95	0.05,1.95
+draft-5_four_3	cmd	3	0.05,1.95
+draft-5_four_3	mesh	3	0.05,1.95
+draft-5_four_3	new	3	0.05,1.95
+draft-5_four_3.05	cmd	3.05	0.05,1.95
+draft-5_four_3.05	mesh	3.05	0.05,1.95
+draft-5_four_3.05	new	3.05	0.05,1.95
+draft-5_four_3.95	cmd	3.95	0.05,1.95
+draft-5_four_3.95	mesh	3.95	0.05,1.95
+draft-5_four_3.95	new	3.95	0.05,1.95
+draft-5_four_4	cmd	4	0.05,1.95
+draft-5_four_4	mesh	4	0.05,1.95
+draft-5_four_4	new	4	0.05,1.95
+draft-5_four_4.05	cmd	4.05	0.05,1.95
+draft-5_four_4.05	mesh	4.05	0.05,1.95
+draft-5_four_4.05	new	4.05	0.05,1.95
+draft-5_island_4	cmd	4	0.05,3.95
+draft-5_island_4	mesh	4	0.05,3.95
+draft-5_island_4	new	4	0.05,3.95
+draft-5_island_4.05	cmd	4.05	0.05,3.95
+draft-5_island_4.05	mesh	4.05	0.05,3.95
+draft-5_island_4.05	new	4.05	0.05,3.95
+draft-5_neck_2	cmd	2	0.05,1.95
+draft-5_neck_2	mesh	2	0.05,1.95
+draft-5_neck_2	new	2	0.05,1.95
+draft-5_neck_2.05	cmd	2.05	0.05,1.95
+draft-5_neck_2.05	mesh	2.05	0.05,1.95
+draft-5_neck_2.05	new	2.05	0.05,1.95
+draft-5_neck_3.95	cmd	3.95	0.05,1.95
+draft-5_neck_3.95	mesh	3.95	0.05,1.95
+draft-5_neck_3.95	new	3.95	0.05,1.95
+draft-5_neck_4	cmd	4	0.05,1.95
+draft-5_neck_4	mesh	4	0.05,1.95
+draft-5_neck_4	new	4	0.05,1.95
+draft-5_neck_4.05	cmd	4.05	0.05,1.95
+draft-5_neck_4.05	mesh	4.05	0.05,1.95
+draft-5_neck_4.05	new	4.05	0.05,1.95
+draft-5_one_4	cmd	4	0.05,3.95
+draft-5_one_4	mesh	4	0.05,3.95
+draft-5_one_4	new	4	0.05,3.95
+draft-5_one_4.05	cmd	4.05	0.05,3.95
+draft-5_one_4.05	mesh	4.05	0.05,3.95
+draft-5_one_4.05	new	4.05	0.05,3.95
+draft-5_touch_4	cmd	4	0.05,3.95
+draft-5_touch_4	mesh	4	0.05,3.95
+draft-5_touch_4	new	4	0.05,3.95
+draft-5_touch_4.05	cmd	4.05	0.05,3.95
+draft-5_touch_4.05	mesh	4.05	0.05,3.95
+draft-5_touch_4.05	new	4.05	0.05,3.95
+draft15_equal_open_4	cmd	4	0.05,3.95
+draft15_equal_open_4	mesh	4	0.05,3.95
+draft15_equal_open_4	new	4	0.05,3.95
+draft15_equal_open_4.05	cmd	4.05	0.05,3.95
+draft15_equal_open_4.05	mesh	4.05	0.05,3.95
+draft15_equal_open_4.05	new	4.05	0.05,3.95
+draft15_flush_0.05	cmd	0.05	none measured
+draft15_flush_0.05	mesh	0.05	none measured
+draft15_flush_0.05	new	0.05	none measured
+draft15_flush_3.95	cmd	3.95	none measured
+draft15_flush_3.95	mesh	3.95	none measured
+draft15_flush_3.95	new	3.95	none measured
+draft15_flush_4	cmd	4	none measured
+draft15_flush_4	mesh	4	none measured
+draft15_flush_4	new	4	none measured
+draft15_flush_4.05	cmd	4.05	none measured
+draft15_flush_4.05	mesh	4.05	none measured
+draft15_flush_4.05	new	4.05	none measured
+draft15_four_2	cmd	2	0.05,1.95
+draft15_four_2	mesh	2	0.05,1.95
+draft15_four_2	new	2	0.05,1.95
+draft15_four_2.05	cmd	2.05	0.05,1.95
+draft15_four_2.05	mesh	2.05	0.05,1.95
+draft15_four_2.05	new	2.05	0.05,1.95
+draft15_four_2.95	cmd	2.95	0.05,1.95
+draft15_four_2.95	mesh	2.95	0.05,1.95
+draft15_four_2.95	new	2.95	0.05,1.95
+draft15_four_3	cmd	3	0.05,1.95
+draft15_four_3	mesh	3	0.05,1.95
+draft15_four_3	new	3	0.05,1.95
+draft15_four_3.05	cmd	3.05	0.05,1.95
+draft15_four_3.05	mesh	3.05	0.05,1.95
+draft15_four_3.05	new	3.05	0.05,1.95
+draft15_four_3.95	cmd	3.95	0.05,1.95
+draft15_four_3.95	mesh	3.95	0.05,1.95
+draft15_four_3.95	new	3.95	0.05,1.95
+draft15_four_4	cmd	4	0.05,1.95
+draft15_four_4	mesh	4	0.05,1.95
+draft15_four_4	new	4	0.05,1.95
+draft15_four_4.05	cmd	4.05	0.05,1.95
+draft15_four_4.05	mesh	4.05	0.05,1.95
+draft15_four_4.05	new	4.05	0.05,1.95
+draft15_island_4	cmd	4	0.05,3.95
+draft15_island_4	mesh	4	0.05,3.95
+draft15_island_4	new	4	0.05,3.95
+draft15_island_4.05	cmd	4.05	0.05,3.95
+draft15_island_4.05	mesh	4.05	0.05,3.95
+draft15_island_4.05	new	4.05	0.05,3.95
+draft15_neck_2	cmd	2	0.05,1.95
+draft15_neck_2	mesh	2	0.05,1.95
+draft15_neck_2	new	2	0.05,1.95
+draft15_neck_2.05	cmd	2.05	0.05,1.95
+draft15_neck_2.05	mesh	2.05	0.05,1.95
+draft15_neck_2.05	new	2.05	0.05,1.95
+draft15_neck_3.95	cmd	3.95	0.05,1.95
+draft15_neck_3.95	mesh	3.95	0.05,1.95
+draft15_neck_3.95	new	3.95	0.05,1.95
+draft15_neck_4	cmd	4	0.05,1.95
+draft15_neck_4	mesh	4	0.05,1.95
+draft15_neck_4	new	4	0.05,1.95
+draft15_neck_4.05	cmd	4.05	0.05,1.95
+draft15_neck_4.05	mesh	4.05	0.05,1.95
+draft15_neck_4.05	new	4.05	0.05,1.95
+draft15_one_4	cmd	4	0.05,3.95
+draft15_one_4	mesh	4	0.05,3.95
+draft15_one_4	new	4	0.05,3.95
+draft15_one_4.05	cmd	4.05	0.05,3.95
+draft15_one_4.05	mesh	4.05	0.05,3.95
+draft15_one_4.05	new	4.05	0.05,3.95
+draft15_touch_4	cmd	4	0.05,3.95
+draft15_touch_4	mesh	4	0.05,3.95
+draft15_touch_4	new	4	0.05,3.95
+draft15_touch_4.05	cmd	4.05	0.05,3.95
+draft15_touch_4.05	mesh	4.05	0.05,3.95
+draft15_touch_4.05	new	4.05	0.05,3.95
+draft2_equal_open_4	cmd	4	0.05,3.95
+draft2_equal_open_4	mesh	4	0.05,3.95
+draft2_equal_open_4	new	4	0.05,3.95
+draft2_equal_open_4.05	cmd	4.05	0.05,3.95
+draft2_equal_open_4.05	mesh	4.05	0.05,3.95
+draft2_equal_open_4.05	new	4.05	0.05,3.95
+draft2_flush_0.05	cmd	0.05	none measured
+draft2_flush_0.05	mesh	0.05	none measured
+draft2_flush_0.05	new	0.05	none measured
+draft2_flush_3.95	cmd	3.95	none measured
+draft2_flush_3.95	mesh	3.95	none measured
+draft2_flush_3.95	new	3.95	none measured
+draft2_flush_4	cmd	4	none measured
+draft2_flush_4	mesh	4	none measured
+draft2_flush_4	new	4	none measured
+draft2_flush_4.05	cmd	4.05	none measured
+draft2_flush_4.05	mesh	4.05	none measured
+draft2_flush_4.05	new	4.05	none measured
+draft2_four_2	cmd	2	0.05,1.95
+draft2_four_2	mesh	2	0.05,1.95
+draft2_four_2	new	2	0.05,1.95
+draft2_four_2.05	cmd	2.05	0.05,1.95
+draft2_four_2.05	mesh	2.05	0.05,1.95
+draft2_four_2.05	new	2.05	0.05,1.95
+draft2_four_2.95	cmd	2.95	0.05,1.95
+draft2_four_2.95	mesh	2.95	0.05,1.95
+draft2_four_2.95	new	2.95	0.05,1.95
+draft2_four_3	cmd	3	0.05,1.95
+draft2_four_3	mesh	3	0.05,1.95
+draft2_four_3	new	3	0.05,1.95
+draft2_four_3.05	cmd	3.05	0.05,1.95
+draft2_four_3.05	mesh	3.05	0.05,1.95
+draft2_four_3.05	new	3.05	0.05,1.95
+draft2_four_3.95	cmd	3.95	0.05,1.95
+draft2_four_3.95	mesh	3.95	0.05,1.95
+draft2_four_3.95	new	3.95	0.05,1.95
+draft2_four_4	cmd	4	0.05,1.95
+draft2_four_4	mesh	4	0.05,1.95
+draft2_four_4	new	4	0.05,1.95
+draft2_four_4.05	cmd	4.05	0.05,1.95
+draft2_four_4.05	mesh	4.05	0.05,1.95
+draft2_four_4.05	new	4.05	0.05,1.95
+draft2_island_4	cmd	4	0.05,3.95
+draft2_island_4	mesh	4	0.05,3.95
+draft2_island_4	new	4	0.05,3.95
+draft2_island_4.05	cmd	4.05	0.05,3.95
+draft2_island_4.05	mesh	4.05	0.05,3.95
+draft2_island_4.05	new	4.05	0.05,3.95
+draft2_neck_2	cmd	2	0.05,1.95
+draft2_neck_2	mesh	2	0.05,1.95
+draft2_neck_2	new	2	0.05,1.95
+draft2_neck_2.05	cmd	2.05	0.05,1.95
+draft2_neck_2.05	mesh	2.05	0.05,1.95
+draft2_neck_2.05	new	2.05	0.05,1.95
+draft2_neck_3.95	cmd	3.95	0.05,1.95
+draft2_neck_3.95	mesh	3.95	0.05,1.95
+draft2_neck_3.95	new	3.95	0.05,1.95
+draft2_neck_4	cmd	4	0.05,1.95
+draft2_neck_4	mesh	4	0.05,1.95
+draft2_neck_4	new	4	0.05,1.95
+draft2_neck_4.05	cmd	4.05	0.05,1.95
+draft2_neck_4.05	mesh	4.05	0.05,1.95
+draft2_neck_4.05	new	4.05	0.05,1.95
+draft2_one_4	cmd	4	0.05,3.95
+draft2_one_4	mesh	4	0.05,3.95
+draft2_one_4	new	4	0.05,3.95
+draft2_one_4.05	cmd	4.05	0.05,3.95
+draft2_one_4.05	mesh	4.05	0.05,3.95
+draft2_one_4.05	new	4.05	0.05,3.95
+draft2_touch_4	cmd	4	0.05,3.95
+draft2_touch_4	mesh	4	0.05,3.95
+draft2_touch_4	new	4	0.05,3.95
+draft2_touch_4.05	cmd	4.05	0.05,3.95
+draft2_touch_4.05	mesh	4.05	0.05,3.95
+draft2_touch_4.05	new	4.05	0.05,3.95
+draft30_equal_open_4	cmd	4	0.05,3.95
+draft30_equal_open_4	mesh	4	0.05,3.95
+draft30_equal_open_4	new	4	0.05,3.95
+draft30_equal_open_4.05	cmd	4.05	0.05,3.95
+draft30_equal_open_4.05	mesh	4.05	0.05,3.95
+draft30_equal_open_4.05	new	4.05	0.05,3.95
+draft30_flush_0.05	cmd	0.05	none measured
+draft30_flush_0.05	mesh	0.05	none measured
+draft30_flush_0.05	new	0.05	none measured
+draft30_flush_3.95	cmd	3.95	none measured
+draft30_flush_3.95	mesh	3.95	none measured
+draft30_flush_3.95	new	3.95	none measured
+draft30_flush_4	cmd	4	none measured
+draft30_flush_4	mesh	4	none measured
+draft30_flush_4	new	4	none measured
+draft30_flush_4.05	cmd	4.05	none measured
+draft30_flush_4.05	mesh	4.05	none measured
+draft30_flush_4.05	new	4.05	none measured
+draft30_four_2	cmd	2	0.05,1.95
+draft30_four_2	mesh	2	0.05,1.95
+draft30_four_2	new	2	0.05,1.95
+draft30_four_2.05	cmd	2.05	0.05,1.95
+draft30_four_2.05	mesh	2.05	0.05,1.95
+draft30_four_2.05	new	2.05	0.05,1.95
+draft30_four_2.95	cmd	2.95	0.05,1.95
+draft30_four_2.95	mesh	2.95	0.05,1.95
+draft30_four_2.95	new	2.95	0.05,1.95
+draft30_four_3	cmd	3	0.05,1.95
+draft30_four_3	mesh	3	0.05,1.95
+draft30_four_3	new	3	0.05,1.95
+draft30_four_3.05	cmd	3.05	0.05,1.95
+draft30_four_3.05	mesh	3.05	0.05,1.95
+draft30_four_3.05	new	3.05	0.05,1.95
+draft30_four_3.95	cmd	3.95	0.05,1.95
+draft30_four_3.95	mesh	3.95	0.05,1.95
+draft30_four_3.95	new	3.95	0.05,1.95
+draft30_four_4	cmd	4	0.05,1.95
+draft30_four_4	mesh	4	0.05,1.95
+draft30_four_4	new	4	0.05,1.95
+draft30_four_4.05	cmd	4.05	0.05,1.95
+draft30_four_4.05	mesh	4.05	0.05,1.95
+draft30_four_4.05	new	4.05	0.05,1.95
+draft30_island_4	cmd	4	0.05,3.95
+draft30_island_4	mesh	4	0.05,3.95
+draft30_island_4	new	4	0.05,3.95
+draft30_island_4.05	cmd	4.05	0.05,3.95
+draft30_island_4.05	mesh	4.05	0.05,3.95
+draft30_island_4.05	new	4.05	0.05,3.95
+draft30_neck_2	cmd	2	0.05,1.95
+draft30_neck_2	mesh	2	0.05,1.95
+draft30_neck_2	new	2	0.05,1.95
+draft30_neck_2.05	cmd	2.05	0.05,1.95
+draft30_neck_2.05	mesh	2.05	0.05,1.95
+draft30_neck_2.05	new	2.05	0.05,1.95
+draft30_neck_3.95	cmd	3.95	0.05,1.95
+draft30_neck_3.95	mesh	3.95	0.05,1.95
+draft30_neck_3.95	new	3.95	0.05,1.95
+draft30_neck_4	cmd	4	0.05,1.95
+draft30_neck_4	mesh	4	0.05,1.95
+draft30_neck_4	new	4	0.05,1.95
+draft30_neck_4.05	cmd	4.05	0.05,1.95
+draft30_neck_4.05	mesh	4.05	0.05,1.95
+draft30_neck_4.05	new	4.05	0.05,1.95
+draft30_one_4	cmd	4	0.05,3.95
+draft30_one_4	mesh	4	0.05,3.95
+draft30_one_4	new	4	0.05,3.95
+draft30_one_4.05	cmd	4.05	0.05,3.95
+draft30_one_4.05	mesh	4.05	0.05,3.95
+draft30_one_4.05	new	4.05	0.05,3.95
+draft30_touch_4	cmd	4	0.05,3.95
+draft30_touch_4	mesh	4	0.05,3.95
+draft30_touch_4	new	4	0.05,3.95
+draft30_touch_4.05	cmd	4.05	0.05,3.95
+draft30_touch_4.05	mesh	4.05	0.05,3.95
+draft30_touch_4.05	new	4.05	0.05,3.95
+draft5_equal_open_4	cmd	4	0.05,3.95
+draft5_equal_open_4	mesh	4	0.05,3.95
+draft5_equal_open_4	new	4	0.05,3.95
+draft5_equal_open_4.05	cmd	4.05	0.05,3.95
+draft5_equal_open_4.05	mesh	4.05	0.05,3.95
+draft5_equal_open_4.05	new	4.05	0.05,3.95
+draft5_flush_0.05	cmd	0.05	none measured
+draft5_flush_0.05	mesh	0.05	none measured
+draft5_flush_0.05	new	0.05	none measured
+draft5_flush_3.95	cmd	3.95	none measured
+draft5_flush_3.95	mesh	3.95	none measured
+draft5_flush_3.95	new	3.95	none measured
+draft5_flush_4	cmd	4	none measured
+draft5_flush_4	mesh	4	none measured
+draft5_flush_4	new	4	none measured
+draft5_flush_4.05	cmd	4.05	none measured
+draft5_flush_4.05	mesh	4.05	none measured
+draft5_flush_4.05	new	4.05	none measured
+draft5_four_2	cmd	2	0.05,1.95
+draft5_four_2	mesh	2	0.05,1.95
+draft5_four_2	new	2	0.05,1.95
+draft5_four_2.05	cmd	2.05	0.05,1.95
+draft5_four_2.05	mesh	2.05	0.05,1.95
+draft5_four_2.05	new	2.05	0.05,1.95
+draft5_four_2.95	cmd	2.95	0.05,1.95
+draft5_four_2.95	mesh	2.95	0.05,1.95
+draft5_four_2.95	new	2.95	0.05,1.95
+draft5_four_3	cmd	3	0.05,1.95
+draft5_four_3	mesh	3	0.05,1.95
+draft5_four_3	new	3	0.05,1.95
+draft5_four_3.05	cmd	3.05	0.05,1.95
+draft5_four_3.05	mesh	3.05	0.05,1.95
+draft5_four_3.05	new	3.05	0.05,1.95
+draft5_four_3.95	cmd	3.95	0.05,1.95
+draft5_four_3.95	mesh	3.95	0.05,1.95
+draft5_four_3.95	new	3.95	0.05,1.95
+draft5_four_4	cmd	4	0.05,1.95
+draft5_four_4	mesh	4	0.05,1.95
+draft5_four_4	new	4	0.05,1.95
+draft5_four_4.05	cmd	4.05	0.05,1.95
+draft5_four_4.05	mesh	4.05	0.05,1.95
+draft5_four_4.05	new	4.05	0.05,1.95
+draft5_island_4	cmd	4	0.05,3.95
+draft5_island_4	mesh	4	0.05,3.95
+draft5_island_4	new	4	0.05,3.95
+draft5_island_4.05	cmd	4.05	0.05,3.95
+draft5_island_4.05	mesh	4.05	0.05,3.95
+draft5_island_4.05	new	4.05	0.05,3.95
+draft5_neck_2	cmd	2	0.05,1.95
+draft5_neck_2	mesh	2	0.05,1.95
+draft5_neck_2	new	2	0.05,1.95
+draft5_neck_2.05	cmd	2.05	0.05,1.95
+draft5_neck_2.05	mesh	2.05	0.05,1.95
+draft5_neck_2.05	new	2.05	0.05,1.95
+draft5_neck_3.95	cmd	3.95	0.05,1.95
+draft5_neck_3.95	mesh	3.95	0.05,1.95
+draft5_neck_3.95	new	3.95	0.05,1.95
+draft5_neck_4	cmd	4	0.05,1.95
+draft5_neck_4	mesh	4	0.05,1.95
+draft5_neck_4	new	4	0.05,1.95
+draft5_neck_4.05	cmd	4.05	0.05,1.95
+draft5_neck_4.05	mesh	4.05	0.05,1.95
+draft5_neck_4.05	new	4.05	0.05,1.95
+draft5_one_4	cmd	4	0.05,3.95
+draft5_one_4	mesh	4	0.05,3.95
+draft5_one_4	new	4	0.05,3.95
+draft5_one_4.05	cmd	4.05	0.05,3.95
+draft5_one_4.05	mesh	4.05	0.05,3.95
+draft5_one_4.05	new	4.05	0.05,3.95
+draft5_touch_4	cmd	4	0.05,3.95
+draft5_touch_4	mesh	4	0.05,3.95
+draft5_touch_4	new	4	0.05,3.95
+draft5_touch_4.05	cmd	4.05	0.05,3.95
+draft5_touch_4.05	mesh	4.05	0.05,3.95
+draft5_touch_4.05	new	4.05	0.05,3.95
+f3_2	cmd	2	none measured
+f3_2	mesh	2	none measured
+f3_2	new	2	none measured
+f3_2.5	cmd	2.5	none measured
+f3_2.5	mesh	2.5	none measured
+f3_2.5	new	2.5	none measured
+f3_3	cmd	3	none measured
+f3_3	mesh	3	none measured
+f3_3	new	3	none measured
+f4_in_6	cmd	6	none measured
+f4_in_6	mesh	6	none measured
+f4_in_6	new	6	none measured
+f4_out_6	cmd	6	none measured
+f4_out_6	mesh	6	none measured
+f4_out_6	new	6	none measured
+f4_out_6.5	cmd	6.5	none measured
+f4_out_6.5	mesh	6.5	none measured
+f4_out_6.5	new	6.5	none measured
+f4_out_8	cmd	8	none measured
+f4_out_8	mesh	8	none measured
+f4_out_8	new	8	none measured
+f5_2	cmd	2	none measured
+f5_2	mesh	2	none measured
+f5_2	new	2	none measured
+f5_2.5	cmd	2.5	none measured
+f5_2.5	mesh	2.5	none measured
+f5_2.5	new	2.5	none measured
+f5_3	cmd	3	none measured
+f5_3	mesh	3	none measured
+f5_3	new	3	none measured
+f6_2	cmd	2	none measured
+f6_2	mesh	2	none measured
+f6_2	new	2	none measured
+f6_3	cmd	3	none measured
+f6_3	mesh	3	none measured
+f6_3	new	3	none measured
+f7_pocket_1.707106771186548	mesh	1.707106771186548	none measured
+f7_rib_1.707106771186548	mesh	1.707106771186548	none measured
+f8_flush_1	cmd	1	none measured
+f8_flush_1	mesh	1	none measured
+f8_flush_1	new	1	none measured
+f8_pyramid_1	mesh	1	none measured
+loft_equal_open_4	cmd	4	0.05,3.95
+loft_equal_open_4	mesh	4	0.05,3.95
+loft_equal_open_4	new	4	0.05,3.95
+loft_equal_open_4.05	cmd	4.05	0.05,3.95
+loft_equal_open_4.05	mesh	4.05	0.05,3.95
+loft_equal_open_4.05	new	4.05	0.05,3.95
+loft_four_2	cmd	2	0.05,1.95
+loft_four_2	mesh	2	0.05,1.95
+loft_four_2	new	2	0.05,1.95
+loft_four_2.05	cmd	2.05	0.05,1.95
+loft_four_2.05	mesh	2.05	0.05,1.95
+loft_four_2.05	new	2.05	0.05,1.95
+loft_four_2.95	cmd	2.95	0.05,1.95
+loft_four_2.95	mesh	2.95	0.05,1.95
+loft_four_2.95	new	2.95	0.05,1.95
+loft_four_3	cmd	3	0.05,1.95
+loft_four_3	mesh	3	0.05,1.95
+loft_four_3	new	3	0.05,1.95
+loft_four_3.05	cmd	3.05	0.05,1.95
+loft_four_3.05	mesh	3.05	0.05,1.95
+loft_four_3.05	new	3.05	0.05,1.95
+loft_four_3.95	cmd	3.95	0.05,1.95
+loft_four_3.95	mesh	3.95	0.05,1.95
+loft_four_3.95	new	3.95	0.05,1.95
+loft_four_4	cmd	4	0.05,1.95
+loft_four_4	mesh	4	0.05,1.95
+loft_four_4	new	4	0.05,1.95
+loft_four_4.05	cmd	4.05	0.05,1.95
+loft_four_4.05	mesh	4.05	0.05,1.95
+loft_four_4.05	new	4.05	0.05,1.95
+loft_island_4	cmd	4	0.05,3.95
+loft_island_4	mesh	4	0.05,3.95
+loft_island_4	new	4	0.05,3.95
+loft_island_4.05	cmd	4.05	0.05,3.95
+loft_island_4.05	mesh	4.05	0.05,3.95
+loft_island_4.05	new	4.05	0.05,3.95
+loft_neck_2	cmd	2	0.05,1.95
+loft_neck_2	mesh	2	0.05,1.95
+loft_neck_2	new	2	0.05,1.95
+loft_neck_2.05	cmd	2.05	0.05,1.95
+loft_neck_2.05	mesh	2.05	0.05,1.95
+loft_neck_2.05	new	2.05	0.05,1.95
+loft_neck_3.95	cmd	3.95	0.05,1.95
+loft_neck_3.95	mesh	3.95	0.05,1.95
+loft_neck_3.95	new	3.95	0.05,1.95
+loft_neck_4	cmd	4	0.05,1.95
+loft_neck_4	mesh	4	0.05,1.95
+loft_neck_4	new	4	0.05,1.95
+loft_neck_4.05	cmd	4.05	0.05,1.95
+loft_neck_4.05	mesh	4.05	0.05,1.95
+loft_neck_4.05	new	4.05	0.05,1.95
+loft_one_4	cmd	4	0.05,3.95
+loft_one_4	mesh	4	0.05,3.95
+loft_one_4	new	4	0.05,3.95
+loft_one_4.05	cmd	4.05	0.05,3.95
+loft_one_4.05	mesh	4.05	0.05,3.95
+loft_one_4.05	new	4.05	0.05,3.95
+loft_touch_4	cmd	4	0.05,3.95
+loft_touch_4	mesh	4	0.05,3.95
+loft_touch_4	new	4	0.05,3.95
+loft_touch_4.05	cmd	4.05	0.05,3.95
+loft_touch_4.05	mesh	4.05	0.05,3.95
+loft_touch_4.05	new	4.05	0.05,3.95
+wedge_equal_open_4	cmd	4	0.05,3.95
+wedge_equal_open_4	mesh	4	0.05,3.95
+wedge_equal_open_4	new	4	0.05,3.95
+wedge_equal_open_4.05	cmd	4.05	0.05,3.95
+wedge_equal_open_4.05	mesh	4.05	0.05,3.95
+wedge_equal_open_4.05	new	4.05	0.05,3.95
+wedge_flush_0.05	mesh	0.05	none measured
+wedge_flush_3.95	mesh	3.95	none measured
+wedge_flush_4	cmd	4	3.95
+wedge_flush_4	mesh	4	none measured
+wedge_flush_4	new	4	3.95
+wedge_flush_4.05	cmd	4.05	3.95
+wedge_flush_4.05	mesh	4.05	none measured
+wedge_flush_4.05	new	4.05	3.95
+wedge_four_2	cmd	2	0.05,1.95
+wedge_four_2	mesh	2	0.05,1.95
+wedge_four_2	new	2	0.05,1.95
+wedge_four_2.05	cmd	2.05	0.05,1.95
+wedge_four_2.05	mesh	2.05	0.05,1.95
+wedge_four_2.05	new	2.05	0.05,1.95
+wedge_four_2.95	cmd	2.95	0.05,1.95
+wedge_four_2.95	mesh	2.95	0.05,1.95
+wedge_four_2.95	new	2.95	0.05,1.95
+wedge_four_3	cmd	3	0.05,1.95
+wedge_four_3	mesh	3	0.05,1.95
+wedge_four_3	new	3	0.05,1.95
+wedge_four_3.05	cmd	3.05	0.05,1.95
+wedge_four_3.05	mesh	3.05	0.05,1.95
+wedge_four_3.05	new	3.05	0.05,1.95
+wedge_four_3.95	cmd	3.95	0.05,1.95
+wedge_four_3.95	mesh	3.95	0.05,1.95
+wedge_four_3.95	new	3.95	0.05,1.95
+wedge_four_4	cmd	4	0.05,1.95
+wedge_four_4	mesh	4	0.05,1.95
+wedge_four_4	new	4	0.05,1.95
+wedge_four_4.05	cmd	4.05	0.05,1.95
+wedge_four_4.05	mesh	4.05	0.05,1.95
+wedge_four_4.05	new	4.05	0.05,1.95
+wedge_island_4	cmd	4	0.05,3.95
+wedge_island_4	mesh	4	0.05,3.95
+wedge_island_4	new	4	0.05,3.95
+wedge_island_4.05	cmd	4.05	0.05,3.95
+wedge_island_4.05	mesh	4.05	0.05,3.95
+wedge_island_4.05	new	4.05	0.05,3.95
+wedge_neck_2	cmd	2	0.05,1.95
+wedge_neck_2	mesh	2	0.05,1.95
+wedge_neck_2	new	2	0.05,1.95
+wedge_neck_2.05	cmd	2.05	0.05,1.95
+wedge_neck_2.05	mesh	2.05	0.05,1.95
+wedge_neck_2.05	new	2.05	0.05,1.95
+wedge_neck_3.95	cmd	3.95	0.05,1.95
+wedge_neck_3.95	mesh	3.95	0.05,1.95
+wedge_neck_3.95	new	3.95	0.05,1.95
+wedge_neck_4	cmd	4	0.05,1.95
+wedge_neck_4	mesh	4	0.05,1.95
+wedge_neck_4	new	4	0.05,1.95
+wedge_neck_4.05	cmd	4.05	0.05,1.95
+wedge_neck_4.05	mesh	4.05	0.05,1.95
+wedge_neck_4.05	new	4.05	0.05,1.95
+wedge_one_4	cmd	4	0.05,3.95
+wedge_one_4	mesh	4	0.05,3.95
+wedge_one_4	new	4	0.05,3.95
+wedge_one_4.05	cmd	4.05	0.05,3.95
+wedge_one_4.05	mesh	4.05	0.05,3.95
+wedge_one_4.05	new	4.05	0.05,3.95
+wedge_touch_4	cmd	4	0.05,3.95
+wedge_touch_4	mesh	4	0.05,3.95
+wedge_touch_4	new	4	0.05,3.95
+wedge_touch_4.05	cmd	4.05	0.05,3.95
+wedge_touch_4.05	mesh	4.05	0.05,3.95
+wedge_touch_4.05	new	4.05	0.05,3.95

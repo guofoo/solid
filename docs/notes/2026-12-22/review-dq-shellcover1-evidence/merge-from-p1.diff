@@ -1,0 +1,128 @@
+diff --git a/crates/engine/src/exact.rs b/crates/engine/src/exact.rs
+index 7a12329a..6f3ce910 100644
+--- a/crates/engine/src/exact.rs
++++ b/crates/engine/src/exact.rs
+@@ -979,18 +979,22 @@ fn read_next_faces(
+ ///
+ /// What the move rounds, and only that (round 5, N-666): the kernel's move (`p5::transform`,
+ /// `mirror::mirror` under `csg_brep`) works out every vertex, every curve's points and every
+-/// surface's frame or control points at the place it puts them, one at a time; nothing is summed
+-/// or solved across the body there (the planes it re-derives from their moved control points are
+-/// held by the measurement in `tests/exact_moves.rs`). A translation by `at` rounds only the
++/// surface's frame or control points at the place it puts them, one at a time. The out-and-back
++/// cases in `crates/model/tests/shell_documents/moves.rs` check the finished body's volume
++/// after the kernel has rebuilt the moved geometry. A translation by `at` rounds only the
+ /// coordinates it changes, each by half a unit in the last place of where it lands: at most
+ /// `ε/2` times the length of the corner's coordinates on those axes. A mirror in a plane at `c`
+ /// along axis k works out `2 (x - c)`, twice half a unit of `x - c` (at most where it lands and
+ /// `c` together), and then `x - 2 (x - c)`, half a unit of where it lands; in a plane through the
+ /// origin both are exact and it rounds nothing. A turn rounds the turn's entries, three products
+ /// and two sums of each coordinate: six units in the last place of the corner's distance from
+-/// the origin before it, besides where it lands. The body's own size is the measurement's to
+-/// hold (`EXACT_ROUNDING` and `EXACT_VOLUME_ERROR`), not the move's: a 4 m Box moved 100 mm
+-/// lost a digit to a charge of four roundings of its size (review DE, finding 4).
++/// the origin before it, besides where it lands.
++///
++/// [`Mesh::volume_error`] charges the exact measurement separately (N-657): four epsilons
++/// of the final reach times the area, plus the size-dependent integration error on faces
++/// that need it. Charging every move four epsilons of the size cost a 4 m Box moved
++/// 100 mm a digit (review DE, finding 4). A Chamfer cut on the stock's triangles carries
++/// the move distance from [`Exact::triangles_moved`] into its own triangle allowance.
+ ///
+ /// Where a corner stands at each step is bounded from where it ends: the body's box, and every
+ /// move after that step on the way to the end, axis by axis where no turn follows and as a
+diff --git a/crates/engine/src/mesh_engine.rs b/crates/engine/src/mesh_engine.rs
+index fac093a7..19bd8e61 100644
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -1170,7 +1170,7 @@ fn lower(
+             // Resolve display picks and check the wall at its destination first. Every
+             // construction below (including the sampled opening union) needs the same
+             // local coordinates. A world-sized weld can leave an entire cap in place.
+-            crate::shell::check_resolution(solid, &input, *thickness)?;
++            let stock_rounding = crate::shell::check_resolution(solid, &input, *thickness)?;
+             let bounds = input.bounding_box();
+             // On a displaced axis use the centre the plane solver itself uses.
+             // Taking a different origin there would round those corners twice.
+@@ -1206,7 +1206,7 @@ fn lower(
+             } else {
+                 use crate::shell::Construction;
+                 let construction = crate::shell::exact_shell(
+-                    graph, &mut engine.evaluator, source, solid, &input, origin, *thickness, &openings, stop,
++                    graph, &mut engine.evaluator, source, solid, &input, stock_rounding, *thickness, &openings, stop,
+                 )?;
+                 let mesh = match construction {
+                     Construction::Direct(node) | Construction::Difference(node) => {
+diff --git a/crates/engine/src/shell.rs b/crates/engine/src/shell.rs
+index e9baf553..7462afa5 100644
+--- a/crates/engine/src/shell.rs
++++ b/crates/engine/src/shell.rs
+@@ -310,12 +310,13 @@ pub(super) enum Construction {
+     Sampled,
+ }
+ 
+-pub(super) fn check_resolution(solid: &Solid, mesh: &TriMesh, t: f64) -> Result<(), BuildError> {
++pub(super) fn check_resolution(solid: &Solid, mesh: &TriMesh, t: f64) -> Result<f64, BuildError> {
++    let rounding = direct::rounding(mesh);
+     // An L at 5e14 with a 0.05 mm wall lost 36 percent of its area on placement.
+-    if known_planar(solid) && !direct::resolved(mesh, t) {
++    if known_planar(solid) && !direct::resolved(rounding, t) {
+         return Err(BuildError::new(format!("The body could not be hollowed with {t} mm walls. Try a thinner wall.")));
+     }
+-    Ok(())
++    Ok(rounding)
+ }
+ 
+ pub(super) fn exact_shell(
+@@ -324,7 +325,7 @@ pub(super) fn exact_shell(
+     source: NodeId,
+     solid: &Solid,
+     mesh: &TriMesh,
+-    origin: crate::P3,
++    stock_rounding: f64,
+     t: f64,
+     open: &[(usize, FacePick)],
+     stop: &dyn Fn() -> bool,
+@@ -345,7 +346,7 @@ pub(super) fn exact_shell(
+         // translation (e.g. the many facets of one straight bevel). If the
+         // plane and cell builders cannot establish the stock, a local weld
+         // cannot recover digits the fallback needs for its plane tests.
+-        if origin.iter().any(|x| x.abs() * f64::EPSILON > direct::PLANE_TOLERANCE) {
++        if stock_rounding > direct::PLANE_TOLERANCE {
+             return Err(verify::failure());
+         }
+     }
+diff --git a/crates/engine/src/shell/direct/mod.rs b/crates/engine/src/shell/direct/mod.rs
+index 2478df51..76d4c722 100644
+--- a/crates/engine/src/shell/direct/mod.rs
++++ b/crates/engine/src/shell/direct/mod.rs
+@@ -69,22 +69,19 @@ pub(super) fn reference(
+     convex::build(stock, t, open, &mut false, stop)
+ }
+ 
+-// How far a corner can stand off its planes for the doubles at its place (mm), with room to
+-// spare: the refusal's edge (round 3 of `shellwalls1`). What the figures count is
+-// `finish_spread::rounding_at`.
+-pub(super) fn rounding(body: &TriMesh) -> f64 {
+-    let bounds = body.bounding_box();
++// Use the same distance for placement, fallback planes and opening clearance.
++pub(super) fn rounding(stock: &TriMesh) -> f64 {
++    let bounds = stock.bounding_box();
+     let reach = [bounds.min, bounds.max]
+         .iter()
+         .flat_map(|p| [p.x, p.y, p.z])
+         .fold(0., |a: f64, c| a.max(c.abs()));
+-    4. * f64::EPSILON * (reach + bounds.size().length())
++    crate::finish_spread::rounding(reach, bounds.size().length())
+ }
+ 
+-/// Whether a wall of `t` stands where it is asked to, to a hundredth of itself, at the
+-/// stock's place: the route builds nothing it cannot place (round 3 of `shellwalls1`).
+-pub(super) fn resolved(stock: &TriMesh, t: f64) -> bool {
+-    t > 1e2 * rounding(stock)
++/// The flat builder must place a wall to a hundredth of its thickness.
++pub(super) fn resolved(rounding: f64, t: f64) -> bool {
++    t > 1e2 * rounding
+ }
+ 
+ pub(super) fn single_caps(stock: &TriMesh, open: &[Pick]) -> bool {

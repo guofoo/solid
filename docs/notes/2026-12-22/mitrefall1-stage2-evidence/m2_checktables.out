@@ -1,0 +1,5 @@
+alternative Counter({'thinner': 672, 'none': 56})
+none Counter({'draft15_flush': 12, 'draft2_flush': 12, 'draft30_flush': 12, 'draft5_flush': 12, 'wedge_flush': 4, 'f8_flush': 3, 'f8_pyramid': 1})
+raw Counter({('refused', 'refused'): 728, ('inside', 'tri'): 338, ('inside', 'exact'): 56, ('outside', 'exact'): 6})
+extra Counter({'inside': 114, 'refused': 51, 'outside': 6})
+convex 12

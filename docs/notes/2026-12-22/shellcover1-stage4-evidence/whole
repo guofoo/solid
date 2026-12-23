@@ -1,0 +1,5 @@
+S=$(dirname "$0")
+bash "$S/suite" engine cargo test --release --offline -p solid-engine --no-fail-fast
+bash "$S/suite" model cargo test --release --offline -p solid-model --test shell_documents --test shell_walls --test chamfer_runs --no-fail-fast
+bash "$S/suite" round cargo test --release --offline -p solid-model every_tracked_part_round_trips
+bash "$S/suite" volumes tools/gate/volumes.sh

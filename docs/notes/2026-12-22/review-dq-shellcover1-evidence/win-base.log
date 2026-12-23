@@ -1,0 +1,54 @@
+
+=== WINDOW 1 (pocket covered shell) [base] ===
+Initial settled lines:
+   #9f button "Chamfer" focusable 390,83 55x34 [focus,press]
+   #a0 button "Shell" focusable 447,83 35x34 [focus,press]
+   #1fd check_box on focusable 6,180 12x12 [focus,toggle]
+   #20d button "Box 1" focusable 70,206 154x23 [focus,press]
+   #21a button "Cut 1" focusable 70,236 154x23 [focus,press]
+   #227 button "Box 2" focusable 86,266 138x23 [focus,press]
+Canvas rect: 231,121 838x658
+  pick at frac=0.52 (821,450): #1ea static_text "Flat face of Box 1, 576 mm2. Shell, Hole or Sketch on Face" 950,789 359x22
+After pressing Shell (default wall=2) [full JSON texts]:
+   [button] Shell
+   [static_text] Created Shell 1
+   [button] Cut 1
+   [button] Shell 1
+   [text_field] Shell 1
+   [static_text] Thickness
+   [static_text] about 40 x 20 x 40 mm, about 13984 mm3
+   [static_text] Mass about 13.984 g
+   [static_text] about 11136 mm2, centre (0, 9.119, 0) (approximate)
+   [static_text] approximate: the exact kernel could not offset the shell walls inward by 2 mm
+After setting Shell thickness = 2.5 [full JSON texts]:
+   [button] Shell
+   [static_text] Thickness 2.5 mm
+   [button] Cut 1
+   [button] Shell 1
+   [text_field] Shell 1
+   [static_text] Thickness
+   [static_text] about 40 x 20 x 40 mm, about 15635 mm3
+   [static_text] Mass about 15.635 g
+   [static_text] about 10830 mm2, centre (0, 8.684, 0) (approximate)
+   [static_text] approximate: the exact kernel could not offset the shell walls inward by 2.5 mm
+  [quit] pid=55247 rc=0 out='{"ok":1}'
+  [exited] pid=55247 returncode=0
+
+=== WINDOW 2 (part sketched 1e7 mm out, Shell from triangles) [base] ===
+Initial settled [full JSON texts]:
+   [button] Shell
+   [button] Chamfer 1
+  pick bottom (650,450): #1ea static_text "Flat face on Chamfer 1, area unavailable. Shell, Hole or Sketch on Face" 878,789 431x22
+After pressing Shell (default wall=2) on 1e7 post [full JSON texts]:
+   [button] Shell
+   [static_text] Created Shell 1
+   [button] Chamfer 1
+   [button] Shell 1
+   [text_field] Shell 1
+   [static_text] Thickness
+   [static_text] about 24 x 20 x 24 mm, about 3000 mm3
+   [static_text] Mass about 3 g
+   [static_text] about 3000 mm2, centre unavailable (approximate)
+   [static_text] approximate: The exact body was not taken (the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)), so the Chamfer is cut at its size in triangles on the exact body before it.
+  [quit] pid=55288 rc=0 out='{"ok":1}'
+  [exited] pid=55288 returncode=0

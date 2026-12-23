@@ -1,0 +1,26 @@
+measure cargo test --offline --release -p solid-model --test dq_meas -- --nocapture
+sweep cargo test --offline --release -p solid-model --test dq_meas -- --nocapture
+before cargo test --release --offline -p solid-model --test shell_documents unclosed_loft
+first cargo test --release --offline -p solid-model --test shell_documents --no-fail-fast -- unclosed_loft table::
+out cargo test --offline --release -p solid-model --test shell_documents unclosed_loft
+restored cargo test --offline --release -p solid-model --test shell_documents unclosed_loft
+fixed cargo test --release --offline -p solid-model --test dq_replay -- --nocapture
+prev cargo test --release --offline -p solid-model --test dq_replay -- --nocapture
+base cargo test --release --offline -p solid-model --test dq_replay -- --nocapture
+hand python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s4/hand.py
+repaired cargo test --release --offline -p solid-model --test dq_replay -- --nocapture
+old cargo test --release --offline -p solid-model --test dq_replay -- --nocapture
+original cargo test --release --offline -p solid-model --test dq_replay -- --nocapture
+audit python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s4/audit.py
+after cargo test --offline --release -p solid-model --test dq_meas -- --nocapture
+engine cargo test --release --offline -p solid-engine --no-fail-fast
+compareSweep python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s4/sweepdiff.py
+model cargo test --release --offline -p solid-model --test shell_documents --test shell_walls --test chamfer_runs --no-fail-fast
+round cargo test --release --offline -p solid-model every_tracked_part_round_trips
+volumes tools/gate/volumes.sh
+windowBase cargo test --release --offline -p solid-model --test dq_replay -- --nocapture
+windowPrev cargo test --release --offline -p solid-model --test dq_replay -- --nocapture
+windowFixed cargo test --release --offline -p solid-model --test dq_replay -- --nocapture
+missing cargo test --release --offline -p solid-engine --test dq_exact -- --nocapture
+intact cargo test --release --offline -p solid-engine --test dq_exact -- --nocapture
+allPairs python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s4/all.py

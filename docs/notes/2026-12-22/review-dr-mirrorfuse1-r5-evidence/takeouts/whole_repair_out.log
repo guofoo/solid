@@ -1,0 +1,46 @@
+
+running 5 tests
+test apart::a_flush_copy_takes_part_of_the_side_and_the_pick_fails_in_mains_words ... ok
+test apart::crossing_copies_centre_a_side_only_while_its_middle_is_the_seeds ... FAILED
+test apart::overlapping_cylinders_keep_a_radial_hole_on_their_own_ends ... FAILED
+test apart::a_triangle_between_its_copies_keeps_a_centred_side_hole ... FAILED
+test apart::six_cylinders_two_millimetres_apart_take_a_radial_hole ... FAILED
+
+failures:
+
+---- apart::crossing_copies_centre_a_side_only_while_its_middle_is_the_seeds stdout ----
+
+thread 'apart::crossing_copies_centre_a_side_only_while_its_middle_is_the_seeds' (338727049) panicked at crates/model/tests/copy_frames.rs:12:9:
+row 4 failed: Some("Hole 1: the side of Extrude 1 along Line 4 is gone. The saved pick needs a replacement.")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- apart::overlapping_cylinders_keep_a_radial_hole_on_their_own_ends stdout ----
+
+thread 'apart::overlapping_cylinders_keep_a_radial_hole_on_their_own_ends' (338727050) panicked at crates/model/tests/copy_frames/apart.rs:45:74:
+called `Result::unwrap()` on an `Err` value: BuildError { message: "Pick the cylinder again.", hole_failure: None, feature: None, kind: StalePick, exact_failure: None, beside: None, lost: None }
+
+---- apart::a_triangle_between_its_copies_keeps_a_centred_side_hole stdout ----
+
+thread 'apart::a_triangle_between_its_copies_keeps_a_centred_side_hole' (338727048) panicked at crates/model/tests/copy_frames.rs:12:9:
+row 4 failed: Some("Hole 1: the side of Extrude 1, copy 6 of Circular Pattern 1 along Line 1 is gone. The saved pick needs a replacement.")
+
+---- apart::six_cylinders_two_millimetres_apart_take_a_radial_hole stdout ----
+
+thread 'apart::six_cylinders_two_millimetres_apart_take_a_radial_hole' (338727057) panicked at crates/model/tests/copy_frames/apart.rs:45:74:
+called `Result::unwrap()` on an `Err` value: BuildError { message: "Pick the cylinder again.", hole_failure: None, feature: None, kind: StalePick, exact_failure: None, beside: None, lost: None }
+
+
+failures:
+    apart::a_triangle_between_its_copies_keeps_a_centred_side_hole
+    apart::crossing_copies_centre_a_side_only_while_its_middle_is_the_seeds
+    apart::overlapping_cylinders_keep_a_radial_hole_on_their_own_ends
+    apart::six_cylinders_two_millimetres_apart_take_a_radial_hole
+
+test result: FAILED. 1 passed; 4 failed; 0 ignored; 0 measured; 23 filtered out; finished in 0.45s
+
+
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.91s
+     Running tests/copy_frames.rs (target/release/build/solid-model/c2a7ee8511033239/out/copy_frames-c2a7ee8511033239)
+error: test failed, to rerun pass `-p solid-model --test copy_frames`

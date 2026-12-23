@@ -1,0 +1,18 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.74s
+     Running tests/shell_flat/main.rs (target/release/build/solid-engine/681582ce56c53c25/out/shell_flat-681582ce56c53c25)
+EXEMPT	2176	cell 2176 lip scale=0.1 wall=1 c=1.2 open=1	131.0612294151438	271.8866262275837	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+EXEMPT	2177	cell 2177 lip scale=0.1 wall=1 c=1.2 open=2	119.0612294151438	263.88662622758375	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+EXEMPT	3525	cell 3525 draft scale=0.1 wall=1 c=2 open=2	69.39137621582287	172.2592735924775	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+EXEMPT	3533	cell 3533 draft scale=0.1 wall=2 c=1 open=2	129.88000381629558	193.67987943861903	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+EXEMPT	3535	cell 3535 draft scale=0.1 wall=2 c=1.1 open=2	126.77373926436401	187.70724898137044	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+EXEMPT	3537	cell 3537 draft scale=0.1 wall=2 c=1.16 open=2	124.85753809245318	184.4239774127395	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+EXEMPT	3539	cell 3539 draft scale=0.1 wall=2 c=1.18 open=2	124.21259390716158	183.37328283315526	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+EXEMPT	3541	cell 3541 draft scale=0.1 wall=2 c=1.2 open=2	123.56512951078204	182.34298016695777	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+EXEMPT	3543	cell 3543 draft scale=0.1 wall=2 c=1.4 open=2	117.01246394890973	173.00719744868087	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+EXEMPT	3545	cell 3545 draft scale=0.1 wall=2 c=1.6 open=2	110.45746368259498	165.06777848862697	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+EXEMPT	3547	cell 3547 draft scale=0.1 wall=2 c=2 open=2	97.81009887331034	152.10524493997139	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+EXEMPT	3549	cell 3549 draft scale=0.1 wall=2 c=2.4 open=2	86.17301913101267	141.87400784252623	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+real 2.20
+user 1.42
+sys 0.67

@@ -1,0 +1,8 @@
+# item4_oct mode=trial
+oct_x11.5_orig	vol=2671.998	OK	-3.534292	(3.743585,8.693332,-2.767949)	exact=true
+oct_x11.5_copy	vol=2671.998	OK	-3.534292	(19.256415,8.693332,-2.767949)	exact=true
+oct_x12_orig	vol=2672.000	OK	-3.534292	(3.743585,8.693332,-2.767949)	exact=true
+oct_x12_copy	vol=2672.000	OK	-3.534292	(20.256415,8.693332,-2.767949)	exact=true
+oct_x12.5_orig	vol=2672.000	OK	-3.534292	(3.743585,8.693332,-2.767949)	exact=true
+oct_x12.5_copy	vol=2672.000	OK	-3.534292	(21.256415,8.693332,-2.767949)	exact=true
+3E_orig_hole_picks: [Some(PickName { fixed_to: [], faces: [SurfaceName { item: 2, role: "top", curve: None, parents: [SurfaceName { item: 2, role: "outline 1", curve: None, parents: [] }, SurfaceName { item: 3, role: "instance 0", curve: None, parents: [] }] }], description: "the end of Extrude 1", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [None], location: Centre })]

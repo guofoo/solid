@@ -1,0 +1,12 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.64s
+     Running tests/shell_mitres/main.rs (target/release/build/solid-model/7c6e92a884c3d5b9/out/shell_mitres-7c6e92a884c3d5b9)
+
+thread 'square_stock_keeps_a_filled_rib' (338992005) panicked at crates/model/tests/shell_mitres/main.rs:164:10:
+called `Result::unwrap()` on an `Err` value: BuildError { message: "The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.", hole_failure: None, feature: None, kind: General, exact_failure: None, beside: None, lost: None }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+error: test failed, to rerun pass `-p solid-model --test shell_mitres`
+real 4.09
+user 4.61
+sys 0.89

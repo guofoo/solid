@@ -1,0 +1,7 @@
+class 1128 0 Counter({'refused': 728, 'inside': 394, 'outside': 6}) Counter({('outside', 'refused'): 444, ('inside', 'inside'): 272, ('refused', 'refused'): 250, ('refused', 'inside'): 85, ('outside', 'inside'): 37, ('inside', 'refused'): 31, ('outside', 'outside'): 6, ('missing', 'refused'): 3})
+messages [("The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.", 728), ('-', 400)]
+covered Counter({('refused', 'refused'): 27, ('outside', 'refused'): 27, ('inside', 'refused'): 6})
+alternative Counter({'0.05,1.95': 390, '0.05,3.95': 240, 'none measured': 94, '3.95': 4})
+noB 1125 3 Counter({'outside': 450, 'inside': 425, 'refused': 250}) Counter({('outside', 'outside'): 450, ('inside', 'inside'): 303, ('refused', 'refused'): 250, ('refused', 'inside'): 85, ('outside', 'inside'): 37})
+messages [('-', 875), ('The shell did not leave the requested walls and cavity. Try another thickness.', 163), ('The shell walls do not close. Change the thickness or choose another opening.', 57), ('The body could not be hollowed with 4 mm walls. Try a thinner wall.', 18), ('The body could not be hollowed with 4.05 mm walls. Try a thinner wall.', 9), ('The body could not be hollowed with 3 mm walls. Try a thinner wall.', 3)]
+covered Counter({('refused', 'refused'): 27, ('outside', 'outside'): 27, ('inside', 'inside'): 6})

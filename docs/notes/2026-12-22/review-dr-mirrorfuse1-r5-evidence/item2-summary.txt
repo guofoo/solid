@@ -1,0 +1,72 @@
+
+=== Separate at made (gap > 0) ===
+main:  AT=5688  MAIN_WORDS=2016  OTHER=0  ELSEWHERE=216  total=7920
+trial: AT=7128  MAIN_WORDS=792  OTHER=0  ELSEWHERE=0  total=7920
+LOST FROM MAIN (main=AT, trial!=AT): 0
+TRIAL ELSEWHERE: 0
+
+=== Joined at made (gap < 0) ===
+main:  AT=1158  MAIN_WORDS=646  OTHER=336  ELSEWHERE=500  total=2640
+trial: AT=1188  MAIN_WORDS=680  OTHER=336  ELSEWHERE=436  total=2640
+LOST FROM MAIN (main=AT, trial!=AT): 0
+TRIAL ELSEWHERE: 436
+  ELSE ('dshape', 'circ5', '-0.5', 'free', 'offset', 'last', 'edit_join'): main=OFF(8.155563,0.300000,9.000000) trial=OFF(8.155563,0.300000,9.000000) exp=(8.449455,0.704508,9.000000) err=4.05e-1 dv=-3.534292 info=true
+  ELSE ('dshape', 'circ5', '-0.5', 'free', 'offset', 'last', 'reopen'): main=OFF(8.155563,0.300000,9.000000) trial=OFF(8.155563,0.300000,9.000000) exp=(8.449455,0.704508,9.000000) err=4.05e-1 dv=-3.534292 info=true
+  ELSE ('dshape', 'circ5', '-0.5', 'free', 'offset', 'last', 'undo'): main=OFF(8.155563,0.300000,9.000000) trial=OFF(8.155563,0.300000,9.000000) exp=(8.449455,0.704508,9.000000) err=4.05e-1 dv=-3.534292 info=true
+  ELSE ('dshape', 'circ5', '-0.5', 'free', 'plane', 'last', 'edit_join'): main=OFF(1.762789,-6.734325,14.000000) trial=OFF(1.762789,-6.734325,14.000000) exp=(2.056682,-6.329816,14.000000) err=4.05e-1 dv=2.000000 info=true
+  ELSE ('dshape', 'circ5', '-0.5', 'free', 'plane', 'last', 'reopen'): main=OFF(1.762789,-6.734325,14.000000) trial=OFF(1.762789,-6.734325,14.000000) exp=(2.056682,-6.329816,14.000000) err=4.05e-1 dv=2.000000 info=true
+  ELSE ('dshape', 'circ5', '-0.5', 'free', 'plane', 'last', 'undo'): main=OFF(1.762789,-6.734325,14.000000) trial=OFF(1.762789,-6.734325,14.000000) exp=(2.056682,-6.329816,14.000000) err=4.05e-1 dv=2.000000 info=true
+  ELSE ('dshape', 'circ5', '-0.5', 'free', 'sketch', 'last', 'edit_join'): main=OFF(1.762789,-6.734325,11.000000) trial=OFF(1.762789,-6.734325,11.000000) exp=(2.056682,-6.329816,11.000000) err=4.05e-1 dv=2.000000 info=true
+  ELSE ('dshape', 'circ5', '-0.5', 'free', 'sketch', 'last', 'reopen'): main=OFF(1.762789,-6.734325,11.000000) trial=OFF(1.762789,-6.734325,11.000000) exp=(2.056682,-6.329816,11.000000) err=4.05e-1 dv=2.000000 info=true
+  ELSE ('dshape', 'circ5', '-0.5', 'free', 'sketch', 'last', 'undo'): main=OFF(1.762789,-6.734325,11.000000) trial=OFF(1.762789,-6.734325,11.000000) exp=(2.056682,-6.329816,11.000000) err=4.05e-1 dv=2.000000 info=true
+  ELSE ('dshape', 'circ5', '-0.5', 'plate', 'offset', 'last', 'edit_join'): main=OFF(8.155563,0.300000,9.000000) trial=OFF(8.155563,0.300000,9.000000) exp=(8.449455,0.704508,9.000000) err=4.05e-1 dv=-3.534292 info=true
+  ELSE ('dshape', 'circ5', '-0.5', 'plate', 'offset', 'last', 'reopen'): main=OFF(8.155563,0.300000,9.000000) trial=OFF(8.155563,0.300000,9.000000) exp=(8.449455,0.704508,9.000000) err=4.05e-1 dv=-3.534292 info=true
+  ELSE ('dshape', 'circ5', '-0.5', 'plate', 'offset', 'last', 'undo'): main=OFF(8.155563,0.300000,9.000000) trial=OFF(8.155563,0.300000,9.000000) exp=(8.449455,0.704508,9.000000) err=4.05e-1 dv=-3.534292 info=true
+  ELSE ('dshape', 'circ5', '-0.5', 'plate', 'plane', 'last', 'edit_join'): main=OFF(1.762789,-6.734325,14.000000) trial=OFF(1.762789,-6.734325,14.000000) exp=(2.056682,-6.329816,14.000000) err=4.05e-1 dv=2.000000 info=true
+  ELSE ('dshape', 'circ5', '-0.5', 'plate', 'plane', 'last', 'reopen'): main=OFF(1.762789,-6.734325,14.000000) trial=OFF(1.762789,-6.734325,14.000000) exp=(2.056682,-6.329816,14.000000) err=4.05e-1 dv=2.000000 info=true
+  ELSE ('dshape', 'circ5', '-0.5', 'plate', 'plane', 'last', 'undo'): main=OFF(1.762789,-6.734325,14.000000) trial=OFF(1.762789,-6.734325,14.000000) exp=(2.056682,-6.329816,14.000000) err=4.05e-1 dv=2.000000 info=true
+  ELSE ('dshape', 'circ5', '-0.5', 'plate', 'sketch', 'last', 'edit_join'): main=OFF(1.762789,-6.734325,11.000000) trial=OFF(1.762789,-6.734325,11.000000) exp=(2.056682,-6.329816,11.000000) err=4.05e-1 dv=2.000000 info=true
+  ELSE ('dshape', 'circ5', '-0.5', 'plate', 'sketch', 'last', 'reopen'): main=OFF(1.762789,-6.734325,11.000000) trial=OFF(1.762789,-6.734325,11.000000) exp=(2.056682,-6.329816,11.000000) err=4.05e-1 dv=2.000000 info=true
+  ELSE ('dshape', 'circ5', '-0.5', 'plate', 'sketch', 'last', 'undo'): main=OFF(1.762789,-6.734325,11.000000) trial=OFF(1.762789,-6.734325,11.000000) exp=(2.056682,-6.329816,11.000000) err=4.05e-1 dv=2.000000 info=true
+  ELSE ('dshape', 'circ7', '-0.5', 'free', 'offset', 'last', 'edit_join'): main=OFF(10.870172,0.300000,9.000000) trial=OFF(10.870172,0.300000,9.000000) exp=(11.087113,0.750484,9.000000) err=4.50e-1 dv=-3.534292 info=true
+  ELSE ('dshape', 'circ7', '-0.5', 'free', 'offset', 'last', 'reopen'): main=OFF(10.870172,0.300000,9.000000) trial=OFF(10.870172,0.300000,9.000000) exp=(11.087113,0.750484,9.000000) err=4.50e-1 dv=-3.534292 info=true
+  ELSE ('dshape', 'circ7', '-0.5', 'free', 'offset', 'last', 'undo'): main=OFF(10.870172,0.300000,9.000000) trial=OFF(10.870172,0.300000,9.000000) exp=(11.087113,0.750484,9.000000) err=4.50e-1 dv=-3.534292 info=true
+  ELSE ('dshape', 'circ7', '-0.5', 'free', 'plane', 'last', 'edit_join'): main=OFF(5.625265,-7.776380,14.000000) trial=OFF(5.625265,-7.776380,14.000000) exp=(5.842206,-7.325895,14.000000) err=4.50e-1 dv=2.000000 info=true
+  ELSE ('dshape', 'circ7', '-0.5', 'free', 'plane', 'last', 'reopen'): main=OFF(5.625265,-7.776380,14.000000) trial=OFF(5.625265,-7.776380,14.000000) exp=(5.842206,-7.325895,14.000000) err=4.50e-1 dv=2.000000 info=true
+  ELSE ('dshape', 'circ7', '-0.5', 'free', 'plane', 'last', 'undo'): main=OFF(5.625265,-7.776380,14.000000) trial=OFF(5.625265,-7.776380,14.000000) exp=(5.842206,-7.325895,14.000000) err=4.50e-1 dv=2.000000 info=true
+  ELSE ('dshape', 'circ7', '-0.5', 'free', 'sketch', 'last', 'edit_join'): main=OFF(5.625265,-7.776380,11.000000) trial=OFF(5.625265,-7.776380,11.000000) exp=(5.842206,-7.325895,11.000000) err=4.50e-1 dv=2.000000 info=true
+  ELSE ('dshape', 'circ7', '-0.5', 'free', 'sketch', 'last', 'reopen'): main=OFF(5.625265,-7.776380,11.000000) trial=OFF(5.625265,-7.776380,11.000000) exp=(5.842206,-7.325895,11.000000) err=4.50e-1 dv=2.000000 info=true
+  ELSE ('dshape', 'circ7', '-0.5', 'free', 'sketch', 'last', 'undo'): main=OFF(5.625265,-7.776380,11.000000) trial=OFF(5.625265,-7.776380,11.000000) exp=(5.842206,-7.325895,11.000000) err=4.50e-1 dv=2.000000 info=true
+  ELSE ('dshape', 'circ7', '-0.5', 'plate', 'offset', 'last', 'edit_join'): main=OFF(10.870172,0.300000,9.000000) trial=OFF(10.870172,0.300000,9.000000) exp=(11.087113,0.750484,9.000000) err=4.50e-1 dv=-3.534292 info=true
+  ELSE ('dshape', 'circ7', '-0.5', 'plate', 'offset', 'last', 'reopen'): main=OFF(10.870172,0.300000,9.000000) trial=OFF(10.870172,0.300000,9.000000) exp=(11.087113,0.750484,9.000000) err=4.50e-1 dv=-3.534292 info=true
+  ELSE ('dshape', 'circ7', '-0.5', 'plate', 'offset', 'last', 'undo'): main=OFF(10.870172,0.300000,9.000000) trial=OFF(10.870172,0.300000,9.000000) exp=(11.087113,0.750484,9.000000) err=4.50e-1 dv=-3.534292 info=true
+    else-group 8x ('dshape', 'lin45', '-0.5', 'free', 'centre')
+    else-group 8x ('dshape', 'lin45', '-0.5', 'plate', 'centre')
+    else-group 8x ('dshape', 'mirpat', '-0.5', 'free', 'centre')
+    else-group 8x ('dshape', 'mirpat', '-0.5', 'plate', 'centre')
+    else-group 8x ('dshape', 'patpat', '-0.5', 'free', 'centre')
+    else-group 8x ('dshape', 'patpat', '-0.5', 'plate', 'centre')
+    else-group 8x ('hex', 'mirpat', '-0.5', 'free', 'centre')
+    else-group 8x ('hex', 'mirpat', '-0.5', 'plate', 'centre')
+    else-group 8x ('hex', 'patpat', '-0.5', 'free', 'centre')
+    else-group 8x ('hex', 'patpat', '-0.5', 'plate', 'centre')
+    else-group 8x ('slot', 'mirpat', '-0.5', 'free', 'centre')
+    else-group 8x ('slot', 'mirpat', '-0.5', 'plate', 'centre')
+    else-group 8x ('slot', 'patpat', '-0.5', 'free', 'centre')
+    else-group 8x ('slot', 'patpat', '-0.5', 'plate', 'centre')
+    else-group 3x ('dshape', 'circ5', '-0.5', 'free', 'offset')
+    else-group 3x ('dshape', 'circ5', '-0.5', 'free', 'plane')
+    else-group 3x ('dshape', 'circ5', '-0.5', 'free', 'sketch')
+    else-group 3x ('dshape', 'circ5', '-0.5', 'plate', 'offset')
+    else-group 3x ('dshape', 'circ5', '-0.5', 'plate', 'plane')
+    else-group 3x ('dshape', 'circ5', '-0.5', 'plate', 'sketch')
+TRIAL OTHER breakdown:
+  144x ('MAKE_ERR', 'The hole centre must lie on its picked face')
+  120x ('MAKE_ERR', 'The cylinder has no lasting name. A hole on this round face is drilled from a po')
+  48x ('MAKE_ERR', 'no side face')
+  24x ('MAKE_ERR', 'no edge 1')
+MAIN OTHER breakdown:
+  144x ('MAKE_ERR', 'The hole centre must lie on its picked face')
+  120x ('MAKE_ERR', 'The cylinder has no lasting name. A hole on this round face is drilled from a po')
+  48x ('MAKE_ERR', 'no side face')
+  24x ('MAKE_ERR', 'no edge 1')

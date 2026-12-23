@@ -1,0 +1,13 @@
+trial	case	entry	wall	planeV	planeA	covered	path	result	rawV	rawA	writtenV	writtenA	stepV	stepA	errorV	errorA	sentence	missV	missA	stepsV	stepsA	status
+base	draft-2_four_3	new	3	139918.7102514651	94934.84322822523	false	-	missing	-	-	-	-	-	-	-	-	-	-	-	-	-	missing
+base	draft-2_four_3	cmd	3	139918.7102514651	94934.84322822523	false	-	missing	-	-	-	-	-	-	-	-	-	-	-	-	-	missing
+base	draft-2_four_3	mesh	3	139918.7102514651	94934.84322822523	false	-	missing	-	-	-	-	-	-	-	-	-	-	-	-	-	missing
+A	draft-2_four_3	new	3	139918.7102514651	94934.84322822523	false	-	missing	-	-	-	-	-	-	-	-	-	-	-	-	-	missing
+A	draft-2_four_3	cmd	3	139918.7102514651	94934.84322822523	false	-	missing	-	-	-	-	-	-	-	-	-	-	-	-	-	missing
+A	draft-2_four_3	mesh	3	139918.7102514651	94934.84322822523	false	-	missing	-	-	-	-	-	-	-	-	-	-	-	-	-	missing
+B	draft-2_four_3	new	3	139918.7102514651	94934.84322822523	false	-	missing	-	-	-	-	-	-	-	-	-	-	-	-	-	missing
+B	draft-2_four_3	cmd	3	139918.7102514651	94934.84322822523	false	-	missing	-	-	-	-	-	-	-	-	-	-	-	-	-	missing
+B	draft-2_four_3	mesh	3	139918.7102514651	94934.84322822523	false	-	missing	-	-	-	-	-	-	-	-	-	-	-	-	-	missing
+C	draft-2_four_3	new	3	139918.7102514651	94934.84322822523	false	-	missing	-	-	-	-	-	-	-	-	-	-	-	-	-	missing
+C	draft-2_four_3	cmd	3	139918.7102514651	94934.84322822523	false	-	missing	-	-	-	-	-	-	-	-	-	-	-	-	-	missing
+C	draft-2_four_3	mesh	3	139918.7102514651	94934.84322822523	false	-	missing	-	-	-	-	-	-	-	-	-	-	-	-	-	missing

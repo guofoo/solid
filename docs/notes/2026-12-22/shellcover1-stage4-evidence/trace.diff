@@ -1,0 +1,40 @@
+--- a/crates/engine/src/shell/direct/mod.rs
++++ b/crates/engine/src/shell/direct/mod.rs
+@@ -35,6 +35,7 @@
+         if !body.as_ref().is_some_and(super::closed) {
+             return Err(crate::BuildError::new(super::NOT_CLOSED));
+         }
++        eprintln!("TRACE\tdirect {} {}",body.as_ref().unwrap().triangle_count(),body.as_ref().is_some_and(super::closed));
+         return Err(super::aperture::covered());
+     }
+     Ok(body)
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -1225,6 +1225,7 @@
+                 }
+                 // A failed difference can leave the entire cap on an open skin.
+                 // Only a closed boundary can establish a covered opening.
++                eprintln!("TRACE\tmesh {} {}",mesh.triangle_count(),crate::shell::closed(&mesh));
+                 if !crate::shell::closed(&mesh) {
+                     return Err(BuildError::new(crate::shell::NOT_CLOSED));
+                 }
+--- a/crates/engine/src/exact/recipe.rs
++++ b/crates/engine/src/exact/recipe.rs
+@@ -585,6 +585,7 @@
+                 let result = worker.mesh_diagnostic(g::eval::brep_steps(graph, shell), CHORD, Some(stop))?;
+                 // A tessellation failure leaves the triangle route available.
+                 // A proved covered pick on a closed shell is a feature refusal.
++                eprintln!("TRACE\texact {} {}",result.triangle_count(),crate::shell::closed(&result));
+                 if !crate::shell::closed(&result) {
+                     return Err(BuildError::refused(crate::shell::NOT_CLOSED, crate::approximation::Approximation::Triangles));
+                 }
+--- a/crates/engine/src/shell/aperture.rs
++++ b/crates/engine/src/shell/aperture.rs
+@@ -175,6 +175,7 @@
+                 }
+             }
+         }
++        eprintln!("TRACE\tcovered {} {}",result.triangle_count(),super::closed(result));
+         return Err(covered());
+     }
+     Ok(())

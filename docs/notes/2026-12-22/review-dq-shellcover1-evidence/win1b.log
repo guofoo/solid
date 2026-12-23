@@ -1,0 +1,45 @@
+=== WINDOW 1B (pocket 6mm rim: open at 2mm -> covered at 3.5mm) [branch] ===
+  At t=2.0 (open):
+    [button] Shell
+    [static_text] Created Shell 1
+    [button] Cut 1
+    [button] Shell 1
+    [text_field] Shell 1
+    [static_text] Thickness
+    [static_text] 40 x 20 x 40 mm, volume 13120 mm3
+    [static_text] Mass 13.12 g
+    [static_text] area 13696 mm2, centre (0, 8.98, 0)
+  At t=3.5 (covers 6mm rim):
+    [button] Shell
+    [static_text] Thickness 3.5 mm. Shell 1 failed. A picked face is still covered. Try a thinner wall or choose another opening
+    [button] Cut 1
+    [button] Shell 1 (failed)
+    [text_field] Shell 1
+    [static_text] Thickness
+    [static_text] A picked face is still covered. Try a thinner wall or choose another opening.
+  [quit] pid=56077 rc=0 out='{"ok":1}'
+  [exited] pid=56077 returncode=0
+=== WINDOW 1B (pocket 6mm rim: open at 2mm -> covered at 3.5mm) [base] ===
+  At t=2.0 (open):
+    [button] Shell
+    [static_text] Created Shell 1
+    [button] Cut 1
+    [button] Shell 1
+    [text_field] Shell 1
+    [static_text] Thickness
+    [static_text] 40 x 20 x 40 mm, volume 13120 mm3
+    [static_text] Mass 13.12 g
+    [static_text] area 13696 mm2, centre (0, 8.98, 0)
+  At t=3.5 (covers 6mm rim):
+    [button] Shell
+    [static_text] Thickness 3.5 mm
+    [button] Cut 1
+    [button] Shell 1
+    [text_field] Shell 1
+    [static_text] Thickness
+    [static_text] about 40 x 20 x 40 mm, about 20893 mm3
+    [static_text] Mass about 20.893 g
+    [static_text] about 10094 mm2, centre (0, 8.906, 0) (approximate)
+    [static_text] approximate: the exact kernel could not offset the shell walls inward by 3.5 mm
+  [quit] pid=56116 rc=0 out='{"ok":1}'
+  [exited] pid=56116 returncode=0

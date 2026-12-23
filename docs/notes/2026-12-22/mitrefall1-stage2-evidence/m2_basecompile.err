@@ -1,0 +1,47 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/model)
+warning: unused import: `std::fs`
+ --> crates/model/tests/m2_isolate.rs:3:5
+  |
+3 | use std::fs;
+  |     ^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `hand_draft_rib_vanish` is never used
+   --> crates/model/tests/m2_isolate.rs:113:4
+    |
+113 | fn hand_draft_rib_vanish(k: f64, t: f64) -> (f64, f64) {
+    |    ^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `hand_two_steps` is never used
+   --> crates/model/tests/m2_isolate.rs:130:4
+    |
+130 | fn hand_two_steps(k: f64, s2w: f64, s2d: f64, s2h: f64, t: f64) -> (f64, f64) {
+    |    ^^^^^^^^^^^^^^
+
+warning: function `hand_two_pockets_neck` is never used
+   --> crates/model/tests/m2_isolate.rs:158:4
+    |
+158 | fn hand_two_pockets_neck(k: f64, t: f64) -> (f64, f64) {
+    |    ^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `hand_bevel_step` is never used
+   --> crates/model/tests/m2_isolate.rs:186:4
+    |
+186 | fn hand_bevel_step(bevel: f64, step_w: f64, step_d: f64, is_pocket: bool, t: f64) -> (f64, f64) {
+    |    ^^^^^^^^^^^^^^^
+
+warning: function `replay` is never used
+   --> crates/model/tests/m2_isolate.rs:210:4
+    |
+210 | fn replay(name: &str, t: f64) -> (f64, f64) {
+    |    ^^^^^^
+
+warning: `solid-model` (test "m2_isolate") generated 6 warnings (run `cargo fix --test "m2_isolate" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 16.94s
+  Executable tests/m2_isolate.rs (target/release/build/solid-model/f727b9f013fabf6c/out/m2_isolate-f727b9f013fabf6c)
+       16.98 real        38.41 user         1.72 sys
+time: sysctl kern.clockrate: Operation not permitted

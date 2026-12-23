@@ -1,0 +1,144 @@
+=== ITEM 1A: 15 unsupported ===
+  hole_both_t0.5_x10000000: BASE=refused open=false V= msg='This curved multi-opening shell needs the exact kernel.' | BR=refused msg='This curved multi-opening shell needs the exact kernel.'
+  hole_both_t2_x10000000: BASE=refused open=false V= msg='This curved multi-opening shell needs the exact kernel.' | BR=refused msg='This curved multi-opening shell needs the exact kernel.'
+  hole_both_t8_x10000000: BASE=refused open=false V= msg='This curved multi-opening shell needs the exact kernel.' | BR=refused msg='This curved multi-opening shell needs the exact kernel.'
+  turn_both_t0.5_x10000000: BASE=refused open=false V= msg='This curved multi-opening shell needs the exact kernel.' | BR=refused msg='This curved multi-opening shell needs the exact kernel.'
+  turn_both_t2_x10000000: BASE=refused open=false V= msg='This curved multi-opening shell needs the exact kernel.' | BR=refused msg='This curved multi-opening shell needs the exact kernel.'
+  turn_both_t8_x10000000: BASE=refused open=false V= msg='This curved multi-opening shell needs the exact kernel.' | BR=refused msg='This curved multi-opening shell needs the exact kernel.'
+  post_both_t0.5_x0: BASE=refused open=false V= msg='This curved multi-opening shell needs the exact kernel.' | BR=refused msg='This curved multi-opening shell needs the exact kernel.'
+  post_both_t0.5_x10000000: BASE=refused open=false V= msg='This curved multi-opening shell needs the exact kernel.' | BR=refused msg='This curved multi-opening shell needs the exact kernel.'
+  post_both_t2_x0: BASE=refused open=false V= msg='This curved multi-opening shell needs the exact kernel.' | BR=refused msg='This curved multi-opening shell needs the exact kernel.'
+  post_both_t2_x10000000: BASE=refused open=false V= msg='This curved multi-opening shell needs the exact kernel.' | BR=refused msg='This curved multi-opening shell needs the exact kernel.'
+  post_both_t8_x0: BASE=refused open=false V= msg='This curved multi-opening shell needs the exact kernel.' | BR=refused msg='This curved multi-opening shell needs the exact kernel.'
+  post_both_t8_x10000000: BASE=refused open=false V= msg='This curved multi-opening shell needs the exact kernel.' | BR=refused msg='This curved multi-opening shell needs the exact kernel.'
+  small_both_t0.5_x10000000: BASE=refused open=false V= msg='This curved multi-opening shell needs the exact kernel.' | BR=refused msg='This curved multi-opening shell needs the exact kernel.'
+  small_both_t1_x10000000: BASE=refused open=false V= msg='This curved multi-opening shell needs the exact kernel.' | BR=refused msg='This curved multi-opening shell needs the exact kernel.'
+  small_both_t2_x10000000: BASE=refused open=false V= msg='This curved multi-opening shell needs the exact kernel.' | BR=refused msg='This curved multi-opening shell needs the exact kernel.'
+
+=== ITEM 1A: 12 newly refused ===
+  cell_2176_lip_t1_c1.2_n1 [mesh_only]: BASE=tri open=false (p0:false(0/291)) V=131.061229 | BR=refused msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+  cell_2176_lip_t1_c1.2_n1 [normal]: BASE=tri open=false (p0:false(0/291)) V=131.061229 | BR=refused msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+  cell_2177_lip_t1_c1.2_n2 [mesh_only]: BASE=tri open=false (p0:false(0/291),p1:true(119/291)) V=119.061229 | BR=refused msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+  cell_2177_lip_t1_c1.2_n2 [normal]: BASE=tri open=false (p0:false(0/291),p1:true(119/291)) V=119.061229 | BR=refused msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+  cell_3525_draft_t1_c2_n2 [mesh_only]: BASE=tri open=false (p0:true(145/291),p1:false(0/291)) V=69.391376 | BR=refused msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+  cell_3525_draft_t1_c2_n2 [normal]: BASE=tri open=false (p0:true(145/291),p1:false(0/291)) V=69.391376 | BR=refused msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+  cell_3533_draft_t2_c1_n2 [mesh_only]: BASE=tri open=false (p0:true(45/291),p1:false(0/291)) V=129.880004 | BR=refused msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+  cell_3533_draft_t2_c1_n2 [normal]: BASE=tri open=false (p0:true(45/291),p1:false(0/291)) V=129.880004 | BR=refused msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+  cell_3535_draft_t2_c1.1_n2 [mesh_only]: BASE=tri open=false (p0:true(45/291),p1:false(0/291)) V=126.773739 | BR=refused msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+  cell_3535_draft_t2_c1.1_n2 [normal]: BASE=tri open=false (p0:true(45/291),p1:false(0/291)) V=126.773739 | BR=refused msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+  cell_3537_draft_t2_c1.16_n2 [mesh_only]: BASE=tri open=false (p0:true(45/291),p1:false(0/291)) V=124.857538 | BR=refused msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+  cell_3537_draft_t2_c1.16_n2 [normal]: BASE=tri open=false (p0:true(45/291),p1:false(0/291)) V=124.857538 | BR=refused msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+  cell_3539_draft_t2_c1.18_n2 [mesh_only]: BASE=tri open=false (p0:true(45/291),p1:false(0/291)) V=124.212594 | BR=refused msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+  cell_3539_draft_t2_c1.18_n2 [normal]: BASE=tri open=false (p0:true(45/291),p1:false(0/291)) V=124.212594 | BR=refused msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+  cell_3541_draft_t2_c1.2_n2 [mesh_only]: BASE=tri open=false (p0:true(45/291),p1:false(0/291)) V=123.565130 | BR=refused msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+  cell_3541_draft_t2_c1.2_n2 [normal]: BASE=tri open=false (p0:true(45/291),p1:false(0/291)) V=123.565130 | BR=refused msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+  cell_3543_draft_t2_c1.4_n2 [mesh_only]: BASE=tri open=false (p0:true(35/291),p1:false(0/291)) V=117.012464 | BR=refused msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+  cell_3543_draft_t2_c1.4_n2 [normal]: BASE=tri open=false (p0:true(35/291),p1:false(0/291)) V=117.012464 | BR=refused msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+  cell_3545_draft_t2_c1.6_n2 [mesh_only]: BASE=tri open=false (p0:true(35/291),p1:false(0/291)) V=110.457464 | BR=refused msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+  cell_3545_draft_t2_c1.6_n2 [normal]: BASE=tri open=false (p0:true(35/291),p1:false(0/291)) V=110.457464 | BR=refused msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+  cell_3547_draft_t2_c2_n2 [mesh_only]: BASE=tri open=false (p0:true(35/291),p1:false(0/291)) V=97.810099 | BR=refused msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+  cell_3547_draft_t2_c2_n2 [normal]: BASE=tri open=false (p0:true(35/291),p1:false(0/291)) V=97.810099 | BR=refused msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+  cell_3549_draft_t2_c2.4_n2 [mesh_only]: BASE=tri open=false (p0:true(21/291),p1:false(0/291)) V=86.173019 | BR=refused msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+  cell_3549_draft_t2_c2.4_n2 [normal]: BASE=tri open=false (p0:true(21/291),p1:false(0/291)) V=86.173019 | BR=refused msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+
+=== ITEM 1B: Own documents ===
+  Total rows: base=160, branch=164
+  REGRESSIONS (base open built -> branch refused): 0
+  COVERED ON BRANCH (built but !all_open): 0
+  COVERED ON BASE (built but !all_open): 1
+    R064 T fillet top t=0.5 p=1e7: BASE=tri V=2062.328793 open=top:false(0/202) -> BR=tri V=1737.437224 open=top:true(166/202) msg='the exact surface failed its triangle check'
+  IMPROVEMENTS (base refused/covered -> branch open built): 8
+    R064 T fillet top t=0.5 p=1e7: BASE=tri open=top:false(0/202) -> BR=tri V=1737.437224 open=top:true(166/202)
+    R132 post chamfer bot t=0.5 p=1e7: BASE=refused open= -> BR=tri V=1679.637653 open=bot:true(273/295)
+    R133 post chamfer bot t=2 p=1e7: BASE=refused open= -> BR=tri V=6232.705896 open=bot:true(223/295)
+    R138 post fillet bot t=1 p=1e7: BASE=refused open= -> BR=tri V=3415.486002 open=bot:true(247/295)
+    R149 loft plain top t=0.05 p=1e10: BASE=MISSING open= -> BR=tri V=200.638937 open=top:true(296/296)
+    R150 loft plain top t=7 p=1e10: BASE=MISSING open= -> BR=tri V=16599.721653 open=top:true(78/296)
+    R163 loft chamfer bot t=0.5 p=1e10: BASE=MISSING open= -> BR=tri V=1601.754959 open=bot:true(292/296)
+    R164 loft chamfer bot t=2 p=1e10: BASE=MISSING open= -> BR=tri V=5889.506473 open=bot:true(228/296)
+  ALL ROUTE DIFFS: 7
+    R132 post chamfer bot t=0.5 p=1e7: BASE=refused () -> BR=tri (1679.637653) msg='The exact body was not taken (the exact kernel could not verify a normal offset of 0.5 mm on every shell face), so the Chamfer is cut at its size in triangles on the exact body before it.'
+    R133 post chamfer bot t=2 p=1e7: BASE=refused () -> BR=tri (6232.705896) msg='The exact body was not taken (the exact kernel could not verify a normal offset of 2 mm on every shell face), so the Chamfer is cut at its size in triangles on the exact body before it.'
+    R138 post fillet bot t=1 p=1e7: BASE=refused () -> BR=tri (3415.486002) msg='the exact kernel could not verify a normal offset of 1 mm on every shell face'
+    R149 loft plain top t=0.05 p=1e10: BASE=MISSING () -> BR=tri (200.638937) msg='the exact kernel could not offset the shell walls inward by 0.05 mm'
+    R150 loft plain top t=7 p=1e10: BASE=MISSING () -> BR=tri (16599.721653) msg='the exact kernel could not offset the shell walls inward by 7 mm'
+    R163 loft chamfer bot t=0.5 p=1e10: BASE=MISSING () -> BR=tri (1601.754959) msg='The exact body was not taken (the exact kernel could not verify a normal offset of 0.5 mm on every shell face (one is on its offset at its middle and not proven over the whole face)), so the Chamfer is cut at its size in triangles on the exact body before it.'
+    R164 loft chamfer bot t=2 p=1e10: BASE=MISSING () -> BR=tri (5889.506473) msg='The exact body was not taken (the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)), so the Chamfer is cut at its size in triangles on the exact body before it.'
+
+=== ITEM 2: Law 2 both sides ===
+  pocket_rim4 t=1: BASE=exact V=7040.000000 open=true(72/128) msg='' | BR=exact V=7040.000000 hand=7040.000000 diff=-0.000000 step=0.001 open=true(72/128) msg=''
+  pocket_rim4 t=1.8: BASE=exact V=12600.576000 open=false(0/128) msg='' | BR=exact V=12600.576000 hand=12600.576000 diff=0.000000 step=0.001 open=false(0/128) msg=''
+  pocket_rim4 t=1.95: BASE=exact V=13638.339000 open=false(0/128) msg='' | BR=exact V=13638.339000 hand=13638.339000 diff=0.000000 step=0.001 open=false(0/128) msg=''
+  pocket_rim4 t=2.05: BASE=tri V=14156.021000 open=false(0/128) msg='' | BR=refused V= hand=NaN diff= step= open=false() msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+  pocket_rim4 t=2.5: BASE=tri V=15635.000000 open=false(0/128) msg='' | BR=refused V= hand=NaN diff= step= open=false() msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+  pocket_rim4 t=3: BASE=tri V=17136.000000 open=false(0/128) msg='' | BR=refused V= hand=NaN diff= step= open=false() msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+  pocket_floor4 t=1: BASE=exact V=6508.000000 open=true(66/113) msg='' | BR=exact V=6508.000000 hand=6508.000000 diff=0.000000 step=0.001 open=true(66/113) msg=''
+  pocket_floor4 t=1.8: BASE=exact V=11373.408000 open=false(0/113) msg='' | BR=exact V=11373.408000 hand=11373.408000 diff=0.000000 step=0.001 open=false(0/113) msg=''
+  pocket_floor4 t=1.95: BASE=exact V=12253.039500 open=false(0/113) msg='' | BR=exact V=12253.039500 hand=12253.039500 diff=-0.000000 step=0.001 open=false(0/113) msg=''
+  pocket_floor4 t=2.05: BASE=tri V=12684.121000 open=false(0/113) msg='' | BR=refused V= hand=NaN diff= step= open=false() msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+  pocket_floor4 t=2.5: BASE=tri V=13885.000000 open=false(0/113) msg='' | BR=refused V= hand=NaN diff= step= open=false() msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+  pocket_floor4 t=3: BASE=tri V=15096.000000 open=false(0/113) msg='' | BR=refused V= hand=NaN diff= step= open=false() msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+  thin_lip4 t=1: BASE=exact V=4472.000000 open=true(137/291) msg='' | BR=exact V=4472.000000 hand=4472.000000 diff=0.000000 step=0.001 open=true(137/291) msg=''
+  thin_lip4 t=1.8: BASE=exact V=7645.248000 open=true(15/291) msg='' | BR=exact V=7645.248000 hand=7645.248000 diff=-0.000000 step=0.001 open=true(15/291) msg=''
+  thin_lip4 t=1.95: BASE=exact V=8201.329500 open=true(15/291) msg='' | BR=exact V=8201.329500 hand=8201.329500 diff=-0.000000 step=0.001 open=true(15/291) msg=''
+  thin_lip4 t=2.05: BASE=tri V=8534.121000 open=false(0/291) msg='' | BR=refused V= hand=NaN diff= step= open=false() msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+  thin_lip4 t=2.2: BASE=tri V=8976.384000 open=false(0/291) msg='' | BR=refused V= hand=NaN diff= step= open=false() msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+  thin_lip4 t=3: BASE=tri V=11136.000000 open=false(0/291) msg='' | BR=refused V= hand=NaN diff= step= open=false() msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+  narrow_boss6 t=1: BASE=exact V=4032.000000 open=true(123/291) msg='' | BR=exact V=4032.000000 hand=4032.000000 diff=0.000000 step=0.001 open=true(123/291) msg=''
+  narrow_boss6 t=2.5: BASE=exact V=8902.500000 open=true(9/291) msg='' | BR=exact V=8902.500000 hand=8902.500000 diff=0.000000 step=0.001 open=true(9/291) msg=''
+  narrow_boss6 t=2.9: BASE=exact V=9971.476000 open=true(1/291) msg='' | BR=exact V=9971.476000 hand=9971.476000 diff=-0.000000 step=0.001 open=true(1/291) msg=''
+  narrow_boss6 t=3.1: BASE=tri V=10471.128000 open=false(0/291) msg='' | BR=refused V= hand=NaN diff= step= open=false() msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+  narrow_boss6 t=3.5: BASE=tri V=11411.000000 open=false(0/291) msg='' | BR=refused V= hand=NaN diff= step= open=false() msg='A picked face is still covered. Try a thinner wall or choose another opening.'
+
+=== ITEM 3: Law 1 far out ===
+  cyl_X_1e6: BASE=refused wV= inV=false inA=false open=false msg='The shell walls do not close. Change the thickness or choose another opening.' | BR=refused wV= sV= inV=false wA= sA= inA=false open=false
+  cyl_Y_1e6: BASE=exact wV=4683.211911 inV=true inA=true open=true(184/351) msg='' | BR=exact wV=4683.211911 sV=0.001 inV=true wA=4855.670993 sA=0.001 inA=true open=true(184/351)
+  cyl_Y_1e6_meshonly: BASE=refused wV= inV=false inA=false open=false msg='The shell walls do not close. Change the thickness or choose another opening.' | BR=refused wV= sV= inV=false wA= sA= inA=false open=false
+  cyl_Z_1e6: BASE=refused wV= inV=false inA=false open=false msg='The shell walls do not close. Change the thickness or choose another opening.' | BR=refused wV= sV= inV=false wA= sA= inA=false open=false
+  cyl_diagPPP_1e6: BASE=refused wV= inV=false inA=false open=false msg='The shell walls do not close. Change the thickness or choose another opening.' | BR=refused wV= sV= inV=false wA= sA= inA=false open=false
+  cyl_diagNPN_1e6: BASE=refused wV= inV=false inA=false open=false msg='The shell walls do not close. Change the thickness or choose another opening.' | BR=refused wV= sV= inV=false wA= sA= inA=false open=false
+  cyl_X_1e7: BASE=refused wV= inV=false inA=false open=false msg='The shell walls do not close. Change the thickness or choose another opening.' | BR=refused wV= sV= inV=false wA= sA= inA=false open=false
+  cyl_Y_1e7: BASE=refused wV= inV=false inA=false open=false msg='The shell walls do not close. Change the thickness or choose another opening.' | BR=refused wV= sV= inV=false wA= sA= inA=false open=false
+  cyl_Z_1e7: BASE=refused wV= inV=false inA=false open=false msg='The shell walls do not close. Change the thickness or choose another opening.' | BR=refused wV= sV= inV=false wA= sA= inA=false open=false
+  cyl_diagPPP_1e7: BASE=refused wV= inV=false inA=false open=false msg='The shell walls do not close. Change the thickness or choose another opening.' | BR=refused wV= sV= inV=false wA= sA= inA=false open=false
+  cyl_diagNPN_1e7: BASE=refused wV= inV=false inA=false open=false msg='The shell walls do not close. Change the thickness or choose another opening.' | BR=refused wV= sV= inV=false wA= sA= inA=false open=false
+  cyl_X_1e8: BASE=refused wV= inV=false inA=false open=false msg='The shell walls do not close. Change the thickness or choose another opening.' | BR=refused wV= sV= inV=false wA= sA= inA=false open=false
+  cyl_Y_1e8: BASE=refused wV= inV=false inA=false open=false msg='The shell walls do not close. Change the thickness or choose another opening.' | BR=refused wV= sV= inV=false wA= sA= inA=false open=false
+  cyl_Z_1e8: BASE=tri wV=5000.000000 inV=true inA=true open=true(199/351) msg='a wall of 2 mm is thicker than the part allows at [12.0 -0.0 100000022.0]: its inside faces would cross there' | BR=refused wV= sV= inV=false wA= sA= inA=false open=false
+  cyl_diagPPP_1e8: BASE=refused wV= inV=false inA=false open=false msg='The shell walls do not close. Change the thickness or choose another opening.' | BR=refused wV= sV= inV=false wA= sA= inA=false open=false
+  cyl_diagNPN_1e8: BASE=refused wV= inV=false inA=false open=false msg='The shell walls do not close. Change the thickness or choose another opening.' | BR=refused wV= sV= inV=false wA= sA= inA=false open=false
+  cyl_X_-1e8: BASE=refused wV= inV=false inA=false open=false msg='The shell walls do not close. Change the thickness or choose another opening.' | BR=refused wV= sV= inV=false wA= sA= inA=false open=false
+  cyl_Y_-1e8: BASE=refused wV= inV=false inA=false open=false msg='The shell walls do not close. Change the thickness or choose another opening.' | BR=refused wV= sV= inV=false wA= sA= inA=false open=false
+  cyl_Z_-1e8: BASE=tri wV=5000.000000 inV=true inA=true open=true(199/351) msg='a wall of 2 mm is thicker than the part allows at [12.0 -0.0 -99999978.0]: its inside faces would cross there' | BR=refused wV= sV= inV=false wA= sA= inA=false open=false
+  cyl_diagPPP_-1e8: BASE=refused wV= inV=false inA=false open=false msg='The shell walls do not close. Change the thickness or choose another opening.' | BR=refused wV= sV= inV=false wA= sA= inA=false open=false
+  cyl_diagNPN_-1e8: BASE=refused wV= inV=false inA=false open=false msg='The shell walls do not close. Change the thickness or choose another opening.' | BR=refused wV= sV= inV=false wA= sA= inA=false open=false
+  roundtrip_shell_far_1e7X_normal: BASE=refused wV= inV=false inA=false open=false msg='The shell walls do not close. Change the thickness or choose another opening.' | BR=refused wV= sV= inV=false wA= sA= inA=false open=false
+  roundtrip_shell_far_1e7X_meshonly: BASE=refused wV= inV=false inA=false open=false msg='The shell walls do not close. Change the thickness or choose another opening.' | BR=refused wV= sV= inV=false wA= sA= inA=false open=false
+  roundtrip_shell_far_1e8Diag_normal: BASE=refused wV= inV=false inA=false open=false msg='The shell walls do not close. Change the thickness or choose another opening.' | BR=refused wV= sV= inV=false wA= sA= inA=false open=false
+  roundtrip_shell_far_1e8Diag_meshonly: BASE=refused wV= inV=false inA=false open=false msg='The shell walls do not close. Change the thickness or choose another opening.' | BR=refused wV= sV= inV=false wA= sA= inA=false open=false
+  roundtrip_shell_far_neg1e8Y_normal: BASE=refused wV= inV=false inA=false open=false msg='The shell walls do not close. Change the thickness or choose another opening.' | BR=refused wV= sV= inV=false wA= sA= inA=false open=false
+  roundtrip_shell_far_neg1e8Y_meshonly: BASE=refused wV= inV=false inA=false open=false msg='The shell walls do not close. Change the thickness or choose another opening.' | BR=refused wV= sV= inV=false wA= sA= inA=false open=false
+
+=== ITEM 4: Planar fallback limit ===
+  beveled_L_prism_fb p=0e0 [normal]: BASE=exact V=6200.000000 open=true(129/192) msg='' | BR=exact V=6200.000000 open=true(129/192) msg=''
+  beveled_L_prism_fb p=0e0 [mesh_only]: BASE=tri V=6200.000000 open=true(129/192) msg='' | BR=tri V=6200.000000 open=true(129/192) msg=''
+  beveled_L_prism_fb p=1e9 [normal]: BASE=tri V=6200.000006 open=true(129/192) msg='the exact kernel could not offset the shell walls inward by 2 mm' | BR=tri V=6200.000000 open=true(129/192) msg='the exact kernel could not offset the shell walls inward by 2 mm'
+  beveled_L_prism_fb p=1e9 [mesh_only]: BASE=tri V=6200.000006 open=true(129/192) msg='' | BR=tri V=6200.000000 open=true(129/192) msg=''
+  beveled_L_prism_fb p=3e9 [normal]: BASE=refused V= open=false msg='The shell did not leave the requested walls and cavity. Try another thickness.' | BR=refused V= open=false msg='The shell did not leave the requested walls and cavity. Try another thickness.'
+  beveled_L_prism_fb p=3e9 [mesh_only]: BASE=refused V= open=false msg='The shell did not leave the requested walls and cavity. Try another thickness.' | BR=refused V= open=false msg='The shell did not leave the requested walls and cavity. Try another thickness.'
+  beveled_L_prism_fb p=8e9 [normal]: BASE=refused V= open=false msg='The shell did not leave the requested walls and cavity. Try another thickness.' | BR=refused V= open=false msg='The shell did not leave the requested walls and cavity. Try another thickness.'
+  beveled_L_prism_fb p=8e9 [mesh_only]: BASE=refused V= open=false msg='The shell did not leave the requested walls and cavity. Try another thickness.' | BR=refused V= open=false msg='The shell did not leave the requested walls and cavity. Try another thickness.'
+  chamf_top_L_layers_fb p=0e0 [normal]: BASE=exact V=6236.921790 open=true(129/193) msg='' | BR=exact V=6236.921790 open=true(129/193) msg=''
+  chamf_top_L_layers_fb p=0e0 [mesh_only]: BASE=tri V=6236.921790 open=true(129/193) msg='' | BR=tri V=6236.921790 open=true(129/193) msg=''
+  chamf_top_L_layers_fb p=1e9 [normal]: BASE=refused V= open=false msg='The shell did not leave the requested walls and cavity. Try another thickness.' | BR=tri V=6236.921789 open=true(129/193) msg='The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.'
+  chamf_top_L_layers_fb p=1e9 [mesh_only]: BASE=refused V= open=false msg='The shell did not leave the requested walls and cavity. Try another thickness.' | BR=refused V= open=false msg='The shell did not leave the requested walls and cavity. Try another thickness.'
+  chamf_top_L_layers_fb p=3e9 [normal]: BASE=refused V= open=false msg='The body could not be hollowed with 2 mm walls. Try a thinner wall.' | BR=refused V= open=false msg='The shell did not leave the requested walls and cavity. Try another thickness.'
+  chamf_top_L_layers_fb p=3e9 [mesh_only]: BASE=refused V= open=false msg='The body could not be hollowed with 2 mm walls. Try a thinner wall.' | BR=refused V= open=false msg='The shell did not leave the requested walls and cavity. Try another thickness.'
+  chamf_top_L_layers_fb p=8e9 [normal]: BASE=refused V= open=false msg='The shell did not leave the requested walls and cavity. Try another thickness.' | BR=refused V= open=false msg='The shell did not leave the requested walls and cavity. Try another thickness.'
+  chamf_top_L_layers_fb p=8e9 [mesh_only]: BASE=refused V= open=false msg='The shell did not leave the requested walls and cavity. Try another thickness.' | BR=refused V= open=false msg='The shell did not leave the requested walls and cavity. Try another thickness.'
+
+=== ITEM 6A: shell_far posts ===
+  Chamfer2_1e7: BASE=refused V= open=false reason=The shell walls do not close. Change the thickness or choose another opening. | BR=tri V=3310.121583+-252.116738 A=3461.577121+-386.921611 open=true(167/351) reason="The exact body was not taken (the exact kernel could not verify a normal offset of 2 mm on every shell face), so the Chamfer is cut at its size in triangles on the exact body before it." (2.42s)
+  Chamfer2_5e7: BASE=tri V=3310.396994 open=true(192/351) reason="the exact kernel could not verify a normal offset of 2 mm on every shell face" (2.31s) | BR=tri V=3310.563964+-247.387125 A=3460.787534+-380.261771 open=true(192/351) reason="the exact kernel could not verify a normal offset of 2 mm on every shell face" (1.70s)
+  Chamfer2V_3.5e7: BASE=tri V=3310.400684 open=true(239/351) reason="the exact kernel could not offset the shell walls inward by 2 mm" (3.49s) | BR=tri V=3310.104635+-252.078837 A=3461.579250+-551.753682 open=true(239/351) reason="The exact body was not taken (the exact kernel could not offset the shell walls inward by 2 mm), so the Chamfer is cut at its size in triangles on the exact body before it." (2.53s)
+  Chamfer2V_neg1e8: BASE=refused V= open=false reason=The shell walls do not close. Change the thickness or choose another opening. | BR=tri V=3310.109483+-252.425180 A=3461.846601+-592.913142 open=true(187/351) reason="The exact body was not taken (the exact kernel could not offset the shell walls inward by 2 mm), so the Chamfer is cut at its size in triangles on the exact body before it." (2.41s)

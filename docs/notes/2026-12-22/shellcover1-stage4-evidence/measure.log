@@ -1,0 +1,10 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewR/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewR/crates/model)
+error[E0599]: no method named `clone` found for struct `Document` in the current scope
+  --> crates/model/tests/dq_meas.rs:15:31
+   |
+15 |             let mut d = stock.clone();
+   |                               ^^^^^ method not found in `Document`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `solid-model` (test "dq_meas") due to 1 previous error

@@ -1,0 +1,4 @@
+class 1128 0 Counter({'refused': 728, 'inside': 394, 'outside': 6}) Counter({('outside', 'refused'): 444, ('inside', 'inside'): 272, ('refused', 'refused'): 250, ('refused', 'inside'): 85, ('outside', 'inside'): 37, ('inside', 'refused'): 31, ('outside', 'outside'): 6, ('missing', 'refused'): 3})
+messages [("The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.", 728), ('-', 400)]
+covered Counter({('refused', 'refused'): 27, ('outside', 'refused'): 27, ('inside', 'refused'): 6})
+alternative Counter({'0.05,1.95': 390, '0.05,3.95': 240, 'none measured': 94, '3.95': 4})

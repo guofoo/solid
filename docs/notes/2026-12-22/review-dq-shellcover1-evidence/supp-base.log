@@ -1,0 +1,78 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialB/crates/model)
+warning: unused import: `SQRT_2`
+ --> crates/model/tests/probe_supp.rs:6:28
+  |
+6 | use std::f64::consts::{PI, SQRT_2};
+  |                            ^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "probe_supp") generated 1 warning (run `cargo fix --test "probe_supp" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.95s
+     Running tests/probe_supp.rs (target/release/build/solid-model/86cb8dec389f9d55/out/probe_supp-86cb8dec389f9d55)
+
+running 5 tests
+test supp_item2_slit_ray_and_generate_win_docs ... SECTION	supp_item2_slits
+pocket_rim4	t=1.8	open=true	hits=[18.2, 20.0]
+pocket_rim4	t=1.95	open=true	hits=[18.05, 20.0]
+pocket_floor4	t=1.8	open=true	hits=[38.2, 40.0]
+pocket_floor4	t=1.95	open=true	hits=[38.05, 40.0]
+ok
+test supp_item3_20_far_triangle_shells_and_roundtrip ... SECTION	supp_item3
+case	route	writtenV	handV	stepV	inV	writtenA	handA	stepA	inA	open	hits	msg
+filbox_X_1e6	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[17.999999999877534, 19.999999999877534]	
+filbox_Y_1e6	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 20.0]	
+filbox_Z_1e6	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 20.0]	
+filbox_diagPPP_1e6	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[17.99999999976717, 19.99999999976717]	
+filbox_diagNPN_1e6	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.000000000116415, 20.000000000116415]	
+filbox_X_1e7	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[17.99999999877535, 19.999999998775355]	
+filbox_Y_1e7	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 19.999999999999996]	
+filbox_Z_1e7	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 20.0]	
+filbox_diagPPP_1e7	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 20.0]	
+filbox_diagNPN_1e7	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.000000001862645, 20.000000001862645]	
+filbox_X_1e8	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[17.999999987753533, 19.99999998775353]	
+filbox_Y_1e8	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 19.999999999999996]	
+filbox_Z_1e8	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 20.0]	
+filbox_diagPPP_1e8	refused		7099.637152		false		7377.920337		false	false	[]	The shell walls do not close. Change the thickness or choose another opening.
+filbox_diagNPN_1e8	refused		7099.637152		false		7377.920337		false	false	[]	The shell walls do not close. Change the thickness or choose another opening.
+filbox_X_-1e8	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.000000012246467, 20.000000012246467]	
+filbox_Y_-1e8	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 20.0]	
+filbox_Z_-1e8	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 20.0]	
+filbox_diagPPP_-1e8	refused		7099.637152		false		7377.920337		false	false	[]	The shell walls do not close. Change the thickness or choose another opening.
+filbox_diagNPN_-1e8	tri	9000.000000	7099.637152	1000	false	9000.000000	7377.920337	1000	false	false	[-1.4901161193847656e-8, 1.9999999850988388, 17.99999998509884, 19.99999998509884]	
+roundtrip_1e6X	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[17.999999999877534, 19.999999999877534]	
+roundtrip_1e7Y	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 19.999999999999996]	
+roundtrip_1e8Diag	refused		7099.637152		false		7377.920337		false	false	[]	The shell walls do not close. Change the thickness or choose another opening.
+roundtrip_neg1e8Z	tri	7000.000000	7099.637152	1000	true	7000.000000	7377.920337	1000	true	true	[18.0, 20.0]	
+ok
+test supp_item4_z_displaced_fallback ... SECTION	supp_item4_z
+case	place	engine	route	vol	stepV	open	msg
+beveled_L_Z	1e9	normal	tri	6200.000001	0.01	true([18.0, 20.0])	the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)
+beveled_L_Z	1e9	mesh_only	tri	6200.000001	0.01	true([18.0, 20.0])	
+beveled_L_Z	3e9	normal	refused			false	The body could not be hollowed with 2 mm walls. Try a thinner wall.
+beveled_L_Z	3e9	mesh_only	refused			false	The body could not be hollowed with 2 mm walls. Try a thinner wall.
+beveled_L_Z	8e9	normal	refused			false	The shell did not leave the requested walls and cavity. Try another thickness.
+beveled_L_Z	8e9	mesh_only	refused			false	The shell did not leave the requested walls and cavity. Try another thickness.
+box_hole_rotZ	1e9	normal	tri	8680.000000	0.01	true([18.0, 20.0])	the exact kernel could not offset the shell walls inward by 2 mm
+box_hole_rotZ	1e9	mesh_only	tri	8680.000000	0.01	true([18.0, 20.0])	
+box_hole_rotZ	3e9	normal	refused			false	The shell did not leave the requested walls and cavity. Try another thickness.
+box_hole_rotZ	3e9	mesh_only	refused			false	The shell did not leave the requested walls and cavity. Try another thickness.
+box_hole_rotZ	8e9	normal	refused			false	The shell did not leave the requested walls and cavity. Try another thickness.
+box_hole_rotZ	8e9	mesh_only	refused			false	The shell did not leave the requested walls and cavity. Try another thickness.
+ok
+test supp_item6a_exact_shell_far_posts ... SECTION	supp_item6a
+case	route	V	errV	A	errA	open	reason
+Chamfer2_1e7	tri	3939.523008	249.069657	3960.779059	665.039539	false([-0.0, 2.0, 18.000000000000007, 19.999999999999996])	"the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face)"
+Chamfer2_5e7	refused					false	The shell walls do not close. Change the thickness or choose another opening.
+Chamfer2V_3.5e7	tri	3310.334097	250.052481	3462.156714	897.862790	true([18.0, 20.0])	"the exact kernel could not verify a normal offset of 2 mm on every shell face"
+Chamfer2V_neg1e8	refused					false	The shell walls do not close. Change the thickness or choose another opening.
+ok
+test supp_item6b_three_landing_rows ... SECTION	supp_item6b
+case	handV	rawV	writtenV	errV	stepV
+[15000.0, 18000.0, 9000.0] wall 0.05 mask 51	13500000.000000	13499999.999926	13500000.000000	0.004316585489	0.01
+[30000.0, 30000.0, 30000.0] wall 0.05 mask 51	90000000.000000	89999999.999509	90000000.000000	0.047961794536	0.1
+[70000.0, 84000.0, 42000.0] wall 0.05 mask 51	294000000.000000	294000000.006417	294000000.000000	0.438689920657	1
+ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 28.11s
+

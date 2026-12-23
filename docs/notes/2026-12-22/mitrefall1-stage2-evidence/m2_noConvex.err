@@ -1,0 +1,11 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.48s
+     Running tests/shell_flat/main.rs (target/release/build/solid-engine/681582ce56c53c25/out/shell_flat-681582ce56c53c25)
+
+thread 'table::flat_stocks_by_wall_bevel_and_openings' (338992204) panicked at crates/engine/tests/shell_flat/table.rs:112:17:
+lip built 36 of 38
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+error: test failed, to rerun pass `-p solid-engine --test shell_flat`
+real 2.12
+user 2.39
+sys 0.52

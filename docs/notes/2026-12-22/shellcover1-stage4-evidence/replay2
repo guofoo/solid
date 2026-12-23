@@ -1,0 +1,22 @@
+set -e
+S=$(dirname "$0")
+name=$1
+dest=crates/model/tests/dq_replay.rs
+clean(){ git status --short; test -z "$(git status --short)"; }
+clean
+case $name in
+ original) git apply "$S/baseCurrent.diff";;
+ old) git apply -R "$S/take.diff";;
+ *) git apply "$S/trace.diff";;
+esac
+cp "$S/replay.rs" "$dest"
+rc=0
+bash "$S/run" "$name" cargo test --release --offline -p solid-model --test dq_replay -- --nocapture || rc=$?
+mv "$dest" "$S/$name.rs"
+case $name in
+ original) git apply -R "$S/baseCurrent.diff";;
+ old) git apply "$S/take.diff";;
+ *) git apply -R "$S/trace.diff";;
+esac
+clean
+exit "$rc"
