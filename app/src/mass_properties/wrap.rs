@@ -192,6 +192,70 @@ const CASES: &[Case] = &[
     },
     Case {
         label: "build_state",
+        kind: "ShellDetail 4-row (wall thicker than round)",
+        text: "approximate: a wall of 4 mm is thicker than the 3 mm round at [-19.1 -14.6 8.4] allows: its inside would turn inside out there",
+        slot: Some("readouts"),
+        below: "placement_fields",
+        setup: Setup::Body,
+    },
+    Case {
+        label: "build_state",
+        kind: "ShellDetail 6-row (wall just over round)",
+        text: "approximate: a wall of 1.2 mm is just over the 1 mm round at [39.7 0.0 39.7]: a shell cannot be built that close to a round's radius; a wall of 1 mm or less, or 1.5 mm or more, can",
+        slot: Some("readouts"),
+        below: "placement_fields",
+        setup: Setup::Body,
+    },
+    Case {
+        label: "build_state",
+        kind: "Chamfer chain CHAMFER_AS_BEFORE (link 3 on varying angle)",
+        text: "approximate: The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.",
+        slot: Some("readouts"),
+        below: "placement_fields",
+        setup: Setup::Body,
+    },
+    Case {
+        label: "build_state",
+        kind: "Chamfer chain link 2 on shaft (General)",
+        text: "approximate: The exact body was not taken (the exact kernel could not verify this shape), so the Chamfer is cut at its size in triangles on the exact body before it.",
+        slot: Some("readouts"),
+        below: "placement_fields",
+        setup: Setup::Body,
+    },
+    Case {
+        label: "build_state",
+        kind: "Chamfer chain link 3 composed (Finish)",
+        text: "approximate: The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.",
+        slot: Some("readouts"),
+        below: "placement_fields",
+        setup: Setup::Body,
+    },
+    Case {
+        label: "build_state",
+        kind: "Chamfer chain link 2 around longest kernel FinishDetail (305 chars)",
+        text: "approximate: The exact body was not taken (The exact kernel reports that the 3 mm chamfer does not fit: a face beside the selected edges is 0.000597 mm wide, narrower than that (a smaller size, or more material beside the edge)), so the Chamfer is cut at its size in triangles on the exact body before it.",
+        slot: Some("readouts"),
+        below: "placement_fields",
+        setup: Setup::Body,
+    },
+    Case {
+        label: "build_state",
+        kind: "Chamfer chain link 2 around longest ShellDetail just-over-round (288 chars)",
+        text: "approximate: The exact body was not taken (a wall of 1.2 mm is just over the 1 mm round at [39.7 0.0 39.7]: a shell cannot be built that close to a round's radius; a wall of 1 mm or less, or 1.5 mm or more, can), so the Chamfer is cut at its size in triangles on the exact body before it.",
+        slot: Some("readouts"),
+        below: "placement_fields",
+        setup: Setup::Body,
+    },
+    Case {
+        label: "build_state",
+        kind: "Chamfer chain link 3 around longest kernel sentence (381 chars)",
+        text: "approximate: The exact body was not taken (The exact kernel reports that the 3 mm chamfer does not fit: a face beside the selected edges is 0.000597 mm wide, narrower than that (a smaller size, or more material beside the edge)), so the Chamfer is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.",
+        slot: Some("readouts"),
+        below: "placement_fields",
+        setup: Setup::Body,
+    },
+    Case {
+        label: "build_state",
         kind: "Approximation::Watchdog beside Rebuild button",
         text: "approximate: the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again",
         slot: Some("readouts"),
@@ -503,20 +567,11 @@ fn check_label_fit(
     problems
 }
 
-/// Every full-width label in `property_scroll` (`PropertyNote`, or `Label` / `Heading` / `Caption`
-/// with `width: Fill`) is in `PROPERTIES_LABELS`, and every entry of `PROPERTIES_LABELS` is in
-/// `property_scroll`.
-#[test]
-fn every_full_width_label_in_properties_is_in_the_table() {
-    let layout = include_str!("../layout.rs");
-    let start = layout
-        .find("property_scroll := SolidView{")
-        .expect("property_scroll in layout.rs");
-    let rest = &layout[start..];
-    let open = rest.find('{').unwrap();
+/// Extract the matching `{ ... }` block starting at `open` (where `src.as_bytes()[open] == b'{'`).
+fn brace_block(src: &str, open: usize) -> &str {
     let mut depth = 0i32;
-    let mut end = rest.len();
-    for (i, c) in rest[open..].char_indices() {
+    let mut end = src.len();
+    for (i, c) in src[open..].char_indices() {
         if c == '{' {
             depth += 1;
         } else if c == '}' {
@@ -527,9 +582,138 @@ fn every_full_width_label_in_properties_is_in_the_table() {
             }
         }
     }
-    let block = &rest[..end];
-    // Scan every `name := Kind{ ... }` declaration across one or multiple lines (review DB note).
-    let code = crate::tests::sources::code_alone(block);
+    &src[open..end]
+}
+
+/// Extract the value token of a top-level `width:` property inside a `{ ... }` widget body
+/// (brace depth 1 only, so nested child `width:` properties do not leak onto the parent).
+fn top_level_width(body: &str) -> Option<&str> {
+    let bytes = body.as_bytes();
+    let mut depth = 0i32;
+    let mut i = 0usize;
+    let mut found = None;
+    while i < bytes.len() {
+        match bytes[i] {
+            b'{' => {
+                depth += 1;
+                i += 1;
+            }
+            b'}' => {
+                depth -= 1;
+                i += 1;
+            }
+            _ if depth == 1 && body[i..].starts_with("width:") => {
+                let prev_ok = i == 0
+                    || !body[..i]
+                        .chars()
+                        .next_back()
+                        .is_some_and(|c| c.is_alphanumeric() || c == '_' || c == '.');
+                if prev_ok {
+                    let val = body[i + "width:".len()..].trim_start();
+                    let tok = val
+                        .split(|c: char| !(c.is_alphanumeric() || c == '_' || c == '.'))
+                        .next()
+                        .unwrap_or("");
+                    if !tok.is_empty() {
+                        found = Some(tok);
+                    }
+                    i += "width:".len();
+                } else {
+                    i += 1;
+                }
+            }
+            _ => i += 1,
+        }
+    }
+    found
+}
+
+/// Every full-width label in `property_scroll` (`Label` or any `let` template inheriting from
+/// `Label`, with `width: Fill` directly or inherited from its template chain) is in
+/// `PROPERTIES_LABELS`, and every entry of `PROPERTIES_LABELS` is in `property_scroll`.
+#[test]
+fn every_full_width_label_in_properties_is_in_the_table() {
+    let layout = include_str!("../layout.rs");
+    let full_code = crate::tests::sources::code_alone(layout);
+
+    // Collect every `let Name = Base{ ... }` template in `layout.rs` (including chained templates
+    // and any template declared inside `property_scroll`).
+    let mut templates: std::collections::HashMap<&str, (&str, Option<&str>)> =
+        std::collections::HashMap::new();
+    let mut tcursor = 0usize;
+    while let Some(rel) = full_code[tcursor..].find("let ") {
+        let at = tcursor + rel;
+        let prev_ok = at == 0
+            || !full_code[..at]
+                .chars()
+                .next_back()
+                .is_some_and(|c| c.is_alphanumeric() || c == '_');
+        tcursor = at + 4;
+        if !prev_ok {
+            continue;
+        }
+        let after_let = full_code[tcursor..].trim_start();
+        let name = after_let
+            .split(|c: char| !(c.is_alphanumeric() || c == '_'))
+            .next()
+            .unwrap_or("");
+        if name.is_empty() {
+            continue;
+        }
+        let after_name = after_let[name.len()..].trim_start();
+        let Some(after_eq) = after_name.strip_prefix('=') else {
+            continue;
+        };
+        let after_eq = after_eq.trim_start();
+        let base = after_eq
+            .split(|c: char| !(c.is_alphanumeric() || c == '_'))
+            .next()
+            .unwrap_or("");
+        if base.is_empty() {
+            continue;
+        }
+        let after_base = after_eq[base.len()..].trim_start();
+        if let Some(bs) = after_base.find('{') {
+            if bs == 0 {
+                let body = brace_block(after_base, 0);
+                templates.insert(name, (base, top_level_width(body)));
+            }
+        }
+    }
+
+    let is_label_kind = |start: &str| -> bool {
+        let mut cur = start;
+        for _ in 0..32 {
+            if cur == "Label" {
+                return true;
+            }
+            let Some(&(base, _)) = templates.get(cur) else {
+                return false;
+            };
+            cur = base;
+        }
+        false
+    };
+    let template_width = |start: &str| -> Option<&str> {
+        let mut cur = start;
+        for _ in 0..32 {
+            let &(base, w) = templates.get(cur)?;
+            if w.is_some() {
+                return w;
+            }
+            cur = base;
+        }
+        None
+    };
+
+    let start = full_code
+        .find("property_scroll := SolidView{")
+        .expect("property_scroll in layout.rs");
+    let open = full_code[start..].find('{').unwrap();
+    let code = brace_block(&full_code[start..], open);
+
+    // Scan every `name := Kind{ ... }` declaration across one or multiple lines (review DB note),
+    // resolving `Kind` through `let` templates (review DI item 7 / propsrows1 item 4).
     let mut found = Vec::new();
     let mut cursor = 0usize;
     while let Some(rel) = code[cursor..].find(":=") {
@@ -544,32 +728,14 @@ fn every_full_width_label_in_properties_is_in_the_table() {
             .split(|c: char| !(c.is_alphanumeric() || c == '_'))
             .next()
             .unwrap_or("");
-        let body_start = after.find('{');
-        if let Some(bs) = body_start {
+        if let Some(bs) = after.find('{') {
             if after[..bs].trim() == kind {
-                let mut d = 0i32;
-                let mut bend = after.len();
-                for (i, c) in after[bs..].char_indices() {
-                    if c == '{' {
-                        d += 1;
-                    } else if c == '}' {
-                        d -= 1;
-                        if d == 0 {
-                            bend = bs + i + 1;
-                            break;
-                        }
+                let decl_body = brace_block(after, bs);
+                if is_label_kind(kind) {
+                    let eff_width = top_level_width(decl_body).or_else(|| template_width(kind));
+                    if eff_width == Some("Fill") {
+                        found.push(name);
                     }
-                }
-                let decl_body = &after[bs..bend];
-                let is_note = kind == "PropertyNote";
-                let is_fill_label = matches!(kind, "Label" | "Heading" | "Caption")
-                    && decl_body.contains("width:")
-                    && decl_body
-                        .split("width:")
-                        .nth(1)
-                        .is_some_and(|w| w.trim_start().starts_with("Fill"));
-                if is_note || is_fill_label {
-                    found.push(name);
                 }
             }
         }
