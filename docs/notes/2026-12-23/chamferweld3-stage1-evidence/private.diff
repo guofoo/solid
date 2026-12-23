@@ -1,0 +1,11 @@
+--- a/crates/engine/Cargo.toml
++++ b/crates/engine/Cargo.toml
+@@ -17,7 +17,7 @@
+ makepad-csg-cad = { workspace = true }
+ makepad-csg-mesh = { workspace = true }
+ makepad-csg-brep = { path = "../../vendor/csg_brep" }
+-makepad-csg-brep-model = { path = "../../vendor/csg_brep_model" }
++makepad-csg-brep-model = { path = "/private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferweld3/facade" }
+ makepad-csg-primitives = { path = "../../../mp/makepad/libs/csg/csg_primitives" }
+ makepad-csg-math = { path = "../../../mp/makepad/libs/csg/csg_math" }
+ solid-sketch-solver = { path = "../../vendor/csg_constrain" }

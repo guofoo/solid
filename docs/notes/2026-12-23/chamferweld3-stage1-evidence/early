@@ -1,0 +1,5 @@
+set -e
+git switch chamferweld3
+bash "$D/stage" B
+bash "$D/stage" C
+bash "$D/stage" R

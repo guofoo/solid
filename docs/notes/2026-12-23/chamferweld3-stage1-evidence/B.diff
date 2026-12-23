@@ -1,0 +1,18 @@
+--- a/crates/engine/src/exact.rs
++++ b/crates/engine/src/exact.rs
+@@ -553,7 +553,14 @@
+             // Moving the ends of a side by d sweeps a strip at most d wide
+             // along a side at most 2d longer. Include the internal diagonals.
+             let d = weld.distance;
+-            mesh.fitted.area += weld.area + d * (mesh.fitted.edges + 6. * d * source.triangle_count() as f64);
++            let strips = weld.area + d * (mesh.fitted.edges + 6. * d * source.triangle_count() as f64);
++            mesh.fitted.area += strips;
++            if weld.local.is_none() {
++                // |n_z| <= 1. About the box midpoint the vector of
++                // first-moment integrands is z n_z (x, y, z/2).
++                let [x, y, z]: [f64; 3] = std::array::from_fn(|i| 0.5 * (hi[i] - lo[i]) + d);
++                mesh.fitted.weld_centre += strips * z * x.hypot(y).hypot(z / 2.) / volume;
++            }
+         }
+         for face in properties.faces {
+             mesh.face_boundaries.push(crate::FaceBoundary {

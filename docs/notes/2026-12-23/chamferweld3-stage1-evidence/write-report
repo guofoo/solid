@@ -1,0 +1,20 @@
+set -e
+{
+cat "$D/start.md"
+cat <<'MD'
+
+## 6. Two narrower trials
+
+**Welded operands only.** In `ordinary.diff` the separated-Union comparison requires positive reported distance. `ordinary.tsv` shows 44 unchanged rows and six with smaller doubts alone, the four box Patterns and two cylinder Patterns. No route, raw figure or step changed. `ordinary-roots.tsv` shows all 235 Chamfer recipes identical on both routes. I excluded the other 659 body roots by recipe. The private facade's four weld tests and the engine's 183 unit tests passed. Six model weld tests passed.
+
+**Reject this narrowing.** `tangent_turns` failed twice, 44 of 784 readings outside doubt, 32 centre and 20 volume with eight in both. Restoring the original comparison passed all 784. `turns.tsv` lists the paired readings. The ArcDip Pattern turned 37° about X, spaced 20 m along Z, misses by 0.01818 mm against 0.00320. Zero reported distance does not guarantee zero flux.
+
+MD
+cat "$D/end.md"
+echo '~~~'
+echo 'Start    Run Exit Seconds Counts'
+python3 "$D/clockrows.py"
+echo '~~~'
+echo
+cat "$D/finalnotes"
+} > "$D/report.md"

@@ -1,0 +1,20 @@
+set -e
+case "$1" in
+ B) git apply "$D/B.diff"
+ bash "$D/suite" Blaw Bside
+ git apply -R "$D/B.diff";;
+ R) git apply "$D/R.diff"
+ bash "$D/suite" Rtrap Rflare Rbore Rpins
+ git apply -R "$D/R.diff";;
+ C) git apply "$D/private.diff"
+ (cd "$D/facade" && git apply "$D/C.diff")
+ bash "$D/suite" Claw Cside
+ (cd "$D/facade" && git apply -R "$D/C.diff")
+ git apply -R "$D/private.diff";;
+ ordinary) git apply "$D/private.diff"
+ (cd "$D/facade" && git apply "$D/ordinary.diff")
+ ;;
+ finish)
+ (cd "$D/facade" && git apply -R "$D/ordinary.diff")
+ git apply -R "$D/private.diff";;
+esac

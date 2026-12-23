@@ -1,0 +1,23 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/model)
+warning: unused imports: `PI` and `SQRT_2`
+ --> crates/model/tests/w3_control.rs:4:24
+  |
+4 | use std::f64::consts::{PI, SQRT_2};
+  |                        ^^  ^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "w3_control") generated 1 warning (run `cargo fix --test "w3_control" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.88s
+     Running tests/w3_control.rs (target/release/build/solid-model/31e52997af3cf646/out/w3_control-31e52997af3cf646)
+
+running 2 tests
+test item8_ordinary_50_and_tracked ... [item8_ordinary] tag=Kroots count=50
+ok
+test tracked ... recipes 773
+[brep] the faces' names: topology::face::p2: upstream status 1001; the entities are listed without them
+[brep] the faces' names: tessellating face 2: 3 of 468 boundary edges did not survive triangulation; the entities are listed without them
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 546.10s
+

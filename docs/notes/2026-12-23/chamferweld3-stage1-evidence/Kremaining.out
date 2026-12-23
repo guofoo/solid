@@ -1,0 +1,15 @@
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.13s
+     Running tests/unmade_refused.rs (target/release/build/makepad-csg-brep-model/12e689a5cddcc989/out/unmade_refused-12e689a5cddcc989)
+
+running 8 tests
+test a_loft_section_on_a_frame_of_its_own_is_refused_in_words ... ok
+test a_cubic_segment_in_a_profile_is_refused_in_words ... ok
+test a_name_that_carries_an_operand_is_said_and_found_nowhere ... ok
+test a_round_fillet_with_a_tension_is_refused_in_words ... ok
+test a_seam_selection_is_refused_in_words ... ok
+test a_vertex_bevel_is_refused_in_words ... ok
+test a_fillet_of_another_mode_is_refused_in_words_before_its_edges_are_picked ... ok
+test a_round_fillet_without_a_tension_builds_as_before ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+

@@ -1,0 +1,115 @@
+diff --git a/vendor/csg_brep/src/mass/integrator/properties.rs b/vendor/csg_brep/src/mass/integrator/properties.rs
+index 3d583676e..98587d404 100644
+--- a/vendor/csg_brep/src/mass/integrator/properties.rs
++++ b/vendor/csg_brep/src/mass/integrator/properties.rs
+@@ -584,6 +584,49 @@ pub fn brep_properties(
+     selected_properties(k, b, accuracy, origin, behavior, attributes, &bbox, PPF_ALL)
+ }
+ 
++// A face trim welded across a narrow gap can leave nonzero projected
++// area on a topologically closed shell. A common integration origin
++// then turns separation into a spurious first moment. For the volume
++// and centroid queries integrate each material shell locally. Inner
++// shells retain their signed volume. Leave single-shell sums alone.
++#[derive(Default)]
++struct ShellIntegral {
++    bounds: Extent3d,
++    sum: PreciseProperties,
++}
++
++fn shell_integrals(
++    k: &Kernel,
++    b: &Brep,
++    list: &[FaceId],
++) -> Result<std::collections::BTreeMap<crate::topology::ShellId, ShellIntegral>> {
++    let mut parts = std::collections::BTreeMap::<_, ShellIntegral>::new();
++    let mut uses = Vec::new();
++    for &f in list {
++        let up = b.face(f)?.faceuse.ok_or_else(|| SolidError::null_pointer(OP))?;
++        let mate = b.faceuse(up)?.mate.ok_or_else(|| SolidError::null_pointer(OP))?;
++        if faceuse_region(b, up)? == faceuse_region(b, mate)? {
++            continue;
++        }
++        for fu in [up, mate] {
++            if !region_void(b, faceuse_region(b, fu)?)? {
++                let id = b.faceuse(fu)?.shell.ok_or_else(|| SolidError::null_pointer(OP))?;
++                parts.entry(id).or_default();
++                uses.push((id, f));
++            }
++        }
++    }
++    if parts.len() < 2 {
++        parts.clear();
++    } else {
++        for (id, f) in uses {
++            let part = parts.get_mut(&id).ok_or_else(|| SolidError::sm_err(OP))?;
++            part.bounds = part.bounds.union(&face_box(k, b, f)?);
++        }
++    }
++    Ok(parts)
++}
++
+ fn selected_properties(
+     k: &Kernel, b: &mut Brep, accuracy: f64, origin: Point3, behavior: MassPropertyBehavior,
+     attributes: &PropertyAttributes<'_>, bbox: &Extent3d, flags: u64,
+@@ -592,7 +635,13 @@ fn selected_properties(
+     let estimated = size.z.max(size.x.max(size.y));
+     let estimated = estimated * estimated / 100.0;
+     let mut total = PreciseProperties::default();
+-    for f in faces(b)? {
++    let list = faces(b)?;
++    let mut parts = if flags != PPF_ALL {
++        shell_integrals(k, b, &list)?
++    } else {
++        Default::default()
++    };
++    for f in list {
+         let mut mass = attributes.mass_vector(
+             EntityRef::Face(f),
+             Vec3::new(behavior.density, behavior.face_thickness, 0.0),
+@@ -653,18 +702,30 @@ fn selected_properties(
+                     .as_ref().is_some_and(|surface| translated_in_v(k, surface))) {
+                     PPF_ALL
+                 } else { flags };
++                let part = if !parts.is_empty() && do_volume && separating {
++                    let id = b.faceuse(fu)?.shell.ok_or_else(|| SolidError::null_pointer(OP))?;
++                    parts.get_mut(&id)
++                } else {
++                    None
++                };
++                let (local, scale) = match &part {
++                    Some(p) => (p.bounds.mid(), p.bounds.max_length().powi(2) / 100.),
++                    None => (origin, estimated),
++                };
+                 let delta = face_properties(
+                     k,
+                     b,
+                     f,
+                     orientation,
+                     accuracy,
+-                    origin,
+-                    estimated,
++                    local,
++                    scale,
+                     if separating { 0.0 } else { mass.y },
+                     face_flags,
+                 )?;
+-                if separating && k.fixes.brep_area_between_solid_and_void {
++                if let Some(piece) = part {
++                    add_selected(&mut piece.sum, &delta, mass.x, true, false);
++                } else if separating && k.fixes.brep_area_between_solid_and_void {
+                     // Not upstream (WR-535, the fork's source fork@d2d9586): the
+                     // faceuse's volume and mass enter only when it bounds a non void region,
+                     // its area and area moments only when the area behaviour selects it: a
+@@ -680,6 +741,11 @@ fn selected_properties(
+             }
+         }
+     }
++    for piece in parts.values() {
++        total.volume += piece.sum.volume;
++        total.mass += piece.sum.mass;
++        total.moments[4] += piece.sum.moments[4] + (piece.bounds.mid() - origin) * piece.sum.mass;
++    }
+     for e in edges(b)? {
+         if !edge::is_wire(b, e)? {
+             continue;

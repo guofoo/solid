@@ -1,0 +1,3 @@
+set -e
+python3 "$D/kernel.py"
+bash "$D/run" "$1" cargo test --release --offline --manifest-path "$D/kernel/Cargo.toml"

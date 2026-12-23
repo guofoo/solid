@@ -1,0 +1,11 @@
+--- a/src/engine.rs
++++ b/src/engine.rs
+@@ -815,7 +815,7 @@
+     fn separated_union(&self, step: &BrepStep) -> bool {
+         use makepad_csg_brep::{query::face::p1::calculate_shell_bounding_box, topology::brep::p1::shells};
+         if !matches!(step.op, BrepOp::Boolean { mode: BoolMode::Union })
+-            || !step.inputs.iter().any(|key| self.bodies.get(key).is_some_and(|b| b.chamfered || b.chamfer_weld.distance > 0.)) {
++            || !step.inputs.iter().any(|key| self.bodies.get(key).is_some_and(|b| b.chamfer_weld.distance > 0.)) {
+             return false;
+         }
+         // A circular pattern can fill a previous union's bounding box

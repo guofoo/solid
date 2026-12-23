@@ -1,0 +1,14 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.53s
+     Running tests/chamfer_weld/main.rs (target/release/build/solid-model/ad62f3e078bc8f9a/out/chamfer_weld-ad62f3e078bc8f9a)
+
+running 5 tests
+test motion::turn_a_root_into_an_operand ... ok
+test motion::mixed_union ... ok
+test motion::intersections::intersections ... ok
+test the_last_strip ... ok
+test trim::fitted_trim_and_weld_add ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 31.58s
+

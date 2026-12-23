@@ -1,0 +1,39 @@
+2026-12-23 09:12:33 PST base cargo test --release --offline -p solid-model --test r2_item4_side -- --nocapture
+2026-12-23 09:13:23 PST roots cargo test --release --offline -p solid-model --test w3_control -- --nocapture --test-threads=1
+2026-12-23 09:22:20 PST baselaw cargo test --release --offline -p solid-model --test w3_law -- --exact law --nocapture
+2026-12-23 09:22:27 PST basetrap cargo test --release --offline -p solid-model --test w3_law -- --exact traps --nocapture
+2026-12-23 09:22:28 PST basebore cargo test --release --offline -p solid-model --test w3_bore -- readings:: --nocapture
+2026-12-23 09:22:43 PST law cargo test --release --offline -p solid-model --test w3_law -- --exact law --nocapture
+2026-12-23 09:22:50 PST retrybore cargo test --release --offline -p solid-model --test w3_bore -- readings:: --nocapture
+2026-12-23 09:23:20 PST baseflare cargo test --release --offline -p solid-model --test w3_flare -- --nocapture
+2026-12-23 09:23:55 PST retryflare cargo test --release --offline -p solid-model --test w3_flare -- --nocapture
+2026-12-23 09:24:20 PST basevol tools/gate/volumes.sh
+2026-12-23 09:26:01 PST basekernel cargo test --release --offline --manifest-path /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferweld3/kernel/Cargo.toml
+2026-12-23 09:26:11 PST retrykernel cargo test --release --offline --manifest-path /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferweld3/kernel/Cargo.toml
+2026-12-23 09:31:30 PST fulllaw cargo test --release --offline -p solid-model --test w3_law -- --exact law --nocapture
+2026-12-23 09:31:44 PST Klaw cargo test --release --offline -p solid-model --test w3_law -- --exact law --nocapture
+2026-12-23 09:32:33 PST Kside cargo test --release --offline -p solid-model --test r2_item4_side -- --nocapture
+2026-12-23 09:32:55 PST Kkernel cargo test --release --offline --manifest-path /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferweld3/kernel/Cargo.toml
+2026-12-23 09:36:25 PST Kfacade cargo test --release --offline -p makepad-csg-brep-model
+2026-12-23 10:15:29 PST Kvol tools/gate/volumes.sh
+2026-12-23 10:18:19 PST Kroots cargo test --release --offline -p solid-model --test w3_control -- --nocapture --test-threads=1
+2026-12-23 10:27:27 PST Kremaining cargo test --release --offline -p makepad-csg-brep-model --test unmade_refused
+2026-12-23 10:27:31 PST Blaw cargo test --release --offline -p solid-model --test w3_law -- --exact law --nocapture
+2026-12-23 10:28:26 PST Bside cargo test --release --offline -p solid-model --test r2_item4_side -- --nocapture
+2026-12-23 10:28:38 PST Claw cargo test --release --offline -p solid-model --test w3_law -- --exact law --nocapture
+2026-12-23 10:28:43 PST C1law cargo test --release --offline -p solid-model --test w3_law -- --exact law --nocapture
+2026-12-23 10:29:27 PST C1side cargo test --release --offline -p solid-model --test r2_item4_side -- --nocapture
+2026-12-23 10:29:39 PST Rtrap cargo test --release --offline -p solid-model --test w3_law -- --exact traps --nocapture
+2026-12-23 10:29:49 PST Rflare cargo test --release --offline -p solid-model --test w3_flare -- --nocapture
+2026-12-23 10:30:18 PST Rbore cargo test --release --offline -p solid-model --test w3_bore -- readings:: --nocapture
+2026-12-23 10:31:02 PST Rpins cargo test --release --offline -p solid-model --test chamfer_flare
+2026-12-23 10:31:19 PST B2law cargo test --release --offline -p solid-model --test w3_law -- --exact law --nocapture
+2026-12-23 10:31:36 PST B2side cargo test --release --offline -p solid-model --test r2_item4_side -- --nocapture
+2026-12-23 10:31:49 PST Ofacade cargo test --release --offline -p makepad-csg-brep-model --lib -- weld
+2026-12-23 10:31:55 PST Oengine cargo test --release --offline -p solid-engine --lib
+2026-12-23 10:32:28 PST Oshort cargo test --release --offline -p solid-model --test chamfer_weld -- --skip tangent_motions --skip rim_turns --skip moves_and_copies --skip tangent_turns --skip along_the_rail
+2026-12-23 10:33:05 PST Oroots cargo test --release --offline -p solid-model --test w3_control -- --nocapture --test-threads=1
+2026-12-23 10:36:57 PST Ocontact cargo test --release --offline -p solid-model --test chamfer_weld -- --exact contact::along_the_rail
+2026-12-23 10:38:16 PST Oturn cargo test --release --offline -p solid-model --test chamfer_weld -- --exact motion::tangencies::tangent_turns
+2026-12-23 10:39:00 PST Orows cargo test --release --offline -p solid-model --test chamfer_weld -- --exact motion::tangencies::tangent_turns --nocapture
+2026-12-23 10:39:37 PST headrows cargo test --release --offline -p solid-model --test chamfer_weld -- --exact motion::tangencies::tangent_turns --nocapture

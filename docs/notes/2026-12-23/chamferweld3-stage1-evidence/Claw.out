@@ -1,0 +1,1 @@
+error: package collision in the lockfile: packages ab_glyph_rasterizer v0.1.8 (/Users/edwardtan/git/mp/makepad/libs/ab_glyph_rasterizer) and ab_glyph_rasterizer v0.1.8 (/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/libs/ab_glyph_rasterizer) are different, but only one can be written to lockfile unambiguously

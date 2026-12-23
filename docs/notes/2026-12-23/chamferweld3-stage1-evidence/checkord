@@ -1,0 +1,9 @@
+set -e
+bash "$D/stage" ordinary
+# The facade tests compile a relative include from the original source tree.
+sed -i '' "s|../../../tools/gate/hang-seconds|$PWD/tools/gate/hang-seconds|g" "$D/facade/src/work_time.rs"
+bash "$D/run" Ofacade cargo test --release --offline -p makepad-csg-brep-model --lib -- weld
+bash "$D/run" Oengine cargo test --release --offline -p solid-engine --lib
+bash "$D/run" Oshort cargo test --release --offline -p solid-model --test chamfer_weld -- --skip tangent_motions --skip rim_turns --skip moves_and_copies --skip tangent_turns --skip along_the_rail
+/bin/cp "$D/select.rs" crates/model/tests/w3_control.rs
+bash "$D/suite" Oroots

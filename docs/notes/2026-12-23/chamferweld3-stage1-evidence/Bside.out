@@ -1,0 +1,10 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.56s
+     Running tests/r2_item4_side.rs (target/release/build/solid-model/3eadb0d0c6c46ad4/out/r2_item4_side-3eadb0d0c6c46ad4)
+
+running 1 test
+[item4_side] tag=Bside total=204 misses=0
+test item4_side_motions ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.12s
+

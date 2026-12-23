@@ -1,0 +1,12 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferweld3/facade)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.90s
+     Running unittests src/lib.rs (target/release/build/makepad-csg-brep-model/e0f4507e1fb045b3/out/makepad_csg_brep_model-e0f4507e1fb045b3)
+
+running 4 tests
+test engine::weld_motion::scale_changes_the_integrals_with_their_dimension ... ok
+test engine::weld_motion::touching_copies_do_not_add_their_skins ... ok
+test engine::weld_motion::scale_keeps_the_skin_when_the_footprint_has_a_hole ... ok
+test ops::weld::the_move_along_the_trim ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.07s
+

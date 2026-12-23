@@ -1,0 +1,21 @@
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.12s
+     Running tests/chamfer_weld/main.rs (target/release/build/solid-model/ad62f3e078bc8f9a/out/chamfer_weld-ad62f3e078bc8f9a)
+
+running 1 test
+test motion::tangencies::tangent_turns ... FAILED
+
+failures:
+
+---- motion::tangencies::tangent_turns stdout ----
+
+thread 'motion::tangencies::tangent_turns' (345592321) panicked at crates/model/tests/chamfer_weld/motion.rs:212:9:
+44 of 784 outside, first Some("ArcDip 0 37 2 20000 pattern built hand Figures { v: 3834.9418061503593, a: 3253.3036477939536, c: [15.0, -4.679401102705206, 10009.360859333956] } got Bounded { value: 3834.941756342305, error: 0.00030685683108710885 } Bounded { value: 3253.3036477940373, error: 3.5939330281647547e-6 } [14.999986000540739, -4.679400484231705, 10009.34267793942] +/- 0.003203587486689805, exact true")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    motion::tangencies::tangent_turns
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 36.80s
+
+error: test failed, to rerun pass `-p solid-model --test chamfer_weld`

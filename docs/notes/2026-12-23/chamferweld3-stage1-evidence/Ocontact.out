@@ -1,0 +1,9 @@
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.11s
+     Running tests/chamfer_weld/main.rs (target/release/build/solid-model/ad62f3e078bc8f9a/out/chamfer_weld-ad62f3e078bc8f9a)
+
+running 1 test
+test contact::along_the_rail has been running for over 60 seconds
+test contact::along_the_rail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 72.61s
+

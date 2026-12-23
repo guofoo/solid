@@ -1,0 +1,15 @@
+#!/bin/bash
+ulimit -t 190
+export W=$D DW_TAG=$1
+name=$1
+shift
+start=$(date +%s)
+stamp=$(date '+%F %T %Z')
+echo "$stamp $name $*" >> "$W/commands"
+"$@" > "$W/$name.out" 2>&1
+code=$?
+elapsed=$(($(date +%s)-start))
+counts=$(awk '/^test result:/{p+=$4; f+=$6;i+=$8;n++} /^ENDROW/{r++} /^volumes: .*bodies/{v=$0} END{if(n)print p"/"f"/"i;else if(r)print r" rows";else if(v)print v;else print "-"}' "$W/$name.out")
+printf '%s\t%s\t%s\t%s\t%s\n' "$stamp" "$name" "$code" "$elapsed" "$counts" | tee -a "$W/runs.tsv"
+if [ "$code" != 0 ]; then tail -8 "$W/$name.out"; fi
+exit "$code"

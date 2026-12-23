@@ -1,0 +1,15 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.10s
+     Running tests/chamfer_flare/main.rs (target/release/build/solid-model/448f374c64055967/out/chamfer_flare-448f374c64055967)
+
+running 7 tests
+test flat_cut_on_a_cylinder ... ok
+test four_point_trapezoid ... ok
+test loft::pair_and_trio_cut_the_whole_run_on_both_routes ... ok
+test named_plate_with_hole_first ... ok
+test acute_cylinder_rounds ... ok
+test chamfer_grid ... ok
+test fillet_grid ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.05s
+

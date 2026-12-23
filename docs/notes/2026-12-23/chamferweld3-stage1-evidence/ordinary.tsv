@@ -1,0 +1,50 @@
+box_0	same
+box_1	same
+box_2	same
+box_3	same
+box_4	same
+box_5	same
+box_6	same
+box_7	same
+cyl_0	same
+cyl_1	same
+cyl_2	same
+cyl_3	same
+cyl_4	same
+cyl_5	same
+cyl_6	same
+cyl_7	same
+loft_0	same
+loft_1	same
+loft_2	same
+loft_3	same
+loft_4	same
+loft_5	same
+after_shell_0	same
+after_shell_1	same
+after_shell_2	same
+after_shell_3	same
+after_shell_4	same
+after_shell_5	same
+ord_ch_then_pat_0	v_err 8.881885818230585e-11 -> 8.790936348053292e-11	c_err 1.625665660968648e-12 -> 1.625603114624234e-12
+ord_ch_then_pat_1	c_err 2.439473064024212e-12 -> 2.439431430660789e-12
+ord_ch_then_pat_2	v_err 4.769547088923959e-10 -> 4.760452141906230e-10	c_err 3.885535910921744e-11 -> 3.885532807754052e-11
+ord_ch_then_pat_3	c_err 3.497519836035539e-9 -> 3.497519812761781e-9
+ord_cyl_ch_then_pat_0	v_err 2.123857365348983e-6 -> 2.122014729083191e-6	a_err 3.779700322236885e-6 -> 3.693774900792186e-6	c_err 1.949680109155288e-8 -> 1.949528887605375e-8
+ord_cyl_ch_then_pat_1	v_err 3.863239240913364e-6 -> 3.765195712062242e-6	a_err 4.795566261284566e-6 -> 4.687296374006709e-6	c_err 3.373627692390032e-8 -> 3.372965292940527e-8
+ord_touch_join_0	same
+ord_touch_join_1	same
+ord_touch_join_2	same
+ord_touch_join_3	same
+two_edges_0	same
+two_edges_1	same
+two_edges_2	same
+two_edges_3	same
+two_edges_4	same
+two_edges_5	same
+chain_0	same
+chain_1	same
+chain_2	same
+chain_3	same
+chain_4	same
+chain_5	same

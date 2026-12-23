@@ -1,0 +1,3 @@
+The first bore and flare probes could not find relocated inputs. The standalone kernel needed the workspace's local dependency mappings. The first private facade build resolved the platform symlink twice. All four setup failures passed on corrected reruns. The interrupted K test remains incomplete. The timebox left out the ordinary trial's three long motion tests, `moves_and_copies`, `tangent_motions` and `rim_turns`. I ran no application, app tests or demos, as instructed.
+
+Only K was committed, locally on its own branch. All trial changes were removed from `chamferweld3` at `12cf659a`. `git status --short` is empty. All my foreground commands have returned. Nothing of mine is running.

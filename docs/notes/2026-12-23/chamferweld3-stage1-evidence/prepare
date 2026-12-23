@@ -1,0 +1,9 @@
+set -e
+base=crates/model/tests
+/bin/cp "$D/w3_law.rs" "$D/w3_flare.rs" "$base/"
+/bin/cp "$base/w3_control.rs" "$base/r2_item4_side.rs" "$D/"
+sed -e 's,../support/,support/,' -e 's/^mod contact;/#[path="chamfer_weld\/contact.rs"] mod contact;/' -e 's/^mod prisms;/#[path="chamfer_weld\/prisms.rs"] mod prisms;/' -e '/^mod motion;/,$d' "$base/chamfer_weld/main.rs" > "$D/w3_bore.rs"
+echo 'mod readings {' >> "$D/w3_bore.rs"
+sed 's/trim.solid/trim.solid.unchecked/' "$D/notes/chamferweld2-join-evidence/readings.rs" >> "$D/w3_bore.rs"
+echo '}' >> "$D/w3_bore.rs"
+/bin/cp "$D/w3_bore.rs" "$base/"

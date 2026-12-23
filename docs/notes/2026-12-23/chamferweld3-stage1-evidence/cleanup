@@ -1,0 +1,9 @@
+set -e
+for name in r2_item4_side w3_law w3_bore w3_control w3_flare; do
+ /bin/mv "crates/model/tests/$name.rs" "$D/final-$name.rs"
+done
+git diff --check
+git status --short > "$D/status.txt"
+git status -sb
+git rev-parse HEAD chamferweld3-k
+test ! -s "$D/status.txt"

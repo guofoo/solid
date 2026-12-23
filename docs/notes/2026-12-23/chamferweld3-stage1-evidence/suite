@@ -1,0 +1,18 @@
+set -e
+export FLARE="$D"
+for run in "$@"; do
+ case "$run" in
+  *law) bash "$D/run" "$run" cargo test --release --offline -p solid-model --test w3_law -- --exact law --nocapture ;;
+  *trap) bash "$D/run" "$run" cargo test --release --offline -p solid-model --test w3_law -- --exact traps --nocapture ;;
+  *side) bash "$D/run" "$run" cargo test --release --offline -p solid-model --test r2_item4_side -- --nocapture ;;
+  *bore) bash "$D/run" "$run" cargo test --release --offline -p solid-model --test w3_bore -- readings:: --nocapture ;;
+  *flare) bash "$D/run" "$run" cargo test --release --offline -p solid-model --test w3_flare -- --nocapture ;;
+  *pins) bash "$D/run" "$run" cargo test --release --offline -p solid-model --test chamfer_flare ;;
+  *roots) bash "$D/run" "$run" cargo test --release --offline -p solid-model --test w3_control -- --nocapture --test-threads=1 ;;
+  *weld) bash "$D/run" "$run" cargo test --release --offline -p solid-model --test chamfer_weld ;;
+  *vol) bash "$D/run" "$run" tools/gate/volumes.sh ;;
+  *kernel) bash "$D/run" "$run" cargo test --release --offline -p makepad-csg-brep ;;
+  *facade) bash "$D/run" "$run" cargo test --release --offline -p makepad-csg-brep-model ;;
+  *engine) bash "$D/run" "$run" cargo test --release --offline -p solid-engine --lib ;;
+ esac
+done
