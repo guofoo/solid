@@ -1,0 +1,359 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyC/crates/model)
+warning: unused variable: `w1`
+   --> crates/model/tests/r2_probe.rs:632:21
+    |
+632 |                 let w1 = (20. - 2. * t) * (40. - 2. * t) * (20. - 2. * t);
+    |                     ^^ help: if this is intentional, prefix it with an underscore: `_w1`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `w2`
+   --> crates/model/tests/r2_probe.rs:633:21
+    |
+633 |                 let w2 = (20. + t) * (40. - 2. * t) * (4. - 2. * t);
+    |                     ^^ help: if this is intentional, prefix it with an underscore: `_w2`
+
+warning: `solid-model` (test "r2_probe") generated 2 warnings (run `cargo fix --test "r2_probe" -p solid-model` to apply 2 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.24s
+     Running tests/r2_probe.rs (target/release/build/solid-model/92efcf661d999409/out/r2_probe-92efcf661d999409)
+
+running 4 tests
+test r2_item2_loft_and_closed_covered ... SECTION	r2_item2
+case	engine	status	msg
+loft_k1_t1.1	mesh_only	REFUSED	The shell walls do not close. Change the thickness or choose another opening.
+loft_k1_t1.6	mesh_only	REFUSED	The shell walls do not close. Change the thickness or choose another opening.
+loft_k2_t2.2	mesh_only	REFUSED	The shell walls do not close. Change the thickness or choose another opening.
+loft_k2_t3.2	mesh_only	REFUSED	The shell walls do not close. Change the thickness or choose another opening.
+L_arm3_t2	mesh_only	REFUSED	A picked face is still covered. Try a thinner wall or choose another opening.
+L_arm3_t2	normal	REFUSED	A picked face is still covered. Try a thinner wall or choose another opening.
+own_pocket_rim4_t2.5	mesh_only	REFUSED	A picked face is still covered. Try a thinner wall or choose another opening.
+own_pocket_rim4_t2.5	normal	REFUSED	A picked face is still covered. Try a thinner wall or choose another opening.
+ok
+test r2_item4_exact_corpus_far_and_tracked ... SECTION	r2_item4_corpus
+row	shape	finish	opens	wall	place	route	wV	stepV	wA	stepA	reason
+R001	box	plain	top	0.05	0e0	exact	199.450500	0.001	7985.020000	0.001	
+R002	box	plain	top	8.5	0e0	exact	20561.500000	0.001	6028.000000	0.001	
+R003	box	plain	top	0.05	1e3	exact	199.450500	0.001	7985.020000	0.001	
+R004	box	plain	top	8.5	1e3	exact	20561.500000	0.001	6028.000000	0.001	
+R005	box	plain	top	0.05	1e7	tri	199.450501	0.001	7985.020000	0.001	the exact surface failed its triangle check
+R006	box	plain	top	8.5	1e7	exact	20561.500000	0.001	6028.000000	0.001	
+R009	box	chamfer	top+bot	0.5	0e0	tri	1400.000000	100	6000.000000	1000	The exact body was not taken (the exact kernel could not offset the shell walls inward by 0.5 mm), so the Chamfer is cut at its size in triangles on the exact body before it.
+R010	box	chamfer	top+bot	4	0e0	tri	10000.000000	100	6000.000000	1000	The exact body was not taken (the exact kernel could not offset the shell walls inward by 4 mm), so the Chamfer is cut at its size in triangles on the exact body before it.
+R011	box	chamfer	top+bot	0.5	1e3	tri	1400.000000	100	6000.000000	1000	The exact body was not taken (the exact kernel could not offset the shell walls inward by 0.5 mm), so the Chamfer is cut at its size in triangles on the exact body before it.
+R012	box	chamfer	top+bot	4	1e3	tri	10000.000000	100	6000.000000	1000	The exact body was not taken (the exact kernel could not offset the shell walls inward by 4 mm), so the Chamfer is cut at its size in triangles on the exact body before it.
+R013	box	chamfer	top+bot	0.5	1e7	tri	1400.000000	100	6000.000000	1000	The exact body was not taken (the exact kernel could not offset the shell walls inward by 0.5 mm), so the Chamfer is cut at its size in triangles on the exact body before it.
+R014	box	chamfer	top+bot	4	1e7	tri	10000.000000	100	6000.000000	1000	The exact body was not taken (the exact kernel could not offset the shell walls inward by 4 mm), so the Chamfer is cut at its size in triangles on the exact body before it.
+R017	box	fillet	top	0.05	0e0	exact	191.589129	0.001	8046.360136	0.001	
+R018	box	fillet	top	2	0e0	tri	7000.000000	1000	7000.000000	1000	a wall of 2 mm is just over the 2 mm round at [19.4 0.0 9.4]: a shell cannot be built that close to a round's radius; a wall of 2 mm or less, or 2.5 mm or more, can
+R019	box	fillet	top	0.05	1e3	exact	191.589129	0.001	8046.360136	0.001	
+R020	box	fillet	top	2	1e3	tri	7000.000000	1000	7000.000000	1000	a wall of 2 mm is just over the 2 mm round at [1019.4 0.0 9.4]: a shell cannot be built that close to a round's radius; a wall of 2 mm or less, or 2.5 mm or more, can
+R021	box	fillet	top	0.05	1e7	tri	200.000000	1	8000.000000	100	the exact surface failed its triangle check
+R022	box	fillet	top	2	1e7	tri	7000.000000	1000	7000.000000	1000	the exact kernel could not offset the shell walls inward by 2 mm
+R023	box	fillet	top+bot+negX	0.05	0e0	exact	102.029316	0.001	4470.329198	0.001	
+R024	box	fillet	top+bot+negX	2	0e0	refused					This curved multi-opening shell needs the exact kernel.
+R025	box	fillet	top+bot+negX	0.05	1e3	exact	102.029316	0.001	4470.329198	0.001	
+R026	box	fillet	top+bot+negX	2	1e3	refused					This curved multi-opening shell needs the exact kernel.
+R027	box	fillet	top+bot+negX	0.05	1e7	refused					This curved multi-opening shell needs the exact kernel.
+R028	box	fillet	top+bot+negX	2	1e7	refused					This curved multi-opening shell needs the exact kernel.
+R029	L	plain	top	0.05	0e0	exact	177.850500	0.001	7121.020000	0.001	
+R030	L	plain	top	5.5	0e0	exact	13634.500000	0.001	5728.000000	0.001	
+R031	L	plain	top	0.05	1e3	exact	177.850500	0.001	7121.020000	0.001	
+R032	L	plain	top	5.5	1e3	exact	13634.500000	0.001	5728.000000	0.001	
+R033	L	plain	top	0.05	1e7	tri	177.850501	0.001	7121.020000	0.001	the exact surface failed its triangle check
+R034	L	plain	top	5.5	1e7	exact	13634.500000	0.001	5728.000000	0.001	
+R037	L	chamfer	top+armX	0.5	0e0	exact	1617.125000	0.001	6557.707107	0.001	
+R038	L	chamfer	top+armX	2.5	0e0	tri	7300.000000	100	6300.000000	100	The exact body was not taken (the exact kernel could not offset the shell walls inward by 2.5 mm), so the Chamfer is cut at its size in triangles on the exact body before it.
+R039	L	chamfer	top+armX	0.5	1e3	exact	1617.125000	0.001	6557.707107	0.001	
+R040	L	chamfer	top+armX	2.5	1e3	tri	7300.000000	100	6300.000000	100	The exact body was not taken (the exact kernel could not offset the shell walls inward by 2.5 mm), so the Chamfer is cut at its size in triangles on the exact body before it.
+R041	L	chamfer	top+armX	0.5	1e7	tri	1600.000000	100	6600.000000	100	The exact body was not taken (the exact kernel could not verify a normal offset of 0.5 mm on every shell face), so the Chamfer is cut at its size in triangles on the exact body before it.
+R042	L	chamfer	top+armX	2.5	1e7	tri	7300.000000	100	6300.000000	100	The exact body was not taken (the exact kernel could not offset the shell walls inward by 2.5 mm), so the Chamfer is cut at its size in triangles on the exact body before it.
+R045	L	fillet	top+bot+armX	1	0e0	exact	2507.123890	0.001	5304.960169	0.001	
+R046	L	fillet	top+bot+armX	1	1e3	exact	2507.123890	0.001	5304.960169	0.001	
+R047	L	fillet	top+bot+armX	1	1e7	refused					This curved multi-opening shell needs the exact kernel.
+R048	L	plain	top+armX+negX	2	0e0	exact	5064.000000	0.001	5488.000000	0.001	
+R049	L	plain	top+armX+negX	2	1e3	exact	5064.000000	0.001	5488.000000	0.001	
+R050	L	plain	top+armX+negX	2	1e7	exact	5064.000000	0.001	5488.000000	0.001	
+R052	T	plain	top+stemEnd	0.05	0e0	exact	167.570250	0.001	6712.005000	0.001	
+R053	T	plain	top+stemEnd	5.5	0e0	exact	13609.750000	0.001	5900.500000	0.001	
+R054	T	plain	top+stemEnd	0.05	1e3	exact	167.570250	0.001	6712.005000	0.001	
+R055	T	plain	top+stemEnd	5.5	1e3	exact	13609.750000	0.001	5900.500000	0.001	
+R056	T	plain	top+stemEnd	0.05	1e7	tri	167.570251	0.001	6712.005000	0.001	the exact surface failed its triangle check
+R057	T	plain	top+stemEnd	5.5	1e7	tri	13609.750000	0.001	5900.500000	0.001	the exact surface failed its triangle check
+R060	T	fillet	top	0.5	0e0	exact	1736.935285	0.001	7019.419238	0.001	
+R061	T	fillet	top	2	0e0	exact	6295.440253	0.001	6579.255517	0.001	
+R062	T	fillet	top	0.5	1e3	exact	1736.935285	0.001	7019.419238	0.001	
+R063	T	fillet	top	2	1e3	exact	6295.440253	0.001	6579.255517	0.001	
+R064	T	fillet	top	0.5	1e7	tri	1700.000000	100	7000.000000	1000	the exact surface failed its triangle check
+R065	T	fillet	top	2	1e7	tri	6000.000000	1000	7000.000000	1000	the exact surface failed its triangle check
+R066	T	chamfer	top+bot+stemEnd	1.5	0e0	exact	3860.147186	0.001	5592.877634	0.001	
+R067	T	chamfer	top+bot+stemEnd	1.5	1e3	exact	3860.147186	0.001	5592.877634	0.001	
+R068	T	chamfer	top+bot+stemEnd	1.5	1e7	tri	3900.000000	100	5600.000000	100	The exact body was not taken (the exact surface failed its triangle check), so the Chamfer is cut at its size in triangles on the exact body before it.
+R069	step	plain	bot	0.05	0e0	exact	179.450500	0.001	7185.020000	0.001	
+R070	step	plain	bot	4.5	0e0	exact	12109.500000	0.001	6012.000000	0.001	
+R071	step	plain	bot	0.05	1e3	exact	179.450500	0.001	7185.020000	0.001	
+R072	step	plain	bot	4.5	1e3	exact	12109.500000	0.001	6012.000000	0.001	
+R073	step	plain	bot	0.05	1e7	tri	179.450501	0.001	7185.020000	0.001	the exact surface failed its triangle check
+R074	step	plain	bot	4.5	1e7	tri	12109.500000	0.001	6012.000000	0.001	the exact surface failed its triangle check
+R077	step	plain	bot+top+posX	1	0e0	exact	2628.000000	0.001	5506.000000	0.001	
+R078	step	plain	bot+top+posX	3	0e0	exact	7416.000000	0.001	5634.000000	0.001	
+R079	step	plain	bot+top+posX	1	1e3	exact	2628.000000	0.001	5506.000000	0.001	
+R080	step	plain	bot+top+posX	3	1e3	exact	7416.000000	0.001	5634.000000	0.001	
+R081	step	plain	bot+top+posX	1	1e7	exact	2628.000000	0.001	5506.000000	0.001	
+R082	step	plain	bot+top+posX	3	1e7	exact	7416.000000	0.001	5634.000000	0.001	
+R083	step	chamfer	bot+top	0.5	0e0	exact	1476.128048	0.001	6027.475397	0.001	
+R084	step	chamfer	bot+top	2	0e0	exact	5548.460895	0.001	6013.313708	0.001	
+R085	step	chamfer	bot+top	0.5	1e3	exact	1476.128048	0.001	6027.475397	0.001	
+R086	step	chamfer	bot+top	2	1e3	exact	5548.460895	0.001	6013.313708	0.001	
+R087	step	chamfer	bot+top	0.5	1e7	tri	1500.000000	100	6000.000000	1000	The exact body was not taken (the exact kernel could not verify a normal offset of 0.5 mm on every shell face), so the Chamfer is cut at its size in triangles on the exact body before it.
+R088	step	chamfer	bot+top	2	1e7	exact	5548.460895	0.001	6013.313708	0.001	
+R091	step	fillet	bot	1	0e0	exact	3365.007737	0.001	6870.015475	0.001	
+R092	step	fillet	bot	1	1e3	exact	3365.007737	0.001	6870.015475	0.001	
+R093	step	fillet	bot	1	1e7	tri	3000.000000	1000	7000.000000	1000	the exact surface failed its triangle check
+R094	plate_boss	plain	bot	0.05	0e0	exact	181.800500	0.001	7279.620000	0.001	
+R095	plate_boss	plain	bot	4.5	0e0	exact	11920.500000	0.001	5982.000000	0.001	
+R096	plate_boss	plain	bot	0.05	1e3	exact	181.800500	0.001	7279.620000	0.001	
+R097	plate_boss	plain	bot	4.5	1e3	exact	11920.500000	0.001	5982.000000	0.001	
+R098	plate_boss	plain	bot	0.05	1e7	tri	181.800501	0.001	7279.620000	0.001	the exact kernel could not verify a normal offset of 0.05 mm on every shell face
+R099	plate_boss	plain	bot	4.5	1e7	exact	11920.500000	0.001	5982.000000	0.001	
+R102	plate_boss	plain	bot+bossTop+posX	1	0e0	exact	2974.000000	0.001	6170.000000	0.001	
+R103	plate_boss	plain	bot+bossTop+posX	3.5	0e0	exact	9210.250000	0.001	5952.500000	0.001	
+R104	plate_boss	plain	bot+bossTop+posX	1	1e3	exact	2974.000000	0.001	6170.000000	0.001	
+R105	plate_boss	plain	bot+bossTop+posX	3.5	1e3	exact	9210.250000	0.001	5952.500000	0.001	
+R106	plate_boss	plain	bot+bossTop+posX	1	1e7	exact	2974.000000	0.001	6170.000000	0.001	
+R107	plate_boss	plain	bot+bossTop+posX	3.5	1e7	exact	9210.250000	0.001	5952.500000	0.001	
+R108	plate_boss	fillet	bot	0.5	0e0	exact	1752.648962	0.001	7086.821888	0.001	
+R109	plate_boss	fillet	bot	2	0e0	exact	6311.710898	0.001	6614.928083	0.001	
+R110	plate_boss	fillet	bot	0.5	1e3	exact	1752.648962	0.001	7086.821888	0.001	
+R111	plate_boss	fillet	bot	2	1e3	exact	6311.710898	0.001	6614.928083	0.001	
+R112	plate_boss	fillet	bot	0.5	1e7	tri	1800.000000	100	7000.000000	1000	the exact surface failed its triangle check
+R113	plate_boss	fillet	bot	2	1e7	tri	6000.000000	1000	7000.000000	1000	the exact surface failed its triangle check
+R114	plate_boss	chamfer	bossTop	1	0e0	exact	4509.000000	0.001	9080.798990	0.001	
+R115	plate_boss	chamfer	bossTop	3	0e0	exact	11629.117749	0.001	7935.142136	0.001	
+R116	plate_boss	chamfer	bossTop	1	1e3	exact	4509.000000	0.001	9080.798990	0.001	
+R117	plate_boss	chamfer	bossTop	3	1e3	exact	11629.117749	0.001	7935.142136	0.001	
+R118	plate_boss	chamfer	bossTop	1	1e7	exact	4509.000000	0.001	9080.798990	0.001	
+R119	plate_boss	chamfer	bossTop	3	1e7	exact	11629.117749	0.001	7935.142136	0.001	
+R120	post	plain	bot	0.05	0e0	exact	176.243741	0.001	7054.462012	0.001	
+R121	post	plain	bot	10	0e0	exact	19634.954085	0.001	4869.468613	0.001	
+R122	post	plain	bot	0.05	1e3	exact	176.243741	0.001	7054.462012	0.001	
+R123	post	plain	bot	10	1e3	exact	19634.954085	0.001	4869.468613	0.001	
+R124	post	plain	bot	0.05	1e7	tri	176.000000	1	7050.000000	10	the exact surface failed its triangle check
+R125	post	plain	bot	10	1e7	tri	20000.000000	10000	5000.000000	1000	the exact surface failed its triangle check
+R128	post	chamfer	bot	0.5	0e0	exact	1682.454040	0.001	6776.723166	0.001	
+R129	post	chamfer	bot	2	0e0	exact	6241.607674	0.001	6426.633126	0.001	
+R130	post	chamfer	bot	0.5	1e3	exact	1682.454040	0.001	6776.723166	0.001	
+R131	post	chamfer	bot	2	1e3	exact	6241.607674	0.001	6426.633126	0.001	
+R132	post	chamfer	bot	0.5	1e7	tri	2000.000000	1000	7000.000000	1000	The exact body was not taken (the exact kernel could not verify a normal offset of 0.5 mm on every shell face), so the Chamfer is cut at its size in triangles on the exact body before it.
+R133	post	chamfer	bot	2	1e7	tri	6000.000000	1000	6000.000000	1000	The exact body was not taken (the exact kernel could not verify a normal offset of 2 mm on every shell face), so the Chamfer is cut at its size in triangles on the exact body before it.
+R134	post	fillet	bot	1	0e0	exact	3289.020445	0.001	6671.241471	0.001	
+R135	post	fillet	bot	3	0e0	exact	8912.744673	0.001	6194.219830	0.001	
+R136	post	fillet	bot	1	1e3	exact	3289.020445	0.001	6671.241471	0.001	
+R137	post	fillet	bot	3	1e3	exact	8912.744673	0.001	6194.219830	0.001	
+R138	post	fillet	bot	1	1e7	tri	3000.000000	1000	7000.000000	1000	the exact kernel could not verify a normal offset of 1 mm on every shell face
+R139	post	fillet	bot	3	1e7	refused					The shell did not leave the requested walls and cavity. Try another thickness.
+R140	post	plain	bot+top	2	0e0	exact	5277.875658	0.001	5629.734035	0.001	
+R141	post	plain	bot+top	2	1e3	exact	5277.875658	0.001	5629.734035	0.001	
+R142	post	plain	bot+top	2	1e7	refused					This curved multi-opening shell needs the exact kernel.
+R143	loft	plain	top	0.05	0e0	tri	180.000000	10	7000.000000	100	the exact kernel could not offset the shell walls inward by 0.05 mm
+R144	loft	plain	top	7	0e0	tri	10000.000000	10000	0.000000	10000	the exact kernel could not offset the shell walls inward by 7 mm
+R145	loft	plain	top	0.05	1e3	tri	180.000000	10	7000.000000	100	the exact kernel could not offset the shell walls inward by 0.05 mm
+R146	loft	plain	top	7	1e3	tri	10000.000000	10000	0.000000	10000	the exact kernel could not offset the shell walls inward by 7 mm
+R147	loft	plain	top	0.05	1e7	tri	180.000000	10	7000.000000	100	the exact kernel could not offset the shell walls inward by 0.05 mm
+R148	loft	plain	top	7	1e7	tri	10000.000000	10000	0.000000	10000	the exact kernel could not offset the shell walls inward by 7 mm
+R151	loft	plain	top+bot	1	0e0	refused					This curved multi-opening shell needs the exact kernel.
+R152	loft	plain	top+bot	4	0e0	refused					This curved multi-opening shell needs the exact kernel.
+R153	loft	plain	top+bot	1	1e3	refused					This curved multi-opening shell needs the exact kernel.
+R154	loft	plain	top+bot	4	1e3	refused					This curved multi-opening shell needs the exact kernel.
+R155	loft	plain	top+bot	1	1e7	refused					This curved multi-opening shell needs the exact kernel.
+R156	loft	plain	top+bot	4	1e7	refused					This curved multi-opening shell needs the exact kernel.
+R157	loft	chamfer	bot	0.5	0e0	exact	1476.492268	0.001	5968.799994	0.001	
+R158	loft	chamfer	bot	2	0e0	exact	5396.966740	0.001	5645.603651	0.001	
+R159	loft	chamfer	bot	0.5	1e3	exact	1476.492268	0.001	5968.799994	0.001	
+R160	loft	chamfer	bot	2	1e3	exact	5396.966740	0.001	5645.603651	0.001	
+R161	loft	chamfer	bot	0.5	1e7	exact	1476.492268	0.001	5968.799994	0.001	
+R162	loft	chamfer	bot	2	1e7	tri	5400.000000	100	6000.000000	1000	The exact body was not taken (the exact kernel could not verify a normal offset of 2 mm on every shell face), so the Chamfer is cut at its size in triangles on the exact body before it.
+SECTION	r2_item4_far
+case	route	wV	stepV	wA	stepA	reason
+Plain4_1e6	exact	152832.000000	0.001	78208.000000	0.001	
+Plain8_1e6	exact	284672.000000	0.001	74752.000000	0.001	
+Fillet8_1e6	exact	309278.582809	0.001	80336.707632	0.001	
+Turn2_1e6	exact	3116.459912	0.001	3242.123619	0.001	
+Plain4_1e7	exact	152832.000000	0.01	78208.000000	0.001	
+Plain8_1e7	exact	284672.000000	0.01	74752.000000	0.001	
+Fillet8_1e7	exact	309278.580000	0.01	80336.707630	0.001	
+Turn2_1e7	tri	3110.000000	10	3240.000000	10	the exact kernel could not verify a normal offset of 2 mm on every shell face
+Plain4_3.5e7	exact	152832.000000	0.01	78208.000000	0.001	
+Plain8_3.5e7	exact	284672.000000	0.01	74752.000000	0.001	
+Fillet8_3.5e7	exact	309278.580000	0.01	80336.707631	0.001	
+Turn2_3.5e7	tri	3110.000000	10	3240.000000	10	the exact surface failed its triangle check
+Plain4_3.52e7	exact	152832.000000	0.01	78208.000000	0.001	
+Plain8_3.52e7	exact	284672.000000	0.01	74752.000000	0.001	
+Fillet8_3.52e7	exact	309278.580000	0.01	80336.707624	0.001	
+Turn2_3.52e7	tri	3110.000000	10	3240.000000	10	the exact kernel could not verify a normal offset of 2 mm on every shell face
+Plain4_3.6e7	exact	152832.000000	0.01	78208.000000	0.001	
+Plain8_3.6e7	exact	284672.000000	0.01	74752.000000	0.001	
+Fillet8_3.6e7	exact	309278.580000	0.01	80336.707616	0.001	
+Turn2_3.6e7	tri	3110.000000	10	3240.000000	10	the exact kernel could not verify a normal offset of 2 mm on every shell face
+Plain4_5e7	exact	152832.000000	0.01	78208.000000	0.001	
+Plain8_5e7	exact	284672.000000	0.01	74752.000000	0.001	
+Fillet8_5e7	exact	309278.580000	0.01	80336.707618	0.001	
+Turn2_5e7	tri	3110.000000	10	3240.000000	10	the exact kernel could not verify a normal offset of 2 mm on every shell face
+Plain4_1e8	tri	152832.000000	0.01	78208.000000	0.01	the exact surface failed its triangle check
+Plain8_1e8	exact	284672.000000	0.1	74752.000000	0.001	
+Fillet8_1e8	exact	309278.600000	0.1	80336.707609	0.001	
+Turn2_1e8	tri	3110.000000	10	3240.000000	10	the exact surface failed its triangle check
+Plain4_-1e8	tri	152832.000000	0.01	78208.000000	0.01	the exact surface failed its triangle check
+Plain8_-1e8	exact	284672.000000	0.1	74752.000000	0.001	
+Fillet8_-1e8	exact	309278.600000	0.1	80336.707631	0.001	
+Turn2_-1e8	tri	3110.000000	10	3240.000000	10	the exact surface failed its triangle check
+SECTION	r2_item4_tracked
+file	root	route	wV	stepV	wA	stepA	reason
+app/src/export/seedfail.solid	17	refused					Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/fixtures/recheck-border.solid	17	exact	163441.273438	0.001	40436.236384	0.001	
+crates/model/tests/seed_off/enclosure-utn.solid	17	exact	77973.774294	0.001	53416.500037	0.001	
+crates/model/tests/seed_off/review_ab/C-m1sup.solid	17	refused					Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/C-on.solid	17	refused					Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/C-seedfail.solid	17	refused					Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/C-seedsup.solid	17	refused					Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/CM-m1sup.solid	17	exact	78150.488880	0.001	53133.756698	0.001	
+crates/model/tests/seed_off/review_ab/CM-on.solid	17	exact	77973.774294	0.001	53416.500037	0.001	
+crates/model/tests/seed_off/review_ab/CM-seedfail.solid	17	refused					Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/CM-seedsup.solid	17	exact	78209.393742	0.001	53039.508918	0.001	
+crates/model/tests/seed_off/review_ab/D6-allsup.solid	17	exact	78183.475602	0.001	53031.654937	0.001	
+crates/model/tests/seed_off/review_ab/D6-seedsup.solid	17	exact	78183.475602	0.001	53031.654937	0.001	
+crates/model/tests/seed_off/review_ab/F70n-on.solid	17	exact	78091.584018	0.001	53228.004478	0.001	
+crates/model/tests/seed_off/review_ab/F70n-seedsup.solid	17	exact	78209.393742	0.001	53039.508918	0.001	
+crates/model/tests/seed_off/review_ab/F70p-on.solid	17	exact	78150.488880	0.001	53133.756698	0.001	
+crates/model/tests/seed_off/review_ab/F70p-seedsup.solid	17	exact	78209.393742	0.001	53039.508918	0.001	
+crates/model/tests/seed_off/review_ab/L-m1sup.solid	17	refused					Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/L-on.solid	17	refused					Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/L-seedfail.solid	17	refused					Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/L-seedsup.solid	17	refused					Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/LL-m1sup.solid	17	exact	78150.488880	0.001	53133.756698	0.001	
+crates/model/tests/seed_off/review_ab/LL-on.solid	17	exact	78091.584018	0.001	53228.004478	0.001	
+crates/model/tests/seed_off/review_ab/LL-seedfail.solid	17	refused					Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/LL-seedsup.solid	17	exact	78209.393742	0.001	53039.508918	0.001	
+crates/model/tests/seed_off/review_ab/LM-m1sup.solid	17	exact	78150.488880	0.001	53133.756698	0.001	
+crates/model/tests/seed_off/review_ab/LM-on.solid	17	exact	77973.774294	0.001	53416.500037	0.001	
+crates/model/tests/seed_off/review_ab/LM-seedfail.solid	17	refused					Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/LM-seedsup.solid	17	exact	78209.393742	0.001	53039.508918	0.001	
+crates/model/tests/seed_off/review_ab/M-m1sup.solid	17	refused					Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/M-on.solid	17	refused					Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/M-seedfail.solid	17	refused					Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/M-seedsup.solid	17	refused					Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/ML-m1sup.solid	17	exact	78150.488880	0.001	53133.756698	0.001	
+crates/model/tests/seed_off/review_ab/ML-on.solid	17	exact	78091.584018	0.001	53228.004478	0.001	
+crates/model/tests/seed_off/review_ab/ML-seedfail.solid	17	refused					Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/ML-seedsup.solid	17	exact	78209.393742	0.001	53039.508918	0.001	
+crates/model/tests/seed_off/review_ab/MM-m1sup.solid	17	exact	78150.488880	0.001	53133.756698	0.001	
+crates/model/tests/seed_off/review_ab/MM-on.solid	17	exact	77973.774294	0.001	53416.500037	0.001	
+crates/model/tests/seed_off/review_ab/MM-seedfail.solid	17	refused					Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/MM-seedsup.solid	17	exact	78209.393742	0.001	53039.508918	0.001	
+crates/model/tests/seed_off/review_ab/RP-on.solid	17	exact	78091.584018	0.001	53228.004478	0.001	
+crates/model/tests/seed_off/review_ab/RP-seedsup.solid	17	exact	78209.393742	0.001	53039.508918	0.001	
+crates/model/tests/seed_off/review_ab/RPxy-on.solid	17	exact	78091.584018	0.001	53228.004478	0.001	
+crates/model/tests/seed_off/review_ab/RPxy-seedfail.solid	17	refused					Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/RPxy-seedsup.solid	17	exact	78209.393742	0.001	53039.508918	0.001	
+crates/model/tests/seed_off/review_ab/Y-on.solid	17	exact	78091.584018	0.001	53228.004478	0.001	
+crates/model/tests/seed_off/review_ab/Y-seedsup.solid	17	exact	78209.393742	0.001	53039.508918	0.001	
+crates/model/tests/seed_off/review_ab/allsup.solid	17	exact	78209.393742	0.001	53039.508918	0.001	
+crates/model/tests/seed_off/review_ab/none.solid	17	refused					Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/step_round/tour.solid	13	exact	7152.000000	0.001	7432.000000	0.001	
+crates/model/tests/step_round/tour.solid	19	exact	71563.157105	0.001	13219.151378	0.001	
+demos/fixtures/history-plate.solid	13	exact	20034.230805	0.001	20737.471601	0.001	
+docs/notes/2026-12-02/by-hand-4/enclosure.solid	17	exact	77973.774294	0.001	53416.500037	0.001	
+docs/notes/2026-12-02/by-hand-5/encl-f9.solid	17	exact	77973.774294	0.001	53416.500037	0.001	
+docs/notes/2026-12-02/by-hand-5/enclosure-utn.solid	17	exact	77973.774294	0.001	53416.500037	0.001	
+docs/notes/2026-12-02/by-hand-5/enclosure.solid	31	exact	77379.357421	0.001	53199.663809	0.001	
+docs/notes/2026-12-03/by-hand-7/tray-v1.solid	18	exact	22440.424627	0.001	23282.902544	0.001	
+docs/notes/2026-12-03/by-hand-7/tray.solid	18	exact	35726.924627	0.001	30534.902544	0.001	
+docs/notes/2026-12-05/review-w-work/parts/shelled-fillet.solid	3	exact	2337.569251	0.001	4679.327292	0.001	
+docs/notes/2026-12-06/by-hand-11/parts/enc.solid	31	exact	77379.357421	0.001	53199.663809	0.001	
+docs/notes/2026-12-06/by-hand-12/parts/o-enc.solid	31	exact	77379.357421	0.001	53199.663809	0.001	
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-m1sup.solid	17	refused					Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-on.solid	17	refused					Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedfail.solid	17	refused					Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedsup.solid	17	refused					Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-m1sup.solid	17	exact	78150.488880	0.001	53133.756698	0.001	
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-on.solid	17	exact	77973.774294	0.001	53416.500037	0.001	
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedfail.solid	17	refused					Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedsup.solid	17	exact	78209.393742	0.001	53039.508918	0.001	
+docs/notes/2026-12-06/review-ab-work/parts-v2/D6-allsup.solid	17	exact	78183.475602	0.001	53031.654937	0.001	
+docs/notes/2026-12-06/review-ab-work/parts-v2/D6-seedsup.solid	17	exact	78183.475602	0.001	53031.654937	0.001	
+docs/notes/2026-12-06/review-ab-work/parts-v2/F70n-on.solid	17	exact	78091.584018	0.001	53228.004478	0.001	
+docs/notes/2026-12-06/review-ab-work/parts-v2/F70n-seedsup.solid	17	exact	78209.393742	0.001	53039.508918	0.001	
+docs/notes/2026-12-06/review-ab-work/parts-v2/F70p-on.solid	17	exact	78150.488880	0.001	53133.756698	0.001	
+docs/notes/2026-12-06/review-ab-work/parts-v2/F70p-seedsup.solid	17	exact	78209.393742	0.001	53039.508918	0.001	
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-m1sup.solid	17	refused					Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-on.solid	17	refused					Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedfail.solid	17	refused					Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedsup.solid	17	refused					Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-m1sup.solid	17	exact	78150.488880	0.001	53133.756698	0.001	
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-on.solid	17	exact	78091.584018	0.001	53228.004478	0.001	
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedfail.solid	17	refused					Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedsup.solid	17	exact	78209.393742	0.001	53039.508918	0.001	
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-m1sup.solid	17	exact	78150.488880	0.001	53133.756698	0.001	
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-on.solid	17	exact	77973.774294	0.001	53416.500037	0.001	
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedfail.solid	17	refused					Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedsup.solid	17	exact	78209.393742	0.001	53039.508918	0.001	
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-m1sup.solid	17	refused					Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-on.solid	17	refused					Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedfail.solid	17	refused					Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedsup.solid	17	refused					Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-m1sup.solid	17	exact	78150.488880	0.001	53133.756698	0.001	
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-on.solid	17	exact	78091.584018	0.001	53228.004478	0.001	
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedfail.solid	17	refused					Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedsup.solid	17	exact	78209.393742	0.001	53039.508918	0.001	
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-m1sup.solid	17	exact	78150.488880	0.001	53133.756698	0.001	
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-on.solid	17	exact	77973.774294	0.001	53416.500037	0.001	
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedfail.solid	17	refused					Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedsup.solid	17	exact	78209.393742	0.001	53039.508918	0.001	
+docs/notes/2026-12-06/review-ab-work/parts-v2/RP-on.solid	17	exact	78091.584018	0.001	53228.004478	0.001	
+docs/notes/2026-12-06/review-ab-work/parts-v2/RP-seedsup.solid	17	exact	78209.393742	0.001	53039.508918	0.001	
+docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-on.solid	17	exact	78091.584018	0.001	53228.004478	0.001	
+docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedfail.solid	17	refused					Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedsup.solid	17	exact	78209.393742	0.001	53039.508918	0.001	
+docs/notes/2026-12-06/review-ab-work/parts-v2/Y-on.solid	17	exact	78091.584018	0.001	53228.004478	0.001	
+docs/notes/2026-12-06/review-ab-work/parts-v2/Y-seedsup.solid	17	exact	78209.393742	0.001	53039.508918	0.001	
+docs/notes/2026-12-06/review-ab-work/parts-v2/allsup.solid	17	exact	78209.393742	0.001	53039.508918	0.001	
+docs/notes/2026-12-06/review-ab-work/parts-v2/none.solid	17	refused					Sketch 3: could not verify the side of Extrude 1 along Line 1.
+tools/gate/parts/enclosure.solid	17	exact	77973.774294	0.001	53416.500037	0.001	
+ok
+test r2_item6_four_stocks_and_10_covered ... SECTION	r2_item6_four_stocks
+case	wall	route	vol	handV	diffV	open	msg
+pocket_rim4	1	exact	7040.000000	7040.000000	-0.000000	true([18.999999999999996, 20.0])	
+pocket_rim4	1.95	exact	13638.339000	13638.339000	0.000000	true([18.05, 20.0])	
+pocket_rim4	2.05	refused		NaN		false	A picked face is still covered. Try a thinner wall or choose another opening.
+pocket_rim4	2.5	refused		NaN		false	A picked face is still covered. Try a thinner wall or choose another opening.
+pocket_floor4	1	exact	6508.000000	6508.000000	0.000000	true([39.0, 40.0])	
+pocket_floor4	1.95	exact	12253.039500	12253.039500	-0.000000	true([38.05, 40.0])	
+pocket_floor4	2.05	refused		NaN		false	A picked face is still covered. Try a thinner wall or choose another opening.
+pocket_floor4	2.5	refused		NaN		false	A picked face is still covered. Try a thinner wall or choose another opening.
+thin_lip4	1	exact	4436.000000	4472.000000	-36.000000	true([49.0, 50.0])	
+thin_lip4	1.95	exact	8064.439500	8201.329500	-136.890000	true([48.05, 50.0])	
+thin_lip4	2.05	refused		NaN		false	A picked face is still covered. Try a thinner wall or choose another opening.
+thin_lip4	2.5	refused		NaN		false	A picked face is still covered. Try a thinner wall or choose another opening.
+narrow_boss6	1	exact	4344.000000	4032.000000	312.000000	true([21.0, 22.0])	
+narrow_boss6	2.9	exact	10942.396000	9971.476000	970.920000	true([19.1, 22.0])	
+narrow_boss6	3.1	refused		NaN		false	A picked face is still covered. Try a thinner wall or choose another opening.
+narrow_boss6	3.5	refused		NaN		false	A picked face is still covered. Try a thinner wall or choose another opening.
+SECTION	r2_item6_10_covered
+case	hand_margin	status	msg
+1_L_side_t2_at0	-1.000000	REFUSED	A picked face is still covered. Try a thinner wall or choose another opening.
+2_L_side_t2_at_0_1e8	-1.000000	REFUSED	A picked face is still covered. Try a thinner wall or choose another opening.
+3_lip_g0.1_t1_c1.2_n1	-0.614214	REFUSED	A picked face is still covered. Try a thinner wall or choose another opening.
+4_lip_g0.1_t1_c1.2_n2	-0.614214	REFUSED	A picked face is still covered. Try a thinner wall or choose another opening.
+5_lip_g1_t5_c15_n1	-2.071068	REFUSED	A picked face is still covered. Try a thinner wall or choose another opening.
+6_draft_g0.1_t1_c2_n2	-0.118034	REFUSED	A picked face is still covered. Try a thinner wall or choose another opening.
+7_draft_g0.1_t2_c1.2_n2	-0.288061	REFUSED	A picked face is still covered. Try a thinner wall or choose another opening.
+8_pocket_rim4_t2.05	-0.100000	REFUSED	A picked face is still covered. Try a thinner wall or choose another opening.
+9_thin_lip4_t2.2	-0.400000	REFUSED	A picked face is still covered. Try a thinner wall or choose another opening.
+10_narrow_boss6_t3.1	-0.200000	REFUSED	A picked face is still covered. Try a thinner wall or choose another opening.
+ok
+test r2_item7_stopped_covered_shell ... SECTION	r2_item7
+cells_L_arm3_t2	total_stop_calls=212	checked_cancel_points=150	all_cancelled=true
+convex_lip_g0.1_t1_c1.2	total_stop_calls=127	checked_cancel_points=127	all_cancelled=true
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 624.85s
+

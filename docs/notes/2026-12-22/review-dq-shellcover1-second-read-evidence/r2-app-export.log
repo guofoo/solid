@@ -1,0 +1,81 @@
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:124:1
+    |
+124 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:124:1
+    |
+124 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused import: `show_number`
+ --> app/src/mass_properties.rs:2:35
+  |
+2 | use crate::{fields::measure_text, show_number, State};
+  |                                   ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `press_down` and `press_up` are never used
+   --> app/src/tests/focus_held/win.rs:128:19
+    |
+ 20 | impl Win {
+    | -------- methods in this implementation
+...
+128 |     pub(super) fn press_down(&mut self, abs: DVec2) {
+    |                   ^^^^^^^^^^
+...
+133 |     pub(super) fn press_up(&mut self, abs: DVec2) {
+    |                   ^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 5 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.91s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 26 tests
+test export::an_export_worker_error_preserves_a_discard_warning_through_status_hover_and_timer_events ... ok
+test export::revision_tests::a_panicking_encoder_releases_each_export_format_and_reports_a_reason ... ok
+test export::revision_tests::a_destination_chosen_for_a_rebuild_is_guarded_while_waiting_for_the_mesh ... ok
+test export::revision_tests::exchange_restores_the_actual_file_that_arrived_for_either_format ... ok
+test export::revision_tests::save_picker_snapshots_the_document_at_the_reply ... ok
+test export::revision_tests::destination_reply_exports_the_bodies_present_after_the_picker_opened ... ok
+test export::revision_tests::step_reply_commits_the_displayed_property_before_checking_the_revision ... ok
+test export::step::tests::only_settled_build_reasons_exclude_an_otherwise_writable_recipe ... ok
+test export::step::step_explains_an_approximate_surviving_shell_the_same_way_in_the_window_and_cli ... ok
+test export::step::tests::step_button_prepares_the_latest_revision_and_handles_substitute_panel_answers ... ok
+test export::tests::a_loose_sketch_never_counts_as_an_exported_body ... ok
+test export::tests::a_resized_primitive_keeps_its_preview_but_export_waits_for_the_new_mesh ... ok
+test export::step::the_step_worker_and_cli_write_the_exact_surviving_part_and_name_the_omitted_feature ... ok
+test export::tests::an_export_started_during_refinement_keeps_and_identifies_the_preview ... ok
+test export::tests::export_preserves_source_aliases_and_other_solid_documents ... ok
+test export::tests::export_refuses_a_dangling_link_to_a_document_name ... ok
+test export::tests::export_replacement_respects_permissions_and_relative_symlinks ... ok
+test export::step::a_step_solid_and_its_product_are_named_after_the_part_or_else_the_document ... ok
+test export::tests::only_a_visible_root_that_is_building_or_failed_prevents_export ... ok
+test export::tests::replacing_an_existing_export_publishes_the_complete_file_in_one_rename ... ok
+test export::tests::the_export_command_requires_exactly_an_output_and_a_document_and_leaves_normal_launches_alone ... ok
+test export::tests::exporting_a_settled_fallback_reports_its_name_and_possible_chord_loss ... ok
+test export::tests::the_exported_four_hole_plate_has_placed_bounds_of_forty_by_five_by_thirty ... ok
+test export::step::step_writes_the_drilled_neck_shell_exact ... ok
+test export::the_recovered_root_measure_and_stl_use_the_same_mesh_on_undo_redo_and_reopen ... ok
+test export::tests::a_step_export_names_what_it_left_out_and_why_one_part_or_two has been running for over 60 seconds
+test export::tests::a_step_export_names_what_it_left_out_and_why_one_part_or_two ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 1686 filtered out; finished in 94.06s
+

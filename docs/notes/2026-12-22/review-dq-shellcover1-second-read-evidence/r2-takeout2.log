@@ -1,0 +1,79 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyC/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.24s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 10 tests
+test shell::seams::a_rounding_difference_from_the_stock_is_not_a_cavity ... ok
+test shell::aperture::tests::only_the_picked_island_can_supply_the_aperture ... ok
+test shell::seams::pairing_does_not_establish_positive_material ... ok
+test shell::aperture::tests::neither_an_existing_bore_nor_another_opening_counts ... ok
+test shell::seams::seams_have_the_same_reach_at_every_scale ... ok
+test shell::seams::closure_is_asked_of_the_kept_triangles ... ok
+test shell::seams::short_paired_edges_are_preserved_even_with_an_unmatched_seam ... ok
+test shell::seams::wall_range_includes_both_endpoints ... ok
+test shell::seams::split_edge_is_sealed_only_if_the_opposing_segments_cover_it ... ok
+test shell::seams::closure_belongs_to_the_triangles ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 169 filtered out; finished in 0.11s
+
+T2_LIB_EXIT=0
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyC/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.31s
+     Running tests/shell_flat/main.rs (target/release/build/solid-engine/681582ce56c53c25/out/shell_flat-681582ce56c53c25)
+
+running 1 test
+test table::flat_stocks_by_wall_bevel_and_openings ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 2.79s
+
+T2_FLAT_EXIT=0
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyC/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.31s
+     Running tests/shell_documents/main.rs (target/release/build/solid-model/948bbb671cdf35d5/out/shell_documents-948bbb671cdf35d5)
+
+running 1 test
+test cover::unclosed_loft_and_closed_short_arm_have_distinct_refusals ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.08s
+
+T2_COVER_EXIT=0
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyC/crates/model)
+warning: unused variable: `w1`
+   --> crates/model/tests/r2_probe.rs:632:21
+    |
+632 |                 let w1 = (20. - 2. * t) * (40. - 2. * t) * (20. - 2. * t);
+    |                     ^^ help: if this is intentional, prefix it with an underscore: `_w1`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `w2`
+   --> crates/model/tests/r2_probe.rs:633:21
+    |
+633 |                 let w2 = (20. + t) * (40. - 2. * t) * (4. - 2. * t);
+    |                     ^^ help: if this is intentional, prefix it with an underscore: `_w2`
+
+warning: `solid-model` (test "r2_probe") generated 2 warnings (run `cargo fix --test "r2_probe" -p solid-model` to apply 2 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.49s
+     Running tests/r2_probe.rs (target/release/build/solid-model/92efcf661d999409/out/r2_probe-92efcf661d999409)
+
+running 1 test
+test r2_item7_stopped_covered_shell ... FAILED
+
+failures:
+
+---- r2_item7_stopped_covered_shell stdout ----
+SECTION	r2_item7
+cells_L_arm3_t2	total_stop_calls=211	checked_cancel_points=150	all_cancelled=true
+
+thread 'r2_item7_stopped_covered_shell' (339310666) panicked at crates/model/tests/r2_probe.rs:794:13:
+convex_lip_g0.1_t1_c1.2 k=106 (of 126): expected Build cancelled., got "A picked face is still covered. Try a thinner wall or choose another opening."
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    r2_item7_stopped_covered_shell
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.17s
+
+error: test failed, to rerun pass `-p solid-model --test r2_probe`
+T2_ITEM7_EXIT=101

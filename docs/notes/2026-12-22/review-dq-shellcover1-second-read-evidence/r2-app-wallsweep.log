@@ -1,0 +1,118 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyC/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyC/crates/model)
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyC/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:124:1
+    |
+124 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:124:1
+    |
+124 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused import: `show_number`
+ --> app/src/mass_properties.rs:2:35
+  |
+2 | use crate::{fields::measure_text, show_number, State};
+  |                                   ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `press_down` and `press_up` are never used
+   --> app/src/tests/focus_held/win.rs:128:19
+    |
+ 20 | impl Win {
+    | -------- methods in this implementation
+...
+128 |     pub(super) fn press_down(&mut self, abs: DVec2) {
+    |                   ^^^^^^^^^^
+...
+133 |     pub(super) fn press_up(&mut self, abs: DVec2) {
+    |                   ^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 5 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 13.42s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 1 test
+CASE wall1/2 about 30 x 40 x 15 mm, about 573.486 mm3 | Mass about 0.573 g | about 5752.978 mm2, centre (0, 21.142, 0) (approximate)
+CASE wall1/3 about 30 x 40 x 15 mm, about 854.024 mm3 | Mass about 0.854 g | about 5720.655 mm2, centre (0, 21.183, 0) (approximate)
+CASE wall1/4 about 30 x 40 x 15 mm, about 1130.454 mm3 | Mass about 1.13 g | about 5688.463 mm2, centre (0, 21.224, 0) (approximate)
+CASE wall1/5 about 30 x 40 x 15 mm, about 1402.797 mm3 | Mass about 1.403 g | about 5656.405 mm2, centre (0, 21.264, 0) (approximate)
+CASE wall1/6 about 30 x 40 x 15 mm, about 1671.075 mm3 | Mass about 1.671 g | about 5624.479 mm2, centre (0, 21.305, 0) (approximate)
+CASE wall1/7 about 30 x 40 x 15 mm, about 1935.309 mm3 | Mass about 1.935 g | about 5592.685 mm2, centre (0, 21.346, 0) (approximate)
+CASE wall1/8 about 30 x 40 x 15 mm, about 2195.521 mm3 | Mass about 2.196 g | about 5561.024 mm2, centre (0, 21.386, 0) (approximate)
+CASE wall1/9 about 30 x 40 x 15 mm, about 2451.731 mm3 | Mass about 2.452 g | about 5529.496 mm2, centre (0, 21.426, 0) (approximate)
+CASE wall1/10 about 30 x 40 x 15 mm, about 2703.962 mm3 | Mass about 2.704 g | about 5498.1 mm2, centre (0, 21.467, 0) (approximate)
+REFUSED wall1/11 The shell walls do not close. Change the thickness or choose another opening.
+CASE wall1/12 about 30 x 40 x 15 mm, about 3196.57 mm3 | Mass about 3.197 g | about 5435.706 mm2, centre (0, 21.547, 0) (approximate)
+CASE wall1/13 about 30 x 40 x 15 mm, about 3436.99 mm3 | Mass about 3.437 g | about 5404.708 mm2, centre (0, 21.587, 0) (approximate)
+CASE wall1/14 about 30 x 40 x 15 mm, about 3673.516 mm3 | Mass about 3.674 g | about 5373.842 mm2, centre (0, 21.627, 0) (approximate)
+CASE wall1/15 about 30 x 40 x 15 mm, about 3906.169 mm3 | Mass about 3.906 g | about 5343.109 mm2, centre (0, 21.667, 0) (approximate)
+REFUSED wall1/16 The shell walls do not close. Change the thickness or choose another opening.
+CASE wall1/17 about 30 x 40 x 15 mm, about 4359.943 mm3 | Mass about 4.36 g | about 5282.04 mm2, centre (0, 21.746, 0) (approximate)
+CASE wall1/18 about 30 x 40 x 15 mm, about 4581.107 mm3 | Mass about 4.581 g | about 5251.704 mm2, centre (0, 21.786, 0) (approximate)
+CASE wall1/19 about 30 x 40 x 15 mm, about 4798.484 mm3 | Mass about 4.798 g | about 5221.501 mm2, centre (0, 21.825, 0) (approximate)
+CASE wall1/20 about 30 x 40 x 15 mm, about 5012.095 mm3 | Mass about 5.012 g | about 5191.431 mm2, centre (0, 21.864, 0) (approximate)
+CASE wall1/21 about 30 x 40 x 15 mm, about 5221.962 mm3 | Mass about 5.222 g | about 5161.493 mm2, centre (0, 21.904, 0) (approximate)
+CASE wall1/22 about 30 x 40 x 15 mm, about 5428.106 mm3 | Mass about 5.428 g | about 5131.687 mm2, centre (0, 21.943, 0) (approximate)
+CASE wall1/23 about 30 x 40 x 15 mm, about 5630.548 mm3 | Mass about 5.631 g | about 5102.014 mm2, centre (0, 21.982, 0) (approximate)
+CASE wall1/24 about 30 x 40 x 15 mm, about 5829.311 mm3 | Mass about 5.829 g | about 5072.474 mm2, centre (0, 22.02, 0) (approximate)
+CASE wall1/25 about 30 x 40 x 15 mm, about 6024.415 mm3 | Mass about 6.024 g | about 5043.066 mm2, centre (0, 22.059, 0) (approximate)
+CASE wall1/26 about 30 x 40 x 15 mm, about 6215.882 mm3 | Mass about 6.216 g | about 5013.791 mm2, centre (0, 22.098, 0) (approximate)
+CASE wall1/27 about 30 x 40 x 15 mm, about 6403.733 mm3 | Mass about 6.404 g | about 4984.648 mm2, centre (0, 22.136, 0) (approximate)
+CASE wall1/28 about 30 x 40 x 15 mm, about 6587.989 mm3 | Mass about 6.588 g | about 4955.638 mm2, centre (0, 22.175, 0) (approximate)
+CASE wall1/29 about 30 x 40 x 15 mm, about 6768.673 mm3 | Mass about 6.769 g | about 4926.76 mm2, centre (0, 22.213, 0) (approximate)
+CASE wall1/30 about 30 x 40 x 15 mm, about 6945.805 mm3 | Mass about 6.946 g | about 4898.015 mm2, centre (0, 22.251, 0) (approximate)
+CASE wall1/31 about 30 x 40 x 15 mm, about 7119.407 mm3 | Mass about 7.119 g | about 4869.402 mm2, centre (0, 22.289, 0) (approximate)
+CASE wall2/2 about 60 x 80 x 30 mm, about 4587.889 mm3 | Mass about 4.588 g | about 23011.913 mm2, centre (0, 42.284, 0) (approximate)
+CASE wall2/3 about 60 x 80 x 30 mm, about 6832.194 mm3 | Mass about 6.832 g | about 22882.618 mm2, centre (0, 42.365, 0) (approximate)
+CASE wall2/4 about 60 x 80 x 30 mm, about 9043.633 mm3 | Mass about 9.044 g | about 22753.854 mm2, centre (0, 42.447, 0) (approximate)
+CASE wall2/5 about 60 x 80 x 30 mm, about 11222.379 mm3 | Mass about 11.222 g | about 22625.62 mm2, centre (0, 42.529, 0) (approximate)
+CASE wall2/6 about 60 x 80 x 30 mm, about 13368.602 mm3 | Mass about 13.369 g | about 22497.915 mm2, centre (0, 42.61, 0) (approximate)
+CASE wall2/7 about 60 x 80 x 30 mm, about 15482.474 mm3 | Mass about 15.482 g | about 22370.741 mm2, centre (0, 42.691, 0) (approximate)
+CASE wall2/8 about 60 x 80 x 30 mm, about 17564.166 mm3 | Mass about 17.564 g | about 22244.098 mm2, centre (0, 42.772, 0) (approximate)
+CASE wall2/9 about 60 x 80 x 30 mm, about 19613.849 mm3 | Mass about 19.614 g | about 22117.984 mm2, centre (0, 42.853, 0) (approximate)
+CASE wall2/10 about 60 x 80 x 30 mm, about 21631.694 mm3 | Mass about 21.632 g | about 21992.4 mm2, centre (0, 42.933, 0) (approximate)
+REFUSED wall2/11 The shell walls do not close. Change the thickness or choose another opening.
+CASE wall2/12 about 60 x 80 x 30 mm, about 25572.557 mm3 | Mass about 25.573 g | about 21742.824 mm2, centre (0, 43.094, 0) (approximate)
+CASE wall2/13 about 60 x 80 x 30 mm, about 27495.917 mm3 | Mass about 27.496 g | about 21618.83 mm2, centre (0, 43.174, 0) (approximate)
+CASE wall2/14 about 60 x 80 x 30 mm, about 29388.125 mm3 | Mass about 29.388 g | about 21495.367 mm2, centre (0, 43.254, 0) (approximate)
+CASE wall2/15 about 60 x 80 x 30 mm, about 31249.351 mm3 | Mass about 31.249 g | about 21372.435 mm2, centre (0, 43.334, 0) (approximate)
+REFUSED wall2/16 The shell walls do not close. Change the thickness or choose another opening.
+CASE wall2/17 about 60 x 80 x 30 mm, about 34879.545 mm3 | Mass about 34.88 g | about 21128.159 mm2, centre (0, 43.492, 0) (approximate)
+CASE wall2/18 about 60 x 80 x 30 mm, about 36648.855 mm3 | Mass about 36.649 g | about 21006.817 mm2, centre (0, 43.571, 0) (approximate)
+CASE wall2/19 about 60 x 80 x 30 mm, about 38387.869 mm3 | Mass about 38.388 g | about 20886.005 mm2, centre (0, 43.65, 0) (approximate)
+CASE wall2/20 about 60 x 80 x 30 mm, about 40096.758 mm3 | Mass about 40.097 g | about 20765.723 mm2, centre (0, 43.729, 0) (approximate)
+CASE wall2/21 about 60 x 80 x 30 mm, about 41775.692 mm3 | Mass about 41.776 g | about 20645.971 mm2, centre (0, 43.807, 0) (approximate)
+CASE wall2/22 about 60 x 80 x 30 mm, about 43424.845 mm3 | Mass about 43.425 g | about 20526.749 mm2, centre (0, 43.885, 0) (approximate)
+CASE wall2/23 about 60 x 80 x 30 mm, about 45044.386 mm3 | Mass about 45.044 g | about 20408.057 mm2, centre (0, 43.963, 0) (approximate)
+CASE wall2/24 about 60 x 80 x 30 mm, about 46634.487 mm3 | Mass about 46.634 g | about 20289.896 mm2, centre (0, 44.041, 0) (approximate)
+CASE wall2/25 about 60 x 80 x 30 mm, about 48195.319 mm3 | Mass about 48.195 g | about 20172.265 mm2, centre (0, 44.118, 0) (approximate)
+CASE wall2/26 about 60 x 80 x 30 mm, about 49727.053 mm3 | Mass about 49.727 g | about 20055.163 mm2, centre (0, 44.195, 0) (approximate)
+CASE wall2/27 about 60 x 80 x 30 mm, about 51229.862 mm3 | Mass about 51.23 g | about 19938.592 mm2, centre (0, 44.272, 0) (approximate)
+CASE wall2/28 about 60 x 80 x 30 mm, about 52703.915 mm3 | Mass about 52.704 g | about 19822.552 mm2, centre (0, 44.349, 0) (approximate)
+CASE wall2/29 about 60 x 80 x 30 mm, about 54149.385 mm3 | Mass about 54.149 g | about 19707.041 mm2, centre (0, 44.426, 0) (approximate)
+CASE wall2/30 about 60 x 80 x 30 mm, about 55566.442 mm3 | Mass about 55.566 g | about 19592.06 mm2, centre (0, 44.502, 0) (approximate)
+CASE wall2/31 about 60 x 80 x 30 mm, about 56955.257 mm3 | Mass about 56.955 g | about 19477.61 mm2, centre (0, 44.578, 0) (approximate)
+test mass_properties::about::wall_sweep ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1711 filtered out; finished in 2.71s
+
