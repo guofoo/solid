@@ -1,0 +1,13 @@
+START Wed Dec 23 06:37:26 PST 2026 in /Users/edwardtan/git/solid-new/.worktrees/new/reviewQm: tools/gate/demos.sh demos/v0.4.sh demos/v0.6.sh demos/v0.9.sh demos/v0.14.sh demos/v0.16.sh demos/v0.21.sh demos/v0.23.sh demos/v0.26.sh demos/v0.27.sh demos/v0.28.sh
+PASS v0.4
+PASS v0.6
+PASS v0.9
+PASS v0.14
+PASS v0.16
+PASS v0.21
+PASS v0.23
+PASS v0.26
+PASS v0.27
+PASS v0.28
+demos: 10 passed, 0 did not
+END Wed Dec 23 06:41:24 PST 2026 exit=0 seconds=238

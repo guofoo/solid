@@ -1,0 +1,12 @@
+dv-draft 0.05 0 0 1 0
+dv-twocorner 0.05 0 0 1 0
+dv-twocorner 1 0 0 1 0
+dv-twocorner 5.9 0 0 1 0
+dv-outward 11.9 0 0 1 0
+dv-cutstep 5.9 0 0 1 0
+dv-cutstep 9.9 0 0 1 0
+dv-chamfercorner 5.9 0 0 1 0
+dv-chamfercorner 11.9 0 0 1 0
+dv-minimum 5 0 0 1000 0
+draft14.036243467926479_flush 0.05 0 0 1 0
+dv-draft 1 0 0 1 0

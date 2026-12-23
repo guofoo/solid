@@ -1,0 +1,83 @@
+START Wed Dec 23 06:04:18 PST 2026 in /Users/edwardtan/git/solid-new/.worktrees/new/reviewQm: cargo test --release --offline -p solid-model --no-fail-fast --test topo_sections --test shell_mitres --test topo_far --test review_dz -- --nocapture
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/crates/model)
+warning: field `side_open` is never read
+   --> crates/model/tests/review_dz.rs:229:5
+    |
+224 | struct Arms {
+    |        ---- field in this struct
+...
+229 |     side_open: bool,
+    |     ^^^^^^^^^
+    |
+    = note: `Arms` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variant `Fixed` is never constructed
+   --> crates/model/tests/review_dz.rs:261:5
+    |
+253 | enum Hand {
+    |      ---- variant in this enum
+...
+261 |     Fixed(f64, f64),
+    |     ^^^^^
+    |
+    = note: `Hand` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: `solid-model` (test "review_dz") generated 2 warnings
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.54s
+     Running tests/review_dz.rs (target/release/build/solid-model/d4f830e753d2fa16/out/review_dz-d4f830e753d2fa16)
+
+running 3 tests
+test review_dz_picks ... ok
+test review_dz_save ... ok
+test review_dz_rows ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.76s
+
+     Running tests/shell_mitres/main.rs (target/release/build/solid-model/7c6e92a884c3d5b9/out/shell_mitres-7c6e92a884c3d5b9)
+
+running 5 tests
+test reviewed_corners ... ok
+test square_stock_keeps_a_filled_rib ... ok
+test outward ... ok
+test inward ... ok
+test loft_and_wedge ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 46.34s
+
+     Running tests/topo_far.rs (target/release/build/solid-model/3fc67c96ce025817/out/topo_far-3fc67c96ce025817)
+
+running 1 test
+test far_decline_after_closure ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/topo_sections/main.rs (target/release/build/solid-model/26c5742ca8131d0b/out/topo_sections-26c5742ca8131d0b)
+
+running 9 tests
+test a_bevel_still_cutting_the_section_is_kept ... ok
+test side_opening_changes_the_arm_section ... ok
+test turns::contact_before_placement ... ok
+
+thread 'turns::intact_bevels_do_not_admit_a_placement_retry' (343955823) panicked at crates/model/tests/topo_sections/turns.rs:119:22:
+T with both bevels published 237.56386318009467 mm²
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test turns::intact_bevels_do_not_admit_a_placement_retry ... FAILED
+test unequal_pyramid_slopes_split_the_apex ... ok
+test unlike_pocket_floors_do_not_merge ... ok
+test review_selection ... ok
+test turns::moving_the_stock_preserves_the_sections ... ok
+test arms_bosses_and_notches ... ok
+
+failures:
+
+failures:
+    turns::intact_bevels_do_not_admit_a_placement_retry
+
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.73s
+
+error: test failed, to rerun pass `-p solid-model --test topo_sections`
+error: 1 target failed:
+    `-p solid-model --test topo_sections`
+END Wed Dec 23 06:05:15 PST 2026 exit=101 seconds=57

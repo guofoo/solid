@@ -1,0 +1,87 @@
+part	wall	axis	deg	scale	x	entry	result	route	rawV	rawA	writtenV	writtenA	stepV	stepA	handV	handA	inV	inA	cx	cy	cz	cpu_s	sentence
+draft5_island	4	2	90	0.1	100000000	mesh	built	tri	183.7133459769337	942.6038284190206	183.713	942.604	0.001	0.001	183.71334513693063	941.1638280679813	in	OUT	100000000.0	0.0	2.639428784437369	0.003646	-
+draft5_island	4	2	90	0.1	100000000	new	built	tri	183.7133459769337	942.6038284190206	183.713	942.604	0.001	0.001	183.71334513693063	941.1638280679813	in	OUT	100000000.0	0.0	2.639428784437369	0.002558	-
+L2	4	1	17	0.1	100000000	mesh	refused	-							31.28000000000001	165.8513708498985						0.001490	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+L2	4	1	17	0.1	100000000	new	refused	-							31.28000000000001	165.8513708498985						0.036940	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+L2	4	1	17	1	100000000	mesh	refused	-							31280	16585.13708498985						0.001224	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+L2	4	1	17	1	100000000	new	refused	-							31280	16585.13708498985						0.034040	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+L2	4	1	17	10	100000000	mesh	refused	-							31280000	1658513.708498985						0.001006	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+L2	4	1	17	10	100000000	new	refused	-							31280000	1658513.708498985						0.035734	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+L2	4	1	45	0.1	100000000	mesh	refused	-							31.28000000000001	165.8513708498985						0.001055	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+L2	4	1	45	0.1	100000000	new	refused	-							31.28000000000001	165.8513708498985						0.032474	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+L2	4	1	45	1	100000000	mesh	refused	-							31280	16585.13708498985						0.000971	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+L2	4	1	45	1	100000000	new	refused	-							31280	16585.13708498985						0.034041	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+L2	4	1	45	10	100000000	mesh	refused	-							31280000	1658513.708498985						0.000994	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+L2	4	1	45	10	100000000	new	refused	-							31280000	1658513.708498985						0.036319	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+L2	4	2	17	0.1	1000000	mesh	refused	-							31.28000000000001	165.8513708498985						0.001248	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+L2	4	2	17	0.1	1000000	new	refused	-							31.28000000000001	165.8513708498985						0.033752	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+L2	4	2	17	0.1	100000000	mesh	refused	-							31.28000000000001	165.8513708498985						0.000989	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+L2	4	2	17	0.1	100000000	new	refused	-							31.28000000000001	165.8513708498985						0.035032	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+L2	4	2	17	1	1000000	mesh	refused	-							31280	16585.13708498985						0.000960	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+L2	4	2	17	1	1000000	new	refused	-							31280	16585.13708498985						0.033573	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+L2	4	2	17	1	100000000	mesh	refused	-							31280	16585.13708498985						0.001002	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+L2	4	2	17	1	100000000	new	refused	-							31280	16585.13708498985						0.035383	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+L2	4	2	17	10	100000000	mesh	refused	-							31280000	1658513.708498985						0.001261	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+L2	4	2	17	10	100000000	new	refused	-							31280000	1658513.708498985						0.036279	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+L2	4	2	45	0.1	1000000	mesh	refused	-							31.28000000000001	165.8513708498985						0.000996	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+L2	4	2	45	0.1	1000000	new	refused	-							31.28000000000001	165.8513708498985						0.033040	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+L2	4	2	45	0.1	100000000	mesh	refused	-							31.28000000000001	165.8513708498985						0.001004	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+L2	4	2	45	0.1	100000000	new	refused	-							31.28000000000001	165.8513708498985						0.033789	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+L2	4	2	45	1	100000000	mesh	refused	-							31280	16585.13708498985						0.001133	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+L2	4	2	45	1	100000000	new	refused	-							31280	16585.13708498985						0.037078	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+L2	4	2	45	10	100000000	mesh	refused	-							31280000	1658513.708498985						0.000970	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+L2	4	2	45	10	100000000	new	refused	-							31280000	1658513.708498985						0.037012	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+notch20_cap2	2	1	45	0.1	100000000	mesh	refused	-							16.614392933179598	177.22019128724907						0.000163	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+notch20_cap2	2	1	45	0.1	100000000	new	refused	-							16.614392933179598	177.22019128724907						0.020038	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+notch20_cap2	2	1	45	1	100000000	mesh	refused	-							16614.392933179595	17722.019128724904						0.000126	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+notch20_cap2	2	1	45	1	100000000	new	refused	-							16614.392933179595	17722.019128724904						0.021568	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+notch20_cap2	2	1	45	10	100000000	mesh	refused	-							16614392.933179595	1772201.9128724905						0.000198	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+notch20_cap2	2	1	45	10	100000000	new	refused	-							16614392.933179595	1772201.9128724905						0.023183	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+plate	1.5	1	45	0.1	100000000	mesh	refused	-							25.23157207186643	342.43109262841386						0.000483	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+plate	1.5	1	45	0.1	100000000	new	refused	-							25.23157207186643	342.43109262841386						0.058342	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+plate	1.5	1	45	1	100000000	mesh	refused	-							25231.572071866423	34243.10926284138						0.001039	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+plate	1.5	1	45	1	100000000	new	refused	-							25231.572071866423	34243.10926284138						0.056899	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+plate	1.5	1	45	10	100000000	mesh	refused	-							25231572.071866423	3424310.926284138						0.000753	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+plate	1.5	1	45	10	100000000	new	refused	-							25231572.071866423	3424310.926284138						0.058990	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+plate	1.5	2	17	1	100000000	mesh	refused	-							25231.572071866423	34243.10926284138						0.000984	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+plate	1.5	2	17	1	100000000	new	refused	-							25231.572071866423	34243.10926284138						0.061210	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+T2	1.5	1	17	0.1	100000000	mesh	refused	-							15.825904545570495	215.31661904883381						0.003086	The shell walls do not close. Change the thickness or choose another opening.
+T2	1.5	1	45	0.1	100000000	mesh	refused	-							15.825904545570495	215.31661904883381						0.001092	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+T2	1.5	1	45	0.1	100000000	new	refused	-							15.825904545570495	215.31661904883381						0.059268	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+T2	1.5	1	45	1	100000000	mesh	refused	-							15825.90454557049	21531.661904883378						0.001398	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+T2	1.5	1	45	1	100000000	new	refused	-							15825.90454557049	21531.661904883378						0.057724	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+T2	1.5	2	17	0.1	100000000	mesh	refused	-							15.825904545570495	215.31661904883381						0.000988	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+T2	1.5	2	17	0.1	100000000	new	refused	-							15.825904545570495	215.31661904883381						0.057761	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+T2	1.5	2	17	1	100000000	mesh	refused	-							15825.90454557049	21531.661904883378						0.001185	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+T2	1.5	2	17	1	100000000	new	refused	-							15825.90454557049	21531.661904883378						0.060110	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+T2	1.5	2	45	1	100000000	mesh	refused	-							15825.90454557049	21531.661904883378						0.000937	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+T2	1.5	2	45	1	100000000	new	refused	-							15825.90454557049	21531.661904883378						0.060569	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+wedge_touch	4	2	90	0.1	100000000	mesh	built	tri	163.93799651283553	843.9546750426764	163.938	843.955	0.001	0.001	163.9379958658702	840.1146750810808	in	OUT	100000000.0	-2.311582023689363e-16	2.7929282423972905	0.002551	-
+wedge_touch	4	2	90	0.1	100000000	new	built	tri	163.93799651283553	843.9546750426764	163.938	843.955	0.001	0.001	163.9379958658702	840.1146750810808	in	OUT	100000000.0	-2.311582023689363e-16	2.7929282423972905	0.052891	-
+X3	4	1	17	0.1	1000000	mesh	refused	-							42.76800000000001	226.4239191898579						0.003363	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+X3	4	1	17	0.1	1000000	new	refused	-							42.76800000000001	226.4239191898579						0.068758	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+X3	4	1	17	0.1	100000000	mesh	refused	-							42.76800000000001	226.4239191898579						0.002380	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+X3	4	1	17	0.1	100000000	new	refused	-							42.76800000000001	226.4239191898579						0.071388	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+X3	4	1	17	1	1000000	mesh	refused	-							42768	22642.391918985788						0.002003	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+X3	4	1	17	1	1000000	new	refused	-							42768	22642.391918985788						0.070515	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+X3	4	1	17	1	100000000	mesh	refused	-							42768	22642.391918985788						0.002774	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+X3	4	1	17	1	100000000	new	refused	-							42768	22642.391918985788						0.072662	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+X3	4	1	17	10	100000000	mesh	refused	-							42768000	2264239.191898579						0.002681	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+X3	4	1	17	10	100000000	new	refused	-							42768000	2264239.191898579						0.071169	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+X3	4	1	45	0.1	100000000	new	built	tri	42.76800011065023	249.46391890532317	43.000	250.000	1	10	42.76800000000001	226.4239191898579	in	OUT	100000001.19244358	-5.304504771443541e-10	1.1986866361869892	0.076485	-
+X3	4	1	45	1	1000000	mesh	refused	-							42768	22642.391918985788						0.002854	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+X3	4	1	45	1	1000000	new	refused	-							42768	22642.391918985788						0.066581	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+X3	4	1	45	1	100000000	mesh	refused	-							42768	22642.391918985788						0.002709	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+X3	4	1	45	1	100000000	new	refused	-							42768	22642.391918985788						0.069510	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+X3	4	2	17	0.1	1000000	mesh	refused	-							42.76800000000001	226.4239191898579						0.002847	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+X3	4	2	17	0.1	1000000	new	refused	-							42.76800000000001	226.4239191898579						0.065335	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+X3	4	2	17	0.1	100000000	mesh	refused	-							42.76800000000001	226.4239191898579						0.002990	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+X3	4	2	17	0.1	100000000	new	refused	-							42.76800000000001	226.4239191898579						0.067307	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+X3	4	2	17	1	100000000	mesh	refused	-							42768	22642.391918985788						0.002327	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+X3	4	2	17	1	100000000	new	refused	-							42768	22642.391918985788						0.068298	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+X3	4	2	17	10	100000000	mesh	refused	-							42768000	2264239.191898579						0.002377	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+X3	4	2	17	10	100000000	new	refused	-							42768000	2264239.191898579						0.069637	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+X3	4	2	45	0.1	100000000	mesh	refused	-							42.76800000000001	226.4239191898579						0.002966	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+X3	4	2	45	0.1	100000000	new	refused	-							42.76800000000001	226.4239191898579						0.068742	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+X3	4	2	45	1	100000000	mesh	refused	-							42768	22642.391918985788						0.002874	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+X3	4	2	45	1	100000000	new	refused	-							42768	22642.391918985788						0.070548	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.

@@ -1,0 +1,22 @@
+path	id	name	builds	cpu_s	mean_ms	faces	flat	curved
+app/src/finish/reach_parts/box.solid	1	Box 1	5	0.001399	0.280	6	6	0
+app/src/finish/reach_parts/branch.solid	3	Union 1	5	0.040643	8.129	8	7	1
+app/src/finish/reach_parts/plate-r8.solid	2	Extrude 1	5	0.003793	0.759	10	6	4
+app/src/finish/reach_parts/slot.solid	2	Extrude 1	5	0.003557	0.711	6	4	2
+app/src/finish/reach_parts/torus-box.solid	4	Union 1	5	0.230693	46.139	7	6	1
+crates/model/tests/builds-as-tag/flat-1000-by-1.1e-7-extruded.solid	2	Extrude 1	5	0.000137	0.027	10	10	0
+crates/model/tests/builds-as-tag/flat-200-by-1.5e-8-extruded.solid	2	Extrude 1	5	0.000121	0.024	10	10	0
+crates/model/tests/builds-as-tag/flat-2500-by-2e-7-extruded.solid	2	Extrude 1	5	0.000108	0.022	10	10	0
+crates/model/tests/builds-as-tag/lobes-with-a-spike-5e-10-extruded.solid	2	Extrude 1	5	0.000360	0.072	12	12	0
+crates/model/tests/builds-as-tag/notch-6000.solid	2	Extrude 1	5	0.000359	0.072	11	11	0
+crates/model/tests/builds-as-tag/tab-15000.solid	2	Extrude 1	5	0.000290	0.058	15	15	0
+crates/model/tests/builds-as-tag/tab-500.solid	2	Extrude 1	5	0.000247	0.049	11	11	0
+crates/model/tests/fixtures/coincident-label.solid	2	Hole 1	5	0.032088	6.418	7	6	1
+crates/model/tests/fixtures/m4-countersink-v0.30.6.solid	2	Hole 1	5	0.099142	19.828	8	6	2
+crates/model/tests/fixtures/mirror-touch.solid	2	Hole 1	5	0.029851	5.970	7	6	1
+crates/model/tests/fixtures/nested-save-window.solid	6	Union 1	5	0.042952	8.590	16	14	2
+crates/model/tests/fixtures/pattern-checkpoint.solid	3	Linear Pattern 1	5	0.086869	17.374	12	9	3
+crates/model/tests/follows-as-tag/arc-tag-release.solid	5	Union 1	5	0.013976	2.795	17	15	2
+crates/model/tests/follows-as-tag/box-tag-release.solid	4	Union 1	5	0.001125	0.225	11	11	0
+crates/model/tests/follows-as-tag/ref2-widened-to-50-centreline-released.solid	4	Union 1	5	0.001732	0.346	14	14	0
+TOTAL	0	-	100	0.589442	5.894	0	0	0

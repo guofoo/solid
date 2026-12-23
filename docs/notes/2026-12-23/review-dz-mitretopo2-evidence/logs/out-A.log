@@ -1,0 +1,760 @@
+START Wed Dec 23 05:54:25 PST 2026 in /Users/edwardtan/git/solid-new/.worktrees/new/reviewQm: cargo test --release --offline -p solid-model --no-fail-fast --test topo_sections --test shell_mitres --test topo_far --test review_dz -- --nocapture
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/crates/engine)
+warning: methods `same`, `meets`, and `merge` are never used
+   --> crates/engine/src/shell/mitres/layers.rs:114:8
+    |
+109 | impl Rect {
+    | --------- methods in this implementation
+...
+114 |     fn same(self, r: Rect) -> bool {
+    |        ^^^^
+...
+120 |     fn meets(self, r: Rect) -> bool {
+    |        ^^^^^
+...
+134 |     fn merge(self, r: Rect) -> Option<Self> {
+    |        ^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: struct `Step` is never constructed
+   --> crates/engine/src/shell/mitres/layers.rs:198:8
+    |
+198 | struct Step {
+    |        ^^^^
+
+warning: function `cap` is never used
+   --> crates/engine/src/shell/mitres/layers.rs:203:4
+    |
+203 | fn cap(
+    |    ^^^
+
+warning: function `offset` is never used
+   --> crates/engine/src/shell/mitres/layers.rs:235:4
+    |
+235 | fn offset(faces: &[Face], v: &[Vec3d], t: f64, stop: &dyn Fn() -> bool) -> Option<TriMesh> {
+    |    ^^^^^^
+
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/crates/model)
+warning: `solid-engine` (lib) generated 4 warnings
+warning: field `side_open` is never read
+   --> crates/model/tests/review_dz.rs:229:5
+    |
+224 | struct Arms {
+    |        ---- field in this struct
+...
+229 |     side_open: bool,
+    |     ^^^^^^^^^
+    |
+    = note: `Arms` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variant `Fixed` is never constructed
+   --> crates/model/tests/review_dz.rs:261:5
+    |
+253 | enum Hand {
+    |      ---- variant in this enum
+...
+261 |     Fixed(f64, f64),
+    |     ^^^^^
+    |
+    = note: `Hand` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: `solid-model` (test "review_dz") generated 2 warnings
+    Finished `release` profile [optimized + debuginfo] target(s) in 9.12s
+     Running tests/review_dz.rs (target/release/build/solid-model/d4f830e753d2fa16/out/review_dz-d4f830e753d2fa16)
+
+running 3 tests
+test review_dz_picks ... ok
+test review_dz_save ... ok
+test review_dz_rows ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.77s
+
+     Running tests/shell_mitres/main.rs (target/release/build/solid-model/7c6e92a884c3d5b9/out/shell_mitres-7c6e92a884c3d5b9)
+
+running 5 tests
+
+thread 'outward' (343911705) panicked at crates/model/tests/shell_mitres/main.rs:116:5:
+within/outside/refused [144, 0, 252]
+draft-2_one_4 new got Refused, expected Triangles
+draft-2_one_4 cmd got Refused, expected Triangles
+draft-2_one_4 mesh got Refused, expected Triangles
+draft-2_one_4.05 new got Refused, expected Triangles
+draft-2_one_4.05 cmd got Refused, expected Triangles
+draft-2_one_4.05 mesh got Refused, expected Triangles
+draft-2_touch_4 new got Refused, expected Triangles
+draft-2_touch_4 cmd got Refused, expected Triangles
+draft-2_touch_4 mesh got Refused, expected Triangles
+draft-2_touch_4.05 new got Refused, expected Triangles
+draft-2_touch_4.05 cmd got Refused, expected Triangles
+draft-2_touch_4.05 mesh got Refused, expected Triangles
+draft-2_neck_2 new got Refused, expected Triangles
+draft-2_neck_2 cmd got Refused, expected Triangles
+draft-2_neck_2 mesh got Refused, expected Triangles
+draft-2_neck_2.05 new got Refused, expected Triangles
+draft-2_neck_2.05 cmd got Refused, expected Triangles
+draft-2_neck_2.05 mesh got Refused, expected Triangles
+draft-2_neck_3.95 new got Refused, expected Triangles
+draft-2_neck_3.95 cmd got Refused, expected Triangles
+draft-2_neck_3.95 mesh got Refused, expected Triangles
+draft-2_neck_4 new got Refused, expected Triangles
+draft-2_neck_4 cmd got Refused, expected Triangles
+draft-2_neck_4 mesh got Refused, expected Triangles
+draft-2_neck_4.05 new got Refused, expected Triangles
+draft-2_neck_4.05 cmd got Refused, expected Triangles
+draft-2_neck_4.05 mesh got Refused, expected Triangles
+draft-2_four_2 new got Refused, expected Triangles
+draft-2_four_2 cmd got Refused, expected Triangles
+draft-2_four_2 mesh got Refused, expected Triangles
+draft-2_four_2.05 new got Refused, expected Triangles
+draft-2_four_2.05 cmd got Refused, expected Triangles
+draft-2_four_2.05 mesh got Refused, expected Triangles
+draft-2_four_2.95 new got Refused, expected Triangles
+draft-2_four_2.95 cmd got Refused, expected Triangles
+draft-2_four_2.95 mesh got Refused, expected Triangles
+draft-2_four_3 new got Refused, expected Triangles
+draft-2_four_3 cmd got Refused, expected Triangles
+draft-2_four_3 mesh got Refused, expected Triangles
+draft-2_four_3.05 new got Refused, expected Triangles
+draft-2_four_3.05 cmd got Refused, expected Triangles
+draft-2_four_3.05 mesh got Refused, expected Triangles
+draft-2_four_3.95 new got Refused, expected Triangles
+draft-2_four_3.95 cmd got Refused, expected Triangles
+draft-2_four_3.95 mesh got Refused, expected Triangles
+draft-2_four_4 new got Refused, expected Triangles
+draft-2_four_4 cmd got Refused, expected Triangles
+draft-2_four_4 mesh got Refused, expected Triangles
+draft-2_four_4.05 new got Refused, expected Triangles
+draft-2_four_4.05 cmd got Refused, expected Triangles
+draft-2_four_4.05 mesh got Refused, expected Triangles
+draft-2_island_4 new got Refused, expected Triangles
+draft-2_island_4 cmd got Refused, expected Triangles
+draft-2_island_4 mesh got Refused, expected Triangles
+draft-2_island_4.05 new got Refused, expected Triangles
+draft-2_island_4.05 cmd got Refused, expected Triangles
+draft-2_island_4.05 mesh got Refused, expected Triangles
+draft-5_one_4 new got Refused, expected Triangles
+draft-5_one_4 cmd got Refused, expected Triangles
+draft-5_one_4 mesh got Refused, expected Triangles
+draft-5_one_4.05 new got Refused, expected Triangles
+draft-5_one_4.05 cmd got Refused, expected Triangles
+draft-5_one_4.05 mesh got Refused, expected Triangles
+draft-5_touch_4 new got Refused, expected Triangles
+draft-5_touch_4 cmd got Refused, expected Triangles
+draft-5_touch_4 mesh got Refused, expected Triangles
+draft-5_touch_4.05 new got Refused, expected Triangles
+draft-5_touch_4.05 cmd got Refused, expected Triangles
+draft-5_touch_4.05 mesh got Refused, expected Triangles
+draft-5_neck_2 new got Refused, expected Triangles
+draft-5_neck_2 cmd got Refused, expected Triangles
+draft-5_neck_2 mesh got Refused, expected Triangles
+draft-5_neck_2.05 new got Refused, expected Triangles
+draft-5_neck_2.05 cmd got Refused, expected Triangles
+draft-5_neck_2.05 mesh got Refused, expected Triangles
+draft-5_neck_3.95 new got Refused, expected Triangles
+draft-5_neck_3.95 cmd got Refused, expected Triangles
+draft-5_neck_3.95 mesh got Refused, expected Triangles
+draft-5_neck_4 new got Refused, expected Triangles
+draft-5_neck_4 cmd got Refused, expected Triangles
+draft-5_neck_4 mesh got Refused, expected Triangles
+draft-5_neck_4.05 new got Refused, expected Triangles
+draft-5_neck_4.05 cmd got Refused, expected Triangles
+draft-5_neck_4.05 mesh got Refused, expected Triangles
+draft-5_four_2 new got Refused, expected Triangles
+draft-5_four_2 cmd got Refused, expected Triangles
+draft-5_four_2 mesh got Refused, expected Triangles
+draft-5_four_2.05 new got Refused, expected Triangles
+draft-5_four_2.05 cmd got Refused, expected Triangles
+draft-5_four_2.05 mesh got Refused, expected Triangles
+draft-5_four_2.95 new got Refused, expected Triangles
+draft-5_four_2.95 cmd got Refused, expected Triangles
+draft-5_four_2.95 mesh got Refused, expected Triangles
+draft-5_four_3 new got Refused, expected Triangles
+draft-5_four_3 cmd got Refused, expected Triangles
+draft-5_four_3 mesh got Refused, expected Triangles
+draft-5_four_3.05 new got Refused, expected Triangles
+draft-5_four_3.05 cmd got Refused, expected Triangles
+draft-5_four_3.05 mesh got Refused, expected Triangles
+draft-5_four_3.95 new got Refused, expected Triangles
+draft-5_four_3.95 cmd got Refused, expected Triangles
+draft-5_four_3.95 mesh got Refused, expected Triangles
+draft-5_four_4 new got Refused, expected Triangles
+draft-5_four_4 cmd got Refused, expected Triangles
+draft-5_four_4 mesh got Refused, expected Triangles
+draft-5_four_4.05 new got Refused, expected Triangles
+draft-5_four_4.05 cmd got Refused, expected Triangles
+draft-5_four_4.05 mesh got Refused, expected Triangles
+draft-5_island_4 new got Refused, expected Triangles
+draft-5_island_4 cmd got Refused, expected Triangles
+draft-5_island_4 mesh got Refused, expected Triangles
+draft-5_island_4.05 new got Refused, expected Triangles
+draft-5_island_4.05 cmd got Refused, expected Triangles
+draft-5_island_4.05 mesh got Refused, expected Triangles
+draft-15_one_4 new got Refused, expected Triangles
+draft-15_one_4 cmd got Refused, expected Triangles
+draft-15_one_4 mesh got Refused, expected Triangles
+draft-15_one_4.05 new got Refused, expected Triangles
+draft-15_one_4.05 cmd got Refused, expected Triangles
+draft-15_one_4.05 mesh got Refused, expected Triangles
+draft-15_touch_4 new got Refused, expected Triangles
+draft-15_touch_4 cmd got Refused, expected Triangles
+draft-15_touch_4 mesh got Refused, expected Triangles
+draft-15_touch_4.05 new got Refused, expected Triangles
+draft-15_touch_4.05 cmd got Refused, expected Triangles
+draft-15_touch_4.05 mesh got Refused, expected Triangles
+draft-15_neck_2 new got Refused, expected Triangles
+draft-15_neck_2 cmd got Refused, expected Triangles
+draft-15_neck_2 mesh got Refused, expected Triangles
+draft-15_neck_2.05 new got Refused, expected Triangles
+draft-15_neck_2.05 cmd got Refused, expected Triangles
+draft-15_neck_2.05 mesh got Refused, expected Triangles
+draft-15_neck_3.95 new got Refused, expected Triangles
+draft-15_neck_3.95 cmd got Refused, expected Triangles
+draft-15_neck_3.95 mesh got Refused, expected Triangles
+draft-15_neck_4 new got Refused, expected Triangles
+draft-15_neck_4 cmd got Refused, expected Triangles
+draft-15_neck_4 mesh got Refused, expected Triangles
+draft-15_neck_4.05 new got Refused, expected Triangles
+draft-15_neck_4.05 cmd got Refused, expected Triangles
+draft-15_neck_4.05 mesh got Refused, expected Triangles
+draft-15_four_2 new got Refused, expected Triangles
+draft-15_four_2 cmd got Refused, expected Triangles
+draft-15_four_2 mesh got Refused, expected Triangles
+draft-15_four_2.05 new got Refused, expected Triangles
+draft-15_four_2.05 cmd got Refused, expected Triangles
+draft-15_four_2.05 mesh got Refused, expected Triangles
+draft-15_four_2.95 new got Refused, expected Triangles
+draft-15_four_2.95 cmd got Refused, expected Triangles
+draft-15_four_2.95 mesh got Refused, expected Triangles
+draft-15_four_3 new got Refused, expected Triangles
+draft-15_four_3 cmd got Refused, expected Triangles
+draft-15_four_3 mesh got Refused, expected Triangles
+draft-15_four_3.05 new got Refused, expected Triangles
+draft-15_four_3.05 cmd got Refused, expected Triangles
+draft-15_four_3.05 mesh got Refused, expected Triangles
+draft-15_four_3.95 new got Refused, expected Triangles
+draft-15_four_3.95 cmd got Refused, expected Triangles
+draft-15_four_3.95 mesh got Refused, expected Triangles
+draft-15_four_4 new got Refused, expected Triangles
+draft-15_four_4 cmd got Refused, expected Triangles
+draft-15_four_4 mesh got Refused, expected Triangles
+draft-15_four_4.05 new got Refused, expected Triangles
+draft-15_four_4.05 cmd got Refused, expected Triangles
+draft-15_four_4.05 mesh got Refused, expected Triangles
+draft-15_island_4 new got Refused, expected Triangles
+draft-15_island_4 cmd got Refused, expected Triangles
+draft-15_island_4 mesh got Refused, expected Triangles
+draft-15_island_4.05 new got Refused, expected Triangles
+draft-15_island_4.05 cmd got Refused, expected Triangles
+draft-15_island_4.05 mesh got Refused, expected Triangles
+draft-30_one_4 new got Refused, expected Triangles
+draft-30_one_4 cmd got Refused, expected Triangles
+draft-30_one_4 mesh got Refused, expected Triangles
+draft-30_one_4.05 new got Refused, expected Triangles
+draft-30_one_4.05 cmd got Refused, expected Triangles
+draft-30_one_4.05 mesh got Refused, expected Triangles
+draft-30_touch_4 new got Refused, expected Triangles
+draft-30_touch_4 cmd got Refused, expected Triangles
+draft-30_touch_4 mesh got Refused, expected Triangles
+draft-30_touch_4.05 new got Refused, expected Triangles
+draft-30_touch_4.05 cmd got Refused, expected Triangles
+draft-30_touch_4.05 mesh got Refused, expected Triangles
+draft-30_neck_2 new got Refused, expected Triangles
+draft-30_neck_2 cmd got Refused, expected Triangles
+draft-30_neck_2 mesh got Refused, expected Triangles
+draft-30_neck_2.05 new got Refused, expected Triangles
+draft-30_neck_2.05 cmd got Refused, expected Triangles
+draft-30_neck_2.05 mesh got Refused, expected Triangles
+draft-30_neck_3.95 new got Refused, expected Triangles
+draft-30_neck_3.95 cmd got Refused, expected Triangles
+draft-30_neck_3.95 mesh got Refused, expected Triangles
+draft-30_neck_4 new got Refused, expected Triangles
+draft-30_neck_4 cmd got Refused, expected Triangles
+draft-30_neck_4 mesh got Refused, expected Triangles
+draft-30_neck_4.05 new got Refused, expected Triangles
+draft-30_neck_4.05 cmd got Refused, expected Triangles
+draft-30_neck_4.05 mesh got Refused, expected Triangles
+draft-30_four_2 new got Refused, expected Triangles
+draft-30_four_2 cmd got Refused, expected Triangles
+draft-30_four_2 mesh got Refused, expected Triangles
+draft-30_four_2.05 new got Refused, expected Triangles
+draft-30_four_2.05 cmd got Refused, expected Triangles
+draft-30_four_2.05 mesh got Refused, expected Triangles
+draft-30_four_2.95 new got Refused, expected Triangles
+draft-30_four_2.95 cmd got Refused, expected Triangles
+draft-30_four_2.95 mesh got Refused, expected Triangles
+draft-30_four_3 new got Refused, expected Triangles
+draft-30_four_3 cmd got Refused, expected Triangles
+draft-30_four_3 mesh got Refused, expected Triangles
+draft-30_four_3.05 new got Refused, expected Triangles
+draft-30_four_3.05 cmd got Refused, expected Triangles
+draft-30_four_3.05 mesh got Refused, expected Triangles
+draft-30_four_3.95 new got Refused, expected Triangles
+draft-30_four_3.95 cmd got Refused, expected Triangles
+draft-30_four_3.95 mesh got Refused, expected Triangles
+draft-30_four_4 new got Refused, expected Triangles
+draft-30_four_4 cmd got Refused, expected Triangles
+draft-30_four_4 mesh got Refused, expected Triangles
+draft-30_four_4.05 new got Refused, expected Triangles
+draft-30_four_4.05 cmd got Refused, expected Triangles
+draft-30_four_4.05 mesh got Refused, expected Triangles
+draft-30_island_4 new got Refused, expected Triangles
+draft-30_island_4 cmd got Refused, expected Triangles
+draft-30_island_4 mesh got Refused, expected Triangles
+draft-30_island_4.05 new got Refused, expected Triangles
+draft-30_island_4.05 cmd got Refused, expected Triangles
+draft-30_island_4.05 mesh got Refused, expected Triangles
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test outward ... FAILED
+
+thread 'reviewed_corners' (343911706) panicked at crates/model/tests/shell_mitres/main.rs:116:5:
+within/outside/refused [28, 0, 38]
+f3_2 new got Refused, expected Triangles
+f3_2 cmd got Refused, expected Triangles
+f3_2 mesh got Refused, expected Triangles
+f3_2.5 new got Refused, expected Triangles
+f3_2.5 cmd got Refused, expected Triangles
+f3_2.5 mesh got Refused, expected Triangles
+f3_3 new got Refused, expected Triangles
+f3_3 cmd got Refused, expected Triangles
+f3_3 mesh got Refused, expected Triangles
+f4_in_6 new got Refused, expected Triangles
+f4_in_6 cmd got Refused, expected Triangles
+f4_in_6 mesh got Refused, expected Triangles
+f4_out_6 new got Refused, expected Triangles
+f4_out_6 cmd got Refused, expected Triangles
+f4_out_6 mesh got Refused, expected Triangles
+f4_out_6.5 new got Refused, expected Triangles
+f4_out_6.5 cmd got Refused, expected Triangles
+f4_out_6.5 mesh got Refused, expected Triangles
+f4_out_8 new got Refused, expected Triangles
+f4_out_8 cmd got Refused, expected Triangles
+f4_out_8 mesh got Refused, expected Triangles
+f5_2 new got Refused, expected Triangles
+f5_2 cmd got Refused, expected Triangles
+f5_2 mesh got Refused, expected Triangles
+f5_2.5 new got Refused, expected Triangles
+f5_2.5 cmd got Refused, expected Triangles
+f5_2.5 mesh got Refused, expected Triangles
+f5_3 new got Refused, expected Triangles
+f5_3 cmd got Refused, expected Triangles
+f5_3 mesh got Refused, expected Triangles
+f6_2 new got Refused, expected Triangles
+f6_2 cmd got Refused, expected Triangles
+f6_2 mesh got Refused, expected Triangles
+f6_3 new got Refused, expected Triangles
+f6_3 cmd got Refused, expected Triangles
+f6_3 mesh got Refused, expected Triangles
+test reviewed_corners ... FAILED
+
+thread 'inward' (343911703) panicked at crates/model/tests/shell_mitres/main.rs:116:5:
+within/outside/refused [192, 0, 252]
+draft2_one_4 new got Refused, expected Triangles
+draft2_one_4 cmd got Refused, expected Triangles
+draft2_one_4 mesh got Refused, expected Triangles
+draft2_one_4.05 new got Refused, expected Triangles
+draft2_one_4.05 cmd got Refused, expected Triangles
+draft2_one_4.05 mesh got Refused, expected Triangles
+draft2_touch_4 new got Refused, expected Triangles
+draft2_touch_4 cmd got Refused, expected Triangles
+draft2_touch_4 mesh got Refused, expected Triangles
+draft2_touch_4.05 new got Refused, expected Triangles
+draft2_touch_4.05 cmd got Refused, expected Triangles
+draft2_touch_4.05 mesh got Refused, expected Triangles
+draft2_neck_2 new got Refused, expected Triangles
+draft2_neck_2 cmd got Refused, expected Triangles
+draft2_neck_2 mesh got Refused, expected Triangles
+draft2_neck_2.05 new got Refused, expected Triangles
+draft2_neck_2.05 cmd got Refused, expected Triangles
+draft2_neck_2.05 mesh got Refused, expected Triangles
+draft2_neck_3.95 new got Refused, expected Triangles
+draft2_neck_3.95 cmd got Refused, expected Triangles
+draft2_neck_3.95 mesh got Refused, expected Triangles
+draft2_neck_4 new got Refused, expected Triangles
+draft2_neck_4 cmd got Refused, expected Triangles
+draft2_neck_4 mesh got Refused, expected Triangles
+draft2_neck_4.05 new got Refused, expected Triangles
+draft2_neck_4.05 cmd got Refused, expected Triangles
+draft2_neck_4.05 mesh got Refused, expected Triangles
+draft2_four_2 new got Refused, expected Triangles
+draft2_four_2 cmd got Refused, expected Triangles
+draft2_four_2 mesh got Refused, expected Triangles
+draft2_four_2.05 new got Refused, expected Triangles
+draft2_four_2.05 cmd got Refused, expected Triangles
+draft2_four_2.05 mesh got Refused, expected Triangles
+draft2_four_2.95 new got Refused, expected Triangles
+draft2_four_2.95 cmd got Refused, expected Triangles
+draft2_four_2.95 mesh got Refused, expected Triangles
+draft2_four_3 new got Refused, expected Triangles
+draft2_four_3 cmd got Refused, expected Triangles
+draft2_four_3 mesh got Refused, expected Triangles
+draft2_four_3.05 new got Refused, expected Triangles
+draft2_four_3.05 cmd got Refused, expected Triangles
+draft2_four_3.05 mesh got Refused, expected Triangles
+draft2_four_3.95 new got Refused, expected Triangles
+draft2_four_3.95 cmd got Refused, expected Triangles
+draft2_four_3.95 mesh got Refused, expected Triangles
+draft2_four_4 new got Refused, expected Triangles
+draft2_four_4 cmd got Refused, expected Triangles
+draft2_four_4 mesh got Refused, expected Triangles
+draft2_four_4.05 new got Refused, expected Triangles
+draft2_four_4.05 cmd got Refused, expected Triangles
+draft2_four_4.05 mesh got Refused, expected Triangles
+draft2_island_4 new got Refused, expected Triangles
+draft2_island_4 cmd got Refused, expected Triangles
+draft2_island_4 mesh got Refused, expected Triangles
+draft2_island_4.05 new got Refused, expected Triangles
+draft2_island_4.05 cmd got Refused, expected Triangles
+draft2_island_4.05 mesh got Refused, expected Triangles
+draft5_one_4 new got Refused, expected Triangles
+draft5_one_4 cmd got Refused, expected Triangles
+draft5_one_4 mesh got Refused, expected Triangles
+draft5_one_4.05 new got Refused, expected Triangles
+draft5_one_4.05 cmd got Refused, expected Triangles
+draft5_one_4.05 mesh got Refused, expected Triangles
+draft5_touch_4 new got Refused, expected Triangles
+draft5_touch_4 cmd got Refused, expected Triangles
+draft5_touch_4 mesh got Refused, expected Triangles
+draft5_touch_4.05 new got Refused, expected Triangles
+draft5_touch_4.05 cmd got Refused, expected Triangles
+draft5_touch_4.05 mesh got Refused, expected Triangles
+draft5_neck_2 new got Refused, expected Triangles
+draft5_neck_2 cmd got Refused, expected Triangles
+draft5_neck_2 mesh got Refused, expected Triangles
+draft5_neck_2.05 new got Refused, expected Triangles
+draft5_neck_2.05 cmd got Refused, expected Triangles
+draft5_neck_2.05 mesh got Refused, expected Triangles
+draft5_neck_3.95 new got Refused, expected Triangles
+draft5_neck_3.95 cmd got Refused, expected Triangles
+draft5_neck_3.95 mesh got Refused, expected Triangles
+draft5_neck_4 new got Refused, expected Triangles
+draft5_neck_4 cmd got Refused, expected Triangles
+draft5_neck_4 mesh got Refused, expected Triangles
+draft5_neck_4.05 new got Refused, expected Triangles
+draft5_neck_4.05 cmd got Refused, expected Triangles
+draft5_neck_4.05 mesh got Refused, expected Triangles
+draft5_four_2 new got Refused, expected Triangles
+draft5_four_2 cmd got Refused, expected Triangles
+draft5_four_2 mesh got Refused, expected Triangles
+draft5_four_2.05 new got Refused, expected Triangles
+draft5_four_2.05 cmd got Refused, expected Triangles
+draft5_four_2.05 mesh got Refused, expected Triangles
+draft5_four_2.95 new got Refused, expected Triangles
+draft5_four_2.95 cmd got Refused, expected Triangles
+draft5_four_2.95 mesh got Refused, expected Triangles
+draft5_four_3 new got Refused, expected Triangles
+draft5_four_3 cmd got Refused, expected Triangles
+draft5_four_3 mesh got Refused, expected Triangles
+draft5_four_3.05 new got Refused, expected Triangles
+draft5_four_3.05 cmd got Refused, expected Triangles
+draft5_four_3.05 mesh got Refused, expected Triangles
+draft5_four_3.95 new got Refused, expected Triangles
+draft5_four_3.95 cmd got Refused, expected Triangles
+draft5_four_3.95 mesh got Refused, expected Triangles
+draft5_four_4 new got Refused, expected Triangles
+draft5_four_4 cmd got Refused, expected Triangles
+draft5_four_4 mesh got Refused, expected Triangles
+draft5_four_4.05 new got Refused, expected Triangles
+draft5_four_4.05 cmd got Refused, expected Triangles
+draft5_four_4.05 mesh got Refused, expected Triangles
+draft5_island_4 new got Refused, expected Triangles
+draft5_island_4 cmd got Refused, expected Triangles
+draft5_island_4 mesh got Refused, expected Triangles
+draft5_island_4.05 new got Refused, expected Triangles
+draft5_island_4.05 cmd got Refused, expected Triangles
+draft5_island_4.05 mesh got Refused, expected Triangles
+draft15_one_4 new got Refused, expected Triangles
+draft15_one_4 cmd got Refused, expected Triangles
+draft15_one_4 mesh got Refused, expected Triangles
+draft15_one_4.05 new got Refused, expected Triangles
+draft15_one_4.05 cmd got Refused, expected Triangles
+draft15_one_4.05 mesh got Refused, expected Triangles
+draft15_touch_4 new got Refused, expected Triangles
+draft15_touch_4 cmd got Refused, expected Triangles
+draft15_touch_4 mesh got Refused, expected Triangles
+draft15_touch_4.05 new got Refused, expected Triangles
+draft15_touch_4.05 cmd got Refused, expected Triangles
+draft15_touch_4.05 mesh got Refused, expected Triangles
+draft15_neck_2 new got Refused, expected Triangles
+draft15_neck_2 cmd got Refused, expected Triangles
+draft15_neck_2 mesh got Refused, expected Triangles
+draft15_neck_2.05 new got Refused, expected Triangles
+draft15_neck_2.05 cmd got Refused, expected Triangles
+draft15_neck_2.05 mesh got Refused, expected Triangles
+draft15_neck_3.95 new got Refused, expected Triangles
+draft15_neck_3.95 cmd got Refused, expected Triangles
+draft15_neck_3.95 mesh got Refused, expected Triangles
+draft15_neck_4 new got Refused, expected Triangles
+draft15_neck_4 cmd got Refused, expected Triangles
+draft15_neck_4 mesh got Refused, expected Triangles
+draft15_neck_4.05 new got Refused, expected Triangles
+draft15_neck_4.05 cmd got Refused, expected Triangles
+draft15_neck_4.05 mesh got Refused, expected Triangles
+draft15_four_2 new got Refused, expected Triangles
+draft15_four_2 cmd got Refused, expected Triangles
+draft15_four_2 mesh got Refused, expected Triangles
+draft15_four_2.05 new got Refused, expected Triangles
+draft15_four_2.05 cmd got Refused, expected Triangles
+draft15_four_2.05 mesh got Refused, expected Triangles
+draft15_four_2.95 new got Refused, expected Triangles
+draft15_four_2.95 cmd got Refused, expected Triangles
+draft15_four_2.95 mesh got Refused, expected Triangles
+draft15_four_3 new got Refused, expected Triangles
+draft15_four_3 cmd got Refused, expected Triangles
+draft15_four_3 mesh got Refused, expected Triangles
+draft15_four_3.05 new got Refused, expected Triangles
+draft15_four_3.05 cmd got Refused, expected Triangles
+draft15_four_3.05 mesh got Refused, expected Triangles
+draft15_four_3.95 new got Refused, expected Triangles
+draft15_four_3.95 cmd got Refused, expected Triangles
+draft15_four_3.95 mesh got Refused, expected Triangles
+draft15_four_4 new got Refused, expected Triangles
+draft15_four_4 cmd got Refused, expected Triangles
+draft15_four_4 mesh got Refused, expected Triangles
+draft15_four_4.05 new got Refused, expected Triangles
+draft15_four_4.05 cmd got Refused, expected Triangles
+draft15_four_4.05 mesh got Refused, expected Triangles
+draft15_island_4 new got Refused, expected Triangles
+draft15_island_4 cmd got Refused, expected Triangles
+draft15_island_4 mesh got Refused, expected Triangles
+draft15_island_4.05 new got Refused, expected Triangles
+draft15_island_4.05 cmd got Refused, expected Triangles
+draft15_island_4.05 mesh got Refused, expected Triangles
+draft30_one_4 new got Refused, expected Triangles
+draft30_one_4 cmd got Refused, expected Triangles
+draft30_one_4 mesh got Refused, expected Triangles
+draft30_one_4.05 new got Refused, expected Triangles
+draft30_one_4.05 cmd got Refused, expected Triangles
+draft30_one_4.05 mesh got Refused, expected Triangles
+draft30_touch_4 new got Refused, expected Triangles
+draft30_touch_4 cmd got Refused, expected Triangles
+draft30_touch_4 mesh got Refused, expected Triangles
+draft30_touch_4.05 new got Refused, expected Triangles
+draft30_touch_4.05 cmd got Refused, expected Triangles
+draft30_touch_4.05 mesh got Refused, expected Triangles
+draft30_neck_2 new got Refused, expected Triangles
+draft30_neck_2 cmd got Refused, expected Triangles
+draft30_neck_2 mesh got Refused, expected Triangles
+draft30_neck_2.05 new got Refused, expected Triangles
+draft30_neck_2.05 cmd got Refused, expected Triangles
+draft30_neck_2.05 mesh got Refused, expected Triangles
+draft30_neck_3.95 new got Refused, expected Triangles
+draft30_neck_3.95 cmd got Refused, expected Triangles
+draft30_neck_3.95 mesh got Refused, expected Triangles
+draft30_neck_4 new got Refused, expected Triangles
+draft30_neck_4 cmd got Refused, expected Triangles
+draft30_neck_4 mesh got Refused, expected Triangles
+draft30_neck_4.05 new got Refused, expected Triangles
+draft30_neck_4.05 cmd got Refused, expected Triangles
+draft30_neck_4.05 mesh got Refused, expected Triangles
+draft30_four_2 new got Refused, expected Triangles
+draft30_four_2 cmd got Refused, expected Triangles
+draft30_four_2 mesh got Refused, expected Triangles
+draft30_four_2.05 new got Refused, expected Triangles
+draft30_four_2.05 cmd got Refused, expected Triangles
+draft30_four_2.05 mesh got Refused, expected Triangles
+draft30_four_2.95 new got Refused, expected Triangles
+draft30_four_2.95 cmd got Refused, expected Triangles
+draft30_four_2.95 mesh got Refused, expected Triangles
+draft30_four_3 new got Refused, expected Triangles
+draft30_four_3 cmd got Refused, expected Triangles
+draft30_four_3 mesh got Refused, expected Triangles
+draft30_four_3.05 new got Refused, expected Triangles
+draft30_four_3.05 cmd got Refused, expected Triangles
+draft30_four_3.05 mesh got Refused, expected Triangles
+draft30_four_3.95 new got Refused, expected Triangles
+draft30_four_3.95 cmd got Refused, expected Triangles
+draft30_four_3.95 mesh got Refused, expected Triangles
+draft30_four_4 new got Refused, expected Triangles
+draft30_four_4 cmd got Refused, expected Triangles
+draft30_four_4 mesh got Refused, expected Triangles
+draft30_four_4.05 new got Refused, expected Triangles
+draft30_four_4.05 cmd got Refused, expected Triangles
+draft30_four_4.05 mesh got Refused, expected Triangles
+draft30_island_4 new got Refused, expected Triangles
+draft30_island_4 cmd got Refused, expected Triangles
+draft30_island_4 mesh got Refused, expected Triangles
+draft30_island_4.05 new got Refused, expected Triangles
+draft30_island_4.05 cmd got Refused, expected Triangles
+draft30_island_4.05 mesh got Refused, expected Triangles
+test inward ... FAILED
+test square_stock_keeps_a_filled_rib ... ok
+
+thread 'loft_and_wedge' (343911704) panicked at crates/model/tests/shell_mitres/main.rs:116:5:
+within/outside/refused [90, 6, 126]
+loft_one_4 new got Refused, expected Triangles
+loft_one_4 cmd got Refused, expected Triangles
+loft_one_4 mesh got Refused, expected Triangles
+loft_one_4.05 new got Refused, expected Triangles
+loft_one_4.05 cmd got Refused, expected Triangles
+loft_one_4.05 mesh got Refused, expected Triangles
+loft_touch_4 new got Refused, expected Triangles
+loft_touch_4 cmd got Refused, expected Triangles
+loft_touch_4 mesh got Refused, expected Triangles
+loft_touch_4.05 new got Refused, expected Triangles
+loft_touch_4.05 cmd got Refused, expected Triangles
+loft_touch_4.05 mesh got Refused, expected Triangles
+loft_neck_2 new got Refused, expected Triangles
+loft_neck_2 cmd got Refused, expected Triangles
+loft_neck_2 mesh got Refused, expected Triangles
+loft_neck_2.05 new got Refused, expected Triangles
+loft_neck_2.05 cmd got Refused, expected Triangles
+loft_neck_2.05 mesh got Refused, expected Triangles
+loft_neck_3.95 new got Refused, expected Triangles
+loft_neck_3.95 cmd got Refused, expected Triangles
+loft_neck_3.95 mesh got Refused, expected Triangles
+loft_neck_4 new got Refused, expected Triangles
+loft_neck_4 cmd got Refused, expected Triangles
+loft_neck_4 mesh got Refused, expected Triangles
+loft_neck_4.05 new got Refused, expected Triangles
+loft_neck_4.05 cmd got Refused, expected Triangles
+loft_neck_4.05 mesh got Refused, expected Triangles
+loft_four_2 new got Refused, expected Triangles
+loft_four_2 cmd got Refused, expected Triangles
+loft_four_2 mesh got Refused, expected Triangles
+loft_four_2.05 new got Refused, expected Triangles
+loft_four_2.05 cmd got Refused, expected Triangles
+loft_four_2.05 mesh got Refused, expected Triangles
+loft_four_2.95 new got Refused, expected Triangles
+loft_four_2.95 cmd got Refused, expected Triangles
+loft_four_2.95 mesh got Refused, expected Triangles
+loft_four_3 new got Refused, expected Triangles
+loft_four_3 cmd got Refused, expected Triangles
+loft_four_3 mesh got Refused, expected Triangles
+loft_four_3.05 new got Refused, expected Triangles
+loft_four_3.05 cmd got Refused, expected Triangles
+loft_four_3.05 mesh got Refused, expected Triangles
+loft_four_3.95 new got Refused, expected Triangles
+loft_four_3.95 cmd got Refused, expected Triangles
+loft_four_3.95 mesh got Refused, expected Triangles
+loft_four_4 new got Refused, expected Triangles
+loft_four_4 cmd got Refused, expected Triangles
+loft_four_4 mesh got Refused, expected Triangles
+loft_four_4.05 new got Refused, expected Triangles
+loft_four_4.05 cmd got Refused, expected Triangles
+loft_four_4.05 mesh got Refused, expected Triangles
+loft_island_4 new got Refused, expected Triangles
+loft_island_4 cmd got Refused, expected Triangles
+loft_island_4 mesh got Refused, expected Triangles
+loft_island_4.05 new got Refused, expected Triangles
+loft_island_4.05 cmd got Refused, expected Triangles
+loft_island_4.05 mesh got Refused, expected Triangles
+wedge_one_4 new got Refused, expected Triangles
+wedge_one_4 cmd got Refused, expected Triangles
+wedge_one_4 mesh got Refused, expected Triangles
+wedge_one_4.05 new got Refused, expected Triangles
+wedge_one_4.05 cmd got Refused, expected Triangles
+wedge_one_4.05 mesh got Refused, expected Triangles
+wedge_touch_4 new got Refused, expected Triangles
+wedge_touch_4 cmd got Refused, expected Triangles
+wedge_touch_4 mesh got Refused, expected Triangles
+wedge_touch_4.05 new got Refused, expected Triangles
+wedge_touch_4.05 cmd got Refused, expected Triangles
+wedge_touch_4.05 mesh got Refused, expected Triangles
+wedge_neck_2 new got Refused, expected Triangles
+wedge_neck_2 cmd got Refused, expected Triangles
+wedge_neck_2 mesh got Refused, expected Triangles
+wedge_neck_2.05 new got Refused, expected Triangles
+wedge_neck_2.05 cmd got Refused, expected Triangles
+wedge_neck_2.05 mesh got Refused, expected Triangles
+wedge_neck_3.95 new got Refused, expected Triangles
+wedge_neck_3.95 cmd got Refused, expected Triangles
+wedge_neck_3.95 mesh got Refused, expected Triangles
+wedge_neck_4 new got Refused, expected Triangles
+wedge_neck_4 cmd got Refused, expected Triangles
+wedge_neck_4 mesh got Refused, expected Triangles
+wedge_neck_4.05 new got Refused, expected Triangles
+wedge_neck_4.05 cmd got Refused, expected Triangles
+wedge_neck_4.05 mesh got Refused, expected Triangles
+wedge_four_2 new got Refused, expected Triangles
+wedge_four_2 cmd got Refused, expected Triangles
+wedge_four_2 mesh got Refused, expected Triangles
+wedge_four_2.05 new got Refused, expected Triangles
+wedge_four_2.05 cmd got Refused, expected Triangles
+wedge_four_2.05 mesh got Refused, expected Triangles
+wedge_four_2.95 new got Refused, expected Triangles
+wedge_four_2.95 cmd got Refused, expected Triangles
+wedge_four_2.95 mesh got Refused, expected Triangles
+wedge_four_3 new got Refused, expected Triangles
+wedge_four_3 cmd got Refused, expected Triangles
+wedge_four_3 mesh got Refused, expected Triangles
+wedge_four_3.05 new got Refused, expected Triangles
+wedge_four_3.05 cmd got Refused, expected Triangles
+wedge_four_3.05 mesh got Refused, expected Triangles
+wedge_four_3.95 new got Refused, expected Triangles
+wedge_four_3.95 cmd got Refused, expected Triangles
+wedge_four_3.95 mesh got Refused, expected Triangles
+wedge_four_4 new got Refused, expected Triangles
+wedge_four_4 cmd got Refused, expected Triangles
+wedge_four_4 mesh got Refused, expected Triangles
+wedge_four_4.05 new got Refused, expected Triangles
+wedge_four_4.05 cmd got Refused, expected Triangles
+wedge_four_4.05 mesh got Refused, expected Triangles
+wedge_island_4 new got Refused, expected Triangles
+wedge_island_4 cmd got Refused, expected Triangles
+wedge_island_4 mesh got Refused, expected Triangles
+wedge_island_4.05 new got Refused, expected Triangles
+wedge_island_4.05 cmd got Refused, expected Triangles
+wedge_island_4.05 mesh got Refused, expected Triangles
+test loft_and_wedge ... FAILED
+
+failures:
+
+failures:
+    inward
+    loft_and_wedge
+    outward
+    reviewed_corners
+
+test result: FAILED. 1 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 40.09s
+
+error: test failed, to rerun pass `-p solid-model --test shell_mitres`
+     Running tests/topo_far.rs (target/release/build/solid-model/3fc67c96ce025817/out/topo_far-3fc67c96ce025817)
+
+running 1 test
+test far_decline_after_closure ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/topo_sections/main.rs (target/release/build/solid-model/26c5742ca8131d0b/out/topo_sections-26c5742ca8131d0b)
+
+running 9 tests
+test a_bevel_still_cutting_the_section_is_kept ... ok
+test side_opening_changes_the_arm_section ... ok
+
+thread 'turns::contact_before_placement' (343914286) panicked at crates/model/tests/topo_sections/turns.rs:96:10:
+called `Result::unwrap()` on an `Err` value: BuildError { message: "The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.", hole_failure: None, feature: None, kind: General, exact_failure: None, beside: None, lost: None }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test turns::contact_before_placement ... FAILED
+
+thread 'turns::moving_the_stock_preserves_the_sections' (343914290) panicked at crates/model/tests/topo_sections/turns.rs:70:37:
+f3_2.5 axis 0 degrees 0 scale 1 at 0: The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+test turns::moving_the_stock_preserves_the_sections ... FAILED
+test unequal_pyramid_slopes_split_the_apex ... ok
+test unlike_pocket_floors_do_not_merge ... ok
+
+thread 'review_selection' (343914268) panicked at crates/model/tests/topo_sections/main.rs:22:29:
+f3_2.5 new: The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+test review_selection ... FAILED
+test turns::intact_bevels_do_not_admit_a_placement_retry ... ok
+
+thread 'arms_bosses_and_notches' (343914267) panicked at crates/model/tests/topo_sections/main.rs:22:29:
+stepped_one_draft_w4.5 new: The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+test arms_bosses_and_notches ... FAILED
+
+failures:
+
+failures:
+    arms_bosses_and_notches
+    review_selection
+    turns::contact_before_placement
+    turns::moving_the_stock_preserves_the_sections
+
+test result: FAILED. 5 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.61s
+
+error: test failed, to rerun pass `-p solid-model --test topo_sections`
+error: 2 targets failed:
+    `-p solid-model --test shell_mitres`
+    `-p solid-model --test topo_sections`
+END Wed Dec 23 05:55:20 PST 2026 exit=101 seconds=55

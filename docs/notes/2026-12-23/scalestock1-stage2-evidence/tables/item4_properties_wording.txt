@@ -1,0 +1,40 @@
+=== minimum_stock k=0.001 ===
+measure    : about 0.16 x 0.14 x 0.052 mm, about 0.001 mm3
+body_mass  : 
+mass_note  : about 0.072 mm2, centre (0, 0, 0.02) (approximate)
+build_state: approximate: a sketch detail is smaller than the exact surface tolerance
+=== minimum_stock k=0.01 ===
+measure    : 1.6 x 1.4 x 0.52 mm, volume 0.994 mm3
+body_mass  : Mass 0.001 g
+mass_note  : area 7.245 mm2, centre (-0.028, 0.044, 0.231)
+build_state: 
+=== minimum_stock k=0.1 ===
+measure    : 16 x 14 x 5.2 mm, volume 994 mm3
+body_mass  : Mass 0.994 g
+mass_note  : area 724.523 mm2, centre (-0.279, 0.444, 2.311)
+build_state: 
+=== minimum_stock k=1 ===
+measure    : 160 x 140 x 52 mm, volume 994000 mm3
+body_mass  : Mass 994 g
+mass_note  : area 72452.348 mm2, centre (-2.793, 4.437, 23.108)
+build_state: 
+=== minimum_stock k=10 ===
+measure    : 1600 x 1400 x 520 mm, volume 994000000 mm3
+body_mass  : Mass 994 kg
+mass_note  : area 7245234.8 mm2, centre (-27.934, 44.366, 231.08)
+build_state: 
+=== minimum_stock k=100 ===
+measure    : 16000 x 14000 x 5200 mm, volume 994000000000 mm3
+body_mass  : Mass 994000 kg
+mass_note  : area 724523480 mm2, centre (-279.343, 443.662, 2310.798)
+build_state: 
+=== minimum_stock k=1000 ===
+measure    : about 160000 x 140000 x 52000 mm, about 990000000000000 mm3
+body_mass  : Mass about 990000000 kg
+mass_note  : about 72400000000 mm2, centre (0, 0, 20000) (approximate)
+build_state: approximate: the exact kernel could not verify this shape
+=== minimum_stock k=10000 ===
+measure    : about 1600000 x 1400000 x 520000 mm, about 990000000000000000 mm3
+body_mass  : Mass about 990000000000 kg
+mass_note  : about 7240000000000 mm2, centre (0, 0, 200000) (approximate)
+build_state: approximate: the exact kernel could not verify this shape
