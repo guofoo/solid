@@ -1,0 +1,72 @@
+N_-0.5-0	exact	1603.000000	S	1603.000000	1601.068583	
+N_-0.5-1	exact	1236.500000	S	1236.500000	1234.461283	
+N_-0.5-2	exact	870.000000	S	870.000000	867.853982	
+N_-1-0	not	3016.000000	approx	3016.000000	3009.132741	the exact kernel could not offset the shell walls inward by 1 mm
+N_-1-1	not	2368.000000	approx	2368.000000	2360.274334	the exact kernel could not offset the shell walls inward by 1 mm
+N_-1-2	not	1720.000000	approx	1720.000000	1711.415927	the exact kernel could not offset the shell walls inward by 1 mm
+N_-2-0	not	5128.000000	approx	5128.000000	5125.917351	the exact kernel could not offset the shell walls inward by 2 mm
+N_-2-1	not	4104.000000	approx	4104.000000	4101.223135	the exact kernel could not offset the shell walls inward by 2 mm
+N_-2-2	not	3080.000000	approx	3080.000000	3076.528918	the exact kernel could not offset the shell walls inward by 2 mm
+N_-4.9-0	not	8158.384000	approx	8158.384000	8158.356617	the exact kernel could not offset the shell walls inward by 4.9 mm
+N_-4.9-1	not	7138.792000	approx	7138.792000	7138.093722	the exact kernel could not offset the shell walls inward by 4.9 mm
+N_-4.9-2	not	6119.200000	approx	6119.200000	6117.830827	the exact kernel could not offset the shell walls inward by 4.9 mm
+NF-0.5-0	exact	1633.269908	R	1635.201325	1633.269908	
+NF-0.5-1	exact	1270.196899	R	1272.235616	1270.196899	
+NF-0.5-2	exact	907.123890	R	909.269908	907.123890	
+NF-1-0	exact	3078.247780	R	3085.115038	3078.247780	
+NF-1-1	exact	2441.955743	R	2449.681409	2441.955743	
+NF-1-2	exact	1805.663706	R	1814.247780	1805.663706	
+NF-2-0	not	5269.172909	approx	5266.230077	5264.147428	the exact kernel could not offset the shell walls inward by 2 mm
+NF-2-1	exact	4296.001879	R	4298.778745	4296.001879	
+NF-2-2	exact	3327.856330	R	3331.327412	3327.856330	
+NF-4.9-0	not	8152.082777	approx	8146.271999	8146.258307	the exact kernel could not offset the shell walls inward by 4.9 mm
+NF-4.9-1	not		refused	7599.626176	7599.277036	The body could not be hollowed with 4.9 mm walls. Try a thinner wall.
+NF-4.9-2	not		refused	7052.980352	7052.295766	This curved multi-opening shell needs the exact kernel.
+NH-0.5-0	exact	1625.089188	R	1626.537750	1625.089188	
+NH-0.5-1	exact	1261.561694	R	1263.090732	1261.561694	
+NH-0.5-2	exact	898.034200	R	899.643714	898.034200	
+NH-1-0	not	3052.000428	approx	3053.757537	3050.322841	the exact kernel could not offset the shell walls inward by 1 mm
+NH-1-1	exact	2410.540187	R	2414.404220	2410.540187	
+NH-1-2	exact	1770.757532	R	1775.050903	1770.757532	
+NH-2-0	not	5192.246912	approx	5188.601738	5187.560414	the exact kernel could not offset the shell walls inward by 2 mm
+NH-2-1	exact	4193.885860	R	4195.274293	4193.885860	
+NH-2-2	exact	3200.211307	R	3201.946848	3200.211307	
+NH-4.9-0	not	8144.198289	approx	8134.934976	8134.921284	the exact kernel could not offset the shell walls inward by 4.9 mm
+NH-4.9-1	exact	7310.182952	R	7310.532091	7310.182952	
+NH-4.9-2	exact	6485.444620	R	6486.129206	6485.444620	
+NJ-0.5-0	not	1633.374341	approx	1633.517797	1631.911846	the exact kernel could not offset the shell walls inward by 0.5 mm
+NJ-0.5-1	exact	1268.763389	R	1270.458559	1268.763389	
+NJ-0.5-2	exact	905.614932	R	907.399322	905.614932	
+NJ-1-0	not	3075.991781	approx	3079.883003	3074.123181	the exact kernel could not offset the shell walls inward by 1 mm
+NJ-1-1	exact	2437.315570	R	2443.795369	2437.315570	
+NJ-1-2	exact	1800.507958	R	1807.707735	1800.507958	
+NJ-2-0	not	5256.900867	approx	5252.783345	5251.742020	the exact kernel could not offset the shell walls inward by 2 mm
+NJ-2-1	exact	4279.461336	R	4280.849769	4279.461336	
+NJ-2-2	not		refused	3308.916193	3307.180652	This curved multi-opening shell needs the exact kernel.
+NJ-4.9-0	not	8151.689501	approx	8144.356522	8144.342830	the exact kernel could not offset the shell walls inward by 4.9 mm
+NJ-4.9-1	not		refused	7550.781507	7550.432368	The body could not be hollowed with 4.9 mm walls. Try a thinner wall.
+NJ-4.9-2	not		refused	6957.206492	6956.521906	This curved multi-opening shell needs the exact kernel.
+NR-0.5-0	exact	1582.237272	R	1584.168689	1582.237272	
+NR-0.5-1	exact	1218.875824	R	1220.914542	1218.875824	
+NR-0.5-2	exact	855.514376	R	857.660394	855.514376	
+NR-1-0	exact	2974.796447	R	2981.663706	2974.796447	
+NR-1-1	exact	2331.303086	R	2339.028752	2331.303086	
+NR-1-2	exact	1687.809725	R	1696.393798	1687.809725	
+NR-2-0	not	5073.587543	approx	5071.345115	5069.262466	the exact kernel could not offset the shell walls inward by 2 mm
+NR-2-1	exact	4051.435508	R	4054.212374	4051.435508	
+NR-2-2	exact	3033.608551	R	3037.079633	3033.608551	
+NR-4.9-0	exact	8081.151889	R	8081.179272	8081.151889	
+NR-4.9-1	exact	7062.161368	R	7062.859647	7062.161368	
+NR-4.9-2	exact	6043.170848	R	6044.540021	6043.170848	
+NE-0.5-0	exact	1810.485594	R	1812.417010	1810.485594	
+NE-0.5-1	exact	1368.246109	R	1370.284826	1368.246109	
+NE-0.5-2	exact	926.006624	R	928.152642	926.006623	
+NE-1-0	exact	3418.053048	R	3424.920307	3418.053048	
+NE-1-1	exact	2623.960138	R	2631.685805	2623.960138	
+NE-1-2	exact	1829.867229	R	1838.451302	1829.867229	
+NE-2-0	not	5905.635821	approx	5903.610537	5901.527888	the exact kernel could not offset the shell walls inward by 2 mm
+NE-2-1	exact	4611.771742	R	4614.548607	4611.771742	
+NE-2-2	exact	3322.015596	R	3325.486678	3322.015596	
+NE-4.9-0	exact	9710.985661	R	9711.013044	9710.985661	
+NE-4.9-1	exact	8245.624345	R	8246.322623	8245.624345	
+NE-4.9-2	exact	6780.263029	R	6781.632202	6780.263029	

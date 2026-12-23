@@ -1,0 +1,4 @@
+window-head/corner.png 124298 (picture)
+window-head/front.png 125739 (picture)
+window-main/corner.png 124203 (picture)
+window-main/front.png 125453 (picture)

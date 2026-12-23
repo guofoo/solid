@@ -1,0 +1,60 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewRm/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.71s
+     Running tests/sc2_saved.rs (target/release/build/solid-model/9db06b06e1ce0bc4/out/sc2_saved-9db06b06e1ce0bc4)
+
+running 1 test
+== stock: ["Sketch 1", "Extrude 1", "Hole 1"]
+== floor: sketch 5 on the floor; face name Some("the inner face of Shell 1"); hole Some(6) on the floor
+   item 1 "Sketch 1"
+   item 2 "Extrude 1" builds exact volume 12000.000000
+   item 3 "Hole 1" builds exact volume 11968.584073
+   item 4 "Shell 1" builds exact volume 5019.911486
+   item 5 "Sketch 2" sketch at [0.0, 0.0, 2.0] normal [0.0, 0.0, 1.0]
+   item 6 "Hole 2" builds exact volume 5013.628300
+== wall-x: sketch 5 on the moved face x = 18
+   item 1 "Sketch 1"
+   item 2 "Extrude 1" builds exact volume 12000.000000
+   item 3 "Hole 1" builds exact volume 11968.584073
+   item 4 "Shell 1" builds exact volume 5019.911486
+   item 5 "Sketch 2" sketch at [18.0, 0.0, 0.0] normal [-1.0, 0.0, 0.0]
+== wall-y: sketch 5 on the moved face y = 22
+   item 1 "Sketch 1"
+   item 2 "Extrude 1" builds exact volume 12000.000000
+   item 3 "Hole 1" builds exact volume 11968.584073
+   item 4 "Shell 1" builds exact volume 5019.911486
+   item 5 "Sketch 2" sketch at [0.0, 22.0, 0.0] normal [0.0, 1.0, 0.0]
+== fillet: edge name Some("Shell 1 edge (inner face / inner face)"); fillet Some(5) on the floor's edge along x = 18
+   item 1 "Sketch 1"
+   item 2 "Extrude 1" builds exact volume 12000.000000
+   item 3 "Hole 1" builds exact volume 11968.584073
+   item 4 "Shell 1" builds exact volume 5019.911486
+   item 5 "Fillet 1" builds exact volume 5022.020862
+== strip-hole: face name None; hole Some(5) on the rounded strip, by its point and the face's name
+   item 1 "Sketch 1"
+   item 2 "Extrude 1" builds exact volume 12000.000000
+   item 3 "Hole 1" builds exact volume 11968.584073
+   item 4 "Shell 1" builds exact volume 5019.911486
+   item 5 "Hole 2" builds approx volume 5026.200615
+== strip-radial: radial hole refused: A hole on this round face is drilled from a point on a plane over it: press Plane for a plane over the face, Sketch on Face with the plane selected, Point where the hole goes, Finish Sketch, then Hole
+   item 1 "Sketch 1"
+   item 2 "Extrude 1" builds exact volume 12000.000000
+   item 3 "Hole 1" builds exact volume 11968.584073
+   item 4 "Shell 1" builds exact volume 5019.911486
+== strip-edge: edge name None; fillet Some(5) on the floor's edge along the rounded strip
+   item 1 "Sketch 1"
+   item 2 "Extrude 1" builds exact volume 12000.000000
+   item 3 "Hole 1" builds exact volume 11968.584073
+   item 4 "Shell 1" builds exact volume 5019.911486
+   item 5 "Fillet 1" builds exact volume 5022.020862
+== strip-sketch: sketch refused: the face is no sketch support
+   item 1 "Sketch 1"
+   item 2 "Extrude 1" builds exact volume 12000.000000
+   item 3 "Hole 1" builds exact volume 11968.584073
+   item 4 "Shell 1" builds exact volume 5019.911486
+test saved_files ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.80s
+
+real 5.00
+user 4.71
+sys 0.35

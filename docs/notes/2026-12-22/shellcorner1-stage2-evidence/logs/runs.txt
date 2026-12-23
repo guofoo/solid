@@ -1,0 +1,24 @@
+18:50:35	model shell_corners record (6dp)	reviewS@d15961ed (ops.rs unchanged at build)	exit 0	147.09 s	7 passed
+18:53:25	model shell_corners record (9dp) = main table	reviewRm@d15961ed (probe copied in)	exit 0	160.99 s	7 passed, 432 rows
+18:56:26	facade --lib shell_route_tests	reviewS head (uncommitted change)	exit 0	5.53 s	3 passed, 41 filtered
+18:56:40	model shell_corners record = head table	reviewS head (uncommitted)	exit 0	188.25 s	7 passed, 432 rows
+19:01:06	model shell_corners asserting	reviewS head (uncommitted, = 4569981e less one unused field)	exit 0	192.20 s	7 passed
+19:05:00	facade probe sc2_price (main)	reviewRm (probe copied in)	exit 0	112.55 s	1 passed, 456 rows
+19:07:02	facade probe sc2_price (head)	reviewS 4569981e (probe copied in, removed)	exit 0	112.93 s	1 passed, 456 rows
+19:09:54	app mass_properties:: export:: (early)	reviewS 4569981e	exit 0	780.73 s	72 passed, 1640 filtered
+19:23:16	model probe sc2_saved SAVE (main)	reviewRm (probe copied in)	exit 0	3.85 s	1 passed
+19:24:52	model probe sc2_saved SAVE named (main), twice (19:25:09 with strip-edge)	reviewRm	exit 0	4.89 s / 5.00 s	1 passed
+19:25:24	model probe sc2_saved OPEN named (head)	reviewS 4569981e (probe copied in, removed)	exit 0	5.31 s	1 passed
+19:25:54	engine whole crate	reviewS 4569981e	exit 0	1455.19 s	see counts
+19:50:29	take-out 1 shell_corners	reviewS (edit, restored)	exit 101	~152 s	6 failed, 1 passed
+19:53:13	take-out 2 shell_corners	reviewS (edit, restored)	exit 101	166.18 s	6 failed, 1 passed
+19:56:07	take-out 3 shell_corners	reviewS (edit, restored)	exit 101	166.93 s	1 failed (neck), 6 passed
+19:59:13	model shell_corners shell_documents shell_walls chamfer_runs	reviewS 8985c1e0	exit 0	465.00 s	7+25+3+19 passed
+20:07:09	model every_tracked_part_round_trips	reviewS 8985c1e0	exit 0	21.65 s	1 passed, 6 filtered
+20:07:37	tools/gate/volumes.sh	reviewS 8985c1e0	exit 0	79.68 s	39 compared, 0 not compared, all as recorded
+20:09:15	facade crate makepad-csg-brep-model	reviewS 8985c1e0	exit 0	2240.69 s	97 passed, 0 failed, 10 ignored, 15 binaries
+20:46:52	app mass_properties:: export:: + 25 guard filters	reviewS 8985c1e0	exit 0	908.31 s	210 passed, 1502 filtered (count before: 0)
+21:02:11	cargo build -p solid -p solid-remote-client	reviewS	exit 0	5.55 s
+21:02:21	cargo build -p solid -p solid-remote-client	reviewRm d15961ed	exit 0	14.18 s
+21:02:25	window head (window.py)	reviewS	volume 5026.779 mm3, quit with remote client exit 0, pgrep none
+21:02:41	window main (window.py)	reviewRm	volume 5019.911 mm3, quit with remote client exit 0, pgrep none
