@@ -1,0 +1,50 @@
+I3_stock_wall_trims_boss_top_centre	made	(-18.000000,5.000000,19.000000)	-6.283185	159193.716815	true	
+I3_stock_wall_trims_boss_top_centre	edit	(-18.000000,-5.000000,19.000000)	-6.283185	159193.716815	true	
+I3_stock_wall_trims_boss_top_centre	undo	(-18.000000,5.000000,19.000000)	-6.283185	159193.716815	true	
+I3_stock_wall_trims_boss_top_centre	redo	(-18.000000,-5.000000,19.000000)	-6.283185	159193.716815	true	
+I3_stock_wall_trims_boss_top_centre	reopen	(-18.000000,-5.000000,19.000000)	-6.283185	159193.716815	true		bytes_same=true
+I3_stock_wall_trims_boss_top_offset	made	(-17.000000,5.000000,19.000000)	-6.283185	159193.716815	true	
+I3_stock_wall_trims_boss_top_offset	edit	(-17.000000,-5.000000,19.000000)	-6.283185	159193.716815	true	
+I3_stock_wall_trims_boss_top_offset	undo	(-17.000000,5.000000,19.000000)	-6.283185	159193.716815	true	
+I3_stock_wall_trims_boss_top_offset	redo	(-17.000000,-5.000000,19.000000)	-6.283185	159193.716815	true	
+I3_stock_wall_trims_boss_top_offset	reopen	(-17.000000,-5.000000,19.000000)	-6.283185	159193.716815	true		bytes_same=true
+I3_cut_after_pattern_boss_centre	made	(-0.000000,-17.000000,19.000000)	-6.283185	101593.716815	true	
+I3_cut_after_pattern_boss_centre	edit	(-10.000000,-17.000000,19.000000)	-6.283185	101593.716815	true	
+I3_cut_after_pattern_boss_centre	undo	(-0.000000,-17.000000,19.000000)	-6.283185	101593.716815	true	
+I3_cut_after_pattern_boss_centre	redo	(-10.000000,-17.000000,19.000000)	-6.283185	101593.716815	true	
+I3_cut_after_pattern_boss_centre	reopen	(-10.000000,-17.000000,19.000000)	-6.283185	101593.716815	true		bytes_same=true
+I3_cut_after_pattern_boss_offset	made	(1.000000,-17.000000,19.000000)	-6.283185	101593.716815	true	
+I3_cut_after_pattern_boss_offset	edit	(-9.000000,-17.000000,19.000000)	-6.283185	101593.716815	true	
+I3_cut_after_pattern_boss_offset	undo	(1.000000,-17.000000,19.000000)	-6.283185	101593.716815	true	
+I3_cut_after_pattern_boss_offset	redo	(-9.000000,-17.000000,19.000000)	-6.283185	101593.716815	true	
+I3_cut_after_pattern_boss_offset	reopen	(-9.000000,-17.000000,19.000000)	-6.283185	101593.716815	true		bytes_same=true
+I3_cut_after_pattern_cyl_orig	made	(0.000000,0.000000,6.000000)	-31.258050	1303.918827	true	
+I3_cut_after_pattern_cyl_orig	edit	(0.000000,0.000000,6.000000)	-31.258050	1303.918828	true	
+I3_cut_after_pattern_cyl_orig	undo	(0.000000,0.000000,6.000000)	-31.258050	1303.918827	true	
+I3_cut_after_pattern_cyl_orig	redo	(0.000000,0.000000,6.000000)	-31.258050	1303.918828	true	
+I3_cut_after_pattern_cyl_orig	reopen	(0.000000,0.000000,6.000000)	-31.258050	1303.918828	true		bytes_same=true
+I3_stock_embeds_cyl_orig	made	(0.000000,0.000000,7.000000)	-31.258050	7625.379011	true	
+I3_stock_embeds_cyl_orig	edit	(0.000000,0.000000,7.000000)	-31.258050	7625.379012	true	
+I3_stock_embeds_cyl_orig	undo	(0.000000,0.000000,7.000000)	-31.258050	7625.379011	true	
+I3_stock_embeds_cyl_orig	redo	(0.000000,0.000000,7.000000)	-31.258050	7625.379012	true	
+I3_stock_embeds_cyl_orig	reopen	(0.000000,0.000000,7.000000)	-31.258050	7625.379012	true		bytes_same=true
+I3_stock_embeds_cyl_orig_fe5	made	(0.000000,-0.000000,9.449723)	-32.793266	7623.843796	false	
+I3_stock_embeds_cyl_orig_fe5	edit	(0.000000,0.000000,9.000000)	-31.258050	7625.379012	true	
+I3_stock_embeds_cyl_orig_fe5	undo	(0.000000,-0.000000,9.449723)	-32.793266	7623.843796	false	
+I3_stock_embeds_cyl_orig_fe5	redo	(0.000000,0.000000,9.000000)	-31.258050	7625.379012	true	
+I3_stock_embeds_cyl_orig_fe5	reopen	(0.000000,0.000000,9.000000)	-31.258050	7625.379012	true		bytes_same=true
+I3_cyl_embed_h12_orig	made	(0.000000,0.000000,9.500000)	-31.258050	7939.538277	true	
+I3_cyl_embed_h12_orig	edit	(0.000000,0.000000,9.500000)	-31.258050	7939.538277	true	
+I3_cyl_embed_h12_orig	undo	(0.000000,0.000000,9.500000)	-31.258050	7939.538277	true	
+I3_cyl_embed_h12_orig	redo	(0.000000,0.000000,9.500000)	-31.258050	7939.538277	true	
+I3_cyl_embed_h12_orig	reopen	(0.000000,0.000000,9.500000)	-31.258050	7939.538277	true		bytes_same=true
+I3_mirror_cut_after_cyl_c2	made	(0.000000,-0.000000,14.000000)	-31.258049	518.520665	true	
+I3_mirror_cut_after_cyl_c2	edit	(-0.000000,-0.000000,14.000000)	-31.258049	1303.918829	true	
+I3_mirror_cut_after_cyl_c2	undo	(0.000000,-0.000000,14.000000)	-31.258049	518.520665	true	
+I3_mirror_cut_after_cyl_c2	redo	(-0.000000,-0.000000,14.000000)	-31.258049	1303.918829	true	
+I3_mirror_cut_after_cyl_c2	reopen	(-0.000000,-0.000000,14.000000)	-31.258049	1303.918829	true		bytes_same=true
+I3_mirror_cut2mm_c2	made	(0.000000,-0.000000,14.000000)	-31.258049	597.060481	true	
+I3_mirror_cut2mm_c2	edit	(-0.000000,-0.000000,14.000000)	-31.258049	1382.458645	true	
+I3_mirror_cut2mm_c2	undo	(0.000000,-0.000000,14.000000)	-31.258049	597.060481	true	
+I3_mirror_cut2mm_c2	redo	(-0.000000,-0.000000,14.000000)	-31.258049	1382.458645	true	
+I3_mirror_cut2mm_c2	reopen	(-0.000000,-0.000000,14.000000)	-31.258049	1382.458645	true		bytes_same=true

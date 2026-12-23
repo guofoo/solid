@@ -1,0 +1,59 @@
+# r2_item4 mode=r6
+## 4A_two_later
+4A_cyl_lin:before	OK	dv=-9.345839	at=(-3.487543,0.000000,7.000000)	exact=true
+4A_cyl_lin:after	FAIL	Hole 1: the side of Extrude 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+4A_sq_lin:before	OK	dv=-6.283185	at=(-1.000000,0.000000,9.000000)	exact=true
+4A_sq_lin:after	OK	dv=-6.283185	at=(-1.000000,0.000000,9.000000)	exact=true
+4A_cyl_mir:before	OK	dv=-9.345839	at=(-3.487543,0.000000,7.000000)	exact=true
+4A_cyl_mir:after	FAIL	Hole 1: the side of Extrude 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+4A_sq_mir:before	OK	dv=-6.283185	at=(-1.000000,0.000000,9.000000)	exact=true
+4A_sq_mir:after	OK	dv=-6.283185	at=(-1.000000,0.000000,9.000000)	exact=true
+## 4B_nonconvex_L_cut
+4B_cyl_Lfull_lin:before(hand z=7)	OK	dv=-9.345839	at=(-3.487543,0.000000,7.000000)	exact=true
+4B_cyl_Lfull_lin:after(hand z=7)	FAIL	Hole 1: the side of Extrude 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+4B_sq_Lfull_lin:before(hand x=-1)	OK	dv=-6.283185	at=(-1.000000,0.000000,9.000000)	exact=true
+4B_sq_Lfull_lin:after(hand x=-1)	OK	dv=-6.283185	at=(-1.000000,0.000000,9.000000)	exact=true
+4B_cyl_Lfull_mir:before(hand z=7)	OK	dv=-9.345839	at=(-3.487543,0.000000,7.000000)	exact=true
+4B_cyl_Lfull_mir:after(hand z=7)	FAIL	Hole 1: the side of Extrude 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+4B_sq_Lfull_mir:before(hand x=-1)	OK	dv=-6.283185	at=(-1.000000,0.000000,9.000000)	exact=true
+4B_sq_Lfull_mir:after(hand x=-1)	OK	dv=-6.283185	at=(-1.000000,0.000000,9.000000)	exact=true
+## 4C_partial_later_hex
+4C_hex_circ3_partial:before	OK	dv=-6.283185	at=(12.000000,0.000000,9.000000)	exact=true
+4C_hex_circ3_partial:after	OK	dv=-6.283185	at=(5.500000,0.000000,9.000000)	exact=true
+## 4D_stock_and_copy_same_end
+4D_partial_stock_orig:before(exp z=5)	OK	dv=-9.345839	at=(-3.487543,-0.000000,5.000000)	exact=true
+4D_partial_stock_orig:after(hand z=5 or FAIL, jump=7.5)	OK	dv=-9.345839	at=(-3.487543,0.000000,7.500000)	exact=true
+4D_partial_stock_mir_copy:before(exp z=15)	FAIL	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+4D_partial_stock_mir_copy:after(hand z=15 or FAIL, jump=12.5)	FAIL	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+  4D_wrap_ids: seed=2 mir=3 cut=6 px=7
+4D_wrap_body_cut_id:before(exp z=15)	OK	dv=-9.345839	at=(-3.487543,-0.000000,15.000000)	exact=true
+4D_wrap_body_cut_id:after(hand z=15 or FAIL, jump=12.5)	OK	dv=-9.345839	at=(-3.487543,0.000000,12.500000)	exact=true
+## 4E_later_finishes
+4E_later_hole_cap:before	OK	dv=-6.283185	at=(-0.000000,0.000000,9.000000)	exact=true
+4E_later_hole_cap:after	OK	dv=-6.283185	at=(0.000000,0.000000,9.000000)	exact=true
+4E_later_fillet_cyl:before	OK	dv=-9.345839	at=(-3.487543,-0.000000,5.000000)	exact=true
+4E_later_fillet_cyl:after	BASE_FAIL	The edge is no longer at the stored point. Pick it again.
+4E_later_chamfer_cyl:before	OK	dv=-9.345839	at=(-3.487543,-0.000000,5.000000)	exact=true
+4E_later_chamfer_cyl:after	BASE_FAIL	The edge is no longer at the stored point. Pick it again.
+4E_later_chamfer_sq:before(hand x=-0.5)	OK	dv=-6.283185	at=(-0.500000,0.000000,9.000000)	exact=true
+4E_later_chamfer_sq:after	BASE_FAIL	The edge is no longer at the stored point. Pick it again.
+4E_later_shell_sq:before	OK	dv=-4.712389	at=(-0.000000,0.000000,9.250000)	exact=true
+4E_later_shell_sq:after	OK	dv=-4.712389	at=(0.000000,0.000000,9.250000)	exact=true
+## 4F_repeated_cut
+4F_cyl_patcut:before(hand z=5)	OK	dv=-9.345839	at=(-3.487543,-0.000000,5.000000)	exact=true
+4F_cyl_patcut:after(hand z=5)	FAIL	Hole 1: the side of Extrude 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+4F_cyl_mircut:before(hand z=5)	OK	dv=-9.345839	at=(-3.487543,-0.000000,5.000000)	exact=true
+4F_cyl_mircut:after(hand z=5)	FAIL	Hole 1: the side of Extrude 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+## 4G_both_ends
+4G_cyl_plate_and_topcut:before(hand z=6)	OK	dv=-9.345839	at=(-3.487543,0.000000,6.000000)	exact=true
+4G_cyl_plate_and_topcut:after(hand z=6)	OK	dv=-9.345839	at=(-3.487543,0.000000,6.000000)	exact=true
+## 4H_second_axis_and_joined_f
+4H_joined_f_suspectA:before(exp local_u=0,v=15)	OK	dv=-6.283185	at=(2.182821,15.000000,8.731283)	exact=true
+4H_joined_f_suspectA:after(hand local_u=0,v=10 or FAIL)	OK	dv=-6.283185	at=(2.182821,10.000000,8.731283)	exact=true
+  4H_joined_f_suspectA hand=(2.182821,10.000000,8.731283)
+4H_2nd_axis_sq_cap:before	OK	dv=-6.283185	at=(-0.000000,3.152963,8.488747)	exact=true
+4H_2nd_axis_sq_cap:after	FAIL	Hole 1: the end of Extrude 1 is gone. The saved pick needs a replacement.
+4H_2nd_axis_hex_cap:before	OK	dv=-6.283185	at=(-0.000000,3.528167,8.394946)	exact=true
+4H_2nd_axis_hex_cap:after	FAIL	Hole 1: the end of Extrude 1 is gone. The saved pick needs a replacement.
+4H_2nd_axis_flat_side_Z:before(exp local_z=6)	OK	dv=-6.283185	at=(-2.425356,0.000000,6.790998)	exact=true
+4H_2nd_axis_flat_side_Z:after(hand local_z=6 or FAIL, jump=5)	FAIL	Hole 1: the side of Extrude 1 along Line 4 is gone. The saved pick needs a replacement.

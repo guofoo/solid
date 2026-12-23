@@ -1,0 +1,35 @@
+# r2_item1 mode=r6
+F1_made	OK	dv=-6.283185	at=(3.152963,15.000000,8.488747)	exact=true
+F1_edited	FAIL	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+F1_reopened	FAIL	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+F1_undone	OK	dv=-6.283185	at=(3.152963,15.000000,8.488747)	exact=true
+F1_redone	FAIL	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+F2_made	OK	dv=-9.345839	at=(-3.487543,-0.000000,15.000000)	exact=true
+F2_edited	FAIL	Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+F2_reopened	FAIL	Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+F2_undone	OK	dv=-9.345839	at=(-3.487543,-0.000000,15.000000)	exact=true
+F2_redone	FAIL	Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+F3_h10_1e-8_made	OK	dv=-9.345839	at=(13.487543,-0.000000,7.000000)	exact=true
+F3_h10_1e-8_edited(+1)	OK	dv=-9.345839	at=(14.487543,-0.000000,7.000000)	exact=true
+F3_h10_1e-8_edited(back)	OK	dv=-9.345839	at=(13.487543,-0.000000,7.000000)	exact=true
+F3_h10_1e-8_reopened	OK	dv=-9.345839	at=(13.487543,-0.000000,7.000000)	exact=true
+F3_h10_1e-8_undone	OK	dv=-9.345839	at=(14.487543,-0.000000,7.000000)	exact=true
+F3_h10_1e-8_redone	OK	dv=-9.345839	at=(13.487543,-0.000000,7.000000)	exact=true
+F3_h10_1e-10_made	OK	dv=-9.345839	at=(13.487543,-0.000000,7.000000)	exact=true
+F3_h10_1e-10_edited(+1)	OK	dv=-9.345839	at=(14.487543,-0.000000,7.000000)	exact=true
+F3_h10_1e-10_edited(back)	OK	dv=-9.345839	at=(13.487543,-0.000000,7.000000)	exact=true
+F3_h10_1e-10_reopened	OK	dv=-9.345839	at=(13.487543,-0.000000,7.000000)	exact=true
+F3_h10_1e-10_undone	OK	dv=-9.345839	at=(14.487543,-0.000000,7.000000)	exact=true
+F3_h10_1e-10_redone	OK	dv=-9.345839	at=(13.487543,-0.000000,7.000000)	exact=true
+F3_h100_5e-8_made	OK	dv=-9.345843	at=(13.487544,0.000000,10.000009)	exact=true
+F3_h100_5e-8_edited(+1)	OK	dv=-9.345843	at=(14.487544,0.000000,10.000009)	exact=true
+F3_h100_5e-8_edited(back)	OK	dv=-9.345843	at=(13.487544,0.000000,10.000009)	exact=true
+F3_h100_5e-8_reopened	OK	dv=-9.345843	at=(13.487544,0.000000,10.000009)	exact=true
+F3_h100_5e-8_undone	OK	dv=-9.345843	at=(14.487544,0.000000,10.000009)	exact=true
+F3_h100_5e-8_redone	OK	dv=-9.345843	at=(13.487544,0.000000,10.000009)	exact=true
+F3_h1000_5e-7_made	OK	dv=-9.345888	at=(13.487552,0.000001,10.001285)	exact=true
+F3_h1000_5e-7_edited(+1)	OK	dv=-9.345888	at=(14.487552,0.000001,10.001285)	exact=true
+F3_h1000_5e-7_edited(back)	OK	dv=-9.345888	at=(13.487552,0.000001,10.001285)	exact=true
+F3_h1000_5e-7_reopened	OK	dv=-9.345888	at=(13.487552,0.000001,10.001285)	exact=true
+F3_h1000_5e-7_undone	OK	dv=-9.345888	at=(14.487552,0.000001,10.001285)	exact=true
+F3_h1000_5e-7_redone	OK	dv=-9.345888	at=(13.487552,0.000001,10.001285)	exact=true

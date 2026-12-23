@@ -1,0 +1,66 @@
+# item4 mode=main
+## 4.1_later_needs_join
+4.1a_fillet_on_join_edge_radial	hand=(-3.487543,0,5)	MAKE_ERR	Wait for the exact face before placing a round Hole.
+4.1b_chamfer_on_join_edge_radial	hand=(-3.487543,0,5)	MAKE_ERR	Wait for the exact face before placing a round Hole.
+4.1c_chamfer_on_join_edge_flat_side	hand=(-2.828427,-2.828427,5)	OK	dv=-6.283185	at=(-2.828427,-2.828427,5.000000)	exact=true
+4.1d_cut_on_join_chamfer_face	CUT_ERR	no sketch_support
+4.1e_cut_sketched_on_copy2_cutting_copy1:before	hand=(-1.5,0,9)	OK	dv=-6.283185	at=(-1.500000,0.000000,9.000000)	exact=true
+4.1e_cut_sketched_on_copy2_cutting_copy1:after	hand=(-4.0,0,9)	BASE_FAIL	Sketch 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+4.1f_fillet_on_copy2_hole_on_copy1:before	hand=(0,0,9)	OK	dv=-6.283185	at=(-0.000000,0.000000,9.000000)	exact=true
+4.1f_fillet_on_copy2_hole_on_copy1:after	hand=(0,0,9)	BASE_FAIL	Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+4.1g_shell_open_copy2_hole_on_copy1	MAKE_ERR	Only the outermost face can be opened. The picked plane is at 15.000 mm and the outermost is at 30.000 mm along its normal.
+4.1h_shell_bottom_hole_copy2_cap:before	hand=(10,0,13.75)	OK	dv=-1.570796	at=(10.000000,0.000000,13.750000)	exact=true
+4.1h_shell_bottom_hole_copy2_cap:after	hand=(0,0,13.75)	FAIL	Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+4.1i_shell_inner_ceiling_copy2:before	hand=(10,0,13.25)	OK	dv=-1.570796	at=(10.000000,-0.000000,13.250000)	exact=true
+4.1i_shell_inner_ceiling_copy2:after	hand=(0,0,13.25)	FAIL	Hole 1: the inner face of Shell 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+## 4.2_repeats_of_repeats
+4.2a_pat_of_pat_both_join:before	hand=(20,20,9)	OK	dv=-6.283185	at=(20.000000,20.000000,9.000000)	exact=true
+4.2a_pat_of_pat_both_join:after	hand=(10,10,9)	FAIL	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 is gone. The saved pick needs a replacement.
+4.2b_mir_of_pat_radial:before	hand=(3.487543,0,57)	OK	dv=-9.345841	at=(3.487543,0.000000,56.999998)	exact=true
+4.2b_mir_of_pat_radial:after	hand=(3.487543,0,27)	FAIL	Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+4.2c_whole_mir_of_feat_pat:before	hand=(70,0,13)	OK	dv=-6.283185	at=(70.000000,0.000000,13.000000)	exact=true
+4.2c_whole_mir_of_feat_pat:after	hand=(60,0,13)	FAIL	Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.
+4.2d_repeat_of_drills_floor_overlap:before	hand=(5,0,4)	OK	dv=-6.283185	at=(5.000000,0.000000,4.000000)	exact=true
+4.2d_repeat_of_drills_floor_overlap:after	hand=(-1,0,4)	FAIL	Hole 2: the floor of Hole 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+## 4.3_wrap_body
+4.3a_wrap_pat_before_cap_hole:before	hand=(0,0,9)	OK	dv=-6.283185	at=(0.000000,-0.000000,9.000000)	exact=true
+4.3a_wrap_pat_before_cap_hole:after	hand=(0,0,9)	OK	dv=-6.283185	at=(5.000000,0.000000,9.000000)	exact=true
+4.3b_wrap_patZ_before_radial:before	hand=(3.487543,0,7)	OK	dv=-9.345839	at=(3.487543,-0.000000,7.000000)	exact=true
+4.3b_wrap_patZ_before_radial:after	hand=(3.487543,0,7)	OK	dv=-9.345839	at=(3.487543,-0.000000,17.000000)	exact=true
+4.3c_wrap_patX_before_cut_and_radial:before	hand=(-3.487543,0,5)	OK	dv=-9.345839	at=(-3.487543,-0.000000,5.000000)	exact=true
+4.3c_wrap_patX_before_cut_and_radial:after	hand=(-3.487543,0,5)	OK	dv=-9.345839	at=(-3.487543,0.000000,7.500000)	exact=true
+## 4.4_orig_crossed_and_between_circ
+4.4a_orig_crossed_partial:before	hand=(2.182821,0.000000,8.731283)	OK	dv=-6.283185	at=(2.182821,0.000000,8.731283)	exact=true
+4.4a_orig_crossed_partial:after9	hand=(2.182821,0.000000,8.731283)	OK	dv=-6.283185	at=(1.567402,0.000000,8.885137)	exact=true
+4.4a_orig_covered_centre:after4	hand=FAIL_GONE	OK	dv=-6.283185	at=(-0.785539,0.000000,9.473372)	exact=true
+4.4b_circ6_between_copies:apart_R12	hand=(12,2,5)	OK	dv=-6.283185	at=(12.000000,2.000000,5.000000)	exact=true
+4.4b_circ6_between_copies:clip_corner_R6.8	hand=(6.8,2,5)	OK	dv=-6.283185	at=(7.498076,2.000000,5.000000)	exact=true
+4.4b_circ6_between_copies:cover_mid_R5.0	hand=FAIL_GONE	OK	dv=-6.283185	at=(6.598076,2.000000,5.000000)	exact=true
+4.4c_circ4_facing_wall:apart_7	hand=(3,7,5)	OK	dv=-6.283185	at=(3.000000,7.000000,5.000000)	exact=true
+4.4c_circ4_facing_wall:vanished_5	hand=FAIL_GONE	FAIL	Hole 1: the side of Extrude 1 along Line 4 is gone. The saved pick needs a replacement.
+## 4.5_already_joined_N615
+4.5a_joined_cap_pick_name	faces=[SurfaceName { item: 2, role: "top", curve: None, parents: [SurfaceName { item: 2, role: "outline 1", curve: None, parents: [] }] }]	fixed_to=[]	desc=the end of Extrude 1
+4.5a_joined_cap_centred:made_sp10	joined_mid=(5,0,9)	OK	dv=-6.283185	at=(5.000000,0.000000,9.000000)	exact=true
+4.5a_joined_cap_centred:edit_sp8	joined_mid=(4,0,9)	OK	dv=-6.283185	at=(4.000000,0.000000,9.000000)	exact=true
+4.5a_joined_cap_centred:edit_sp15_split	exp=FAIL_SPLIT	FAIL	Hole 1: the end of Extrude 1 is gone. The saved pick needs a replacement.
+4.5b_joined_cyl_pick_name	faces=[SurfaceName { item: 2, role: "side", curve: Some(1), parents: [] }]	fixed_to=[]	desc=the side of Extrude 1 along Circle 1
+4.5b_joined_cyl_radial:made_sp10	joined_top_minus_5=(3.487543,0,15)	OK	dv=-9.345839	at=(3.487543,-0.000000,15.000000)	exact=true
+4.5b_joined_cyl_radial:edit_sp8	joined_top_minus_5=(3.487543,0,13)	OK	dv=-9.345839	at=(3.487543,-0.000000,13.000000)	exact=true
+4.5b_joined_cyl_radial:edit_sp15_split	exp=FAIL_SPLIT	FAIL	Hole 1: the side of Extrude 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+4.5c_already_crossed_side_name	faces=[SurfaceName { item: 2, role: "side", curve: Some(2), parents: [SurfaceName { item: 3, role: "instance 0", curve: None, parents: [] }] }]	fixed_to=[]
+4.5c_already_crossed_side:made_sp10	solo_hand=(2.828427,2.828427,5)	OK	dv=-6.283185	at=(1.792893,3.863961,5.000000)	exact=true
+4.5c_already_crossed_side:edit_sp20	solo_hand=(2.828427,2.828427,5)	OK	dv=-6.283185	at=(2.828427,2.828427,5.000000)	exact=true
+## 4.6_scale_and_distance
+4.6_size_2mm_cap:before	hand=(4.000000,0,1.800000)	OK	dv=-0.050265	at=(4.000000,0.000000,1.800000)	exact=true
+4.6_size_2mm_cap:after	hand=(2.000000,0,1.800000)	FAIL	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+4.6_size_2000mm_cap:before	hand=(4000.000000,0,1900.000000)	OK	dv=-6283185.306780	at=(4000.000000,0.000001,1900.000000)	exact=true
+4.6_size_2000mm_cap:after	hand=(2000.000000,0,1900.000000)	FAIL	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+4.6_dist_1km_cap:before	hand=(1000020.000000,0,9.000000)	OK	dv=-6.275213	at=(1000020.000000,-0.000000,9.000000)	exact=false
+4.6_dist_1km_cap:after	hand=(1000010.000000,0,9.000000)	FAIL	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+4.6_dist_100km_cap	MAKE_ERR	no face_name
+4.6_size_2mm_radial:before	hand_z=5.000000	OK	dv=-0.074767	at=(0.697508,-0.000000,5.000000)	exact=true
+4.6_size_2mm_radial:after	hand_z=3.000000	FAIL	Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+4.6_size_2000mm_radial:before	hand_z=5000.000000	OK	dv=-9707916.914812	at=(820.084037,0.000005,4931.038609)	exact=false
+4.6_size_2000mm_radial:after	hand_z=3000.000000	OK	dv=-9707916.932278	at=(820.084040,0.000000,2965.519303)	exact=false
+4.6_dist_1km_radial	MAKE_ERR	Wait for the exact face before placing a round Hole.
+4.6_dist_100km_radial	MAKE_ERR	Wait for the exact face before placing a round Hole.

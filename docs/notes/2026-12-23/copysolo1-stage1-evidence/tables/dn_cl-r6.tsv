@@ -1,0 +1,10 @@
+CL_two_cyl_5up_second	made	(-0.000000,-0.000000,25.000000)	-31.258048	1539.538278	true	
+CL_two_cyl_5up_second	edit	(-0.000000,-0.000000,15.000000)	-31.258049	1539.538278	true	
+CL_two_cyl_5up_second	undo	(-0.000000,-0.000000,25.000000)	-31.258048	1539.538278	true	
+CL_two_cyl_5up_second	redo	(-0.000000,-0.000000,15.000000)	-31.258049	1539.538278	true	
+CL_two_cyl_5up_second	reopen	(-0.000000,-0.000000,15.000000)	-31.258049	1539.538278	true		bytes_same=true
+CL_three_boss_last	made	(20.000000,-15.000000,19.000000)	-6.283185	102993.716815	true	
+CL_three_boss_last	edit	(-0.000000,-15.000000,19.000000)	-6.283185	102993.716815	true	
+CL_three_boss_last	undo	(20.000000,-15.000000,19.000000)	-6.283185	102993.716815	true	
+CL_three_boss_last	redo	(-0.000000,-15.000000,19.000000)	-6.283185	102993.716815	true	
+CL_three_boss_last	reopen	(-0.000000,-15.000000,19.000000)	-6.283185	102993.716815	true		bytes_same=true

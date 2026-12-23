@@ -1,0 +1,565 @@
+=== dr_item2 (10,560 cells, live main d0ec362f vs r6 vs Trial S) ===
+  [separate (7,920)]
+    main: AT= 5688  MAIN_WORDS= 2016  OTHER=   0  ELSEWHERE= 216  LOST=0
+    r6  : AT= 7128  MAIN_WORDS=  792  OTHER=   0  ELSEWHERE=   0  LOST=0
+    S   : AT= 7326  MAIN_WORDS=  594  OTHER=   0  ELSEWHERE=   0  LOST=0
+    S ELSEWHERE differing from main's coord: 0
+  [joined (2,640)]
+    main: AT= 1158  MAIN_WORDS=  646  OTHER= 336  ELSEWHERE= 500  LOST=0
+    r6  : AT= 1188  MAIN_WORDS=  704  OTHER= 336  ELSEWHERE= 412  LOST=0
+    S   : AT= 1252  MAIN_WORDS=  616  OTHER= 336  ELSEWHERE= 436  LOST=0
+    S ELSEWHERE differing from main's coord: 0
+
+=== Fast probes: every row where main, r6, or S differ (beyond 1e-4 mm) ===
+
+--- dr2_item1: 34 rows, 6 rows differ ---
+  KEY ('F1_edited',)
+    main: FAIL	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    r6  : FAIL	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    S   : OK	dv=-6.283185	at=(3.152963,10.000000,8.488747)	exact=true
+  KEY ('F1_reopened',)
+    main: FAIL	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    r6  : FAIL	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    S   : OK	dv=-6.283185	at=(3.152963,10.000000,8.488747)	exact=true
+  KEY ('F1_redone',)
+    main: FAIL	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    r6  : FAIL	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    S   : OK	dv=-6.283185	at=(3.152963,10.000000,8.488747)	exact=true
+  KEY ('F2_edited',)
+    main: FAIL	Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical fac
+    r6  : FAIL	Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical fac
+    S   : OK	dv=-9.345839	at=(-3.487543,0.000000,15.000000)	exact=true
+  KEY ('F2_reopened',)
+    main: FAIL	Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical fac
+    r6  : FAIL	Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical fac
+    S   : OK	dv=-9.345839	at=(-3.487543,0.000000,15.000000)	exact=true
+  KEY ('F2_redone',)
+    main: FAIL	Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical fac
+    r6  : FAIL	Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical fac
+    S   : OK	dv=-9.345839	at=(-3.487543,0.000000,15.000000)	exact=true
+
+--- dr2_item4: 48 rows, 16 rows differ ---
+  KEY ('4A_cyl_lin:after',)
+    main: OK	dv=-9.345839	at=(-3.487543,0.000000,7.000000)	exact=true
+    r6  : FAIL	Hole 1: the side of Extrude 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+    S   : OK	dv=-9.345839	at=(-3.487543,0.000000,7.000000)	exact=true
+  KEY ('4A_cyl_mir:after',)
+    main: OK	dv=-9.345839	at=(-3.487543,0.000000,7.000000)	exact=true
+    r6  : FAIL	Hole 1: the side of Extrude 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+    S   : OK	dv=-9.345839	at=(-3.487543,0.000000,7.000000)	exact=true
+  KEY ('4B_cyl_Lfull_lin:after(hand z=7)',)
+    main: OK	dv=-9.345839	at=(-3.487543,0.000000,7.000000)	exact=true
+    r6  : FAIL	Hole 1: the side of Extrude 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+    S   : OK	dv=-9.345839	at=(-3.487543,0.000000,7.000000)	exact=true
+  KEY ('4B_cyl_Lfull_mir:after(hand z=7)',)
+    main: OK	dv=-9.345839	at=(-3.487543,0.000000,7.000000)	exact=true
+    r6  : FAIL	Hole 1: the side of Extrude 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+    S   : OK	dv=-9.345839	at=(-3.487543,0.000000,7.000000)	exact=true
+  KEY ('4C_hex_circ3_partial:after',)
+    main: OK	dv=-6.119679	at=(1.399722,0.000000,9.000000)	exact=true
+    r6  : OK	dv=-6.283185	at=(5.500000,0.000000,9.000000)	exact=true
+    S   : OK	dv=-6.283185	at=(5.500000,0.000000,9.000000)	exact=true
+  KEY ('4D_partial_stock_orig:after(hand z=5 or FAIL, jump=7.5)',)
+    main: OK	dv=-9.345839	at=(-3.487543,0.000000,7.500000)	exact=true
+    r6  : OK	dv=-9.345839	at=(-3.487543,0.000000,7.500000)	exact=true
+    S   : OK	dv=-9.345839	at=(-3.487543,-0.000000,5.000000)	exact=true
+  KEY ('4D_partial_stock_mir_copy:after(hand z=15 or FAIL, jump=12.5)',)
+    main: FAIL	Hole 1: the side of Extrude 3, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical fac
+    r6  : FAIL	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+    S   : FAIL	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+  KEY ('4D_wrap_body_cut_id:after(hand z=15 or FAIL, jump=12.5)',)
+    main: FAIL	Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical fac
+    r6  : OK	dv=-9.345839	at=(-3.487543,0.000000,12.500000)	exact=true
+    S   : OK	dv=-9.345839	at=(-3.487543,0.000000,15.000000)	exact=true
+  KEY ('4E_later_hole_cap:after',)
+    main: FAIL	The hole entry is outside its named face.
+    r6  : OK	dv=-6.283185	at=(0.000000,0.000000,9.000000)	exact=true
+    S   : OK	dv=-6.283185	at=(0.000000,0.000000,9.000000)	exact=true
+  KEY ('4E_later_shell_sq:after',)
+    main: OK	dv=-4.712389	at=(4.000000,0.000000,9.250000)	exact=true
+    r6  : OK	dv=-4.712389	at=(0.000000,0.000000,9.250000)	exact=true
+    S   : OK	dv=-4.712389	at=(0.000000,0.000000,9.250000)	exact=true
+  KEY ('4F_cyl_patcut:after(hand z=5)',)
+    main: OK	dv=-9.345839	at=(-3.487543,-0.000000,5.000000)	exact=true
+    r6  : FAIL	Hole 1: the side of Extrude 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+    S   : OK	dv=-9.345839	at=(-3.487543,-0.000000,5.000000)	exact=true
+  KEY ('4F_cyl_mircut:after(hand z=5)',)
+    main: OK	dv=-9.345839	at=(-3.487543,-0.000000,5.000000)	exact=true
+    r6  : FAIL	Hole 1: the side of Extrude 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+    S   : OK	dv=-9.345839	at=(-3.487543,-0.000000,5.000000)	exact=true
+  KEY ('4H_joined_f_suspectA:after(hand local_u=0,v=10 or FAIL)',)
+    main: FAIL	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    r6  : OK	dv=-6.283185	at=(2.182821,10.000000,8.731283)	exact=true
+    S   : OK	dv=-6.283185	at=(2.182821,10.000000,8.731283)	exact=true
+  KEY ('4H_2nd_axis_sq_cap:after',)
+    main: OK	dv=-6.283185	at=(-0.000000,2.182821,8.731283)	exact=true
+    r6  : FAIL	Hole 1: the end of Extrude 1 is gone. The saved pick needs a replacement.
+    S   : OK	dv=-6.283185	at=(-0.000000,3.152963,8.488747)	exact=true
+  KEY ('4H_2nd_axis_hex_cap:after',)
+    main: OK	dv=-6.283185	at=(-0.000000,2.667892,8.610015)	exact=true
+    r6  : FAIL	Hole 1: the end of Extrude 1 is gone. The saved pick needs a replacement.
+    S   : OK	dv=-6.283185	at=(-0.000000,3.528167,8.394946)	exact=true
+  KEY ('4H_2nd_axis_flat_side_Z:after(hand local_z=6 or FAIL, jump=5)',)
+    main: OK	dv=-6.283185	at=(-2.667892,0.000000,5.820855)	exact=true
+    r6  : FAIL	Hole 1: the side of Extrude 1 along Line 4 is gone. The saved pick needs a replacement.
+    S   : OK	dv=-6.283185	at=(-2.425356,0.000000,6.790998)	exact=true
+
+--- dr2_item4b: 18 rows, 6 rows differ ---
+  KEY ('S_B_stock_mir_ufalse:after',)
+    main: FAIL	Hole 1: the side of Extrude 4, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical fac
+    r6  : FAIL	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+    S   : FAIL	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+  KEY ('S_B_stock_mir_utrue:after',)
+    main: FAIL	Hole 1: the side of Extrude 4, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical fac
+    r6  : FAIL	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+    S   : FAIL	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+  KEY ('S_A_joined_f:after(hand=(2.182821,10.000000,8.731283) or FAIL)',)
+    main: FAIL	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    r6  : OK	dv=-6.283185	at=(2.044786,10.000000,8.765791)	exact=true
+    S   : OK	dv=-6.283185	at=(2.182821,10.000000,8.731283)	exact=true
+  KEY ('4E_chamfer_sq_negU:after(main moves, trial should FAIL)',)
+    main: OK	dv=-6.283185	at=(1.697749,0.000000,8.852550)	exact=true
+    r6  : FAIL	Hole 1: the end of Extrude 1 is gone. The saved pick needs a replacement.
+    S   : OK	dv=-6.283185	at=(2.667892,0.000000,8.610015)	exact=true
+  KEY ('4A_sq_tilted:after(hand u=-1.5)',)
+    main: OK	dv=-6.283185	at=(0.727607,0.000000,9.095086)	exact=true
+    r6  : FAIL	Hole 1: the end of Extrude 1 is gone. The saved pick needs a replacement.
+    S   : OK	dv=-6.283185	at=(0.727607,0.000000,9.095086)	exact=true
+  KEY ('4B_sq_tilted_Lfull:after(hand u=-1.5)',)
+    main: OK	dv=-6.283185	at=(0.727607,0.000000,9.095086)	exact=true
+    r6  : FAIL	Hole 1: the end of Extrude 1 is gone. The saved pick needs a replacement.
+    S   : OK	dv=-6.283185	at=(0.727607,0.000000,9.095086)	exact=true
+
+--- dr2_item4c: 8 rows, 2 rows differ ---
+  KEY ('S_B_stock_linZ_c2:after(hand z=15 or FAIL, jump=12.5)',)
+    main: FAIL	Hole 1: the side of Extrude 4, copy 2 of Linear Pattern 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindric
+    r6  : FAIL	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+    S   : FAIL	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+  KEY ('S_A_big:after(hand=(2.182821,10.000000,8.731283) or FAIL)',)
+    main: FAIL	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    r6  : OK	dv=-6.283185	at=(2.044786,10.000000,8.765791)	exact=true
+    S   : OK	dv=-6.283185	at=(2.182821,10.000000,8.731283)	exact=true
+
+--- dr2_item5_6_7: 80 rows, 6 rows differ ---
+  KEY ('I6', 'gap=1e-12')
+    main: OK	dv=-6.283185	at=(3.407477,-2.098076,5.000000)	exact=true
+    r6  : FAIL	Hole 1: the side of Extrude 1 along Line 2 is gone. The saved pick needs a replacement.
+    S   : OK	dv=-6.283185	at=(3.464102,-2.000000,5.000000)	exact=true
+  KEY ('I6', 'gap=1e-10')
+    main: OK	dv=-6.283185	at=(3.407477,-2.098076,5.000000)	exact=true
+    r6  : FAIL	Hole 1: the side of Extrude 1 along Line 2 is gone. The saved pick needs a replacement.
+    S   : OK	dv=-6.283185	at=(3.464102,-2.000000,5.000000)	exact=true
+  KEY ('I6', 'gap=1e-8')
+    main: OK	dv=-6.283185	at=(3.407477,-2.098076,5.000000)	exact=true
+    r6  : FAIL	Hole 1: the side of Extrude 1 along Line 2 is gone. The saved pick needs a replacement.
+    S   : OK	dv=-6.283185	at=(3.464102,-2.000000,5.000000)	exact=true
+  KEY ('I6', 'gap=2e-8')
+    main: OK	dv=-6.283185	at=(3.407477,-2.098076,5.000000)	exact=true
+    r6  : FAIL	Hole 1: the side of Extrude 1 along Line 2 is gone. The saved pick needs a replacement.
+    S   : OK	dv=-6.283185	at=(3.464102,-2.000000,5.000000)	exact=true
+  KEY ('I6', 'gap=1e-7')
+    main: OK	dv=-6.283185	at=(3.407477,-2.098076,5.000000)	exact=true
+    r6  : FAIL	Hole 1: the side of Extrude 1 along Line 2 is gone. The saved pick needs a replacement.
+    S   : OK	dv=-6.283185	at=(3.464102,-2.000000,5.000000)	exact=true
+  KEY ('S_B_linZ_fe7:after(hand z=13 or FAIL, jump=10.5)',)
+    main: FAIL	Hole 1: the side of Extrude 4, copy 2 of Linear Pattern 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindric
+    r6  : FAIL	Hole 1: the drill extends past the end of the cylindrical face. Change From end or reduce the diameter.
+    S   : FAIL	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+
+--- dr_item3_4: 112 rows, 23 rows differ ---
+  KEY ('3A_rect30_linX_free_1e-7',)
+    main: OK	-6.283185	(3.407477,-2.098076,5.000000)	exact=true
+    r6  : FAIL	-	-	Hole 1: the side of Extrude 1 along Line 2 is gone. The saved pick needs a replacement.
+    S   : OK	-6.283185	(3.464102,-2.000000,5.000000)	exact=true
+  KEY ('3A_rect30_linX_free_2e-8',)
+    main: OK	-6.283185	(3.407477,-2.098076,5.000000)	exact=true
+    r6  : FAIL	-	-	Hole 1: the side of Extrude 1 along Line 2 is gone. The saved pick needs a replacement.
+    S   : OK	-6.283185	(3.464102,-2.000000,5.000000)	exact=true
+  KEY ('3A_rect30_linX_free_1e-8',)
+    main: OK	-6.283185	(3.407477,-2.098076,5.000000)	exact=true
+    r6  : FAIL	-	-	Hole 1: the side of Extrude 1 along Line 2 is gone. The saved pick needs a replacement.
+    S   : OK	-6.283185	(3.464102,-2.000000,5.000000)	exact=true
+  KEY ('3A_rect30_linX_free_1e-10',)
+    main: OK	-6.283185	(3.407477,-2.098076,5.000000)	exact=true
+    r6  : FAIL	-	-	Hole 1: the side of Extrude 1 along Line 2 is gone. The saved pick needs a replacement.
+    S   : OK	-6.283185	(3.464102,-2.000000,5.000000)	exact=true
+  KEY ('3A_rect30_linX_free_0',)
+    main: OK	-6.283185	(3.407477,-2.098076,5.000000)	exact=true
+    r6  : FAIL	-	-	Hole 1: the side of Extrude 1 along Line 2 is gone. The saved pick needs a replacement.
+    S   : OK	-6.283185	(3.464102,-2.000000,5.000000)	exact=true
+  KEY ('3A_rect30_linX_plate_1e-6',)
+    main: OK	-6.283185	(3.407477,-2.098076,7.000000)	exact=true
+    r6  : FAIL	-	-	Hole 1: the side of Extrude 2 along Line 2 is gone. The saved pick needs a replacement.
+    S   : OK	-6.283185	(3.464102,-2.000000,7.000000)	exact=true
+  KEY ('3A_rect30_linX_plate_1e-7',)
+    main: OK	-6.283185	(3.407477,-2.098076,7.000000)	exact=true
+    r6  : FAIL	-	-	Hole 1: the side of Extrude 2 along Line 2 is gone. The saved pick needs a replacement.
+    S   : OK	-6.283185	(3.464102,-2.000000,7.000000)	exact=true
+  KEY ('3A_rect30_linX_plate_2e-8',)
+    main: OK	-6.283185	(3.407477,-2.098076,7.000000)	exact=true
+    r6  : FAIL	-	-	Hole 1: the side of Extrude 2 along Line 2 is gone. The saved pick needs a replacement.
+    S   : OK	-6.283185	(3.464102,-2.000000,7.000000)	exact=true
+  KEY ('3A_rect30_linX_plate_1e-8',)
+    main: OK	-6.283185	(3.407477,-2.098076,7.000000)	exact=true
+    r6  : FAIL	-	-	Hole 1: the side of Extrude 2 along Line 2 is gone. The saved pick needs a replacement.
+    S   : OK	-6.283185	(3.464102,-2.000000,7.000000)	exact=true
+  KEY ('3A_rect30_linX_plate_1e-10',)
+    main: OK	-6.283185	(3.407477,-2.098076,7.000000)	exact=true
+    r6  : FAIL	-	-	Hole 1: the side of Extrude 2 along Line 2 is gone. The saved pick needs a replacement.
+    S   : OK	-6.283185	(3.464102,-2.000000,7.000000)	exact=true
+  KEY ('3A_rect30_linX_plate_0',)
+    main: OK	-6.283185	(3.407477,-2.098076,7.000000)	exact=true
+    r6  : FAIL	-	-	Hole 1: the side of Extrude 2 along Line 2 is gone. The saved pick needs a replacement.
+    S   : OK	-6.283185	(3.464102,-2.000000,7.000000)	exact=true
+  KEY ('3B_wedge_orig_deg10:after',)
+    main: FAIL	-	-	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+    r6  : FAIL	-	-	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+    S   : FAIL	-	-	Hole 1: the side of Extrude 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+  KEY ('3B_wedge_orig_deg20:after',)
+    main: FAIL	-	-	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+    r6  : FAIL	-	-	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+    S   : FAIL	-	-	Hole 1: the side of Extrude 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+  KEY ('3B_wedge_orig_deg35:after',)
+    main: FAIL	-	-	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+    r6  : FAIL	-	-	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+    S   : FAIL	-	-	Hole 1: the side of Extrude 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+  KEY ('3B_wedge_orig_deg36.8:after',)
+    main: FAIL	-	-	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+    r6  : FAIL	-	-	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+    S   : FAIL	-	-	Hole 1: the side of Extrude 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+  KEY ('3B_wedge_orig_deg37.5:after',)
+    main: FAIL	-	-	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+    r6  : FAIL	-	-	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+    S   : FAIL	-	-	Hole 1: the side of Extrude 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+  KEY ('3C_hex_uneven_250',)
+    main: OK	-6.283185	(2.669873,0.057587,5.000000)	exact=true
+    r6  : FAIL	-	-	Hole 1: the side of Extrude 1 along Line 3 is gone. The saved pick needs a replacement.
+    S   : OK	-6.283185	(2.669873,0.000000,5.000000)	exact=true
+  KEY ('3C_cover_centre_sp5.5_centre:after',)
+    main: FAIL	-	-	The hole entry is outside its named face.
+    r6  : FAIL	-	-	The hole entry is outside its named face.
+    S   : FAIL	-	-	Hole 1: the end of Extrude 1 is gone. The saved pick needs a replacement.
+  KEY ('3C_cancel_orig:after',)
+    main: OK	-6.283185	(2.182821,0.000000,8.731283)	exact=true
+    r6  : FAIL	-	-	Hole 1: the end of Extrude 1 is gone. The saved pick needs a replacement.
+    S   : OK	-6.283185	(3.152963,0.000000,8.488747)	exact=true
+  KEY ('3C_cancel_joined_c2:after',)
+    main: FAIL	-	-	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    r6  : FAIL	-	-	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    S   : OK	-6.283185	(3.152963,10.000000,8.488747)	exact=true
+  KEY ('3D_cut2.5_fe5:after(hand z=5, jump would be z=7.5)',)
+    main: OK	-9.345839	(-3.487543,0.000000,7.500000)	exact=true
+    r6  : FAIL	-	-	Hole 1: the side of Extrude 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+    S   : OK	-9.345839	(-3.487543,-0.000000,5.000000)	exact=true
+  KEY ('3D_cut3.0_fe4.5:after(hand z=4.5, jump would be z=7.5)',)
+    main: OK	-9.345839	(-3.487543,0.000000,7.500000)	exact=true
+    r6  : FAIL	-	-	Hole 1: the side of Extrude 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+    S   : OK	-9.345839	(-3.487543,-0.000000,4.500000)	exact=true
+  KEY ('3D_joinedZ_cut2.5_fe5:after(hand z=5, jump=7.5)',)
+    main: OK	-9.345839	(-3.487543,-0.000000,7.500000)	exact=true
+    r6  : FAIL	-	-	Hole 1: the side of Extrude 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+    S   : OK	-9.345839	(-3.487543,-0.000000,5.000000)	exact=true
+
+--- dr_item3_4b: 35 rows, 6 rows differ ---
+  KEY ('3D_mir_copy:after(hand z=15 or FAIL, jump=12.5)',)
+    main: FAIL	-	-	Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical
+    r6  : FAIL	-	-	Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical
+    S   : OK	-9.345839	(-3.487543,0.000000,15.000000)	exact=true
+  KEY ('3A_rect30_edit_to_1e-7',)
+    main: OK	-6.283185	(3.407477,-2.098076,5.000000)	exact=true
+    r6  : FAIL	-	-	Hole 1: the side of Extrude 1 along Line 2 is gone. The saved pick needs a replacement.
+    S   : OK	-6.283185	(3.464102,-2.000000,5.000000)	exact=true
+  KEY ('3A_rect30_edit_to_2e-8',)
+    main: OK	-6.283185	(3.407477,-2.098076,5.000000)	exact=true
+    r6  : FAIL	-	-	Hole 1: the side of Extrude 1 along Line 2 is gone. The saved pick needs a replacement.
+    S   : OK	-6.283185	(3.464102,-2.000000,5.000000)	exact=true
+  KEY ('3A_rect30_edit_to_1e-8',)
+    main: OK	-6.283185	(3.407477,-2.098076,5.000000)	exact=true
+    r6  : FAIL	-	-	Hole 1: the side of Extrude 1 along Line 2 is gone. The saved pick needs a replacement.
+    S   : OK	-6.283185	(3.464102,-2.000000,5.000000)	exact=true
+  KEY ('3A_rect30_edit_to_1e-10',)
+    main: OK	-6.283185	(3.407477,-2.098076,5.000000)	exact=true
+    r6  : FAIL	-	-	Hole 1: the side of Extrude 1 along Line 2 is gone. The saved pick needs a replacement.
+    S   : OK	-6.283185	(3.464102,-2.000000,5.000000)	exact=true
+  KEY ('3A_rect30_edit_to_0',)
+    main: OK	-6.283185	(3.407477,-2.098076,5.000000)	exact=true
+    r6  : FAIL	-	-	Hole 1: the side of Extrude 1 along Line 2 is gone. The saved pick needs a replacement.
+    S   : OK	-6.283185	(3.464102,-2.000000,5.000000)	exact=true
+
+--- dr_item3_4c: 24 rows, 2 rows differ ---
+  KEY ('3D_mir_copy_uf:after(hand z=15 or FAIL, jump=12.5)',)
+    main: FAIL	-	-	Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical
+    r6  : FAIL	-	-	Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical
+    S   : OK	-9.345839	(-3.487543,0.000000,15.000000)	exact=true
+  KEY ('3E_circX_edit_centre:after(y=10.5)',)
+    main: OK	-6.283185	(0.000025,10.636745,9.000000)	exact=true
+    r6  : FAIL	-	-	Hole 1: the end of Extrude 1 is gone. The saved pick needs a replacement.
+    S   : OK	-6.283185	(-0.000000,10.500000,9.000000)	exact=true
+
+--- dn_item3: 50 rows, 18 rows differ ---
+  KEY ('I3_stock_wall_trims_boss_top_centre', 'edit')
+    main: NONE	0	159200.000000	true	10: Hole 1: the end of Extrude 3, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    r6  : (-18.000000,-5.000000,19.000000)	-6.283185	159193.716815	true	
+    S   : (-18.000000,-5.000000,19.000000)	-6.283185	159193.716815	true	
+  KEY ('I3_stock_wall_trims_boss_top_centre', 'redo')
+    main: NONE	0	159200.000000	true	10: Hole 1: the end of Extrude 3, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    r6  : (-18.000000,-5.000000,19.000000)	-6.283185	159193.716815	true	
+    S   : (-18.000000,-5.000000,19.000000)	-6.283185	159193.716815	true	
+  KEY ('I3_stock_wall_trims_boss_top_centre', 'reopen')
+    main: NONE	0	159200.000000	true	10: Hole 1: the end of Extrude 3, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	bytes_sa
+    r6  : (-18.000000,-5.000000,19.000000)	-6.283185	159193.716815	true		bytes_same=true
+    S   : (-18.000000,-5.000000,19.000000)	-6.283185	159193.716815	true		bytes_same=true
+  KEY ('I3_stock_wall_trims_boss_top_offset', 'edit')
+    main: NONE	0	159200.000000	true	10: Hole 1: the end of Extrude 3, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    r6  : (-17.000000,-5.000000,19.000000)	-6.283185	159193.716815	true	
+    S   : (-17.000000,-5.000000,19.000000)	-6.283185	159193.716815	true	
+  KEY ('I3_stock_wall_trims_boss_top_offset', 'redo')
+    main: NONE	0	159200.000000	true	10: Hole 1: the end of Extrude 3, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    r6  : (-17.000000,-5.000000,19.000000)	-6.283185	159193.716815	true	
+    S   : (-17.000000,-5.000000,19.000000)	-6.283185	159193.716815	true	
+  KEY ('I3_stock_wall_trims_boss_top_offset', 'reopen')
+    main: NONE	0	159200.000000	true	10: Hole 1: the end of Extrude 3, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	bytes_sa
+    r6  : (-17.000000,-5.000000,19.000000)	-6.283185	159193.716815	true		bytes_same=true
+    S   : (-17.000000,-5.000000,19.000000)	-6.283185	159193.716815	true		bytes_same=true
+  KEY ('I3_cut_after_pattern_boss_centre', 'edit')
+    main: NONE	0	101600.000000	true	10: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    r6  : (-10.000000,-17.000000,19.000000)	-6.283185	101593.716815	true	
+    S   : (-10.000000,-17.000000,19.000000)	-6.283185	101593.716815	true	
+  KEY ('I3_cut_after_pattern_boss_centre', 'redo')
+    main: NONE	0	101600.000000	true	10: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    r6  : (-10.000000,-17.000000,19.000000)	-6.283185	101593.716815	true	
+    S   : (-10.000000,-17.000000,19.000000)	-6.283185	101593.716815	true	
+  KEY ('I3_cut_after_pattern_boss_centre', 'reopen')
+    main: NONE	0	101600.000000	true	10: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	bytes_sa
+    r6  : (-10.000000,-17.000000,19.000000)	-6.283185	101593.716815	true		bytes_same=true
+    S   : (-10.000000,-17.000000,19.000000)	-6.283185	101593.716815	true		bytes_same=true
+  KEY ('I3_cut_after_pattern_boss_offset', 'edit')
+    main: NONE	0	101600.000000	true	10: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    r6  : (-9.000000,-17.000000,19.000000)	-6.283185	101593.716815	true	
+    S   : (-9.000000,-17.000000,19.000000)	-6.283185	101593.716815	true	
+  KEY ('I3_cut_after_pattern_boss_offset', 'redo')
+    main: NONE	0	101600.000000	true	10: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    r6  : (-9.000000,-17.000000,19.000000)	-6.283185	101593.716815	true	
+    S   : (-9.000000,-17.000000,19.000000)	-6.283185	101593.716815	true	
+  KEY ('I3_cut_after_pattern_boss_offset', 'reopen')
+    main: NONE	0	101600.000000	true	10: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	bytes_sa
+    r6  : (-9.000000,-17.000000,19.000000)	-6.283185	101593.716815	true		bytes_same=true
+    S   : (-9.000000,-17.000000,19.000000)	-6.283185	101593.716815	true		bytes_same=true
+  KEY ('I3_mirror_cut_after_cyl_c2', 'edit')
+    main: NONE	0	1335.176878	true	7: Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click t
+    r6  : (-0.000000,-0.000000,14.000000)	-31.258049	1303.918829	true	
+    S   : (-0.000000,-0.000000,14.000000)	-31.258049	1303.918829	true	
+  KEY ('I3_mirror_cut_after_cyl_c2', 'redo')
+    main: NONE	0	1335.176878	true	7: Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click t
+    r6  : (-0.000000,-0.000000,14.000000)	-31.258049	1303.918829	true	
+    S   : (-0.000000,-0.000000,14.000000)	-31.258049	1303.918829	true	
+  KEY ('I3_mirror_cut_after_cyl_c2', 'reopen')
+    main: NONE	0	1335.176878	true	7: Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click t
+    r6  : (-0.000000,-0.000000,14.000000)	-31.258049	1303.918829	true		bytes_same=true
+    S   : (-0.000000,-0.000000,14.000000)	-31.258049	1303.918829	true		bytes_same=true
+  KEY ('I3_mirror_cut2mm_c2', 'edit')
+    main: NONE	0	1413.716694	true	7: Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click t
+    r6  : (-0.000000,-0.000000,14.000000)	-31.258049	1382.458645	true	
+    S   : (-0.000000,-0.000000,14.000000)	-31.258049	1382.458645	true	
+  KEY ('I3_mirror_cut2mm_c2', 'redo')
+    main: NONE	0	1413.716694	true	7: Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click t
+    r6  : (-0.000000,-0.000000,14.000000)	-31.258049	1382.458645	true	
+    S   : (-0.000000,-0.000000,14.000000)	-31.258049	1382.458645	true	
+  KEY ('I3_mirror_cut2mm_c2', 'reopen')
+    main: NONE	0	1413.716694	true	7: Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click t
+    r6  : (-0.000000,-0.000000,14.000000)	-31.258049	1382.458645	true		bytes_same=true
+    S   : (-0.000000,-0.000000,14.000000)	-31.258049	1382.458645	true		bytes_same=true
+
+--- dn_item5: 102 rows, 34 rows differ ---
+  KEY ('S1c_circ6_cap_centre_copy2_to8', 'edit')
+    main: NONE	0	6109.668345	true	4: Hole 1: the end of Extrude 1, copy 2 of Circular Pattern 1 is gone. The saved pick needs a replacement.
+    r6  : (8.485281,8.485281,9.000000)	-6.283185	6103.385160	true	
+    S   : (8.485281,8.485281,9.000000)	-6.283185	6103.385160	true	
+  KEY ('S1c_circ6_cap_centre_copy2_to8', 'redo')
+    main: NONE	0	6109.668345	true	4: Hole 1: the end of Extrude 1, copy 2 of Circular Pattern 1 is gone. The saved pick needs a replacement.
+    r6  : (8.485281,8.485281,9.000000)	-6.283185	6103.385160	true	
+    S   : (8.485281,8.485281,9.000000)	-6.283185	6103.385160	true	
+  KEY ('S1c_circ6_cap_centre_copy2_to8', 'reopen')
+    main: NONE	0	6109.668345	true	4: Hole 1: the end of Extrude 1, copy 2 of Circular Pattern 1 is gone. The saved pick needs a replacement.	bytes_sam
+    r6  : (8.485281,8.485281,9.000000)	-6.283185	6103.385160	true		bytes_same=true
+    S   : (8.485281,8.485281,9.000000)	-6.283185	6103.385160	true		bytes_same=true
+  KEY ('S2_fillet_after_pattern_centre_orig', 'edit')
+    main: (-20.000000,-9.000000,19.000000)	-6.283185	101985.132741	true	
+    r6  : (-20.000000,-14.000000,19.000000)	-6.283185	101985.132741	true	
+    S   : (-20.000000,-14.000000,19.000000)	-6.283185	101985.132741	true	
+  KEY ('S2_fillet_after_pattern_centre_orig', 'redo')
+    main: (-20.000000,-9.000000,19.000000)	-6.283185	101985.132741	true	
+    r6  : (-20.000000,-14.000000,19.000000)	-6.283185	101985.132741	true	
+    S   : (-20.000000,-14.000000,19.000000)	-6.283185	101985.132741	true	
+  KEY ('S2_fillet_after_pattern_centre_orig', 'reopen')
+    main: (-20.000000,-9.000000,19.000000)	-6.283185	101985.132741	true		bytes_same=true
+    r6  : (-20.000000,-14.000000,19.000000)	-6.283185	101985.132741	true		bytes_same=true
+    S   : (-20.000000,-14.000000,19.000000)	-6.283185	101985.132741	true		bytes_same=true
+  KEY ('S2_fillet_after_pattern_centre_copy2', 'edit')
+    main: NONE	0	101991.415927	true	8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    r6  : (-20.000000,-5.000000,19.000000)	-6.283185	101985.132741	true	
+    S   : NONE	0	101991.415927	true	8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+  KEY ('S2_fillet_after_pattern_centre_copy2', 'redo')
+    main: NONE	0	101991.415927	true	8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    r6  : (-20.000000,-5.000000,19.000000)	-6.283185	101985.132741	true	
+    S   : NONE	0	101991.415927	true	8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+  KEY ('S2_fillet_after_pattern_centre_copy2', 'reopen')
+    main: NONE	0	101991.415927	true	8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	bytes_sam
+    r6  : (-20.000000,-5.000000,19.000000)	-6.283185	101985.132741	true		bytes_same=true
+    S   : NONE	0	101991.415927	true	8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	bytes_sam
+  KEY ('S2_chamfer_after_pattern_centre_orig', 'edit')
+    main: (-20.000000,-9.000000,19.000000)	-6.283185	101973.716815	true	
+    r6  : (-20.000000,-14.000000,19.000000)	-6.283185	101973.716815	true	
+    S   : (-20.000000,-14.000000,19.000000)	-6.283185	101973.716815	true	
+  KEY ('S2_chamfer_after_pattern_centre_orig', 'redo')
+    main: (-20.000000,-9.000000,19.000000)	-6.283185	101973.716815	true	
+    r6  : (-20.000000,-14.000000,19.000000)	-6.283185	101973.716815	true	
+    S   : (-20.000000,-14.000000,19.000000)	-6.283185	101973.716815	true	
+  KEY ('S2_chamfer_after_pattern_centre_orig', 'reopen')
+    main: (-20.000000,-9.000000,19.000000)	-6.283185	101973.716815	true		bytes_same=true
+    r6  : (-20.000000,-14.000000,19.000000)	-6.283185	101973.716815	true		bytes_same=true
+    S   : (-20.000000,-14.000000,19.000000)	-6.283185	101973.716815	true		bytes_same=true
+  KEY ('S2_chamfer_after_pattern_centre_copy2', 'edit')
+    main: NONE	0	101980.000000	true	8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    r6  : (-20.000000,-5.000000,19.000000)	-6.283185	101973.716815	true	
+    S   : NONE	0	101980.000000	true	8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+  KEY ('S2_chamfer_after_pattern_centre_copy2', 'redo')
+    main: NONE	0	101980.000000	true	8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    r6  : (-20.000000,-5.000000,19.000000)	-6.283185	101973.716815	true	
+    S   : NONE	0	101980.000000	true	8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+  KEY ('S2_chamfer_after_pattern_centre_copy2', 'reopen')
+    main: NONE	0	101980.000000	true	8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	bytes_sam
+    r6  : (-20.000000,-5.000000,19.000000)	-6.283185	101973.716815	true		bytes_same=true
+    S   : NONE	0	101980.000000	true	8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	bytes_sam
+  KEY ('S4_shell_after_pattern_centre_copy2', 'edit')
+    main: NONE	0	14124.000000	true	8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    r6  : (-20.000000,-5.000000,19.500000)	-3.141593	14120.858407	true	
+    S   : (-20.000000,-5.000000,19.500000)	-3.141593	14120.858407	true	
+  KEY ('S4_shell_after_pattern_centre_copy2', 'redo')
+    main: NONE	0	14124.000000	true	8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    r6  : (-20.000000,-5.000000,19.500000)	-3.141593	14120.858407	true	
+    S   : (-20.000000,-5.000000,19.500000)	-3.141593	14120.858407	true	
+  KEY ('S4_shell_after_pattern_centre_copy2', 'reopen')
+    main: NONE	0	14124.000000	true	8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	bytes_same
+    r6  : (-20.000000,-5.000000,19.500000)	-3.141593	14120.858407	true		bytes_same=true
+    S   : (-20.000000,-5.000000,19.500000)	-3.141593	14120.858407	true		bytes_same=true
+  KEY ('S5_hole_through_top_then_centre_copy2', 'edit')
+    main: NONE	0	102000.000000	true	7: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement. || 8: Hol
+    r6  : (-19.973257,-5.000000,19.005288)	-6.209538	101933.718083	false	
+    S   : (-19.973257,-5.000000,19.005288)	-6.209538	101933.718083	false	
+  KEY ('S5_hole_through_top_then_centre_copy2', 'redo')
+    main: NONE	0	102000.000000	true	7: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement. || 8: Hol
+    r6  : (-19.973257,-5.000000,19.005288)	-6.209538	101933.718083	false	
+    S   : (-19.973257,-5.000000,19.005288)	-6.209538	101933.718083	false	
+  KEY ('S5_hole_through_top_then_centre_copy2', 'reopen')
+    main: NONE	0	102000.000000	true	7: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement. || 8: Hol
+    r6  : (-19.973257,-5.000000,19.005288)	-6.209538	101933.718083	false		bytes_same=true
+    S   : (-19.973257,-5.000000,19.005288)	-6.209538	101933.718083	false		bytes_same=true
+  KEY ('S6_wall_comego_centre_copy2', 'join10')
+    main: NONE	0	159200.000000	true	10: Hole 1: the end of Extrude 3, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    r6  : (-18.000000,-5.000000,19.000000)	-6.283185	159193.716815	true	
+    S   : (-18.000000,-5.000000,19.000000)	-6.283185	159193.716815	true	
+  KEY ('S6_wall_comego_centre_copy2', 'join10_reopen')
+    main: NONE	0	159200.000000	true	10: Hole 1: the end of Extrude 3, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    r6  : (-18.000000,-5.000000,19.000000)	-6.283185	159193.716815	true	
+    S   : (-18.000000,-5.000000,19.000000)	-6.283185	159193.716815	true	
+  KEY ('S6_wall_comego_centre_copy2', 'join10b')
+    main: NONE	0	159200.000000	true	10: Hole 1: the end of Extrude 3, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    r6  : (-18.000000,-5.000000,19.000000)	-6.283185	159193.716815	true	
+    S   : (-18.000000,-5.000000,19.000000)	-6.283185	159193.716815	true	
+  KEY ('S6_wall_comego_centre_copy2', 'join10b_reopen')
+    main: NONE	0	159200.000000	true	10: Hole 1: the end of Extrude 3, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    r6  : (-18.000000,-5.000000,19.000000)	-6.283185	159193.716815	true	
+    S   : (-18.000000,-5.000000,19.000000)	-6.283185	159193.716815	true	
+  KEY ('S6_wall_comego_centre_copy2', 'undo1')
+    main: NONE	0	159200.000000	true	10: Hole 1: the end of Extrude 3, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    r6  : (-18.000000,-5.000000,19.000000)	-6.283185	159193.716815	true	
+    S   : (-18.000000,-5.000000,19.000000)	-6.283185	159193.716815	true	
+  KEY ('S6_wall_comego_centre_copy2', 'redo0')
+    main: NONE	0	159200.000000	true	10: Hole 1: the end of Extrude 3, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    r6  : (-18.000000,-5.000000,19.000000)	-6.283185	159193.716815	true	
+    S   : (-18.000000,-5.000000,19.000000)	-6.283185	159193.716815	true	
+  KEY ('S6_wall_comego_centre_copy2', 'redo2')
+    main: NONE	0	159200.000000	true	10: Hole 1: the end of Extrude 3, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    r6  : (-18.000000,-5.000000,19.000000)	-6.283185	159193.716815	true	
+    S   : (-18.000000,-5.000000,19.000000)	-6.283185	159193.716815	true	
+  KEY ('S8_unmarked_wall_centre_orig_marks0', 'edit')
+    main: (-18.000000,-10.000000,19.000000)	-6.283185	159193.716815	true	
+    r6  : (-18.000000,-15.000000,19.000000)	-6.283185	159193.716815	true	
+    S   : (-18.000000,-15.000000,19.000000)	-6.283185	159193.716815	true	
+  KEY ('S8_unmarked_wall_centre_orig_marks0', 'redo')
+    main: (-18.000000,-10.000000,19.000000)	-6.283185	159193.716815	true	
+    r6  : (-18.000000,-15.000000,19.000000)	-6.283185	159193.716815	true	
+    S   : (-18.000000,-15.000000,19.000000)	-6.283185	159193.716815	true	
+  KEY ('S8_unmarked_wall_centre_orig_marks0', 'reopen')
+    main: (-18.000000,-10.000000,19.000000)	-6.283185	159193.716815	true		bytes_same=true
+    r6  : (-18.000000,-15.000000,19.000000)	-6.283185	159193.716815	true		bytes_same=true
+    S   : (-18.000000,-15.000000,19.000000)	-6.283185	159193.716815	true		bytes_same=true
+  KEY ('S10_hole_copy2_then_shell', 'edit')
+    main: (-0.327735,-0.163867,4.655674)	-87876.000000	14124.000000	true	7: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The save
+    r6  : (-0.326635,-0.164254,4.653825)	-87871.088808	14128.911192	true	
+    S   : (-0.326635,-0.164254,4.653825)	-87871.088808	14128.911192	true	
+  KEY ('S10_hole_copy2_then_shell', 'redo')
+    main: (-0.327735,-0.163867,4.655674)	-87876.000000	14124.000000	true	7: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The save
+    r6  : (-0.326635,-0.164254,4.653825)	-87871.088808	14128.911192	true	
+    S   : (-0.326635,-0.164254,4.653825)	-87871.088808	14128.911192	true	
+  KEY ('S10_hole_copy2_then_shell', 'reopen')
+    main: (-0.327735,-0.163867,4.655674)	-87876.000000	14124.000000	true	7: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The save
+    r6  : (-0.326635,-0.164254,4.653825)	-87871.088808	14128.911192	true		bytes_same=true
+    S   : (-0.326635,-0.164254,4.653825)	-87871.088808	14128.911192	true		bytes_same=true
+
+--- dn_s1: 6 rows, 0 rows differ ---
+
+--- dn_cl: 10 rows, 6 rows differ ---
+  KEY ('CL_two_cyl_5up_second', 'edit')
+    main: NONE	0	1570.796327	true	4: Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 1 along Circle 1 is gone. Press Replace Reference, then c
+    r6  : (-0.000000,-0.000000,15.000000)	-31.258049	1539.538278	true	
+    S   : (-0.000000,-0.000000,15.000000)	-31.258049	1539.538278	true	
+  KEY ('CL_two_cyl_5up_second', 'redo')
+    main: NONE	0	1570.796327	true	4: Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 1 along Circle 1 is gone. Press Replace Reference, then c
+    r6  : (-0.000000,-0.000000,15.000000)	-31.258049	1539.538278	true	
+    S   : (-0.000000,-0.000000,15.000000)	-31.258049	1539.538278	true	
+  KEY ('CL_two_cyl_5up_second', 'reopen')
+    main: NONE	0	1570.796327	true	4: Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 1 along Circle 1 is gone. Press Replace Reference, then c
+    r6  : (-0.000000,-0.000000,15.000000)	-31.258049	1539.538278	true		bytes_same=true
+    S   : (-0.000000,-0.000000,15.000000)	-31.258049	1539.538278	true		bytes_same=true
+  KEY ('CL_three_boss_last', 'edit')
+    main: NONE	0	103000.000000	true	7: Hole 1: the end of Extrude 2, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    r6  : (-0.000000,-15.000000,19.000000)	-6.283185	102993.716815	true	
+    S   : (-0.000000,-15.000000,19.000000)	-6.283185	102993.716815	true	
+  KEY ('CL_three_boss_last', 'redo')
+    main: NONE	0	103000.000000	true	7: Hole 1: the end of Extrude 2, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    r6  : (-0.000000,-15.000000,19.000000)	-6.283185	102993.716815	true	
+    S   : (-0.000000,-15.000000,19.000000)	-6.283185	102993.716815	true	
+  KEY ('CL_three_boss_last', 'reopen')
+    main: NONE	0	103000.000000	true	7: Hole 1: the end of Extrude 2, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.	bytes_sam
+    r6  : (-0.000000,-15.000000,19.000000)	-6.283185	102993.716815	true		bytes_same=true
+    S   : (-0.000000,-15.000000,19.000000)	-6.283185	102993.716815	true		bytes_same=true
+
+--- dn_bare: 12 rows, 6 rows differ ---
+  KEY ('B_radial_upper3_orig_unmarked=false_marks0', 'edit')
+    main: (-0.000000,-0.000000,17.000000)	-31.258049	1539.538278	true	
+    r6  : (0.000000,0.000000,7.000000)	-31.258050	1539.538277	true	
+    S   : (0.000000,0.000000,7.000000)	-31.258050	1539.538277	true	
+  KEY ('B_radial_upper3_orig_unmarked=false_marks0', 'redo')
+    main: (-0.000000,-0.000000,17.000000)	-31.258049	1539.538278	true	
+    r6  : (0.000000,0.000000,7.000000)	-31.258050	1539.538277	true	
+    S   : (0.000000,0.000000,7.000000)	-31.258050	1539.538277	true	
+  KEY ('B_radial_upper3_orig_unmarked=false_marks0', 'reopen')
+    main: (-0.000000,-0.000000,17.000000)	-31.258049	1539.538278	true		bytes_same=true
+    r6  : (0.000000,0.000000,7.000000)	-31.258050	1539.538277	true		bytes_same=true
+    S   : (0.000000,0.000000,7.000000)	-31.258050	1539.538277	true		bytes_same=true
+  KEY ('B_radial_upper3_orig_unmarked=true_marks0', 'edit')
+    main: (-0.000000,-0.000000,17.000000)	-31.258049	1539.538278	true	
+    r6  : (0.000000,0.000000,7.000000)	-31.258050	1539.538277	true	
+    S   : (0.000000,0.000000,7.000000)	-31.258050	1539.538277	true	
+  KEY ('B_radial_upper3_orig_unmarked=true_marks0', 'redo')
+    main: (-0.000000,-0.000000,17.000000)	-31.258049	1539.538278	true	
+    r6  : (0.000000,0.000000,7.000000)	-31.258050	1539.538277	true	
+    S   : (0.000000,0.000000,7.000000)	-31.258050	1539.538277	true	
+  KEY ('B_radial_upper3_orig_unmarked=true_marks0', 'reopen')
+    main: (-0.000000,-0.000000,17.000000)	-31.258049	1539.538278	true		bytes_same=true
+    r6  : (0.000000,0.000000,7.000000)	-31.258050	1539.538277	true		bytes_same=true
+    S   : (0.000000,0.000000,7.000000)	-31.258050	1539.538277	true		bytes_same=true
+
+--- dn_chain: 3 rows, 0 rows differ ---

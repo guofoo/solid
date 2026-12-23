@@ -1,0 +1,9 @@
+# r2_item4c mode=r6
+S_B_stock_linZ_c2:before(hand z=17)	FAIL	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+S_B_stock_linZ_c2:after(hand z=15 or FAIL, jump=12.5)	FAIL	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+S_A_big:before(hand local_u=0,v=15)	OK	dv=-6.283185	at=(2.182821,15.000000,8.731283)	exact=true
+S_A_big:after(hand=(2.182821,10.000000,8.731283) or FAIL)	OK	dv=-6.283185	at=(2.044786,10.000000,8.765791)	exact=true
+4E_chamfer_sq_posU:before(hand u=-0.75)	OK	dv=-6.283185	at=(1.455214,0.000000,8.913184)	exact=true
+4E_chamfer_sq_posU:after(hand u=-0.75)	BASE_FAIL	The edge is no longer at the stored point. Pick it again.
+4B_cyl_circ5_R8_Lfull:before(hand z=7)	OK	dv=-9.345839	at=(15.487543,-0.000000,7.000000)	exact=true
+4B_cyl_circ5_R8_Lfull:after(hand z=7)	FAIL	Hole 1: the side of Extrude 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.

@@ -1,0 +1,102 @@
+S1_circ6_cyl_radial_copy2_to7	made	(0.000000,-0.000000,5.000000)	-62.516099	4649.872882	true	
+S1_circ6_cyl_radial_copy2_to7	edit	(4.659241,5.842503,5.000000)	-38.997411	5458.789733	true	
+S1_circ6_cyl_radial_copy2_to7	undo	(0.000000,-0.000000,5.000000)	-62.516099	4649.872882	true	
+S1_circ6_cyl_radial_copy2_to7	redo	(4.659241,5.842503,5.000000)	-38.997411	5458.789733	true	
+S1_circ6_cyl_radial_copy2_to7	reopen	(4.659241,5.842503,5.000000)	-38.997411	5458.789733	true		bytes_same=true
+S1_circ6_cyl_radial_copy2_to8	made	(0.000000,-0.000000,5.000000)	-62.516099	4649.872882	true	
+S1_circ6_cyl_radial_copy2_to8	edit	NONE	0	6109.668345	true	4: Hole 1: the side of Extrude 1, copy 2 of Circular Pattern 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.
+S1_circ6_cyl_radial_copy2_to8	undo	(0.000000,-0.000000,5.000000)	-62.516099	4649.872882	true	
+S1_circ6_cyl_radial_copy2_to8	redo	NONE	0	6109.668345	true	4: Hole 1: the side of Extrude 1, copy 2 of Circular Pattern 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.
+S1_circ6_cyl_radial_copy2_to8	reopen	NONE	0	6109.668345	true	4: Hole 1: the side of Extrude 1, copy 2 of Circular Pattern 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.	bytes_same=true
+S1_circ6_cyl_radial_orig_to7	made	(0.000000,-0.000000,5.000000)	-62.516099	4649.872882	true	
+S1_circ6_cyl_radial_orig_to7	edit	(7.472842,0.000000,5.000000)	-38.997411	5458.789733	true	
+S1_circ6_cyl_radial_orig_to7	undo	(0.000000,-0.000000,5.000000)	-62.516099	4649.872882	true	
+S1_circ6_cyl_radial_orig_to7	redo	(7.472842,0.000000,5.000000)	-38.997411	5458.789733	true	
+S1_circ6_cyl_radial_orig_to7	reopen	(7.472842,0.000000,5.000000)	-38.997411	5458.789733	true		bytes_same=true
+S1_circ6_cyl_radial_orig_to8	made	(0.000000,-0.000000,5.000000)	-62.516099	4649.872882	true	
+S1_circ6_cyl_radial_orig_to8	edit	NONE	0	6109.668345	true	4: Hole 1: the side of Extrude 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.
+S1_circ6_cyl_radial_orig_to8	undo	(0.000000,-0.000000,5.000000)	-62.516099	4649.872882	true	
+S1_circ6_cyl_radial_orig_to8	redo	NONE	0	6109.668345	true	4: Hole 1: the side of Extrude 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.
+S1_circ6_cyl_radial_orig_to8	reopen	NONE	0	6109.668345	true	4: Hole 1: the side of Extrude 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.	bytes_same=true
+S1c_circ6_cap_centre_copy2_to8	made	(6.000000,10.392305,9.000000)	-6.283185	4706.105795	true	
+S1c_circ6_cap_centre_copy2_to8	edit	(8.485281,8.485281,9.000000)	-6.283185	6103.385160	true	
+S1c_circ6_cap_centre_copy2_to8	undo	(6.000000,10.392305,9.000000)	-6.283185	4706.105795	true	
+S1c_circ6_cap_centre_copy2_to8	redo	(8.485281,8.485281,9.000000)	-6.283185	6103.385160	true	
+S1c_circ6_cap_centre_copy2_to8	reopen	(8.485281,8.485281,9.000000)	-6.283185	6103.385160	true		bytes_same=true
+S1r_circ12_side_centre_copy2_to13	made	(20.650635,14.232051,5.000000)	-6.283185	7193.716815	true	
+S1r_circ12_side_centre_copy2_to13	edit	(21.206954,13.388991,5.000000)	-6.283185	7793.716815	true	
+S1r_circ12_side_centre_copy2_to13	undo	(20.650635,14.232051,5.000000)	-6.283185	7193.716815	true	
+S1r_circ12_side_centre_copy2_to13	redo	(21.206954,13.388991,5.000000)	-6.283185	7793.716815	true	
+S1r_circ12_side_centre_copy2_to13	reopen	(21.206954,13.388991,5.000000)	-6.283185	7793.716815	true		bytes_same=true
+S2_fillet_after_pattern_centre_orig	made	(-20.000000,-14.000000,19.000000)	-6.283185	101985.132741	true	
+S2_fillet_after_pattern_centre_orig	edit	(-20.000000,-14.000000,19.000000)	-6.283185	101985.132741	true	
+S2_fillet_after_pattern_centre_orig	undo	(-20.000000,-14.000000,19.000000)	-6.283185	101985.132741	true	
+S2_fillet_after_pattern_centre_orig	redo	(-20.000000,-14.000000,19.000000)	-6.283185	101985.132741	true	
+S2_fillet_after_pattern_centre_orig	reopen	(-20.000000,-14.000000,19.000000)	-6.283185	101985.132741	true		bytes_same=true
+S2_fillet_after_pattern_centre_copy2	made	(-20.000000,5.000000,19.000000)	-6.283185	101985.132741	true	
+S2_fillet_after_pattern_centre_copy2	edit	NONE	0	101991.415927	true	8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+S2_fillet_after_pattern_centre_copy2	undo	(-20.000000,5.000000,19.000000)	-6.283185	101985.132741	true	
+S2_fillet_after_pattern_centre_copy2	redo	NONE	0	101991.415927	true	8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+S2_fillet_after_pattern_centre_copy2	reopen	NONE	0	101991.415927	true	8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	bytes_same=true
+S2_chamfer_after_pattern_centre_orig	made	(-20.000000,-14.000000,19.000000)	-6.283185	101973.716815	true	
+S2_chamfer_after_pattern_centre_orig	edit	(-20.000000,-14.000000,19.000000)	-6.283185	101973.716815	true	
+S2_chamfer_after_pattern_centre_orig	undo	(-20.000000,-14.000000,19.000000)	-6.283185	101973.716815	true	
+S2_chamfer_after_pattern_centre_orig	redo	(-20.000000,-14.000000,19.000000)	-6.283185	101973.716815	true	
+S2_chamfer_after_pattern_centre_orig	reopen	(-20.000000,-14.000000,19.000000)	-6.283185	101973.716815	true		bytes_same=true
+S2_chamfer_after_pattern_centre_copy2	made	(-20.000000,5.000000,19.000000)	-6.283185	101973.716815	true	
+S2_chamfer_after_pattern_centre_copy2	edit	NONE	0	101980.000000	true	8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+S2_chamfer_after_pattern_centre_copy2	undo	(-20.000000,5.000000,19.000000)	-6.283185	101973.716815	true	
+S2_chamfer_after_pattern_centre_copy2	redo	NONE	0	101980.000000	true	8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+S2_chamfer_after_pattern_centre_copy2	reopen	NONE	0	101980.000000	true	8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	bytes_same=true
+S4_shell_after_pattern_centre_copy2	made	(-20.000000,5.000000,19.500000)	-3.141593	14280.858407	true	
+S4_shell_after_pattern_centre_copy2	edit	(-20.000000,-5.000000,19.500000)	-3.141593	14120.858407	true	
+S4_shell_after_pattern_centre_copy2	undo	(-20.000000,5.000000,19.500000)	-3.141593	14280.858407	true	
+S4_shell_after_pattern_centre_copy2	redo	(-20.000000,-5.000000,19.500000)	-3.141593	14120.858407	true	
+S4_shell_after_pattern_centre_copy2	reopen	(-20.000000,-5.000000,19.500000)	-3.141593	14120.858407	true		bytes_same=true
+S5_hole_through_top_then_centre_copy2_first	made	(-23.246662,5.000000,18.500000)	-60.072379	101939.927621	true	
+S5_hole_through_top_then_centre_copy2	made	(-19.973257,5.000000,19.005288)	-6.209538	101933.718083	false	
+S5_hole_through_top_then_centre_copy2	edit	(-19.973257,-5.000000,19.005288)	-6.209538	101933.718083	false	
+S5_hole_through_top_then_centre_copy2	undo	(-19.973257,5.000000,19.005288)	-6.209538	101933.718083	false	
+S5_hole_through_top_then_centre_copy2	redo	(-19.973257,-5.000000,19.005288)	-6.209538	101933.718083	false	
+S5_hole_through_top_then_centre_copy2	reopen	(-19.973257,-5.000000,19.005288)	-6.209538	101933.718083	false		bytes_same=true
+S6_wall_comego_centre_copy2	join10	(-18.000000,-5.000000,19.000000)	-6.283185	159193.716815	true	
+S6_wall_comego_centre_copy2	join10_reopen	(-18.000000,-5.000000,19.000000)	-6.283185	159193.716815	true	
+S6_wall_comego_centre_copy2	part20	(-18.000000,5.000000,19.000000)	-6.283185	159193.716815	true	
+S6_wall_comego_centre_copy2	part20_reopen	(-18.000000,5.000000,19.000000)	-6.283185	159193.716815	true	
+S6_wall_comego_centre_copy2	join10b	(-18.000000,-5.000000,19.000000)	-6.283185	159193.716815	true	
+S6_wall_comego_centre_copy2	join10b_reopen	(-18.000000,-5.000000,19.000000)	-6.283185	159193.716815	true	
+S6_wall_comego_centre_copy2	undo0	(-18.000000,5.000000,19.000000)	-6.283185	159193.716815	true	
+S6_wall_comego_centre_copy2	undo1	(-18.000000,-5.000000,19.000000)	-6.283185	159193.716815	true	
+S6_wall_comego_centre_copy2	undo2	(-18.000000,5.000000,19.000000)	-6.283185	159193.716815	true	
+S6_wall_comego_centre_copy2	redo0	(-18.000000,-5.000000,19.000000)	-6.283185	159193.716815	true	
+S6_wall_comego_centre_copy2	redo1	(-18.000000,5.000000,19.000000)	-6.283185	159193.716815	true	
+S6_wall_comego_centre_copy2	redo2	(-18.000000,-5.000000,19.000000)	-6.283185	159193.716815	true	
+S7_wall_sketch_on_copy2	made	MAKE_ERR face_at
+S7_wall_centre_orig	made	MAKE_ERR hole None
+S8_unmarked_wall_centre_copy2_marks0	made	(-18.000000,5.000000,19.000000)	-6.283185	159193.716815	true	
+S8_unmarked_wall_centre_copy2_marks0	edit	NONE	0	159200.000000	true	10: Hole 1: the end of Extrude 3, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+S8_unmarked_wall_centre_copy2_marks0	undo	(-18.000000,5.000000,19.000000)	-6.283185	159193.716815	true	
+S8_unmarked_wall_centre_copy2_marks0	redo	NONE	0	159200.000000	true	10: Hole 1: the end of Extrude 3, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+S8_unmarked_wall_centre_copy2_marks0	reopen	NONE	0	159200.000000	true	10: Hole 1: the end of Extrude 3, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	bytes_same=true
+S8_unmarked_wall_centre_orig_marks0	made	(-18.000000,-15.000000,19.000000)	-6.283185	159193.716815	true	
+S8_unmarked_wall_centre_orig_marks0	edit	(-18.000000,-15.000000,19.000000)	-6.283185	159193.716815	true	
+S8_unmarked_wall_centre_orig_marks0	undo	(-18.000000,-15.000000,19.000000)	-6.283185	159193.716815	true	
+S8_unmarked_wall_centre_orig_marks0	redo	(-18.000000,-15.000000,19.000000)	-6.283185	159193.716815	true	
+S8_unmarked_wall_centre_orig_marks0	reopen	(-18.000000,-15.000000,19.000000)	-6.283185	159193.716815	true		bytes_same=true
+S8_unmarked_cyl_fe5_orig_marks0	made	(0.000000,-0.000000,9.449723)	-32.793266	7623.843796	false	
+S8_unmarked_cyl_fe5_orig_marks0	edit	(0.000000,0.000000,9.000000)	-31.258050	7625.379012	true	
+S8_unmarked_cyl_fe5_orig_marks0	undo	(0.000000,-0.000000,9.449723)	-32.793266	7623.843796	false	
+S8_unmarked_cyl_fe5_orig_marks0	redo	(0.000000,0.000000,9.000000)	-31.258050	7625.379012	true	
+S8_unmarked_cyl_fe5_orig_marks0	reopen	(0.000000,0.000000,9.000000)	-31.258050	7625.379012	true		bytes_same=true
+S9_far_turned_cyl_embed_h12_orig	made	(10000.000000,-7000.000000,3009.500000)	-31.258050	7939.538277	true	
+S9_far_turned_cyl_embed_h12_orig	edit	(10000.000000,-7000.000000,3009.500000)	-31.258050	7939.538277	true	
+S9_far_turned_cyl_embed_h12_orig	undo	(10000.000000,-7000.000000,3009.500000)	-31.258050	7939.538277	true	
+S9_far_turned_cyl_embed_h12_orig	redo	(10000.000000,-7000.000000,3009.500000)	-31.258050	7939.538277	true	
+S9_far_turned_cyl_embed_h12_orig	reopen	(10000.000000,-7000.000000,3009.500000)	-31.258050	7939.538277	true		bytes_same=true
+S10_hole_copy2_then_shell	hole	(-20.000000,5.000000,19.000000)	-6.283185	101993.716815	true	
+S10_hole_copy2_then_shell	shell_vs_plain	(-0.291412,-0.074729,4.636931)	-87714.047518	14285.952482	true	
+S10_hole_copy2_then_shell	made	(-0.291412,-0.074729,4.636931)	-87714.047518	14285.952482	true	
+S10_hole_copy2_then_shell	edit	(-0.326635,-0.164254,4.653825)	-87871.088808	14128.911192	true	
+S10_hole_copy2_then_shell	undo	(-0.291412,-0.074729,4.636931)	-87714.047518	14285.952482	true	
+S10_hole_copy2_then_shell	redo	(-0.326635,-0.164254,4.653825)	-87871.088808	14128.911192	true	
+S10_hole_copy2_then_shell	reopen	(-0.326635,-0.164254,4.653825)	-87871.088808	14128.911192	true		bytes_same=true

@@ -1,0 +1,8 @@
+# item4_extra mode=main
+4.1g_shell_open_copy2_outer_hole_copy1_left	hand=(-4.75,0,5)	OK	dv=-1.570796	at=(-4.750000,-0.000000,5.000000)	exact=true
+4.1j_cut_on_joined_cap_hole_copy1_left	hand=(-4,0,4)	OK	dv=-6.283185	at=(-4.000000,0.000000,4.000000)	exact=true
+4.1k_cut_on_join_chamfer_bevel_hole_side	hand=(-2.828427,-2.828427,5)	OK	dv=-6.283185	at=(-2.828427,-2.828427,5.000000)	exact=true
+4.2d_debug_sp10	face_name=Some(PickName { fixed_to: [], faces: [SurfaceName { item: 3, role: "floor", curve: None, parents: [SurfaceName { item: 4, role: "instance 1", curve: None, parents: [] }] }], description: "the floor of Hole 1, copy 2 of Linear Pattern 1", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [None], location: None })
+4.2d_debug_sp4	face_name=Some(PickName { fixed_to: [], faces: [SurfaceName { item: 3, role: "floor", curve: None, parents: [] }], description: "the floor of Hole 1", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [None], location: None })	raw_none=false
+4.6_2000mm_radial_exact:before	hand_z=5000	OK	dv=-9345.839330	at=(34.875432,-0.000000,5000.000113)	exact=true
+4.6_2000mm_radial_exact:after	hand_z=3000	OK	dv=-9345.839856	at=(34.875433,-0.000000,3000.000028)	exact=true

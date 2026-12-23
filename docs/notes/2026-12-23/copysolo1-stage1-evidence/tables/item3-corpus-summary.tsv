@@ -1,0 +1,23 @@
+SUITE	TREE	AT	MAIN_WORDS	OTHER	ELSEWHERE	LOST_FROM_MAIN
+dr_item2_sep (7920)	main	5688	2016	0	216	0
+dr_item2_sep (7920)	r6	7128	792	0	0	0
+dr_item2_sep (7920)	S	7326	594	0	0	0
+dr_item2_join (2640)	main	1158	646	336	500	0
+dr_item2_join (2640)	r6	1188	704	336	412	0
+dr_item2_join (2640)	S	1252	616	336	436	0
+class.rs (24 edited)	main	10	4	0	10	0
+class.rs (24 edited)	r6	18	6	0	0	0
+class.rs (24 edited)	S	20	4	0	0	0
+dr2_item1 (34)	main	28	6	0	0	0
+dr2_item1 (34)	r6	28	6	0	0	0
+dr2_item1 (34)	S	34	0	0	0	0
+dr2_item4abc_after (36)	main	13	16	0	7	0
+dr2_item4abc_after (36)	r6	9	23	0	4	8
+dr2_item4abc_after (36)	S	25	11	0	0	0
+dn_item3+s1+cl+bare (76)	main	46	24	0	6	0
+dn_item3+s1+cl+bare (76)	r6	76	0	0	0	0
+dn_item3+s1+cl+bare (76)	S	76	0	0	0	0
+S elsewhere in dr2_item1: []
+S lost in dr2_item1: []
+S elsewhere in dr2_item4abc: []
+S lost in dr2_item4abc: []

@@ -1,0 +1,10 @@
+CL_two_cyl_5up_second	made	(-0.000000,-0.000000,25.000000)	-31.258048	1539.538278	true	
+CL_two_cyl_5up_second	edit	NONE	0	1570.796327	true	4: Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+CL_two_cyl_5up_second	undo	(-0.000000,-0.000000,25.000000)	-31.258048	1539.538278	true	
+CL_two_cyl_5up_second	redo	NONE	0	1570.796327	true	4: Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+CL_two_cyl_5up_second	reopen	NONE	0	1570.796327	true	4: Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.	bytes_same=true
+CL_three_boss_last	made	(20.000000,-15.000000,19.000000)	-6.283185	102993.716815	true	
+CL_three_boss_last	edit	NONE	0	103000.000000	true	7: Hole 1: the end of Extrude 2, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+CL_three_boss_last	undo	(20.000000,-15.000000,19.000000)	-6.283185	102993.716815	true	
+CL_three_boss_last	redo	NONE	0	103000.000000	true	7: Hole 1: the end of Extrude 2, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+CL_three_boss_last	reopen	NONE	0	103000.000000	true	7: Hole 1: the end of Extrude 2, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.	bytes_same=true
