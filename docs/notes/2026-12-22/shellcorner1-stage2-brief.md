@@ -1,4 +1,4 @@
-# `shellcorner1`, stage 2: a Shell's inside corner between two flat faces is sharp, whatever other faces the part has. The brief (a fresh Opus engineer), 2026-12-22 (decisions N-660, N-670, N-702, N-085, N-103)
+# `shellcorner1`, stage 2: a Shell's inside corner between two flat faces is sharp, whatever other faces the part has. The brief (a fresh Opus engineer), 2026-12-22 (decisions N-660, N-670, N-702, N-704, N-085, N-103)
 
 You build one change in the facade's Shell, with the table that holds it. You did not write the measurement it rests on; read that first: `notes/shellcorner1-stage1-report-codex.md`, with its tables and its hand-figure program in `notes/shellcorner1-stage1-evidence/`.
 
@@ -38,8 +38,8 @@ The measurement, on 528 Shell inputs with the mitre forced whatever the faces: o
 
 ## Where you work
 
-- Your worktree: the path given above this brief, on a new branch `shellcorner2` cut from `main`. The measurement's branch `shellcorner1` holds trial commits and nothing merges from it; read it, take nothing from it by merge.
-- `main` to compare with: the second path given above, detached, built. Build and run probes there; commit nothing there and leave it clean.
+- Your worktree: the path given above this brief, on a new branch `shellcorner2` cut from `d15961ed`. That commit is today's `main` with one reviewed change that is in its whole run and not yet merged: `shellnet1`, the Shell check's proof that a stored net keeps its direction over a whole face (`vendor/csg_brep_model/src/ops/shell_check.rs` and two new files beside it). Your tables need that check, so you stand on it (N-704). **Where this brief says `main`, read `d15961ed`.** The measurement's branch `shellcorner1` holds trial commits and nothing merges from it; read it, take nothing from it by merge.
+- The tree to compare with: the second path given above, detached at `d15961ed`, built. Build and run probes there; commit nothing there and leave it clean.
 - Small commits, each of one thing; the facade's change apart from the tests. No history is rewritten. Nothing is merged or pushed.
 
 ## Runs
@@ -60,4 +60,4 @@ The app is started only hidden: `MAKEPAD_HIDE_WINDOWS=1`, `--remote`, a file pat
 
 ## The hand-back
 
-Your last message is the report, whole: it is the only copy. First, in a paragraph: what changed, and the three counts of item 3. Then items 1 to 8 with their tables (as files in your folder, named in the report), the facade's commits by id, each test moved with both figures, each take-out with its panic line, every run with its start from `date`, exit, counts and seconds, every window with how it was ended, what you did not run and why, `git log --oneline main..HEAD`, `git status --short` of both worktrees, and that nothing of yours is still running.
+Your last message is the report, whole: it is the only copy. First, in a paragraph: what changed, and the three counts of item 3. Then items 1 to 8 with their tables (as files in your folder, named in the report), the facade's commits by id, each test moved with both figures, each take-out with its panic line, every run with its start from `date`, exit, counts and seconds, every window with how it was ended, what you did not run and why, `git log --oneline d15961ed..HEAD`, `git status --short` of both worktrees, and that nothing of yours is still running.
