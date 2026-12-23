@@ -1,0 +1,21 @@
+diff --git a/crates/engine/src/display.rs b/crates/engine/src/display.rs
+index 5613d1167..427840e97 100644
+--- a/crates/engine/src/display.rs
++++ b/crates/engine/src/display.rs
+@@ -69,11 +69,11 @@ fn display_vertices(source: &TriMesh, native_box: Option<&TriMesh>, exact: bool)
+         None => smooth_normals(&points, &triangles),
+     };
+ 
+-    for ((&i, t), corners) in origin.iter().zip(&triangles).zip(normals.chunks_exact_mut(3)) {
+-        if !exact && source.tag(i) == crate::topology::PLANAR {
+-            let [a, b, c] = t.map(|v| points[v as usize]);
+-            if let Some(n) = unit(cross(sub(b, a), sub(c, a))) {
+-                corners.fill(n);
++    for (i, corners) in origin.iter().zip(normals.chunks_exact_mut(3)) {
++        if !exact && source.tag(*i) == crate::topology::PLANAR {
++            let n = source.triangle_normal(*i);
++            if n.is_finite() && n.length_sq() > 0.9 {
++                corners.fill([n.x, n.y, n.z]);
+             }
+         }
+     }

@@ -1,0 +1,27 @@
+diff --git a/crates/engine/src/mesh_engine.rs b/crates/engine/src/mesh_engine.rs
+index 465827de5..f0cf78ced 100644
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -1003,8 +1003,7 @@ fn lower(
+             positive("box width (X)", size[0])?;
+             positive("box height (Y)", size[1])?;
+             positive("box depth (Z)", size[2])?;
+-            let source = push(graph, csg::Op::Box { size: *size, radius: 0.0 })?;
+-            csg::Op::Tag { source, tag: crate::topology::PLANAR }
++            csg::Op::Box { size: *size, radius: 0.0 }
+         }
+         Solid::Cylinder { radius, top_radius, height } => {
+             positive("cylinder radius", *radius)?;
+@@ -1055,11 +1054,7 @@ fn lower(
+                 let source = push(graph, extrude)?;
+                 push(graph, csg::Op::Transform { source, at: [0.; 3], rotate: [0.; 3], scale })?
+             };
+-            return if crate::topology::known_planar(solid) {
+-                push(graph, csg::Op::Tag { source: node, tag: crate::topology::PLANAR })
+-            } else {
+-                Ok(node)
+-            };
++            return Ok(node);
+         }
+         Solid::RevolveAbout { profile, plane, angle, .. } | Solid::Revolve { profile, plane, angle } => {
+             if !(*angle > 0. && *angle <= 360.) {

@@ -1,0 +1,12 @@
+diff --git a/crates/engine/src/topology.rs b/crates/engine/src/topology.rs
+index 8d8d534bb..2842ed933 100644
+--- a/crates/engine/src/topology.rs
++++ b/crates/engine/src/topology.rs
+@@ -32,7 +32,6 @@ pub(crate) fn known_planar(solid: &Solid) -> bool {
+         // A rib is a prism of straight segments against the stock section.
+         // rib::tool rejects arcs and changing contact walls before lowering.
+         Solid::Tagged { solid, .. }
+-        | Solid::Pattern { solid, .. }
+         | Solid::Placed { solid, .. }
+         | Solid::Mirror { solid, .. }
+         | Solid::Rib { solid, .. }

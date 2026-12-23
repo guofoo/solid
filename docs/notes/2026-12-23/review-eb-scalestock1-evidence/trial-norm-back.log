@@ -1,0 +1,15 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.87s
+     Running tests/eb.rs (target/release/build/solid-model/00f0bbf269725b38/out/eb-00f0bbf269725b38)
+
+running 1 test
+ROW	0.001-0	0.00000032575931944075343	48	0
+ROW	0.001-100000000	0.000002810998042831933	48	16
+ROW	1-0	0.00000032575931944075343	48	0
+ROW	1-100000000	0.00000032575931944075343	48	0
+ROW	1000-0	0.00000032575931944075343	48	0
+ROW	1000-100000000	0.00000032575931944075343	48	0
+test norm ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

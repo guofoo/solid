@@ -1,0 +1,142 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.33s
+     Running tests/planar_triangles.rs (target/release/build/solid-model/31d5e9ce6dbbbcd7/out/planar_triangles-31d5e9ce6dbbbcd7)
+
+running 1 test
+test planar_class_table_and_curved_counter_rows ... FAILED
+
+failures:
+
+---- planar_class_table_and_curved_counter_rows stdout ----
+
+thread 'planar_class_table_and_curved_counter_rows' (344764940) panicked at crates/model/tests/planar_triangles.rs:1231:5:
+96 of 246 cells failed:
+angle_matrix | 5deg_ratio<8_alone | mesh_only_1: missing shallow sharp edge at [76.50045345896304, 0.0, 40.0]
+angle_matrix | 5deg_ratio<8_alone | above_1000: missing shallow sharp edge at [76500.45345896303, 0.0, 40000.0]
+angle_matrix | 5deg_ratio<8_joined | mesh_only_1: missing shallow sharp edge at [76.50045345896304, 35.0, 40.0]
+angle_matrix | 5deg_ratio<8_joined | above_1000: missing shallow sharp edge at [76500.45345896303, 35000.0, 40000.0]
+angle_matrix | 5deg_ratio<8_cut | mesh_only_1: missing shallow sharp edge at [76.50045345896304, 0.0, 40.0]
+angle_matrix | 5deg_ratio<8_cut | above_1000: missing shallow sharp edge at [76500.45345896303, 0.0, 40000.0]
+angle_matrix | 5deg_ratio<8_hole | mesh_only_1: missing shallow sharp edge at [76.50045345896304, 0.0, 40.0]
+angle_matrix | 5deg_ratio<8_hole | above_1000: missing shallow sharp edge at [76500.45345896303, 0.0, 40000.0]
+angle_matrix | 5deg_ratio<8_fillet | mesh_only_1: missing shallow sharp edge at [76.50045345896304, 0.0, 40.0]
+angle_matrix | 5deg_ratio<8_fillet | above_1000: missing shallow sharp edge at [76500.45345896303, 0.0, 40000.0]
+angle_matrix | 5deg_ratio<8_draft | mesh_only_1: missing shallow sharp edge at [267.75158710637066, 0.0, 140.0]
+angle_matrix | 5deg_ratio<8_draft | below_0.001: missing shallow sharp edge at [0.26775158710637065, 0.0, 0.14]
+angle_matrix | 5deg_ratio<8_draft | above_1000: missing shallow sharp edge at [267751.58710637066, 0.0, 140000.0]
+angle_matrix | 5deg_ratio>8_alone | mesh_only_1: missing shallow sharp edge at [76.50045345896304, 0.0, 40.0]
+angle_matrix | 5deg_ratio>8_alone | above_1000: missing shallow sharp edge at [76500.45345896303, 0.0, 40000.0]
+angle_matrix | 5deg_ratio>8_joined | mesh_only_1: missing shallow sharp edge at [76.50045345896304, 35.0, 40.0]
+angle_matrix | 5deg_ratio>8_joined | above_1000: missing shallow sharp edge at [76500.45345896303, 35000.0, 40000.0]
+angle_matrix | 5deg_ratio>8_cut | mesh_only_1: missing shallow sharp edge at [76.50045345896304, 0.0, 40.0]
+angle_matrix | 5deg_ratio>8_cut | above_1000: missing shallow sharp edge at [76500.45345896303, 0.0, 40000.0]
+angle_matrix | 5deg_ratio>8_hole | mesh_only_1: missing shallow sharp edge at [76.50045345896304, 0.0, 40.0]
+angle_matrix | 5deg_ratio>8_hole | above_1000: missing shallow sharp edge at [76500.45345896303, 0.0, 40000.0]
+angle_matrix | 5deg_ratio>8_fillet | mesh_only_1: missing shallow sharp edge at [76.50045345896304, 0.0, 40.0]
+angle_matrix | 5deg_ratio>8_fillet | above_1000: missing shallow sharp edge at [76500.45345896303, 0.0, 40000.0]
+angle_matrix | 5deg_ratio>8_draft | mesh_only_1: missing shallow sharp edge at [267.75158710637066, 0.0, 140.0]
+angle_matrix | 5deg_ratio>8_draft | above_1000: missing shallow sharp edge at [267751.58710637066, 0.0, 140000.0]
+angle_matrix | 14deg_ratio<8_alone | mesh_only_1: missing shallow sharp edge at [70.02687988627277, 0.0, 40.0]
+angle_matrix | 14deg_ratio<8_alone | above_1000: missing shallow sharp edge at [70026.87988627277, 0.0, 40000.0]
+angle_matrix | 14deg_ratio<8_joined | mesh_only_1: missing shallow sharp edge at [70.02687988627277, 35.0, 40.0]
+angle_matrix | 14deg_ratio<8_joined | above_1000: missing shallow sharp edge at [70026.87988627277, 35000.0, 40000.0]
+angle_matrix | 14deg_ratio<8_cut | mesh_only_1: missing shallow sharp edge at [70.02687988627277, 0.0, 40.0]
+angle_matrix | 14deg_ratio<8_cut | above_1000: missing shallow sharp edge at [70026.87988627277, 0.0, 40000.0]
+angle_matrix | 14deg_ratio<8_hole | mesh_only_1: missing shallow sharp edge at [70.02687988627277, 0.0, 40.0]
+angle_matrix | 14deg_ratio<8_hole | above_1000: missing shallow sharp edge at [70026.87988627277, 0.0, 40000.0]
+angle_matrix | 14deg_ratio<8_fillet | mesh_only_1: missing shallow sharp edge at [70.02687988627277, 0.0, 40.0]
+angle_matrix | 14deg_ratio<8_fillet | above_1000: missing shallow sharp edge at [70026.87988627277, 0.0, 40000.0]
+angle_matrix | 14deg_ratio<8_draft | mesh_only_1: missing shallow sharp edge at [245.09407960195472, 0.0, 140.0]
+angle_matrix | 14deg_ratio<8_draft | below_0.001: missing shallow sharp edge at [0.24509407960195473, 0.0, 0.14]
+angle_matrix | 14deg_ratio<8_draft | above_1000: missing shallow sharp edge at [245094.07960195473, 0.0, 140000.0]
+angle_matrix | 14deg_ratio>8_alone | mesh_only_1: missing shallow sharp edge at [70.02687988627277, 0.0, 40.0]
+angle_matrix | 14deg_ratio>8_alone | above_1000: missing shallow sharp edge at [70026.87988627277, 0.0, 40000.0]
+angle_matrix | 14deg_ratio>8_joined | mesh_only_1: missing shallow sharp edge at [70.02687988627277, 35.0, 40.0]
+angle_matrix | 14deg_ratio>8_joined | above_1000: missing shallow sharp edge at [70026.87988627277, 35000.0, 40000.0]
+angle_matrix | 14deg_ratio>8_cut | mesh_only_1: missing shallow sharp edge at [70.02687988627277, 0.0, 40.0]
+angle_matrix | 14deg_ratio>8_cut | above_1000: missing shallow sharp edge at [70026.87988627277, 0.0, 40000.0]
+angle_matrix | 14deg_ratio>8_hole | mesh_only_1: missing shallow sharp edge at [70.02687988627277, 0.0, 40.0]
+angle_matrix | 14deg_ratio>8_hole | above_1000: missing shallow sharp edge at [70026.87988627277, 0.0, 40000.0]
+angle_matrix | 14deg_ratio>8_fillet | mesh_only_1: missing shallow sharp edge at [70.02687988627277, 0.0, 40.0]
+angle_matrix | 14deg_ratio>8_fillet | above_1000: missing shallow sharp edge at [70026.87988627277, 0.0, 40000.0]
+angle_matrix | 14deg_ratio>8_draft | mesh_only_1: missing shallow sharp edge at [245.09407960195472, 0.0, 140.0]
+angle_matrix | 14deg_ratio>8_draft | above_1000: missing shallow sharp edge at [245094.07960195473, 0.0, 140000.0]
+angle_matrix | 29deg_ratio<8_alone | mesh_only_1: missing shallow sharp edge at [57.827637941889236, 0.0, 40.0]
+angle_matrix | 29deg_ratio<8_alone | above_1000: missing shallow sharp edge at [57827.63794188924, 0.0, 40000.0]
+angle_matrix | 29deg_ratio<8_joined | mesh_only_1: missing shallow sharp edge at [57.827637941889236, 35.0, 40.0]
+angle_matrix | 29deg_ratio<8_joined | above_1000: missing shallow sharp edge at [57827.63794188924, 35000.0, 40000.0]
+angle_matrix | 29deg_ratio<8_cut | mesh_only_1: missing shallow sharp edge at [57.827637941889236, 0.0, 40.0]
+angle_matrix | 29deg_ratio<8_cut | above_1000: missing shallow sharp edge at [57827.63794188924, 0.0, 40000.0]
+angle_matrix | 29deg_ratio<8_hole | mesh_only_1: missing shallow sharp edge at [57.827637941889236, 0.0, 40.0]
+angle_matrix | 29deg_ratio<8_hole | above_1000: missing shallow sharp edge at [57827.63794188924, 0.0, 40000.0]
+angle_matrix | 29deg_ratio<8_fillet | mesh_only_1: missing shallow sharp edge at [57.827637941889236, 0.0, 40.0]
+angle_matrix | 29deg_ratio<8_fillet | above_1000: missing shallow sharp edge at [57827.63794188924, 0.0, 40000.0]
+angle_matrix | 29deg_ratio<8_draft | mesh_only_1: missing shallow sharp edge at [202.39673279661235, 0.0, 140.0]
+angle_matrix | 29deg_ratio<8_draft | below_0.001: missing shallow sharp edge at [0.20239673279661236, 0.0, 0.14]
+angle_matrix | 29deg_ratio<8_draft | above_1000: missing shallow sharp edge at [202396.73279661234, 0.0, 140000.0]
+angle_matrix | 29deg_ratio>8_alone | mesh_only_1: missing shallow sharp edge at [57.827637941889236, 0.0, 40.0]
+angle_matrix | 29deg_ratio>8_alone | above_1000: missing shallow sharp edge at [57827.63794188924, 0.0, 40000.0]
+angle_matrix | 29deg_ratio>8_joined | mesh_only_1: missing shallow sharp edge at [57.827637941889236, 35.0, 40.0]
+angle_matrix | 29deg_ratio>8_joined | above_1000: missing shallow sharp edge at [57827.63794188924, 35000.0, 40000.0]
+angle_matrix | 29deg_ratio>8_cut | mesh_only_1: missing shallow sharp edge at [57.827637941889236, 0.0, 40.0]
+angle_matrix | 29deg_ratio>8_cut | above_1000: missing shallow sharp edge at [57827.63794188924, 0.0, 40000.0]
+angle_matrix | 29deg_ratio>8_hole | mesh_only_1: missing shallow sharp edge at [57.827637941889236, 0.0, 40.0]
+angle_matrix | 29deg_ratio>8_hole | above_1000: missing shallow sharp edge at [57827.63794188924, 0.0, 40000.0]
+angle_matrix | 29deg_ratio>8_fillet | mesh_only_1: missing shallow sharp edge at [57.827637941889236, 0.0, 40.0]
+angle_matrix | 29deg_ratio>8_fillet | above_1000: missing shallow sharp edge at [57827.63794188924, 0.0, 40000.0]
+angle_matrix | 29deg_ratio>8_draft | mesh_only_1: missing shallow sharp edge at [202.39673279661235, 0.0, 140.0]
+angle_matrix | 29deg_ratio>8_draft | above_1000: missing shallow sharp edge at [202396.73279661234, 0.0, 140000.0]
+known_planar | Extrude(Path14deg) | mesh_only_1: missing shallow sharp edge at [70.02687988627277, 0.0, 40.0]
+known_planar | Extrude(Path14deg) | above_1000: missing shallow sharp edge at [70026.87988627277, 0.0, 40000.0]
+known_planar | DraftedExtrude | mesh_only_1: missing shallow sharp edge at [245.09407960195472, 0.0, 140.0]
+known_planar | DraftedExtrude | below_0.001: missing shallow sharp edge at [0.24509407960195473, 0.0, 0.14]
+known_planar | DraftedExtrude | above_1000: missing shallow sharp edge at [245094.07960195473, 0.0, 140000.0]
+known_planar | Placed(bent) | mesh_only_1: missing shallow sharp edge at [120.02687988627277, 30.0, 60.0]
+known_planar | Placed(bent) | above_1000: missing shallow sharp edge at [120026.87988627277, 30000.0, 60000.0]
+known_planar | Mirror(bent) | mesh_only_1: missing shallow sharp edge at [70.02687988627277, 0.0, 40.0]
+known_planar | Mirror(bent) | above_1000: missing shallow sharp edge at [70026.87988627277, 0.0, 40000.0]
+known_planar | Pattern(bent) | mesh_only_1: missing shallow sharp edge at [70.02687988627277, 0.0, 40.0]
+known_planar | Pattern(bent) | above_1000: missing shallow sharp edge at [70026.87988627277, 0.0, 40000.0]
+known_planar | Rib(sloped) | mesh_only_1: missing shallow sharp edge at [70.0, 0.0, 40.0]
+known_planar | Rib(sloped) | above_1000: missing shallow sharp edge at [70000.0, 0.0, 40000.0]
+known_planar | Chamfer(bent) | mesh_only_1: missing shallow sharp edge at [70.02687988627277, 0.0, 40.0]
+known_planar | Chamfer(bent) | above_1000: missing shallow sharp edge at [70026.87988627277, 0.0, 40000.0]
+known_planar | Boolean(Union) | mesh_only_1: missing shallow sharp edge at [70.02687988627277, 35.0, 40.0]
+known_planar | Boolean(Union) | above_1000: missing shallow sharp edge at [70026.87988627277, 35000.0, 40000.0]
+known_planar | Boolean(Cut) | mesh_only_1: missing shallow sharp edge at [70.02687988627277, 0.0, 40.0]
+known_planar | Boolean(Cut) | above_1000: missing shallow sharp edge at [70026.87988627277, 0.0, 40000.0]
+known_planar | Boolean(Intersect) | mesh_only_1: missing shallow sharp edge at [70.02687988627277, 10.0, 40.0]
+known_planar | Boolean(Intersect) | above_1000: missing shallow sharp edge at [70026.87988627277, 10000.0, 40000.0]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    planar_class_table_and_curved_counter_rows
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+
+error: test failed, to rerun pass `-p solid-model --test planar_triangles`
+     Running tests/scale_stock.rs (target/release/build/solid-model/5729bae052f46468/out/scale_stock-5729bae052f46468)
+
+running 1 test
+test minimum_stock_keeps_nine_flat_faces_and_raw_precision_across_scales ... FAILED
+
+failures:
+
+---- minimum_stock_keeps_nine_flat_faces_and_raw_precision_across_scales stdout ----
+
+thread 'minimum_stock_keeps_nine_flat_faces_and_raw_precision_across_scales' (344765012) panicked at crates/model/tests/scale_stock.rs:133:13:
+k=1000: 14.036 deg seam must be present as a sharp edge
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    minimum_stock_keeps_nine_flat_faces_and_raw_precision_across_scales
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+error: test failed, to rerun pass `-p solid-model --test scale_stock`
+error: 2 targets failed:
+    `-p solid-model --test planar_triangles`
+    `-p solid-model --test scale_stock`

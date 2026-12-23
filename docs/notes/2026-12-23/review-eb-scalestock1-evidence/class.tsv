@@ -1,0 +1,239 @@
+group	cell	scale	got_flat_curved	want_flat_curved	rawV	handV	shiftV_pct	stepV	stepA	stepC	reason	status	note
+angle_matrix	5deg_ratio<8_alone	mesh_only_1	7/0	7/0	1.368222666339e6	1.368222666339e6	+0.0000%	1e-3	1e-3	1e-3		OK	
+angle_matrix	5deg_ratio<8_alone	below_0.001	7/0	7/0	1.368222666339e-3	1.368222666339e-3	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+angle_matrix	5deg_ratio<8_alone	above_1000	7/0	7/0	1.368222666339e15	1.368222666339e15	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	5deg_ratio<8_joined	mesh_only_1	9/0	9/0	1.127211968012e6	1.127211968012e6	+0.0000%	1e-3	1e-3	1e-3		OK	
+angle_matrix	5deg_ratio<8_joined	below_0.001	9/0	9/0	1.127211968012e-3	1.127211968012e-3	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+angle_matrix	5deg_ratio<8_joined	above_1000	9/0	9/0	1.127211968012e15	1.127211968012e15	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	5deg_ratio<8_cut	mesh_only_1	11/0	11/0	1.284222666339e6	1.284222666339e6	+0.0000%	1e-3	1e-3	1e-3		OK	
+angle_matrix	5deg_ratio<8_cut	below_0.001	11/0	11/0	1.284222666339e-3	1.284222666339e-3	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+angle_matrix	5deg_ratio<8_cut	above_1000	11/0	11/0	1.284222666339e15	1.284222666339e15	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	5deg_ratio<8_hole	mesh_only_1	7/1	7/1	1.348769504557e6	1.348744791886e6	-0.0015%	1e2	1e1	1e-1		OK	
+angle_matrix	5deg_ratio<8_hole	below_0.001	7/1	7/1	1.348769504557e-3	1.348744791886e-3	-0.0020%	1e-3	1e-3	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	5deg_ratio<8_hole	above_1000	7/1	7/1	1.348769504557e15	1.348744791886e15	-0.0015%	1e11	1e7	1e2	a dimension is outside the exact size range	OK	
+angle_matrix	5deg_ratio<8_fillet	mesh_only_1	7/1	7/1	1.367136565400e6	1.367141073082e6	+0.0004%	1e4	1e4	1e0		OK	
+angle_matrix	5deg_ratio<8_fillet	below_0.001	7/1	7/1	1.367136565400e-3	1.367141073082e-3	+0.0002%	1e-3	1e-2	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	5deg_ratio<8_fillet	above_1000	7/1	7/1	1.367140975262e15	1.367141073082e15	+0.0000%	1e13	1e10	1e3	a dimension is outside the exact size range	OK	
+angle_matrix	5deg_ratio<8_draft	mesh_only_1	10/0	10/0	6.409225428563e7	6.409225428563e7	+0.0000%	1e-2	1e-2	1e-3		OK	
+angle_matrix	5deg_ratio<8_draft	below_0.001	10/0	10/0	6.409225428563e-2	6.409225428563e-2	+0.0000%	1e-3	1e-3	1e-3	this draft needs a circular sketch for an exact build	OK	
+angle_matrix	5deg_ratio<8_draft	above_1000	10/0	10/0	6.409225428563e16	6.409225428563e16	+0.0000%	1e7	1e7	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	5deg_ratio>8_alone	mesh_only_1	7/0	7/0	9.519314601379e5	9.519314601379e5	+0.0000%	1e-3	1e-3	1e-3		OK	
+angle_matrix	5deg_ratio>8_alone	below_0.001	7/0	7/0	9.519314601379e-4	9.519314601379e-4	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+angle_matrix	5deg_ratio>8_alone	above_1000	7/0	7/0	9.519314601379e14	9.519314601379e14	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	5deg_ratio>8_joined	mesh_only_1	9/0	9/0	9.190663649115e5	9.190663649115e5	+0.0000%	1e-3	1e-3	1e-3		OK	
+angle_matrix	5deg_ratio>8_joined	below_0.001	9/0	9/0	9.190663649115e-4	9.190663649115e-4	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+angle_matrix	5deg_ratio>8_joined	above_1000	9/0	9/0	9.190663649115e14	9.190663649115e14	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	5deg_ratio>8_cut	mesh_only_1	11/0	11/0	8.679314601379e5	8.679314601379e5	+0.0000%	1e-3	1e-3	1e-3		OK	
+angle_matrix	5deg_ratio>8_cut	below_0.001	11/0	11/0	8.679314601379e-4	8.679314601379e-4	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+angle_matrix	5deg_ratio>8_cut	above_1000	11/0	11/0	8.679314601379e14	8.679314601379e14	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	5deg_ratio>8_hole	mesh_only_1	7/1	7/1	9.384397511605e5	9.384226117274e5	-0.0016%	1e2	1e1	1e-1		OK	
+angle_matrix	5deg_ratio>8_hole	below_0.001	7/1	7/1	9.384397511605e-4	9.384226117274e-4	-0.0020%	1e-3	1e-3	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	5deg_ratio>8_hole	above_1000	7/1	7/1	9.384397511605e14	9.384226117274e14	-0.0016%	1e11	1e7	1e2	a dimension is outside the exact size range	OK	
+angle_matrix	5deg_ratio>8_fillet	mesh_only_1	7/1	7/1	9.508453591991e5	9.508498668814e5	+0.0006%	1e4	1e4	1e0		OK	
+angle_matrix	5deg_ratio>8_fillet	below_0.001	7/1	7/1	9.508453591991e-4	9.508498668814e-4	+0.0003%	1e-3	1e-2	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	5deg_ratio>8_fillet	above_1000	7/1	7/1	9.508497690617e14	9.508498668814e14	+0.0000%	1e13	1e10	1e3	a dimension is outside the exact size range	OK	
+angle_matrix	5deg_ratio>8_draft	mesh_only_1	10/0	10/0	4.502247158776e7	4.502247158776e7	+0.0000%	1e-2	1e-2	1e-3		OK	
+angle_matrix	5deg_ratio>8_draft	below_0.001	10/0	10/0	4.502247158776e-2	4.502247158776e-2	+0.0000%	1e-3	1e-3	1e-3	this draft needs a circular sketch for an exact build	OK	
+angle_matrix	5deg_ratio>8_draft	above_1000	10/0	10/0	4.502247158776e16	4.502247158776e16	+0.0000%	1e7	1e7	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	14deg_ratio<8_alone	mesh_only_1	7/0	7/0	1.330158053731e6	1.330158053731e6	+0.0000%	1e-3	1e-3	1e-3		OK	
+angle_matrix	14deg_ratio<8_alone	below_0.001	7/0	7/0	1.330158053731e-3	1.330158053731e-3	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+angle_matrix	14deg_ratio<8_alone	above_1000	7/0	7/0	1.330158053731e15	1.330158053731e15	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	14deg_ratio<8_joined	mesh_only_1	9/0	9/0	1.099116658706e6	1.099116658706e6	+0.0000%	1e-3	1e-3	1e-3		OK	
+angle_matrix	14deg_ratio<8_joined	below_0.001	9/0	9/0	1.099116658706e-3	1.099116658706e-3	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+angle_matrix	14deg_ratio<8_joined	above_1000	9/0	9/0	1.099116658706e15	1.099116658706e15	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	14deg_ratio<8_cut	mesh_only_1	11/0	11/0	1.246158053731e6	1.246158053731e6	+0.0000%	1e-3	1e-3	1e-3		OK	
+angle_matrix	14deg_ratio<8_cut	below_0.001	11/0	11/0	1.246158053731e-3	1.246158053731e-3	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+angle_matrix	14deg_ratio<8_cut	above_1000	11/0	11/0	1.246158053731e15	1.246158053731e15	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	14deg_ratio<8_hole	mesh_only_1	7/1	7/1	1.310704891950e6	1.310680179279e6	-0.0016%	1e2	1e1	1e-1		OK	
+angle_matrix	14deg_ratio<8_hole	below_0.001	7/1	7/1	1.310704891950e-3	1.310680179279e-3	-0.0020%	1e-3	1e-3	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	14deg_ratio<8_hole	above_1000	7/1	7/1	1.310704891950e15	1.310680179279e15	-0.0016%	1e11	1e7	1e2	a dimension is outside the exact size range	OK	
+angle_matrix	14deg_ratio<8_fillet	mesh_only_1	7/1	7/1	1.329071952792e6	1.329076460475e6	+0.0004%	1e4	1e4	1e0		OK	
+angle_matrix	14deg_ratio<8_fillet	below_0.001	7/1	7/1	1.329071952792e-3	1.329076460475e-3	+0.0002%	1e-3	1e-2	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	14deg_ratio<8_fillet	above_1000	7/1	7/1	1.329076362655e15	1.329076460475e15	+0.0000%	1e13	1e10	1e3	a dimension is outside the exact size range	OK	
+angle_matrix	14deg_ratio<8_draft	mesh_only_1	10/0	10/0	5.716009191326e7	5.716009191326e7	+0.0000%	1e-2	1e-2	1e-3		OK	
+angle_matrix	14deg_ratio<8_draft	below_0.001	10/0	10/0	5.716009191326e-2	5.716009191326e-2	+0.0000%	1e-3	1e-3	1e-3	this draft needs a circular sketch for an exact build	OK	
+angle_matrix	14deg_ratio<8_draft	above_1000	10/0	10/0	5.716009191326e16	5.716009191326e16	+0.0000%	1e7	1e7	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	14deg_ratio>8_alone	mesh_only_1	7/0	7/0	9.310865532338e5	9.310865532338e5	+0.0000%	1e-3	1e-3	1e-3		OK	
+angle_matrix	14deg_ratio>8_alone	below_0.001	7/0	7/0	9.310865532338e-4	9.310865532338e-4	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+angle_matrix	14deg_ratio>8_alone	above_1000	7/0	7/0	9.310865532338e14	9.310865532338e14	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	14deg_ratio>8_joined	mesh_only_1	9/0	9/0	8.995809084577e5	8.995809084577e5	+0.0000%	1e-3	1e-3	1e-3		OK	
+angle_matrix	14deg_ratio>8_joined	below_0.001	9/0	9/0	8.995809084577e-4	8.995809084577e-4	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+angle_matrix	14deg_ratio>8_joined	above_1000	9/0	9/0	8.995809084577e14	8.995809084577e14	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	14deg_ratio>8_cut	mesh_only_1	11/0	11/0	8.470865532338e5	8.470865532338e5	+0.0000%	1e-3	1e-3	1e-3		OK	
+angle_matrix	14deg_ratio>8_cut	below_0.001	11/0	11/0	8.470865532338e-4	8.470865532338e-4	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+angle_matrix	14deg_ratio>8_cut	above_1000	11/0	11/0	8.470865532338e14	8.470865532338e14	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	14deg_ratio>8_hole	mesh_only_1	7/1	7/1	9.175948442565e5	9.175777048234e5	-0.0017%	1e2	1e1	1e-1		OK	
+angle_matrix	14deg_ratio>8_hole	below_0.001	7/1	7/1	9.175948442565e-4	9.175777048234e-4	-0.0020%	1e-3	1e-3	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	14deg_ratio>8_hole	above_1000	7/1	7/1	9.175948442565e14	9.175777048234e14	-0.0017%	1e11	1e7	1e2	a dimension is outside the exact size range	OK	
+angle_matrix	14deg_ratio>8_fillet	mesh_only_1	7/1	7/1	9.300004522950e5	9.300049599773e5	+0.0006%	1e4	1e4	1e1		OK	
+angle_matrix	14deg_ratio>8_fillet	below_0.001	7/1	7/1	9.300004522950e-4	9.300049599773e-4	+0.0003%	1e-3	1e-2	1e-2	a dimension is outside the exact size range	OK	
+angle_matrix	14deg_ratio>8_fillet	above_1000	7/1	7/1	9.300048621576e14	9.300049599773e14	+0.0000%	1e13	1e10	1e4	a dimension is outside the exact size range	OK	
+angle_matrix	14deg_ratio>8_draft	mesh_only_1	10/0	10/0	4.118117722358e7	4.118117722358e7	+0.0000%	1e-2	1e-2	1e-3		OK	
+angle_matrix	14deg_ratio>8_draft	below_0.001	10/0	10/0	4.118117722358e-2	4.118117722358e-2	+0.0000%	1e-3	1e-3	1e-3	this draft needs a circular sketch for an exact build	OK	
+angle_matrix	14deg_ratio>8_draft	above_1000	10/0	10/0	4.118117722358e16	4.118117722358e16	+0.0000%	1e7	1e7	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	29deg_ratio<8_alone	mesh_only_1	7/0	7/0	1.258426511098e6	1.258426511098e6	+0.0000%	1e-3	1e-3	1e-3		OK	
+angle_matrix	29deg_ratio<8_alone	below_0.001	7/0	7/0	1.258426511098e-3	1.258426511098e-3	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+angle_matrix	29deg_ratio<8_alone	above_1000	7/0	7/0	1.258426511098e15	1.258426511098e15	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	29deg_ratio<8_joined	mesh_only_1	9/0	9/0	1.046171948668e6	1.046171948668e6	+0.0000%	1e-3	1e-3	1e-3		OK	
+angle_matrix	29deg_ratio<8_joined	below_0.001	9/0	9/0	1.046171948668e-3	1.046171948668e-3	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+angle_matrix	29deg_ratio<8_joined	above_1000	9/0	9/0	1.046171948668e15	1.046171948668e15	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	29deg_ratio<8_cut	mesh_only_1	11/0	11/0	1.174426511098e6	1.174426511098e6	+0.0000%	1e-3	1e-3	1e-3		OK	
+angle_matrix	29deg_ratio<8_cut	below_0.001	11/0	11/0	1.174426511098e-3	1.174426511098e-3	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+angle_matrix	29deg_ratio<8_cut	above_1000	11/0	11/0	1.174426511098e15	1.174426511098e15	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	29deg_ratio<8_hole	mesh_only_1	7/1	7/1	1.238973349317e6	1.238948636646e6	-0.0016%	1e2	1e1	1e-1		OK	
+angle_matrix	29deg_ratio<8_hole	below_0.001	7/1	7/1	1.238973349317e-3	1.238948636646e-3	-0.0022%	1e-3	1e-3	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	29deg_ratio<8_hole	above_1000	7/1	7/1	1.238973349317e15	1.238948636646e15	-0.0016%	1e11	1e7	1e2	a dimension is outside the exact size range	OK	
+angle_matrix	29deg_ratio<8_fillet	mesh_only_1	7/1	7/1	1.257340410160e6	1.257344917842e6	+0.0004%	1e4	1e4	1e0		OK	
+angle_matrix	29deg_ratio<8_fillet	below_0.001	7/1	7/1	1.257340410160e-3	1.257344917842e-3	+0.0002%	1e-3	1e-2	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	29deg_ratio<8_fillet	above_1000	7/1	7/1	1.257344820022e15	1.257344917842e15	+0.0000%	1e13	1e10	1e3	a dimension is outside the exact size range	OK	
+angle_matrix	29deg_ratio<8_draft	mesh_only_1	10/0	10/0	4.547701095783e7	4.547701095783e7	+0.0000%	1e-2	1e-2	1e-3		OK	
+angle_matrix	29deg_ratio<8_draft	below_0.001	10/0	10/0	4.547701095783e-2	4.547701095783e-2	+0.0000%	1e-3	1e-3	1e-3	this draft needs a circular sketch for an exact build	OK	
+angle_matrix	29deg_ratio<8_draft	above_1000	10/0	10/0	4.547701095783e16	4.547701095783e16	+0.0000%	1e7	1e7	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	29deg_ratio>8_alone	mesh_only_1	7/0	7/0	8.918049941729e5	8.918049941729e5	+0.0000%	1e-3	1e-3	1e-3		OK	
+angle_matrix	29deg_ratio>8_alone	below_0.001	7/0	7/0	8.918049941729e-4	8.918049941729e-4	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+angle_matrix	29deg_ratio>8_alone	above_1000	7/0	7/0	8.918049941729e14	8.918049941729e14	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	29deg_ratio>8_joined	mesh_only_1	9/0	9/0	8.628611902051e5	8.628611902051e5	+0.0000%	1e-3	1e-3	1e-3		OK	
+angle_matrix	29deg_ratio>8_joined	below_0.001	9/0	9/0	8.628611902051e-4	8.628611902051e-4	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+angle_matrix	29deg_ratio>8_joined	above_1000	9/0	9/0	8.628611902051e14	8.628611902051e14	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	29deg_ratio>8_cut	mesh_only_1	11/0	11/0	8.078049941729e5	8.078049941729e5	+0.0000%	1e-3	1e-3	1e-3		OK	
+angle_matrix	29deg_ratio>8_cut	below_0.001	11/0	11/0	8.078049941729e-4	8.078049941729e-4	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+angle_matrix	29deg_ratio>8_cut	above_1000	11/0	11/0	8.078049941729e14	8.078049941729e14	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	29deg_ratio>8_hole	mesh_only_1	7/1	7/1	8.783132851955e5	8.782961457624e5	-0.0017%	1e2	1e1	1e-1		OK	
+angle_matrix	29deg_ratio>8_hole	below_0.001	7/1	7/1	8.783132851955e-4	8.782961457624e-4	-0.0021%	1e-3	1e-3	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	29deg_ratio>8_hole	above_1000	7/1	7/1	8.783132851955e14	8.782961457624e14	-0.0017%	1e11	1e7	1e2	a dimension is outside the exact size range	OK	
+angle_matrix	29deg_ratio>8_fillet	mesh_only_1	7/1	7/1	8.907188932341e5	8.907234009164e5	+0.0006%	1e4	1e4	1e1		OK	
+angle_matrix	29deg_ratio>8_fillet	below_0.001	7/1	7/1	8.907188932341e-4	8.907234009164e-4	+0.0002%	1e-3	1e-2	1e-2	a dimension is outside the exact size range	OK	
+angle_matrix	29deg_ratio>8_fillet	above_1000	7/1	7/1	8.907233030967e14	8.907234009164e14	+0.0000%	1e13	1e10	1e4	a dimension is outside the exact size range	OK	
+angle_matrix	29deg_ratio>8_draft	mesh_only_1	10/0	10/0	3.458047059699e7	3.458047059699e7	+0.0000%	1e-2	1e-2	1e-3		OK	
+angle_matrix	29deg_ratio>8_draft	below_0.001	10/0	10/0	3.458047059699e-2	3.458047059699e-2	+0.0000%	1e-3	1e-3	1e-3	this draft needs a circular sketch for an exact build	OK	
+angle_matrix	29deg_ratio>8_draft	above_1000	10/0	10/0	3.458047059699e16	3.458047059699e16	+0.0000%	1e7	1e7	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	31deg_ratio<8_alone	mesh_only_1	7/0	7/0	1.247477582405e6	1.247477582405e6	+0.0000%	1e-3	1e-3	1e-3		OK	
+angle_matrix	31deg_ratio<8_alone	below_0.001	7/0	7/0	1.247477582405e-3	1.247477582405e-3	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+angle_matrix	31deg_ratio<8_alone	above_1000	7/0	7/0	1.247477582405e15	1.247477582405e15	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	31deg_ratio<8_joined	mesh_only_1	9/0	9/0	1.038090596537e6	1.038090596537e6	+0.0000%	1e-3	1e-3	1e-3		OK	
+angle_matrix	31deg_ratio<8_joined	below_0.001	9/0	9/0	1.038090596537e-3	1.038090596537e-3	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+angle_matrix	31deg_ratio<8_joined	above_1000	9/0	9/0	1.038090596537e15	1.038090596537e15	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	31deg_ratio<8_cut	mesh_only_1	11/0	11/0	1.163477582405e6	1.163477582405e6	+0.0000%	1e-3	1e-3	1e-3		OK	
+angle_matrix	31deg_ratio<8_cut	below_0.001	11/0	11/0	1.163477582405e-3	1.163477582405e-3	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+angle_matrix	31deg_ratio<8_cut	above_1000	11/0	11/0	1.163477582405e15	1.163477582405e15	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	31deg_ratio<8_hole	mesh_only_1	7/1	7/1	1.228024420623e6	1.227999707952e6	-0.0017%	1e2	1e1	1e-1		OK	
+angle_matrix	31deg_ratio<8_hole	below_0.001	7/1	7/1	1.228024420623e-3	1.227999707952e-3	-0.0022%	1e-3	1e-3	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	31deg_ratio<8_hole	above_1000	7/1	7/1	1.228024420623e15	1.227999707952e15	-0.0017%	1e11	1e7	1e2	a dimension is outside the exact size range	OK	
+angle_matrix	31deg_ratio<8_fillet	mesh_only_1	7/1	7/1	1.246391481466e6	1.246395989148e6	+0.0004%	1e4	1e4	1e0		OK	
+angle_matrix	31deg_ratio<8_fillet	below_0.001	7/1	7/1	1.246391481466e-3	1.246395989148e-3	+0.0002%	1e-3	1e-2	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	31deg_ratio<8_fillet	above_1000	7/1	7/1	1.246395891329e15	1.246395989148e15	+0.0000%	1e13	1e10	1e3	a dimension is outside the exact size range	OK	
+angle_matrix	31deg_ratio<8_draft	mesh_only_1	10/0	10/0	4.385239425613e7	4.385239425613e7	+0.0000%	1e-2	1e-2	1e-3		OK	
+angle_matrix	31deg_ratio<8_draft	below_0.001	10/0	10/0	4.385239425613e-2	4.385239425613e-2	+0.0000%	1e-3	1e-3	1e-3	this draft needs a circular sketch for an exact build	OK	
+angle_matrix	31deg_ratio<8_draft	above_1000	10/0	10/0	4.385239425613e16	4.385239425613e16	+0.0000%	1e7	1e7	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	31deg_ratio>8_alone	mesh_only_1	7/0	7/0	8.858091522693e5	8.858091522693e5	+0.0000%	1e-3	1e-3	1e-3		OK	
+angle_matrix	31deg_ratio>8_alone	below_0.001	7/0	7/0	8.858091522693e-4	8.858091522693e-4	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+angle_matrix	31deg_ratio>8_alone	above_1000	7/0	7/0	8.858091522693e14	8.858091522693e14	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	31deg_ratio>8_joined	mesh_only_1	9/0	9/0	8.572563814691e5	8.572563814691e5	+0.0000%	1e-3	1e-3	1e-3		OK	
+angle_matrix	31deg_ratio>8_joined	below_0.001	9/0	9/0	8.572563814691e-4	8.572563814691e-4	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+angle_matrix	31deg_ratio>8_joined	above_1000	9/0	9/0	8.572563814691e14	8.572563814691e14	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	31deg_ratio>8_cut	mesh_only_1	11/0	11/0	8.018091522693e5	8.018091522693e5	+0.0000%	1e-3	1e-3	1e-3		OK	
+angle_matrix	31deg_ratio>8_cut	below_0.001	11/0	11/0	8.018091522693e-4	8.018091522693e-4	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+angle_matrix	31deg_ratio>8_cut	above_1000	11/0	11/0	8.018091522693e14	8.018091522693e14	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	31deg_ratio>8_hole	mesh_only_1	7/1	7/1	8.723174432919e5	8.723003038588e5	-0.0017%	1e2	1e1	1e-1		OK	
+angle_matrix	31deg_ratio>8_hole	below_0.001	7/1	7/1	8.723174432919e-4	8.723003038588e-4	-0.0022%	1e-3	1e-3	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	31deg_ratio>8_hole	above_1000	7/1	7/1	8.723174432919e14	8.723003038588e14	-0.0017%	1e11	1e7	1e2	a dimension is outside the exact size range	OK	
+angle_matrix	31deg_ratio>8_fillet	mesh_only_1	7/1	7/1	8.847230513305e5	8.847275590128e5	+0.0006%	1e4	1e4	1e1		OK	
+angle_matrix	31deg_ratio>8_fillet	below_0.001	7/1	7/1	8.847230513305e-4	8.847275590128e-4	+0.0004%	1e-3	1e-2	1e-2	a dimension is outside the exact size range	OK	
+angle_matrix	31deg_ratio>8_fillet	above_1000	7/1	7/1	8.847274611930e14	8.847275590128e14	+0.0000%	1e13	1e10	1e4	a dimension is outside the exact size range	OK	
+angle_matrix	31deg_ratio>8_draft	mesh_only_1	10/0	10/0	3.364629778001e7	3.364629778001e7	+0.0000%	1e-2	1e-2	1e-3		OK	
+angle_matrix	31deg_ratio>8_draft	below_0.001	10/0	10/0	3.364629778001e-2	3.364629778001e-2	+0.0000%	1e-3	1e-3	1e-3	this draft needs a circular sketch for an exact build	OK	
+angle_matrix	31deg_ratio>8_draft	above_1000	10/0	10/0	3.364629778001e16	3.364629778001e16	+0.0000%	1e7	1e7	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	60deg_ratio<8_alone	mesh_only_1	7/0	7/0	9.814216500598e5	9.814216500598e5	+0.0000%	1e-3	1e-3	1e-3		OK	
+angle_matrix	60deg_ratio<8_alone	below_0.001	7/0	7/0	9.814216500598e-4	9.814216500598e-4	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+angle_matrix	60deg_ratio<8_alone	above_1000	7/0	7/0	9.814216500598e14	9.814216500598e14	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	60deg_ratio<8_joined	mesh_only_1	9/0	9/0	8.417159798060e5	8.417159798060e5	+0.0000%	1e-3	1e-3	1e-3		OK	
+angle_matrix	60deg_ratio<8_joined	below_0.001	9/0	9/0	8.417159798060e-4	8.417159798060e-4	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+angle_matrix	60deg_ratio<8_joined	above_1000	9/0	9/0	8.417159798060e14	8.417159798060e14	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	60deg_ratio<8_cut	mesh_only_1	11/0	11/0	8.974216500598e5	8.974216500598e5	+0.0000%	1e-3	1e-3	1e-3		OK	
+angle_matrix	60deg_ratio<8_cut	below_0.001	11/0	11/0	8.974216500598e-4	8.974216500598e-4	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+angle_matrix	60deg_ratio<8_cut	above_1000	11/0	11/0	8.974216500598e14	8.974216500598e14	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	60deg_ratio<8_hole	mesh_only_1	7/1	7/1	9.619684882785e5	9.619437756075e5	-0.0021%	1e2	1e1	1e-1		OK	
+angle_matrix	60deg_ratio<8_hole	below_0.001	7/1	7/1	9.619684882785e-4	9.619437756075e-4	-0.0028%	1e-3	1e-3	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	60deg_ratio<8_hole	above_1000	7/1	7/1	9.619684882785e14	9.619437756075e14	-0.0021%	1e11	1e7	1e2	a dimension is outside the exact size range	OK	
+angle_matrix	60deg_ratio<8_fillet	mesh_only_1	7/1	7/1	9.803355491210e5	9.803400568033e5	+0.0006%	1e4	1e4	1e0		OK	
+angle_matrix	60deg_ratio<8_fillet	below_0.001	7/1	7/1	9.803355491210e-4	9.803400568033e-4	+0.0003%	1e-3	1e-2	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	60deg_ratio<8_fillet	above_1000	7/1	7/1	9.803399589836e14	9.803400568033e14	+0.0000%	1e13	1e10	1e3	a dimension is outside the exact size range	OK	
+angle_matrix	60deg_ratio<8_draft	mesh_only_1	10/0	10/0	1.729144341172e7	1.729144341172e7	+0.0000%	1e-2	1e-2	1e-3		OK	
+angle_matrix	60deg_ratio<8_draft	below_0.001	10/0	10/0	1.729144341172e-2	1.729144341172e-2	+0.0000%	1e-3	1e-3	1e-3	this draft needs a circular sketch for an exact build	OK	
+angle_matrix	60deg_ratio<8_draft	above_1000	10/0	10/0	1.729144341172e16	1.729144341172e16	+0.0000%	1e7	1e7	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	60deg_ratio>8_alone	mesh_only_1	7/0	7/0	7.401118559851e5	7.401118559851e5	+0.0000%	1e-3	1e-3	1e-3		OK	
+angle_matrix	60deg_ratio>8_alone	below_0.001	7/0	7/0	7.401118559851e-4	7.401118559851e-4	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+angle_matrix	60deg_ratio>8_alone	above_1000	7/0	7/0	7.401118559851e14	7.401118559851e14	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	60deg_ratio>8_joined	mesh_only_1	9/0	9/0	7.210610827687e5	7.210610827687e5	+0.0000%	1e-3	1e-3	1e-3		OK	
+angle_matrix	60deg_ratio>8_joined	below_0.001	9/0	9/0	7.210610827687e-4	7.210610827687e-4	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+angle_matrix	60deg_ratio>8_joined	above_1000	9/0	9/0	7.210610827687e14	7.210610827687e14	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	60deg_ratio>8_cut	mesh_only_1	11/0	11/0	6.561118559851e5	6.561118559851e5	+0.0000%	1e-3	1e-3	1e-3		OK	
+angle_matrix	60deg_ratio>8_cut	below_0.001	11/0	11/0	6.561118559851e-4	6.561118559851e-4	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+angle_matrix	60deg_ratio>8_cut	above_1000	11/0	11/0	6.561118559851e14	6.561118559851e14	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	60deg_ratio>8_hole	mesh_only_1	7/1	7/1	7.266201470078e5	7.266030075747e5	-0.0021%	1e2	1e1	1e-1		OK	
+angle_matrix	60deg_ratio>8_hole	below_0.001	7/1	7/1	7.266201470078e-4	7.266030075747e-4	-0.0026%	1e-3	1e-3	1e-3	a dimension is outside the exact size range	OK	
+angle_matrix	60deg_ratio>8_hole	above_1000	7/1	7/1	7.266201470078e14	7.266030075747e14	-0.0021%	1e11	1e7	1e2	a dimension is outside the exact size range	OK	
+angle_matrix	60deg_ratio>8_fillet	mesh_only_1	7/1	7/1	7.390257550463e5	7.390302627287e5	+0.0008%	1e4	1e4	1e1		OK	
+angle_matrix	60deg_ratio>8_fillet	below_0.001	7/1	7/1	7.390257550463e-4	7.390302627287e-4	+0.0005%	1e-3	1e-2	1e-2	a dimension is outside the exact size range	OK	
+angle_matrix	60deg_ratio>8_fillet	above_1000	7/1	7/1	7.390301649089e14	7.390302627287e14	+0.0000%	1e13	1e10	1e4	a dimension is outside the exact size range	OK	
+angle_matrix	60deg_ratio>8_draft	mesh_only_1	10/0	10/0	1.691712377309e7	1.691712377309e7	+0.0000%	1e-2	1e-2	1e-3		OK	
+angle_matrix	60deg_ratio>8_draft	below_0.001	10/0	10/0	1.691712377309e-2	1.691712377309e-2	+0.0000%	1e-3	1e-3	1e-3	this draft needs a circular sketch for an exact build	OK	
+angle_matrix	60deg_ratio>8_draft	above_1000	10/0	10/0	1.691712377309e16	1.691712377309e16	+0.0000%	1e7	1e7	1e-3	a dimension is outside the exact size range	OK	
+known_planar	Box+Box(14deg)	mesh_only_1	18/0	18/0	8.592089730709e5	8.592089730709e5	+0.0000%	1e-3	1e-3	1e-3		OK	
+known_planar	Box+Box(14deg)	below_0.001	18/0	18/0	8.592089730709e-4	8.592089730709e-4	+0.0000%	1e-3	1e-3	1e-3	a dimension is outside the exact size range	OK	
+known_planar	Box+Box(14deg)	above_1000	18/0	18/0	8.592089730709e14	8.592089730709e14	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+known_planar	Extrude(Rect)	mesh_only_1	6/0	6/0	7.840000000000e5	7.840000000000e5	+0.0000%	1e-3	1e-3	1e-3		OK	
+known_planar	Extrude(Rect)	below_0.001	6/0	6/0	7.840000000000e-4	7.840000000000e-4	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+known_planar	Extrude(Rect)	above_1000	6/0	6/0	7.840000000000e14	7.840000000000e14	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+known_planar	Extrude(Path14deg)	mesh_only_1	7/0	7/0	1.330158053731e6	1.330158053731e6	+0.0000%	1e-3	1e-3	1e-3		OK	
+known_planar	Extrude(Path14deg)	below_0.001	7/0	7/0	1.330158053731e-3	1.330158053731e-3	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+known_planar	Extrude(Path14deg)	above_1000	7/0	7/0	1.330158053731e15	1.330158053731e15	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+known_planar	DraftedExtrude	mesh_only_1	10/0	10/0	5.716009191326e7	5.716009191326e7	+0.0000%	1e-2	1e-2	1e-3		OK	
+known_planar	DraftedExtrude	below_0.001	10/0	10/0	5.716009191326e-2	5.716009191326e-2	+0.0000%	1e-3	1e-3	1e-3	this draft needs a circular sketch for an exact build	OK	
+known_planar	DraftedExtrude	above_1000	10/0	10/0	5.716009191326e16	5.716009191326e16	+0.0000%	1e7	1e7	1e-3	a dimension is outside the exact size range	OK	
+known_planar	Placed(bent)	mesh_only_1	13/0	13/0	1.442158053731e6	1.442158053731e6	+0.0000%	1e-3	1e-3	1e-3		OK	
+known_planar	Placed(bent)	below_0.001	13/0	13/0	1.442158053731e-3	1.442158053731e-3	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+known_planar	Placed(bent)	above_1000	13/0	13/0	1.442158053731e15	1.442158053731e15	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+known_planar	Mirror(bent)	mesh_only_1	8/0	8/0	2.660316107463e6	2.660316107463e6	+0.0000%	1e-3	1e-3	1e-3		OK	
+known_planar	Mirror(bent)	below_0.001	8/0	8/0	2.660316107463e-3	2.660316107463e-3	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+known_planar	Mirror(bent)	above_1000	8/0	8/0	2.660316107463e15	2.660316107463e15	+0.0000%	1e6	1e6	1e-3	a dimension is outside the exact size range	OK	
+known_planar	Pattern(bent)	mesh_only_1	14/0	14/0	2.660316107463e6	2.660316107463e6	+0.0000%	1e-3	1e-3	1e-3		OK	
+known_planar	Pattern(bent)	below_0.001	14/0	14/0	2.660316107463e-3	2.660316107463e-3	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+known_planar	Pattern(bent)	above_1000	14/0	14/0	2.660316107463e15	2.660316107463e15	+0.0000%	1e6	1e6	1e-3	a dimension is outside the exact size range	OK	
+known_planar	Rib(sloped)	mesh_only_1	11/0	11/0	8.699200000000e5	8.699200000000e5	+0.0000%	1e-3	1e-3	1e-3		OK	
+known_planar	Rib(sloped)	below_0.001	11/0	11/0	8.699200000000e-4	8.699200000000e-4	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+known_planar	Rib(sloped)	above_1000	11/0	11/0	8.699200000000e14	8.699200000000e14	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+known_planar	Chamfer(bent)	mesh_only_1	8/0	8/0	1.328408053731e6	1.328408053731e6	+0.0000%	1e4	1e4	1e1		OK	
+known_planar	Chamfer(bent)	below_0.001	8/0	8/0	1.328408053731e-3	1.328408053731e-3	+0.0000%	1e-3	1e-2	1e-2	the exact kernel could not verify this shape	OK	
+known_planar	Chamfer(bent)	above_1000	8/0	8/0	1.328408053731e15	1.328408053731e15	+0.0000%	1e13	1e10	1e4	a dimension is outside the exact size range	OK	
+known_planar	Shell(planar)	mesh_only_1	11/0	11/0	9.520000000000e5	9.520000000000e5	+0.0000%	1e-3	1e-3	1e-3		OK	
+known_planar	Shell(planar)	below_0.001	-	11/0	-	9.520000000000e-4	-	-	-	-	A Shell wall must be 0.05 to 100000 mm. This wall is 0.01 mm.	CANNOT_MAKE	refused by Shell wall floor (0.05 mm)
+known_planar	Shell(planar)	above_1000	11/0	11/0	9.520000000000e14	9.520000000000e14	+0.0000%	1e6	1e5	1e-3	a dimension is outside the exact size range	OK	
+known_planar	Boolean(Union)	mesh_only_1	9/0	9/0	1.099116658706e6	1.099116658706e6	+0.0000%	1e-3	1e-3	1e-3		OK	
+known_planar	Boolean(Union)	below_0.001	9/0	9/0	1.099116658706e-3	1.099116658706e-3	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+known_planar	Boolean(Union)	above_1000	9/0	9/0	1.099116658706e15	1.099116658706e15	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+known_planar	Boolean(Cut)	mesh_only_1	11/0	11/0	1.246158053731e6	1.246158053731e6	+0.0000%	1e-3	1e-3	1e-3		OK	
+known_planar	Boolean(Cut)	below_0.001	11/0	11/0	1.246158053731e-3	1.246158053731e-3	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+known_planar	Boolean(Cut)	above_1000	11/0	11/0	1.246158053731e15	1.246158053731e15	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+known_planar	Boolean(Intersect)	mesh_only_1	7/0	7/0	7.600903164179e5	7.600903164179e5	+0.0000%	1e-3	1e-3	1e-3		OK	
+known_planar	Boolean(Intersect)	below_0.001	7/0	7/0	7.600903164179e-4	7.600903164179e-4	+0.0000%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+known_planar	Boolean(Intersect)	above_1000	7/0	7/0	7.600903164179e14	7.600903164179e14	+0.0000%	1e5	1e5	1e-3	a dimension is outside the exact size range	OK	
+counter_row	COUNTER:Cylinder	mesh_only_1	2/1	2/1	7.028239095171e5	7.037167544041e5	+0.1268%	1e3	1e2	1e-1		OK	
+counter_row	COUNTER:Cylinder	below_0.001	2/1	2/1	7.028239095171e-4	7.037167544041e-4	+0.1268%	1e-3	1e-3	1e-3	a dimension is outside the exact size range	OK	
+counter_row	COUNTER:Cylinder	above_1000	2/1	2/1	7.028239095171e14	7.037167544041e14	+0.1268%	1e12	1e8	1e2	a dimension is outside the exact size range	OK	
+counter_row	COUNTER:Sphere	mesh_only_1	0/1	0/1	2.672330213086e5	2.680825731063e5	+0.3163%	1e3	1e2	1e0		OK	
+counter_row	COUNTER:Sphere	below_0.001	0/1	0/1	2.672330213086e-4	2.680825731063e-4	+0.3163%	1e-3	1e-3	1e-3	a dimension is outside the exact size range	OK	
+counter_row	COUNTER:Sphere	above_1000	0/1	0/1	2.672330213086e14	2.680825731063e14	+0.3163%	1e12	1e8	1e3	the exact surface needs too many triangles	OK	
+counter_row	COUNTER:Torus	mesh_only_1	0/1	0/1	4.707414942752e5	4.737410112523e5	+0.6315%	1e3	1e3	1e0		OK	
+counter_row	COUNTER:Torus	below_0.001	0/1	0/1	4.707414942752e-4	4.737410112523e-4	+0.6315%	1e-3	1e-3	1e-3	a dimension is outside the exact size range	OK	
+counter_row	COUNTER:Torus	above_1000	0/1	0/1	4.707414942752e14	4.737410112523e14	+0.6315%	1e12	1e9	1e3	the exact surface needs too many triangles	OK	
+counter_row	COUNTER:Revolve	mesh_only_1	2/2	2/2	1.055021535215e6	1.055575131606e6	+0.0524%	1e2	1e2	1e-1		OK	
+counter_row	COUNTER:Revolve	below_0.001	2/2	2/2	1.054235864276e-3	1.055575131606e-3	+0.1268%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+counter_row	COUNTER:Revolve	mesh_only_1	2/2	2/2	1.055548637185e15	1.055575131606e15	+0.0025%	1e10	1e7	1e1		OK	
+counter_row	COUNTER:Extrude(Circle)	mesh_only_1	2/1	2/1	7.032538187283e5	7.037167544041e5	+0.0658%	1e2	1e2	1e-1		OK	
+counter_row	COUNTER:Extrude(Circle)	below_0.001	2/1	2/1	7.028239095171e-4	7.037167544041e-4	+0.1268%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+counter_row	COUNTER:Extrude(Circle)	above_1000	2/1	2/1	7.036990914563e14	7.037167544041e14	+0.0025%	1e10	1e7	1e1	a dimension is outside the exact size range	OK	
+counter_row	COUNTER:Extrude(Arc)	mesh_only_1	5/1	5/1	1.023626909364e6	1.023858377202e6	+0.0224%	1e2	1e2	1e-1		OK	
+counter_row	COUNTER:Extrude(Arc)	below_0.001	5/1	5/1	1.023435751027e-3	1.023858377202e-3	+0.0407%	1e-3	1e-3	1e-3	a sketch detail is smaller than the exact surface tolerance	OK	
+counter_row	COUNTER:Extrude(Arc)	above_1000	5/1	5/1	1.023849545728e15	1.023858377202e15	+0.0009%	1e10	1e6	1e0	a dimension is outside the exact size range	OK	
+counter_row	COUNTER:Extrude(Spline)	-	-	-	-	-	-	-	-	-	-	CANNOT_MAKE	sketches support Line and Arc segments only (no spline segment kind)

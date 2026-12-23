@@ -1,0 +1,55 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.40s
+     Running tests/planar_triangles.rs (target/release/build/solid-model/31d5e9ce6dbbbcd7/out/planar_triangles-31d5e9ce6dbbbcd7)
+
+running 1 test
+test planar_class_table_and_curved_counter_rows ... FAILED
+
+failures:
+
+---- planar_class_table_and_curved_counter_rows stdout ----
+
+thread 'planar_class_table_and_curved_counter_rows' (344762547) panicked at crates/model/tests/planar_triangles.rs:1231:5:
+7 of 246 cells failed:
+size_sentence | Extrude_above: exact=false reason=Some("the exact kernel could not verify this shape"), want "a dimension is outside the exact size range"
+size_sentence | Extrude_below: exact=false reason=Some("the exact kernel could not verify this shape"), want "a dimension is outside the exact size range"
+size_sentence | DraftedExtrude_above: exact=false reason=Some("the exact kernel could not verify this shape"), want "a dimension is outside the exact size range"
+size_sentence | Hole_below: exact=false reason=Some("the exact kernel could not verify this shape"), want "a dimension is outside the exact size range"
+size_sentence | Hole_above: exact=false reason=Some("the exact kernel could not verify this shape"), want "a dimension is outside the exact size range"
+size_sentence | Fillet_below: exact=false reason=Some("the exact kernel could not verify this shape"), want "a dimension is outside the exact size range"
+size_sentence | Fillet_above: exact=false reason=Some("the exact kernel could not verify this shape"), want "a dimension is outside the exact size range"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    planar_class_table_and_curved_counter_rows
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.01s
+
+error: test failed, to rerun pass `-p solid-model --test planar_triangles`
+     Running tests/scale_stock.rs (target/release/build/solid-model/5729bae052f46468/out/scale_stock-5729bae052f46468)
+
+running 1 test
+test minimum_stock_keeps_nine_flat_faces_and_raw_precision_across_scales ... FAILED
+
+failures:
+
+---- minimum_stock_keeps_nine_flat_faces_and_raw_precision_across_scales stdout ----
+
+thread 'minimum_stock_keeps_nine_flat_faces_and_raw_precision_across_scales' (344762761) panicked at crates/model/tests/scale_stock.rs:85:9:
+assertion `left == right` failed: k=1000
+  left: Some("the exact kernel could not verify this shape")
+ right: Some("a dimension is outside the exact size range")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    minimum_stock_keeps_nine_flat_faces_and_raw_precision_across_scales
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+error: test failed, to rerun pass `-p solid-model --test scale_stock`
+error: 2 targets failed:
+    `-p solid-model --test planar_triangles`
+    `-p solid-model --test scale_stock`

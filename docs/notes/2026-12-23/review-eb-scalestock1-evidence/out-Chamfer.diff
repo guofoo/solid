@@ -1,0 +1,12 @@
+diff --git a/crates/engine/src/topology.rs b/crates/engine/src/topology.rs
+index 8d8d534bb..039d61922 100644
+--- a/crates/engine/src/topology.rs
++++ b/crates/engine/src/topology.rs
+@@ -36,7 +36,6 @@ pub(crate) fn known_planar(solid: &Solid) -> bool {
+         | Solid::Placed { solid, .. }
+         | Solid::Mirror { solid, .. }
+         | Solid::Rib { solid, .. }
+-        | Solid::Chamfer { solid, .. }
+         | Solid::Shell { solid, .. } => known_planar(solid),
+         Solid::Boolean { a, tools, .. } => known_planar(a) && tools.iter().all(known_planar),
+         _ => false,

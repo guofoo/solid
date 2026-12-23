@@ -1,0 +1,73 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.58s
+     Running tests/eb.rs (target/release/build/solid-model/00f0bbf269725b38/out/eb-00f0bbf269725b38)
+
+running 1 test
+ROW	boxWidth-0.04	a dimension is outside the exact size range
+ROW	boxHeight-0.04	a dimension is outside the exact size range
+ROW	boxDepth-0.04	a dimension is outside the exact size range
+ROW	cylR-0.04	a dimension is outside the exact size range
+ROW	coneTop-0.04	a dimension is outside the exact size range
+ROW	coneBase-0.04	a dimension is outside the exact size range
+ROW	cylHeight-0.04	a dimension is outside the exact size range
+ROW	sphere-0.04	a dimension is outside the exact size range
+ROW	major-0.04	a dimension is outside the exact size range
+ROW	tube-0.04	a dimension is outside the exact size range
+ROW	length-0.04	a sketch detail is smaller than the exact surface tolerance
+ROW	depth-0.04	a dimension is outside the exact size range
+ROW	both-0.04	a dimension is outside the exact size range
+ROW	negative-0.04	a dimension is outside the exact size range
+ROW	draftDepth-0.04	a dimension is outside the exact size range
+ROW	draftLength-0.04	a sketch detail is smaller than the exact surface tolerance
+ROW	draftBoth-0.04	a dimension is outside the exact size range
+ROW	revolveHeight-0.04	a sketch detail is smaller than the exact surface tolerance
+ROW	revolveWidth-0.04	a sketch detail is smaller than the exact surface tolerance
+ROW	revolveRadius-0.04	EXACT
+ROW	loftProfile-0.04	a sketch detail is smaller than the exact surface tolerance
+ROW	sweepProfile-0.04	a sketch detail is smaller than the exact surface tolerance
+ROW	loftGap-0.04	an exact loft needs a gap from 0.05 to 100000 mm
+ROW	sweepPath-0.04	a dimension is outside the exact size range
+ROW	blindDiam-0.04	a dimension is outside the exact size range
+ROW	throughDiam-0.04	a dimension is outside the exact size range
+ROW	blindDepth-0.04	a dimension is outside the exact size range
+ROW	through-0.04	EXACT
+ROW	fillet-0.04	a dimension is outside the exact size range
+ROW	chamfer-0.04	The exact body was not taken (the exact kernel could not verify this shape), so the Chamfer is cut at its size in triangles on the exact body before it.
+ROW	shell-0.04	REFUSED A Shell wall must be 0.05 to 100000 mm. This wall is 0.04 mm.
+ROW	placed-0.04	a dimension is outside the exact size range
+ROW	boxWidth-100001	a dimension is outside the exact size range
+ROW	boxHeight-100001	a dimension is outside the exact size range
+ROW	boxDepth-100001	a dimension is outside the exact size range
+ROW	cylR-100001	a dimension is outside the exact size range
+ROW	coneTop-100001	a dimension is outside the exact size range
+ROW	coneBase-100001	a dimension is outside the exact size range
+ROW	cylHeight-100001	a dimension is outside the exact size range
+ROW	sphere-100001	a dimension is outside the exact size range
+ROW	major-100001	a dimension is outside the exact size range
+ROW	tube-100001	a dimension is outside the exact size range
+ROW	length-100001	EXACT
+ROW	depth-100001	a dimension is outside the exact size range
+ROW	both-100001	a dimension is outside the exact size range
+ROW	negative-100001	a dimension is outside the exact size range
+ROW	draftDepth-100001	a dimension is outside the exact size range
+ROW	draftLength-100001	this draft needs a circular sketch for an exact build
+ROW	draftBoth-100001	a dimension is outside the exact size range
+ROW	revolveHeight-100001	EXACT
+ROW	revolveWidth-100001	EXACT
+ROW	revolveRadius-100001	EXACT
+ROW	loftProfile-100001	EXACT
+ROW	sweepProfile-100001	EXACT
+ROW	loftGap-100001	an exact loft needs a gap from 0.05 to 100000 mm
+ROW	sweepPath-100001	a dimension is outside the exact size range
+ROW	blindDiam-100001	a dimension is outside the exact size range
+ROW	throughDiam-100001	a dimension is outside the exact size range
+ROW	blindDepth-100001	a dimension is outside the exact size range
+ROW	through-100001	EXACT
+ROW	fillet-100001	a dimension is outside the exact size range
+ROW	chamfer-100001	the exact kernel could not verify this shape
+ROW	shell-100001	REFUSED A Shell wall must be 0.05 to 100000 mm. This wall is 100001 mm.
+ROW	placed-100001	a dimension is outside the exact size range
+test sizes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.59s
+

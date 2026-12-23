@@ -1,0 +1,150 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 9.35s
+     Running tests/command_picks.rs (target/release/build/solid-model/a865725cd21c7a5e/out/command_picks-a865725cd21c7a5e)
+
+running 6 tests
+test a_fresh_face_command_requires_the_picked_orientation_on_both_engines ... ok
+test a_point_far_from_every_edge_is_refused_by_both_engines ... ok
+test reopening_a_point_only_hole_does_not_drill_a_distant_parallel_face ... ok
+test a_new_face_command_cannot_project_a_distant_click_onto_mesh_stock ... ok
+test a_point_only_hole_and_pattern_seed_share_the_same_axial_limit ... ok
+test a_disappearing_bracket_preview_edge_cannot_start_a_chamfer_or_fillet ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.19s
+
+     Running tests/face_sketch.rs (target/release/build/solid-model/29649307705955d8/out/face_sketch-29649307705955d8)
+
+running 22 tests
+test a_chain_of_attached_bosses_can_be_compared_and_its_oldest_support_can_be_edited ... ok
+test a_revolve_joins_its_fixed_stock_unless_separate_body_is_checked ... ok
+test a_rib_uses_its_fixed_sketch_stock_among_several_parts ... ok
+test a_loft_moves_its_first_section_with_its_face_and_leaves_its_other_section_alone ... ok
+test a_sketch_with_a_missing_face_name_reopens_on_its_saved_plane_with_a_notice ... ok
+test a_tool_that_follows_the_parent_cannot_be_spliced_under_that_parent ... ok
+test a_fixed_sketch_on_one_of_two_parts_drills_or_cuts_only_its_own_stock ... ok
+test changing_the_generating_sketch_orientation_or_extrusion_sign_never_previews_the_opposite_cap ... ok
+test an_attached_boss_uses_the_surviving_top_when_its_support_fillet_fails ... ok
+test inserting_a_boss_under_a_later_feature_keeps_its_place_and_turns_the_grid_with_the_plate ... ok
+test deleting_the_supports_corner_fillet_keeps_the_sketch_on_the_surviving_top ... ok
+test opening_and_reclosing_an_attached_profile_keeps_its_cap_and_follows_the_support ... ok
+test inserting_a_cut_in_the_stock_slot_invalidates_the_downstream_cap_and_undo_restores_it ... ok
+test a_row_directed_by_an_edge_of_an_attached_boss_keeps_both_references_after_reopen ... ok
+test removing_a_separate_support_keeps_the_sketch_in_the_file_and_undo_restores_its_plane ... ok
+test separate_bodies_copied_together_follow_the_copied_support_in_either_selection_order ... ok
+test the_triangle_preview_follows_a_cap_but_cannot_follow_a_replacement_outline_with_the_same_shape ... ok
+test two_islands_on_a_face_keep_distinct_cap_names_after_one_is_opened_and_repaired ... ok
+test widening_one_side_of_a_sketch_keeps_the_side_grids_tangential_origin_and_axes ... ok
+test replacing_a_version_37_fixed_plane_attaches_its_existing_boss_and_undo_restores_both_parts ... ok
+test sweeping_on_an_attached_path_uses_the_current_plane_of_the_path ... ok
+test a_boss_and_a_blind_pocket_keep_their_height_and_depth_through_plate_edits_and_reopen ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+
+     Running tests/finish.rs (target/release/build/solid-model/b93e931f61b8d49a/out/finish-b93e931f61b8d49a)
+
+running 10 tests
+test a_placed_sketch_is_a_single_undo_step ... ok
+test a_literal_version_three_placed_sketch_still_opens ... ok
+test density_stays_with_the_stock_at_every_history_position ... ok
+test invalid_modifier_edits_leave_history_and_geometry_alone ... ok
+test multiple_shell_openings_round_trip_and_require_their_file_version ... ok
+test nested_modifiers_copy_remove_and_release_inside_a_combination ... ok
+test opening_a_modifier_requires_one_existing_unshared_body ... ok
+test releasing_a_root_keeps_its_order_among_the_other_roots ... ok
+test each_modifier_edits_suppresses_saves_and_releases_in_one_step ... ok
+test finishing_the_bracket_uses_the_current_sketch_and_cut ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+
+     Running tests/lasting_faces.rs (target/release/build/solid-model/88a2f79c7d4ac747/out/lasting_faces-88a2f79c7d4ac747)
+
+running 11 tests
+test reopening_a_slot_on_the_other_side_of_a_sketch_exposes_the_border_under_its_outline ... ok
+test sketches_on_either_piece_of_a_cut_round_trip_with_their_separate_borders ... ok
+test the_cross_slot_leaves_the_named_base_top_at_the_bottom_of_the_fins ... ok
+test a_second_copy_of_the_mirrored_ear_keeps_both_repeat_names_through_a_resize ... ok
+test the_designers_fin_sketch_follows_the_rejoined_top_through_save_undo_and_suppression ... ok
+test the_mirrored_ear_and_its_pin_rim_have_names ... ok
+test both_a_boss_and_a_bore_on_the_slotted_base_keep_their_plane_when_it_grows ... ok
+test the_old_clevis_rim_acquires_its_unique_name_on_the_next_edit_only ... ok
+test each_flat_face_on_the_three_saved_parts_resolves_to_itself ... ok
+test two_edges_on_the_mirrored_inner_cheek_locate_a_hole_when_the_clevis_widens ... ok
+test the_v35_clevis_pin_follows_the_mirrored_ear_and_its_chamfer_follows_the_pin ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.58s
+
+     Running tests/names.rs (target/release/build/solid-model/ed5b573c51a73ca5/out/names-ed5b573c51a73ca5)
+
+running 11 tests
+test a_reopened_file_builds_the_recipe_it_was_saved_with_at_every_version_that_holds_named_finish_picks ... ok
+test a_missing_face_uses_the_current_name_of_its_owner_after_a_rename ... ok
+test a_saved_named_edge_reopens_and_its_duplicate_belongs_to_the_copy ... ok
+test removing_the_outline_that_owned_a_named_line_never_moves_the_fillet_to_the_remaining_plate ... ok
+test only_the_live_named_row_requires_the_named_file_format ... ok
+test a_saved_nested_union_opens_even_if_its_obsolete_preview_names_a_deleted_seed ... ok
+test returning_to_a_point_pick_writes_the_original_file_version_and_round_trips ... ok
+test the_ancestors_at_a_named_edge_end_round_trip_inside_a_live_row ... ok
+test repeating_a_named_hole_carries_its_new_face_location_to_every_copy ... ok
+test a_second_row_transports_the_named_entry_through_each_first_row_rotation ... ok
+test requesting_names_keeps_the_flange_samples_validated_exact_body ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.64s
+
+     Running tests/planar_triangles.rs (target/release/build/solid-model/31d5e9ce6dbbbcd7/out/planar_triangles-31d5e9ce6dbbbcd7)
+
+running 1 test
+test planar_class_table_and_curved_counter_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.08s
+
+     Running tests/scale_stock.rs (target/release/build/solid-model/5729bae052f46468/out/scale_stock-5729bae052f46468)
+
+running 1 test
+test minimum_stock_keeps_nine_flat_faces_and_raw_precision_across_scales ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/shell_documents/main.rs (target/release/build/solid-model/948bbb671cdf35d5/out/shell_documents-948bbb671cdf35d5)
+
+running 30 tests
+test cover::equal_l_lofts_open_at_the_top ... ok
+test cover::stock_and_shell_each_pay_for_the_trip_even_on_reuse ... ok
+test cover::unclosed_loft_and_closed_short_arm_have_distinct_refusals ... ok
+test drafted_document_has_a_centred_cavity ... ok
+test mirrored_chamfers_keep_their_insets ... ok
+test chevrons::sharp_mitres_are_material ... ok
+test moves::a_moved_exact_body_pays_for_its_move_and_not_for_its_size ... ok
+test cover::openings_by_stock_and_wall has been running for over 60 seconds
+test cover::signed_placements_and_weld_transitions has been running for over 60 seconds
+test moves::bodies_put_elsewhere_are_written_within_their_step_where_they_land has been running for over 60 seconds
+test round_trips::a_box_drilled_out_there_and_brought_back_is_written_within_its_step has been running for over 60 seconds
+test cover::openings_by_stock_and_wall ... ok
+test moves::bodies_put_elsewhere_are_written_within_their_step_where_they_land ... ok
+test round_trips::a_box_rounded_out_there_and_brought_back_is_written_within_its_step ... ok
+test round_trips::a_hole_far_out_pays_for_its_cutters_move_as_a_placed_cylinder_does ... ok
+test round_trips::a_revolve_about_a_far_line_pays_for_its_move_as_a_placed_does ... ok
+test round_trips::a_ring_revolved_about_a_far_line_and_brought_back_is_written_within_its_step ... ok
+test round_trips::a_cylinder_hollowed_out_there_and_brought_back_is_written_within_its_step has been running for over 60 seconds
+test round_trips::bodies_patterned_out_and_back_are_written_within_their_step has been running for over 60 seconds
+test round_trips::bodies_patterned_out_and_back_are_written_within_their_step ... ok
+test cover::signed_placements_and_weld_transitions ... ok
+test round_trips::bodies_taken_to_the_stock_frame_and_back_are_written_within_their_step ... ok
+test round_trips::every_step_of_the_class_has_rows ... ok
+test round_trips::bodies_placed_and_mirrored_out_and_back_are_written_within_their_step has been running for over 60 seconds
+test round_trips::a_box_drilled_out_there_and_brought_back_is_written_within_its_step ... ok
+test round_trips::review_de_documents_are_written_within_their_step ... ok
+test shell_of_a_drafted_tube ... ok
+test round_trips::bodies_placed_and_mirrored_out_and_back_are_written_within_their_step ... ok
+test table::fallback_at_a_lip_must_leave_the_cavity ... ok
+test table::flat_plane_controls_including_vanishing_partners ... ok
+test steps::step_walls_meet_the_shoulder_at_their_own_planes ... ok
+test table::rounded_lip_6630_must_leave_the_cavity ... ok
+test table::solid_stock_1390_and_partly_hollow_1139 ... ok
+test table::through_prisms_keep_the_whole_section_at_large_sizes ... ok
+test table::flat_stocks_by_wall_bevel_and_openings ... ok
+test round_trips::features_repeated_out_and_back_are_written_within_their_step has been running for over 60 seconds
+test round_trips::features_repeated_out_and_back_are_written_within_their_step ... ok
+test round_trips::a_cylinder_hollowed_out_there_and_brought_back_is_written_within_its_step ... ok
+
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 342.73s
+

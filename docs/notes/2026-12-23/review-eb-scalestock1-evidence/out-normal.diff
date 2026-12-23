@@ -1,0 +1,19 @@
+diff --git a/crates/engine/src/display.rs b/crates/engine/src/display.rs
+index 5613d1167..f4aee42c3 100644
+--- a/crates/engine/src/display.rs
++++ b/crates/engine/src/display.rs
+@@ -69,14 +69,6 @@ fn display_vertices(source: &TriMesh, native_box: Option<&TriMesh>, exact: bool)
+         None => smooth_normals(&points, &triangles),
+     };
+ 
+-    for ((&i, t), corners) in origin.iter().zip(&triangles).zip(normals.chunks_exact_mut(3)) {
+-        if !exact && source.tag(i) == crate::topology::PLANAR {
+-            let [a, b, c] = t.map(|v| points[v as usize]);
+-            if let Some(n) = unit(cross(sub(b, a), sub(c, a))) {
+-                corners.fill(n);
+-            }
+-        }
+-    }
+ 
+     // One display vertex per (point, normal): a point on a crease is split, one in a smooth
+     // region is shared.

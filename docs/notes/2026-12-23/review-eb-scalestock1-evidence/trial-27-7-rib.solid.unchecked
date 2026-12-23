@@ -1,0 +1,45 @@
+{
+  "format": "solid-document",
+  "version": 25,
+  "units": "mm",
+  "next_id": 5,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {"plane": "xz", "next_ids": [6, 6, 1], "points": [{"id": 1, "at": [-80.0, -0.0]}, {"id": 2, "at": [80.0, -0.0]}, {"id": 3, "at": [59.618982020222845, -40.0]}, {"id": 4, "at": [59.618982020222845, -62.0]}, {"id": 5, "at": [-80.0, -62.0]}], "curves": [{"id": 1, "number": 1, "type": "line", "a": 1, "b": 2}, {"id": 2, "number": 2, "type": "line", "a": 2, "b": 3}, {"id": 3, "number": 3, "type": "line", "a": 3, "b": 4}, {"id": 4, "number": 4, "type": "line", "a": 4, "b": 5}, {"id": 5, "number": 5, "type": "line", "a": 5, "b": 1}], "constraints": [], "outlines": [{"id": 1, "curves": [1, 2, 3, 4, 5]}]},
+      "position": [0.0, -50050.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Extrude 1",
+      "extrude": {"sketch": 1, "height": 100100.0, "both": false, "draft": 0.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Sketch 2",
+      "sketch": {"plane": "xz", "next_ids": [5, 4, 1], "points": [{"id": 1, "at": [20.0, -62.0]}, {"id": 2, "at": [20.0, -74.0]}, {"id": 3, "at": [40.0, -74.0]}, {"id": 4, "at": [40.0, -62.0]}], "curves": [{"id": 1, "number": 1, "type": "line", "a": 1, "b": 2, "drawing": true}, {"id": 2, "number": 2, "type": "line", "a": 2, "b": 3, "drawing": true}, {"id": 3, "number": 3, "type": "line", "a": 3, "b": 4, "drawing": true}], "constraints": [], "outlines": []},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [150, 178, 146],
+      "visible": true
+    },
+    {
+      "id": 4,
+      "name": "Rib 1",
+      "rib": {"source": 2, "sketch": 3, "thickness": 8.0, "flipped": false},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    }
+  ]
+}

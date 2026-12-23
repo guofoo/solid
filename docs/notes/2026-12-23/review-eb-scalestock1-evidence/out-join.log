@@ -1,0 +1,120 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.32s
+     Running tests/planar_triangles.rs (target/release/build/solid-model/31d5e9ce6dbbbcd7/out/planar_triangles-31d5e9ce6dbbbcd7)
+
+running 1 test
+test planar_class_table_and_curved_counter_rows ... FAILED
+
+failures:
+
+---- planar_class_table_and_curved_counter_rows stdout ----
+
+thread 'planar_class_table_and_curved_counter_rows' (344761562) panicked at crates/model/tests/planar_triangles.rs:1231:5:
+72 of 246 cells failed:
+angle_matrix | 5deg_ratio<8_joined | mesh_only_1: faces got (7 flat, 1 curved) want (9, 0); missing shallow sharp edge at [76.50045345896304, 35.0, 40.0]; known-planar body shifted volume by -1.5180887899284717e3; stepV 1e4 coarser than rounding allows (1e-3, err 1.518088807275565e3 vs 1.7314217943282396e-5)
+angle_matrix | 5deg_ratio<8_joined | below_0.001: faces got (7 flat, 1 curved) want (9, 0); known-planar body shifted volume by -1.5180887899283665e-6
+angle_matrix | 5deg_ratio<8_joined | above_1000: faces got (7 flat, 1 curved) want (9, 0); missing shallow sharp edge at [76500.45345896303, 35000.0, 40000.0]; known-planar body shifted volume by -1.5180887899285e12; stepV 1e13 coarser than rounding allows (1e5, err 1.5180888072755498e12 vs 1.7314217943282394e4)
+angle_matrix | 5deg_ratio<8_cut | mesh_only_1: faces got (9 flat, 1 curved) want (11, 0); missing shallow sharp edge at [76.50045345896304, 0.0, 40.0]; known-planar body shifted volume by -3.2002950810717884e3; stepV 1e4 coarser than rounding allows (1e-3, err 3.2002951019395896e3 vs 2.0832112025653253e-5)
+angle_matrix | 5deg_ratio<8_cut | below_0.001: faces got (9 flat, 1 curved) want (11, 0); known-planar body shifted volume by -3.200295081071851e-6
+angle_matrix | 5deg_ratio<8_cut | above_1000: faces got (9 flat, 1 curved) want (11, 0); missing shallow sharp edge at [76500.45345896303, 0.0, 40000.0]; known-planar body shifted volume by -3.20029508107175e12; stepV 1e13 coarser than rounding allows (1e5, err 3.2002951019395884e12 vs 2.083211202565325e4)
+angle_matrix | 5deg_ratio<8_draft | mesh_only_1: faces got (2 flat, 4 curved) want (10, 0); missing shallow sharp edge at [267.75158710637066, 0.0, 140.0]; known-planar body shifted volume by -6.013929737993926e5; stepV 1e7 coarser than rounding allows (1e-2, err 6.013929746820759e5 vs 8.815353834051973e-4)
+angle_matrix | 5deg_ratio<8_draft | below_0.001: faces got (2 flat, 4 curved) want (10, 0); missing shallow sharp edge at [0.26775158710637065, 0.0, 0.14]; known-planar body shifted volume by -6.013929737994361e-4
+angle_matrix | 5deg_ratio<8_draft | above_1000: faces got (2 flat, 4 curved) want (10, 0); missing shallow sharp edge at [267751.58710637066, 0.0, 140000.0]; known-planar body shifted volume by -6.01392973799392e14; stepV 1e16 coarser than rounding allows (1e7, err 6.013929746820759e14 vs 8.815353834051973e5)
+angle_matrix | 5deg_ratio>8_joined | mesh_only_1: faces got (8 flat, 1 curved) want (9, 0); missing shallow sharp edge at [76.50045345896304, 35.0, 40.0]; known-planar body shifted volume by -9.159101409604773e0; stepV 1e2 coarser than rounding allows (1e-3, err 9.159116530340217e0 vs 1.5090983483665281e-5)
+angle_matrix | 5deg_ratio>8_joined | below_0.001: faces got (8 flat, 1 curved) want (9, 0); known-planar body shifted volume by -9.159101409597636e-9
+angle_matrix | 5deg_ratio>8_joined | above_1000: faces got (8 flat, 1 curved) want (9, 0); missing shallow sharp edge at [76500.45345896303, 35000.0, 40000.0]; known-planar body shifted volume by -9.159101409625e9; stepV 1e11 coarser than rounding allows (1e5, err 9.159116530339838e9 vs 1.5090983483665279e4)
+angle_matrix | 5deg_ratio>8_cut | mesh_only_1: faces got (10 flat, 1 curved) want (11, 0); missing shallow sharp edge at [76.50045345896304, 0.0, 40.0]; known-planar body shifted volume by -1.3740107020130381e1; stepV 1e2 coarser than rounding allows (1e-3, err 1.3740125010337362e1 vs 1.795944412912115e-5)
+angle_matrix | 5deg_ratio>8_cut | below_0.001: faces got (10 flat, 1 curved) want (11, 0); known-planar body shifted volume by -1.3740107020036862e-8
+angle_matrix | 5deg_ratio>8_cut | above_1000: faces got (10 flat, 1 curved) want (11, 0); missing shallow sharp edge at [76500.45345896303, 0.0, 40000.0]; known-planar body shifted volume by -1.3740107020125e10; stepV 1e11 coarser than rounding allows (1e5, err 1.3740125010337355e10 vs 1.7959444129121155e4)
+angle_matrix | 5deg_ratio>8_draft | mesh_only_1: faces got (6 flat, 4 curved) want (10, 0); missing shallow sharp edge at [267.75158710637066, 0.0, 140.0]; known-planar body shifted volume by -2.6445980534106493e3; stepV 1e4 coarser than rounding allows (1e-2, err 2.644598804912258e3 vs 7.505536719338796e-4)
+angle_matrix | 5deg_ratio>8_draft | below_0.001: faces got (6 flat, 4 curved) want (10, 0); known-planar body shifted volume by -2.6445980534084423e-6
+angle_matrix | 5deg_ratio>8_draft | above_1000: faces got (6 flat, 4 curved) want (10, 0); missing shallow sharp edge at [267751.58710637066, 0.0, 140000.0]; known-planar body shifted volume by -2.644598053408e12; stepV 1e13 coarser than rounding allows (1e7, err 2.6445988049122427e12 vs 7.505536719338797e5)
+angle_matrix | 14deg_ratio<8_joined | mesh_only_1: faces got (7 flat, 1 curved) want (9, 0); missing shallow sharp edge at [70.02687988627277, 35.0, 40.0]; known-planar body shifted volume by -4.394539163284004e3; stepV 1e4 coarser than rounding allows (1e-3, err 4.394539180342289e3 vs 1.7026221324934748e-5)
+angle_matrix | 14deg_ratio<8_joined | below_0.001: faces got (7 flat, 1 curved) want (9, 0); known-planar body shifted volume by -3.1873938063362636e-6
+angle_matrix | 14deg_ratio<8_joined | above_1000: faces got (7 flat, 1 curved) want (9, 0); missing shallow sharp edge at [70026.87988627277, 35000.0, 40000.0]; known-planar body shifted volume by -4.394539163284e12; stepV 1e13 coarser than rounding allows (1e5, err 4.3945391803423237e12 vs 1.7026221324934744e4)
+angle_matrix | 14deg_ratio<8_cut | mesh_only_1: faces got (9 flat, 1 curved) want (11, 0); missing shallow sharp edge at [70.02687988627277, 0.0, 40.0]; known-planar body shifted volume by -9.313402607917553e3; stepV 1e5 coarser than rounding allows (1e-3, err 9.31340262849688e3 vs 2.0544115407305598e-5)
+angle_matrix | 14deg_ratio<8_cut | below_0.001: faces got (9 flat, 1 curved) want (11, 0); known-planar body shifted volume by -9.31340260791765e-6
+angle_matrix | 14deg_ratio<8_cut | above_1000: faces got (9 flat, 1 curved) want (11, 0); missing shallow sharp edge at [70026.87988627277, 0.0, 40000.0]; known-planar body shifted volume by -9.3134026079175e12; stepV 1e14 coarser than rounding allows (1e5, err 9.31340262849683e12 vs 2.0544115407305602e4)
+angle_matrix | 14deg_ratio<8_draft | mesh_only_1: faces got (2 flat, 4 curved) want (10, 0); missing shallow sharp edge at [245.09407960195472, 0.0, 140.0]; known-planar body shifted volume by -1.6176581997821704e6; stepV 1e7 coarser than rounding allows (1e-2, err 1.6176582006110635e6 vs 8.279028059528834e-4)
+angle_matrix | 14deg_ratio<8_draft | below_0.001: faces got (2 flat, 4 curved) want (10, 0); missing shallow sharp edge at [0.24509407960195473, 0.0, 0.14]; known-planar body shifted volume by -1.617658199782171e-3
+angle_matrix | 14deg_ratio<8_draft | above_1000: faces got (2 flat, 4 curved) want (10, 0); missing shallow sharp edge at [245094.07960195473, 0.0, 140000.0]; known-planar body shifted volume by -1.617658199782176e15; stepV 1e16 coarser than rounding allows (1e7, err 1.6176582006110703e15 vs 8.279028059528834e5)
+angle_matrix | 14deg_ratio>8_joined | mesh_only_1: faces got (8 flat, 1 curved) want (9, 0); missing shallow sharp edge at [70.02687988627277, 35.0, 40.0]; known-planar body shifted volume by -2.5571153746102937e1; stepV 1e2 coarser than rounding allows (1e-3, err 2.5571168637454804e1 vs 1.4862279196052499e-5)
+angle_matrix | 14deg_ratio>8_joined | below_0.001: faces got (8 flat, 1 curved) want (9, 0); known-planar body shifted volume by -2.5571153746111602e-8
+angle_matrix | 14deg_ratio>8_joined | above_1000: faces got (8 flat, 1 curved) want (9, 0); missing shallow sharp edge at [70026.87988627277, 35000.0, 40000.0]; known-planar body shifted volume by -2.5571153746125e10; stepV 1e11 coarser than rounding allows (1e5, err 2.5571168637455135e10 vs 1.4862279196052501e4)
+angle_matrix | 14deg_ratio>8_cut | mesh_only_1: faces got (10 flat, 1 curved) want (11, 0); missing shallow sharp edge at [70.02687988627277, 0.0, 40.0]; known-planar body shifted volume by -3.838884317257907e1; stepV 1e2 coarser than rounding allows (1e-3, err 3.8388860933782304e1 vs 1.7730739841508374e-5)
+angle_matrix | 14deg_ratio>8_cut | below_0.001: faces got (10 flat, 1 curved) want (11, 0); known-planar body shifted volume by -3.838884317266915e-8
+angle_matrix | 14deg_ratio>8_cut | above_1000: faces got (10 flat, 1 curved) want (11, 0); missing shallow sharp edge at [70026.87988627277, 0.0, 40000.0]; known-planar body shifted volume by -3.8388843172625e10; stepV 1e11 coarser than rounding allows (1e5, err 3.8388860933782524e10 vs 1.773073984150837e4)
+angle_matrix | 14deg_ratio>8_draft | mesh_only_1: faces got (6 flat, 4 curved) want (10, 0); missing shallow sharp edge at [245.09407960195472, 0.0, 140.0]; known-planar body shifted volume by -7.048614416174591e3; stepV 1e5 coarser than rounding allows (1e-2, err 7.048615124609734e3 vs 7.076216472625102e-4)
+angle_matrix | 14deg_ratio>8_draft | below_0.001: faces got (6 flat, 4 curved) want (10, 0); known-planar body shifted volume by -7.048614416173271e-6
+angle_matrix | 14deg_ratio>8_draft | above_1000: faces got (6 flat, 4 curved) want (10, 0); missing shallow sharp edge at [245094.07960195473, 0.0, 140000.0]; known-planar body shifted volume by -7.048614416176e12; stepV 1e14 coarser than rounding allows (1e7, err 7.048615124609833e12 vs 7.076216472625103e5)
+angle_matrix | 29deg_ratio<8_joined | mesh_only_1: faces got (7 flat, 1 curved) want (9, 0); missing shallow sharp edge at [57.827637941889236, 35.0, 40.0]; known-planar body shifted volume by -1.0443153928756947e4; stepV 1e5 coarser than rounding allows (1e-3, err 1.0443153945348444e4 vs 1.6560724244729314e-5)
+angle_matrix | 29deg_ratio<8_joined | below_0.001: faces got (7 flat, 1 curved) want (9, 0); known-planar body shifted volume by -1.0443153928757064e-5
+angle_matrix | 29deg_ratio<8_joined | above_1000: faces got (7 flat, 1 curved) want (9, 0); missing shallow sharp edge at [57827.63794188924, 35000.0, 40000.0]; known-planar body shifted volume by -1.0443153928757e13; stepV 1e14 coarser than rounding allows (1e5, err 1.044315394534847e13 vs 1.656072424472931e4)
+angle_matrix | 29deg_ratio<8_cut | mesh_only_1: faces got (9 flat, 1 curved) want (11, 0); missing shallow sharp edge at [57.827637941889236, 0.0, 40.0]; known-planar body shifted volume by -2.2570875370210037e4; stepV 1e5 coarser than rounding allows (1e-3, err 2.2570875390323068e4 vs 2.0078618327100164e-5)
+angle_matrix | 29deg_ratio<8_cut | below_0.001: faces got (9 flat, 1 curved) want (11, 0); known-planar body shifted volume by -2.2570875370210098e-5
+angle_matrix | 29deg_ratio<8_cut | above_1000: faces got (9 flat, 1 curved) want (11, 0); missing shallow sharp edge at [57827.63794188924, 0.0, 40000.0]; known-planar body shifted volume by -2.257087537021e13; stepV 1e14 coarser than rounding allows (1e5, err 2.2570875390323074e13 vs 2.007861832710016e4)
+angle_matrix | 29deg_ratio<8_draft | mesh_only_1: faces got (2 flat, 4 curved) want (10, 0); missing shallow sharp edge at [202.39673279661235, 0.0, 140.0]; known-planar body shifted volume by -3.38053615438091e6; stepV 1e7 coarser than rounding allows (1e-2, err 3.380536155129959e6 vs 7.482970152742162e-4)
+angle_matrix | 29deg_ratio<8_draft | below_0.001: faces got (2 flat, 4 curved) want (10, 0); missing shallow sharp edge at [0.20239673279661236, 0.0, 0.14]; known-planar body shifted volume by -3.380536154380921e-3
+angle_matrix | 29deg_ratio<8_draft | above_1000: faces got (2 flat, 4 curved) want (10, 0); missing shallow sharp edge at [202396.73279661234, 0.0, 140000.0]; known-planar body shifted volume by -3.38053615438092e15; stepV 1e16 coarser than rounding allows (1e7, err 3.3805361551299685e15 vs 7.482970152742161e5)
+angle_matrix | 29deg_ratio>8_joined | mesh_only_1: faces got (8 flat, 1 curved) want (9, 0); missing shallow sharp edge at [57.827637941889236, 35.0, 40.0]; known-planar body shifted volume by -5.238551098003518e1; stepV 1e3 coarser than rounding allows (1e-3, err 5.2385525514950466e1 vs 1.4506930180428232e-5)
+angle_matrix | 29deg_ratio>8_joined | below_0.001: faces got (8 flat, 1 curved) want (9, 0); known-planar body shifted volume by -5.2385510980077973e-8
+angle_matrix | 29deg_ratio>8_joined | above_1000: faces got (8 flat, 1 curved) want (9, 0); missing shallow sharp edge at [57827.63794188924, 35000.0, 40000.0]; known-planar body shifted volume by -5.238551098e10; stepV 1e12 coarser than rounding allows (1e5, err 5.2385525514951035e10 vs 1.4506930180428235e4)
+angle_matrix | 29deg_ratio>8_cut | mesh_only_1: faces got (10 flat, 1 curved) want (11, 0); missing shallow sharp edge at [57.827637941889236, 0.0, 40.0]; known-planar body shifted volume by -7.886970127711538e1; stepV 1e3 coarser than rounding allows (1e-3, err 7.886971868235185e1 vs 1.73753908258841e-5)
+angle_matrix | 29deg_ratio>8_cut | below_0.001: faces got (10 flat, 1 curved) want (11, 0); known-planar body shifted volume by -7.88697012771766e-8
+angle_matrix | 29deg_ratio>8_cut | above_1000: faces got (10 flat, 1 curved) want (11, 0); missing shallow sharp edge at [57827.63794188924, 0.0, 40000.0]; known-planar body shifted volume by -7.8869701277125e10; stepV 1e12 coarser than rounding allows (1e5, err 7.886971868235211e10 vs 1.7375390825884097e4)
+angle_matrix | 29deg_ratio>8_draft | mesh_only_1: faces got (6 flat, 4 curved) want (10, 0); missing shallow sharp edge at [202.39673279661235, 0.0, 140.0]; known-planar body shifted volume by -1.2571341211304069e4; stepV 1e5 coarser than rounding allows (1e-2, err 1.257134185971012e4 vs 6.477882835103225e-4)
+angle_matrix | 29deg_ratio>8_draft | below_0.001: faces got (6 flat, 4 curved) want (10, 0); known-planar body shifted volume by -1.2571341211298215e-5
+angle_matrix | 29deg_ratio>8_draft | above_1000: faces got (6 flat, 4 curved) want (10, 0); missing shallow sharp edge at [202396.73279661234, 0.0, 140000.0]; known-planar body shifted volume by -1.25713412113e13; stepV 1e14 coarser than rounding allows (1e7, err 1.257134185971005e13 vs 6.477882835103223e5)
+known_planar | Box+Box(14deg) | mesh_only_1: faces got (10 flat, 4 curved) want (18, 0); known-planar body shifted volume by -3.676148712459544e4; stepV 1e5 coarser than rounding allows (1e-3, err 3.676148714105598e4 vs 1.643125959492298e-5)
+known_planar | Box+Box(14deg) | below_0.001: faces got (10 flat, 4 curved) want (18, 0); known-planar body shifted volume by -3.67614871245955e-5
+known_planar | Box+Box(14deg) | above_1000: faces got (10 flat, 4 curved) want (18, 0); known-planar body shifted volume by -3.6761487124595375e13; stepV 1e14 coarser than rounding allows (1e5, err 3.6761487141055914e13 vs 1.6431259594922987e4)
+known_planar | DraftedExtrude | mesh_only_1: faces got (2 flat, 4 curved) want (10, 0); missing shallow sharp edge at [245.09407960195472, 0.0, 140.0]; known-planar body shifted volume by -1.6176581997821704e6; stepV 1e7 coarser than rounding allows (1e-2, err 1.6176582006110635e6 vs 8.279028059528834e-4)
+known_planar | DraftedExtrude | below_0.001: faces got (2 flat, 4 curved) want (10, 0); missing shallow sharp edge at [0.24509407960195473, 0.0, 0.14]; known-planar body shifted volume by -1.617658199782171e-3
+known_planar | DraftedExtrude | above_1000: faces got (2 flat, 4 curved) want (10, 0); missing shallow sharp edge at [245094.07960195473, 0.0, 140000.0]; known-planar body shifted volume by -1.617658199782176e15; stepV 1e16 coarser than rounding allows (1e7, err 1.6176582006110703e15 vs 8.279028059528834e5)
+known_planar | Placed(bent) | mesh_only_1: faces got (11 flat, 1 curved) want (13, 0); missing shallow sharp edge at [120.02687988627277, 30.0, 60.0]; known-planar body shifted volume by -9.313402607917553e3; stepV 1e5 coarser than rounding allows (1e-3, err 9.313402641172139e3 vs 3.313632847533221e-5)
+known_planar | Placed(bent) | below_0.001: faces got (11 flat, 1 curved) want (13, 0); known-planar body shifted volume by -9.31340260791765e-6
+known_planar | Placed(bent) | above_1000: faces got (11 flat, 1 curved) want (13, 0); missing shallow sharp edge at [120026.87988627277, 30000.0, 60000.0]; known-planar body shifted volume by -9.3134026079175e12; stepV 1e14 coarser than rounding allows (1e5, err 9.313402641172088e12 vs 3.3136328475332215e4)
+known_planar | Boolean(Union) | mesh_only_1: faces got (7 flat, 1 curved) want (9, 0); missing shallow sharp edge at [70.02687988627277, 35.0, 40.0]; known-planar body shifted volume by -4.394539163284004e3; stepV 1e4 coarser than rounding allows (1e-3, err 4.394539180342289e3 vs 1.7026221324934748e-5)
+known_planar | Boolean(Union) | below_0.001: faces got (7 flat, 1 curved) want (9, 0); known-planar body shifted volume by -3.1873938063362636e-6
+known_planar | Boolean(Union) | above_1000: faces got (7 flat, 1 curved) want (9, 0); missing shallow sharp edge at [70026.87988627277, 35000.0, 40000.0]; known-planar body shifted volume by -4.394539163284e12; stepV 1e13 coarser than rounding allows (1e5, err 4.3945391803423237e12 vs 1.7026221324934744e4)
+known_planar | Boolean(Cut) | mesh_only_1: faces got (9 flat, 1 curved) want (11, 0); missing shallow sharp edge at [70.02687988627277, 0.0, 40.0]; known-planar body shifted volume by -9.313402607917553e3; stepV 1e5 coarser than rounding allows (1e-3, err 9.31340262849688e3 vs 2.0544115407305598e-5)
+known_planar | Boolean(Cut) | below_0.001: faces got (9 flat, 1 curved) want (11, 0); known-planar body shifted volume by -9.31340260791765e-6
+known_planar | Boolean(Cut) | above_1000: faces got (9 flat, 1 curved) want (11, 0); missing shallow sharp edge at [70026.87988627277, 0.0, 40000.0]; known-planar body shifted volume by -9.3134026079175e12; stepV 1e14 coarser than rounding allows (1e5, err 9.31340262849683e12 vs 2.0544115407305602e4)
+known_planar | Boolean(Intersect) | mesh_only_1: faces got (5 flat, 1 curved) want (7, 0); missing shallow sharp edge at [70.02687988627277, 10.0, 40.0]; known-planar body shifted volume by -2.0036942905815085e3; stepV 1e4 coarser than rounding allows (1e-3, err 2.0036943008224246e3 vs 1.0193751179981647e-5)
+known_planar | Boolean(Intersect) | below_0.001: faces got (5 flat, 1 curved) want (7, 0); known-planar body shifted volume by -9.89265938772699e-7
+known_planar | Boolean(Intersect) | above_1000: faces got (5 flat, 1 curved) want (7, 0); missing shallow sharp edge at [70026.87988627277, 10000.0, 40000.0]; known-planar body shifted volume by -9.89265938772625e11; stepV 1e13 coarser than rounding allows (1e5, err 9.89265949013532e11 vs 1.019375117998165e4)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    planar_class_table_and_curved_counter_rows
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+
+error: test failed, to rerun pass `-p solid-model --test planar_triangles`
+     Running tests/scale_stock.rs (target/release/build/solid-model/5729bae052f46468/out/scale_stock-5729bae052f46468)
+
+running 1 test
+test minimum_stock_keeps_nine_flat_faces_and_raw_precision_across_scales ... FAILED
+
+failures:
+
+---- minimum_stock_keeps_nine_flat_faces_and_raw_precision_across_scales stdout ----
+
+thread 'minimum_stock_keeps_nine_flat_faces_and_raw_precision_across_scales' (344761612) panicked at crates/model/tests/scale_stock.rs:101:9:
+assertion `left == right` failed: k=0.001: expected 9 faces
+  left: 8
+ right: 9
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    minimum_stock_keeps_nine_flat_faces_and_raw_precision_across_scales
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p solid-model --test scale_stock`
+error: 2 targets failed:
+    `-p solid-model --test planar_triangles`
+    `-p solid-model --test scale_stock`

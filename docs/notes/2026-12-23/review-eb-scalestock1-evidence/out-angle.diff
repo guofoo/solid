@@ -1,0 +1,13 @@
+diff --git a/crates/engine/src/topology.rs b/crates/engine/src/topology.rs
+index 8d8d534bb..bd67db003 100644
+--- a/crates/engine/src/topology.rs
++++ b/crates/engine/src/topology.rs
+@@ -11,7 +11,7 @@ pub(super) const ROUND: u32 = u32::MAX;
+ /// A face the recipe knows to be flat, including shallow dihedrals under [`CREASE_DEG`].
+ pub(super) const PLANAR: u32 = u32::MAX - 1;
+ /// Two known-flat faces meeting at more than this many degrees form a real crease edge.
+-const PLANAR_CREASE_DEG: f64 = 0.05;
++const PLANAR_CREASE_DEG: f64 = 30.0;
+ 
+ fn straight(o: &Outline) -> bool {
+     match o {

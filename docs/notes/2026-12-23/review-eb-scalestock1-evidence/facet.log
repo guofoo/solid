@@ -1,0 +1,12 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 9.53s
+     Running tests/facet_table.rs (target/release/build/solid-engine/fe96f3942e422592/out/facet_table-fe96f3942e422592)
+
+running 3 tests
+test the_six_former_thin_walls_are_refused_before_measuring ... ok
+test every_body_of_triangles_is_written_to_digits_its_bound_holds ... ok
+test every_hollow_body_of_triangles_is_written_to_digits_its_bound_holds has been running for over 60 seconds
+test every_hollow_body_of_triangles_is_written_to_digits_its_bound_holds ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 118.96s
+

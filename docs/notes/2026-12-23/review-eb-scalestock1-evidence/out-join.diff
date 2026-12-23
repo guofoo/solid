@@ -1,0 +1,12 @@
+diff --git a/crates/engine/src/mesh_engine.rs b/crates/engine/src/mesh_engine.rs
+index 465827de5..bdc293cf5 100644
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -1347,6 +1347,7 @@ fn lower(
+             let b = pieces.concat();
+             let joined = boolean_in_stock_frame(graph, engine, mode, a, &b, &mut picks.spread, stop)?;
+             check_boolean(graph, engine, mode, a, &b, joined, stop)?;
++            let joined=push(graph,csg::Op::Tag{source:joined,tag:0})?;
+             picks.combination = Some((joined, a, pieces));
+             return Ok(joined);
+         }

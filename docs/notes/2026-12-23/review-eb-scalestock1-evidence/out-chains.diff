@@ -1,0 +1,13 @@
+diff --git a/crates/engine/src/topology.rs b/crates/engine/src/topology.rs
+index 8d8d534bb..41950066f 100644
+--- a/crates/engine/src/topology.rs
++++ b/crates/engine/src/topology.rs
+@@ -127,7 +127,7 @@ pub(super) fn sharp_chains(mesh: &TriMesh, rounded_box: bool) -> Vec<EdgeChain>
+     if rounded_box {
+         return Vec::new();
+     }
+-    let chains = sharp_chains_raw(mesh);
++    let chains = feature_edges(mesh, CREASE_DEG);
+     let max_cell = mesh.tags.iter().map(|&t| cavity_cell(t)).fold(0., f64::max);
+     if max_cell == 0. {
+         return chains;

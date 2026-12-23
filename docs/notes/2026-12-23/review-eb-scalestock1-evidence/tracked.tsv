@@ -1,0 +1,6 @@
+base	docs/notes/2026-12-05/review-w-work/parts/sphere-plane-x11.9.solid	[7237.853529950004, 1809.525952541185, -0.0006198347107437946, 0, 0]	ok
+base	docs/notes/2026-12-05/review-w-work/parts/sphere-plane-z11.9.solid	[7237.853529950004, 1809.525952541185, 0, 0, -0.0006198347107437946]	ok
+base	docs/notes/2026-12-05/review-w-work/parts/torus-plane-x14.99.solid	[2131.832444361772, 1421.2226121879517, -1.4813576071803384e-05, 0, 0]	ok
+trial	docs/notes/2026-12-05/review-w-work/parts/sphere-plane-x11.9.solid	[7237.853529950004, 1809.525952541185, -0.0006198347107437946, 0, 0]	ok
+trial	docs/notes/2026-12-05/review-w-work/parts/sphere-plane-z11.9.solid	[7237.853529950004, 1809.525952541185, 0, 0, -0.0006198347107437946]	ok
+trial	docs/notes/2026-12-05/review-w-work/parts/torus-plane-x14.99.solid	[2131.832444361772, 1421.2226121879517, -1.4813576071803384e-05, 0, 0]	ok

@@ -1,0 +1,16 @@
+diff --git a/crates/engine/src/finish.rs b/crates/engine/src/finish.rs
+index 497362f91..6606bfc1c 100644
+--- a/crates/engine/src/finish.rs
++++ b/crates/engine/src/finish.rs
+@@ -663,10 +663,7 @@ pub(super) fn blend(
+             body = next;
+         }
+     }
+-    let untagged = match g.node(source).op {
+-        Op::Tag { source, .. } => source,
+-        _ => source,
+-    };
++    let untagged = source;
+     let parallel_box = round && matches!(g.node(untagged).op, Op::Box { radius: 0., .. }) && {
+         let mut axes = chains.iter().zip(&chosen).filter(|(_, yes)| **yes).map(|(c, _)| c.n1.cross(c.n2));
+         axes.next().is_some_and(|axis| axes.all(|other| axis.dot(other).abs() > 1. - 1e-10))

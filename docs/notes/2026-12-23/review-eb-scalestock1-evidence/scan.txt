@@ -1,0 +1,2 @@
+990 990
+Counter({'correctbase': 716, 'correcttrial': 716, 'equal': 716, 'worse': 0})

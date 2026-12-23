@@ -1,0 +1,21 @@
+diff --git a/crates/engine/src/exact/recipe.rs b/crates/engine/src/exact/recipe.rs
+index fabe39218..fa462adc2 100644
+--- a/crates/engine/src/exact/recipe.rs
++++ b/crates/engine/src/exact/recipe.rs
+@@ -796,16 +796,6 @@ pub(super) fn lower(
+             Err(explain("this feature on a pointed cone uses triangles")),
+         Solid::Box { .. } | Solid::Cylinder { .. } | Solid::Sphere { .. } | Solid::Torus { .. } =>
+             Err(explain("a dimension is outside the exact size range")),
+-        Solid::Extrude { height, .. } | Solid::DraftedExtrude { height, .. }
+-            if height.is_finite() && height != 0. && !valid(height.abs()) =>
+-            Err(explain("a dimension is outside the exact size range")),
+-        Solid::Fillet { radius, ref edges, .. }
+-            if radius.is_finite() && radius > 0. && !valid(radius) && edges.iter().flatten().all(|x| x.is_finite()) =>
+-            Err(explain("a dimension is outside the exact size range")),
+-        Solid::Hole { diameter, depth, .. } | Solid::Holes { diameter, depth, .. }
+-            if diameter.is_finite() && diameter > 0. && depth.is_none_or(|d| d.is_finite() && d > 0.)
+-                && !(valid(diameter) && diameter / 2. >= CHORD && depth.is_none_or(valid)) =>
+-            Err(explain("a dimension is outside the exact size range")),
+         _ => Err(unsupported()),
+     }
+ }
