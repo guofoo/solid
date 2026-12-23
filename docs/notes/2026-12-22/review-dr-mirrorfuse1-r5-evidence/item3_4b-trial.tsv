@@ -1,0 +1,46 @@
+# item3_4b mode=trial
+## 3D_mirrored_copy
+3D_mir_copy:before(exp z=15)	OK	-9.345839	(-3.487543,-0.000000,15.000000)	exact=true
+3D_mir_copy:after(hand z=15 or FAIL, jump=12.5)	OK	-9.345839	(-3.487543,0.000000,15.000000)	exact=true
+## 3A_tall_cyl_plate
+3A_cyl_h100_plate_5e-8	FAIL	-	-	Pick the cylinder again.
+3A_cyl_h100_plate_2e-7	OK	-9.345843	(13.487544,0.000000,10.000009)	exact=true
+3A_cyl_h1000_plate_5e-7	FAIL	-	-	Pick the cylinder again.
+3A_cyl_h1000_plate_2e-6	OK	-9.345888	(13.487553,0.000001,10.001285)	exact=true
+## 3A_rect30_edit
+3A_rect30_edit:before(exp 3.464102,-2.000000)	OK	-6.283185	(3.464102,-2.000000,5.000000)	exact=true
+3A_rect30_edit_to_1e-6	FAIL	-	-	Hole 1: could not verify the side of Extrude 1 along Line 2 on its input.
+3A_rect30_edit_to_1e-7	OK	-6.283185	(3.407477,-2.098076,5.000000)	exact=true
+3A_rect30_edit_to_2e-8	OK	-6.283185	(3.407477,-2.098076,5.000000)	exact=true
+3A_rect30_edit_to_1e-8	OK	-6.283185	(3.407477,-2.098076,5.000000)	exact=true
+3A_rect30_edit_to_1e-10	FAIL	-	-	Hole 1: the side of Extrude 1 along Line 2 is gone. The saved pick needs a replacement.
+3A_rect30_edit_to_0	FAIL	-	-	Hole 1: the side of Extrude 1 along Line 2 is gone. The saved pick needs a replacement.
+## 3E_tilted_mirror
+3E_tilt_mir_radial_apart_whole	OK	-9.345821	(-0.020299,0.000000,6.939926)	exact=true
+3E_tilt_mir_centre_apart_whole	FAIL	-	-	hole None
+3E_tilt_mir_radial_apart_trimmed	OK	-9.345821	(-0.020299,0.000000,6.939926)	exact=true
+3E_tilt_mir_centre_apart_trimmed	FAIL	-	-	hole None
+3E_tilt_mir_radial_box_overlap_apart_whole	OK	-9.345821	(-0.020299,0.000000,6.939926)	exact=true
+3E_tilt_mir_centre_box_overlap_apart_whole	FAIL	-	-	hole None
+3E_tilt_mir_radial_box_overlap_apart_trimmed	FAIL	-	-	Pick the cylinder again.
+3E_tilt_mir_centre_box_overlap_apart_trimmed	OK	-6.283185	(4.334936,0.000000,7.889528)	exact=true
+3E_tilt_mir_radial_cross_whole	OK	-9.345821	(-0.020299,0.000000,6.939926)	exact=true
+3E_tilt_mir_centre_cross_whole	FAIL	-	-	no face at [4.999999999999999, 0.0, 8.660254037844387] n=[0.49999999999999994, 0.0, 0.8660254037844387]
+## 3E_circX
+3E_circX_radial_apart_y14	OK	-9.345839	(3.487543,14.000000,6.000000)	exact=true
+3E_circX_centre_apart_y14	FAIL	-	-	hole None
+3E_circX_radial_tight_y10.5	OK	-9.345839	(3.487543,10.500000,6.000000)	exact=true
+3E_circX_centre_tight_y10.5	FAIL	-	-	hole None
+3E_circX_radial_tight_y10.5_trim	FAIL	-	-	Pick the cylinder again.
+3E_circX_centre_tight_y10.5_trim	OK	-6.283185	(0.000025,10.636745,9.000000)	exact=true
+3E_circX_radial_cross_y6	OK	-9.345839	(3.487543,6.000000,6.000000)	exact=true
+3E_circX_centre_cross_y6	FAIL	-	-	hole None
+## 4_seed_face_whole
+  u_mir_rot45_0_45_x8: vol=866.320 (apart=928.000)
+4_u_mir_rot45_0_45_x8	OK	-3.534292	(-2.656854,-8.656854,-1.414214)	exact=true
+  u_mir_rot45_0_45_x6: vol=857.424 (apart=928.000)
+4_u_mir_rot45_0_45_x6	OK	-3.534292	(-2.656854,-8.656854,-1.414214)	exact=true
+  u_mir_rot30_30_0_x9: vol=866.709 (apart=928.000)
+4_u_mir_rot30_30_0_x9	OK	-3.534292	(-7.062178,-4.464102,3.767949)	exact=true
+  u_mir_rot30_30_0_x7.5: vol=796.724 (apart=928.000)
+4_u_mir_rot30_30_0_x7.5	OK	-3.534292	(-7.062178,-4.464102,3.767949)	exact=true

@@ -1,4 +1,4 @@
-# Review DT: `mitrefall2` (`a54c2db2`) on today's `main`: a Shell from triangles asks the moving face, and refuses what it cannot verify (law M). The brief (Opus), 2026-12-22 (decisions N-706, N-711, N-101, N-103, N-701)
+# Review DT: `mitrefall2` (`a54c2db2`) on today's `main`: a Shell from triangles asks the moving face, and refuses what it cannot verify (law M). The brief (agy; written for an Opus reviewer and given to agy by decision N-712), 2026-12-22 (decisions N-706, N-711, N-712, N-101, N-103, N-701)
 
 You review code you did not write. You change no product code and commit nothing: you write probes, tables and a report. Your first line is the verdict, "Clean" or "Not clean". A review is clean when it confirms no loss of work and no wrong part or number. A fault that `main` has too, the same, is listed apart and is not a finding against this branch.
 
@@ -59,4 +59,4 @@ ps -Ao command | /usr/bin/grep -c 'target/release/build/solid/[0-9a-f]*/out/soli
 
 ## The report
 
-Your last message is the report, whole: it is the only copy the architect gets. Keep a copy in your folder as `report.md`, written as you go. The verdict first. Then each finding with the recipe that shows it, what both trees show and the figure by hand. Then items 1 to 12 in order with their counts, each take-out with its panic line, every run with its start from `date`, exit, counts and seconds, every window with how it was ended, the probes you did not run and why, and that both worktrees are clean at their heads and nothing of yours is running.
+`report.md` in your folder, written as you go, and your last message the same text. The verdict first. Then each finding with the recipe that shows it, what both trees show and the figure by hand. Then items 1 to 12 in order with their counts, each take-out with its panic line, every run with its start from `date`, exit, counts and seconds, every window with how it was ended, the probes you did not run and why, and that both worktrees are clean at their heads and nothing of yours is running.

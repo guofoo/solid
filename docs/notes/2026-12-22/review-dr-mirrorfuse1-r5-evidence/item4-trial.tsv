@@ -1,0 +1,37 @@
+# item4 mode=trial
+  u_mir_x10.5: vol=922.700 (apart=928.000)
+4_u_mir_x10.5_left_orig	OK	-3.534292	(-7.062178,-4.464102,3.767949)	exact=true
+4_u_mir_x10.5_right_orig	OK	-3.534292	(6.794229,-4.464102,-4.232051)	exact=true
+4_u_mir_x10.5_right_copy	OK	-3.534292	(14.205771,-4.464102,-4.232051)	exact=true
+  u_mir_x11.2: vol=927.692 (apart=928.000)
+4_u_mir_x11.2_left_orig	OK	-3.534292	(-7.062178,-4.464102,3.767949)	exact=true
+4_u_mir_x11.2_right_orig	OK	-3.534292	(6.794229,-4.464102,-4.232051)	exact=true
+4_u_mir_x11.2_right_copy	OK	-3.534292	(15.605771,-4.464102,-4.232051)	exact=true
+  u_mir_x11.4: vol=927.949 (apart=928.000)
+4_u_mir_x11.4_left_orig	OK	-3.534292	(-7.062178,-4.464102,3.767949)	exact=true
+4_u_mir_x11.4_right_orig	OK	-3.534292	(6.794229,-4.464102,-4.232051)	exact=true
+4_u_mir_x11.4_right_copy	OK	-3.534292	(16.005771,-4.464102,-4.232051)	exact=true
+  u_mir_x11.6: vol=928.000 (apart=928.000)
+4_u_mir_x11.6_left_orig	OK	-3.534292	(-7.062178,-4.464102,3.767949)	exact=true
+4_u_mir_x11.6_right_orig	OK	-3.534292	(6.794229,-4.464102,-4.232051)	exact=true
+4_u_mir_x11.6_right_copy	OK	-3.534292	(16.405771,-4.464102,-4.232051)	exact=true
+  u_mir_x12: vol=928.000 (apart=928.000)
+4_u_mir_x12_left_orig	OK	-3.534292	(-7.062178,-4.464102,3.767949)	exact=true
+4_u_mir_x12_right_orig	OK	-3.534292	(6.794229,-4.464102,-4.232051)	exact=true
+4_u_mir_x12_right_copy	OK	-3.534292	(17.205771,-4.464102,-4.232051)	exact=true
+  u_circX_y11.5_c6: vol=2784.000 (apart=2784.000)
+4_u_circX_y11.5_c6_orig	OK	-3.534292	(-8.000000,7.500000,2.000000)	exact=true
+  u_circX_y10.5_c6: vol=2784.000 (apart=2784.000)
+4_u_circX_y10.5_c6_orig	OK	-3.534292	(-8.000000,6.500000,2.000000)	exact=true
+  u_circX_y9.5_c6: vol=2784.000 (apart=2784.000)
+4_u_circX_y9.5_c6_orig	OK	-3.534292	(-8.000000,5.500000,2.000000)	exact=true
+  u_circX_y8_c4: vol=1856.000 (apart=1856.000)
+4_u_circX_y8_c4_orig	OK	-3.534292	(-8.000000,4.000000,2.000000)	exact=true
+## 3E_circX_edit_centre_c1
+  orig face_name: Some(("the end of Extrude 1", [], [SurfaceName { item: 2, role: "outline 1", curve: None, parents: [] }, SurfaceName { item: 3, role: "instance 0", curve: None, parents: [] }]))
+3E_circX_edit_centre_orig:before(y=14)	OK	-6.283185	(-0.000000,14.000000,9.000000)	exact=true
+3E_circX_edit_centre_orig:after(y=10.5)	OK	-6.283185	(0.000025,10.636745,9.000000)	exact=true
+  copy1 face_name: Some(("the end of Extrude 1, copy 2 of Circular Pattern 1", [], [SurfaceName { item: 2, role: "outline 1", curve: None, parents: [] }, SurfaceName { item: 3, role: "instance 1", curve: None, parents: [] }]))
+3E_circX_edit_centre_copy1:before(y=14)	OK	-6.283185	(0.000000,-0.794229,16.624356)	exact=true
+3E_circX_edit_centre_copy1:after(y=10.5)	FAIL	-	-	Hole 1: the end of Extrude 1, copy 2 of Circular Pattern 1 is gone. The saved pick needs a replacement.
+4_cyl_mir30_45_x10.2_radial	OK	-9.345821	(-0.014353,-0.014353,6.939926)	exact=true

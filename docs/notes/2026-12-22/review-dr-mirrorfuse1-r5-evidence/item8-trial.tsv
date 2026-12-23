@@ -1,0 +1,26 @@
+# item8 mode=trial
+7_win_saved_three_trial	OK	vol=102993.716815	dv=-6.283185	at=(-0.000000,-15.000000,19.000000)	exact=true
+8a_20to10:sp20(exp x=20)	OK	vol=102993.716815	dv=-6.283185	at=(20.000000,-15.000000,19.000000)	exact=true
+8a_20to10:sp10(exp x=0)	OK	vol=102993.716815	dv=-6.283185	at=(-0.000000,-15.000000,19.000000)	exact=true
+8b_two_cyl:sp20(exp z=25)	OK	vol=1561.450488	dv=-9.345838	at=(3.487543,-0.000000,25.000001)	exact=true
+8b_two_cyl:sp10(exp z=15)	OK	vol=1561.450488	dv=-9.345839	at=(3.487543,-0.000000,15.000000)	exact=true
+8c1_before_pat_cyl(hand z=7)	OK	vol=1561.450487	dv=-9.345840	at=(3.487543,0.000000,7.000000)	exact=true
+  8c1_pick_names: [Some(PickName { fixed_to: [], faces: [SurfaceName { item: 2, role: "side", curve: Some(1), parents: [SurfaceName { item: 4, role: "instance 0", curve: None, parents: [] }] }], description: "the side of Extrude 1 along Circle 1", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [Some("Circle 1")], location: None })]
+8c1b_before_mir_cyl(hand z=7)	OK	vol=1561.450487	dv=-9.345840	at=(3.487543,0.000000,7.000000)	exact=true
+8c2_before_pat_boss_centre(hand x=-20)	OK	vol=101993.716815	dv=-6.283185	at=(-20.000000,-15.000000,19.000000)	exact=true
+8c3_old_no_ref_orig_cyl(hand z=7)	OK	vol=1561.450487	dv=-9.345840	at=(3.487543,0.000000,7.000000)	exact=true
+8c3_old_no_ref_orig_boss(hand x=-20)	OK	vol=101993.716815	dv=-6.283185	at=(-20.000000,-15.000000,19.000000)	exact=true
+8c3_old_no_ref_copy2_boss(sp 20->10)	FAIL	-	-	-	Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+8c3_old_no_ref_copy2_cyl(sp 20->10)	FAIL	-	-	-	Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+8d_tilted_cube:sp25	OK	vol=1993.716815	dv=-6.283185	at=(4.500000,0.000000,7.794229)	exact=true
+8d_tilted_cube:sp8(exp FAIL is gone)	FAIL	-	-	-	Hole 1: the end of Extrude 1 is gone. The saved pick needs a replacement.
+8e_bore_sketch:sp20	OK	vol=1930.884962	dv=-6.283185	at=(20.000000,0.000000,9.000000)	exact=true
+8e_bore_sketch:sp10(exp FAIL is gone)	FAIL	-	-	-	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+8e_bore_cut:sp20	OK	vol=1930.884962	dv=-6.283185	at=(20.000000,0.000000,9.000000)	exact=true
+8e_bore_cut:sp10(exp FAIL is gone)	FAIL	-	-	-	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+8e_tube_sketch:sp20	OK	vol=1174.108281	dv=-3.988965	at=(3.992039,-0.000000,25.000000)	exact=true
+8e_tube_sketch:sp10(exp FAIL is gone)	FAIL	-	-	-	Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+8e_two_edges:sp20	OK	vol=1993.716815	dv=-6.283185	at=(20.000000,0.000000,9.000000)	exact=true
+8e_two_edges:sp10(exp FAIL edge gone)	FAIL	-	-	-	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+8f_overlap_pick:sweep30(exp -9.82,-22.99)	OK	vol=102662.305031	dv=2.000000	at=(-9.820508,-22.990381,21.000000)	exact=true
+8f_overlap_pick:sweep90(stays -9.82,-22.99 vs boss 15,-20)	OK	vol=105015.572396	dv=2.000000	at=(-9.820508,-22.990381,21.000000)	exact=true

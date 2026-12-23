@@ -1,0 +1,8 @@
+# item4_oct mode=trial-no-whole
+oct_x11.5_orig	vol=2671.998	FAIL	-	-	Hole 1: the side of Extrude 1 along Line 8 is gone. The saved pick needs a replacement.
+oct_x11.5_copy	vol=2671.998	FAIL	-	-	Hole 1: the side of Extrude 1, the copy of Mirror 1 along Line 8 is gone. The saved pick needs a replacement.
+oct_x12_orig	vol=2672.000	FAIL	-	-	Hole 1: the side of Extrude 1 along Line 8 is gone. The saved pick needs a replacement.
+oct_x12_copy	vol=2672.000	FAIL	-	-	Hole 1: the side of Extrude 1, the copy of Mirror 1 along Line 8 is gone. The saved pick needs a replacement.
+oct_x12.5_orig	vol=2672.000	FAIL	-	-	Hole 1: the side of Extrude 1 along Line 8 is gone. The saved pick needs a replacement.
+oct_x12.5_copy	vol=2672.000	FAIL	-	-	Hole 1: the side of Extrude 1, the copy of Mirror 1 along Line 8 is gone. The saved pick needs a replacement.
+3E_orig_hole_picks: [Some(PickName { fixed_to: [], faces: [SurfaceName { item: 2, role: "top", curve: None, parents: [SurfaceName { item: 2, role: "outline 1", curve: None, parents: [] }, SurfaceName { item: 3, role: "instance 0", curve: None, parents: [] }] }], description: "the end of Extrude 1", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [None], location: Centre })]

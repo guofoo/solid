@@ -1,0 +1,5 @@
+item2-main.tsv 1466490
+item2-trial.tsv 1398732
+win/trial-six-clicked.png 148992 (picture)
+win/three-main/three-main-sp10.png 389197 (picture)
+win/three-trial/three-trial-sp10.png 371907 (picture)

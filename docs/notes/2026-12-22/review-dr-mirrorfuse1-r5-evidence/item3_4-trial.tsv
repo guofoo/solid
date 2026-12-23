@@ -1,0 +1,123 @@
+# item3_4 mode=trial
+## 3A outlines_apart
+3A_cyl_circ6_free_1e-6	OK	-9.345839	(13.487544,-0.000000,5.000000)	exact=true
+3A_rect30_linX_free_1e-6	FAIL	-	-	no face_name
+3A_cyl_circ6_free_1e-7	OK	-9.345839	(13.487543,-0.000000,5.000000)	exact=true
+3A_rect30_linX_free_1e-7	OK	-6.283185	(3.407477,-2.098076,5.000000)	exact=true
+3A_cyl_circ6_free_2e-8	OK	-9.345839	(13.487543,-0.000000,5.000000)	exact=true
+3A_rect30_linX_free_2e-8	OK	-6.283185	(3.407477,-2.098076,5.000000)	exact=true
+3A_cyl_circ6_free_1e-8	OK	-9.345839	(13.487543,-0.000000,5.000000)	exact=true
+3A_rect30_linX_free_1e-8	OK	-6.283185	(3.407477,-2.098076,5.000000)	exact=true
+3A_cyl_circ6_free_1e-10	OK	-9.345839	(13.487543,-0.000000,5.000000)	exact=true
+3A_rect30_linX_free_1e-10	FAIL	-	-	Hole 1: the side of Extrude 1 along Line 2 is gone. The saved pick needs a replacement.
+3A_cyl_circ6_free_0	FAIL	-	-	Wait for the exact face before placing a round Hole.
+3A_rect30_linX_free_0	FAIL	-	-	Hole 1: the side of Extrude 1 along Line 2 is gone. The saved pick needs a replacement.
+3A_cyl_circ6_plate_1e-6	OK	-9.345839	(13.487544,-0.000000,7.000000)	exact=true
+3A_rect30_linX_plate_1e-6	OK	-6.283185	(3.407477,-2.098076,7.000000)	exact=true
+3A_cyl_circ6_plate_1e-7	OK	-9.345839	(13.487543,-0.000000,7.000000)	exact=true
+3A_rect30_linX_plate_1e-7	OK	-6.283185	(3.407477,-2.098076,7.000000)	exact=true
+3A_cyl_circ6_plate_2e-8	OK	-9.345839	(13.487543,-0.000000,7.000000)	exact=true
+3A_rect30_linX_plate_2e-8	OK	-6.283185	(3.407477,-2.098076,7.000000)	exact=true
+3A_cyl_circ6_plate_1e-8	FAIL	-	-	Pick the cylinder again.
+3A_rect30_linX_plate_1e-8	OK	-6.283185	(3.407477,-2.098076,7.000000)	exact=true
+3A_cyl_circ6_plate_1e-10	FAIL	-	-	Pick the cylinder again.
+3A_rect30_linX_plate_1e-10	FAIL	-	-	Hole 1: the side of Extrude 2 along Line 2 is gone. The saved pick needs a replacement.
+3A_cyl_circ6_plate_0	FAIL	-	-	Wait for the exact face before placing a round Hole.
+3A_rect30_linX_plate_0	FAIL	-	-	Hole 1: the side of Extrude 2 along Line 2 is gone. The saved pick needs a replacement.
+## 3B crossing_cylinders
+3B_cross_c3_free	OK	-9.345839	(8.683696,-0.000000,5.000000)	exact=true
+3B_cross_c3_plate	OK	-9.345839	(8.683696,-0.000000,7.000000)	exact=true
+3B_cross_c4_free	OK	-9.345839	(9.851504,-0.000000,5.000000)	exact=true
+3B_cross_c4_plate	OK	-9.345839	(9.851504,-0.000000,7.000000)	exact=true
+3B_cross_c6_free	OK	-9.345839	(12.487543,-0.000000,5.000000)	exact=true
+3B_cross_c6_plate	OK	-9.345839	(12.487543,-0.000000,7.000000)	exact=true
+3B_cross_c12_free	OK	-9.345839	(20.874208,-0.000000,5.000000)	exact=true
+3B_cross_c12_plate	OK	-9.345839	(20.874208,-0.000000,7.000000)	exact=true
+3B_grid3x3_free_open_8.0:made	OK	-1.565881	(18.692636,16.529540,5.000000)	exact=true
+3B_grid3x3_free_open_8.0:edit	FAIL	-	-	Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.
+3B_grid3x3_free_just_open_7.08:made	OK	-1.565881	(18.692636,16.529540,5.000000)	exact=true
+3B_grid3x3_free_just_open_7.08:edit	FAIL	-	-	Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.
+3B_grid3x3_free_just_closed_7.06:made	OK	-1.565881	(18.692636,16.529540,5.000000)	exact=true
+3B_grid3x3_free_just_closed_7.06:edit	FAIL	-	-	Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+3B_grid3x3_plate_open_8.0:made	OK	-1.565881	(18.692636,16.529540,7.000000)	exact=true
+3B_grid3x3_plate_open_8.0:edit	FAIL	-	-	Hole 1: the side of Extrude 2, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.
+3B_grid3x3_plate_just_open_7.08:made	OK	-1.565881	(18.692636,16.529540,7.000000)	exact=true
+3B_grid3x3_plate_just_open_7.08:edit	FAIL	-	-	Hole 1: the side of Extrude 2, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.
+3B_grid3x3_plate_just_closed_7.06:made	OK	-1.565881	(18.692636,16.529540,7.000000)	exact=true
+3B_grid3x3_plate_just_closed_7.06:edit	FAIL	-	-	Hole 1: the side of Extrude 2, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+3B_wedge_orig_deg10:before	OK	-9.345839	(3.434560,0.605606,5.000000)	exact=true
+3B_wedge_orig_deg10:after	FAIL	-	-	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+3B_wedge_orig_deg20:before	OK	-9.345839	(3.277219,1.192810,5.000000)	exact=true
+3B_wedge_orig_deg20:after	FAIL	-	-	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+3B_wedge_orig_deg35:before	OK	-9.345839	(2.856828,2.000373,5.000000)	exact=true
+3B_wedge_orig_deg35:after	FAIL	-	-	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+3B_wedge_orig_deg36.8:before	OK	-9.345839	(2.792585,2.089121,5.000000)	exact=true
+3B_wedge_orig_deg36.8:after	FAIL	-	-	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+3B_wedge_orig_deg37.5:before	OK	-9.345839	(2.766854,2.123082,5.000000)	exact=true
+3B_wedge_orig_deg37.5:after	FAIL	-	-	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+3B_wedge_orig_deg45:before	OK	-9.345839	(2.466065,2.466065,5.000000)	exact=true
+3B_wedge_orig_deg45:after	OK	-9.366161	(2.469618,2.467046,5.000000)	exact=true
+3B_wedge_orig_deg90:before	OK	-9.345839	(-0.000000,3.487543,5.000000)	exact=true
+3B_wedge_orig_deg90:after	OK	-9.345839	(-0.000000,3.487543,5.000000)	exact=true
+3B_wedge_orig_deg180:before	OK	-9.345839	(-3.487543,-0.000000,5.000000)	exact=true
+3B_wedge_orig_deg180:after	OK	-9.345839	(-3.487543,-0.000000,5.000000)	exact=true
+3B_wedge_c1_deg170:before	OK	-9.345839	(36.565440,0.605606,5.000000)	exact=true
+3B_wedge_c1_deg170:after	FAIL	-	-	Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.
+3B_wedge_c1_deg160:before	OK	-9.345839	(36.722781,1.192810,5.000000)	exact=true
+3B_wedge_c1_deg160:after	FAIL	-	-	Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.
+3B_wedge_c1_deg145:before	OK	-9.345839	(37.143172,2.000373,5.000000)	exact=true
+3B_wedge_c1_deg145:after	FAIL	-	-	Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.
+3B_wedge_c1_deg143.2:before	OK	-9.345839	(37.207415,2.089121,5.000000)	exact=true
+3B_wedge_c1_deg143.2:after	FAIL	-	-	Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.
+3B_wedge_c1_deg142.5:before	OK	-9.345839	(37.233146,2.123082,5.000000)	exact=true
+3B_wedge_c1_deg142.5:after	FAIL	-	-	Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.
+3B_wedge_c1_deg135:before	OK	-9.345839	(37.533935,2.466065,5.000000)	exact=true
+3B_wedge_c1_deg135:after	FAIL	-	-	Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.
+3B_wedge_c1_deg0:before	OK	-9.345839	(43.487543,-0.000000,5.000000)	exact=true
+3B_wedge_c1_deg0:after	FAIL	-	-	Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.
+## 3C measure_kept
+3C_hex_even_360	OK	-6.283185	(2.669873,0.000000,5.000000)	exact=true
+3C_hex_uneven_250	FAIL	-	-	Hole 1: the side of Extrude 1 along Line 3 is gone. The saved pick needs a replacement.
+3C_corner_L_sp9_centre:before	OK	-6.283185	(0.056124,-3.238105,8.397114)	exact=true
+3C_corner_L_sp9_centre:after	OK	-6.283185	(0.056124,-3.238105,8.397114)	exact=true
+3C_cover_centre_sp5.5_centre:before	OK	-6.283185	(0.056124,-3.238105,8.397114)	exact=true
+3C_cover_centre_sp5.5_centre:after	FAIL	-	-	The hole entry is outside its named face.
+  3C_cancel_orig before local_x = 1.000000 (expected 1.0)
+3C_cancel_orig:before	OK	-6.283185	(3.152963,0.000000,8.488747)	exact=true
+  3C_cancel_orig after  local_x = -0.000000 (hand=1.0, seed_whole=0.0!)
+3C_cancel_orig:after	OK	-6.283185	(2.182821,0.000000,8.731283)	exact=true
+  3C_cancel_joined_c2 before local_x = 1.000000, y = 15.000000
+3C_cancel_joined_c2:before	OK	-6.283185	(3.152963,15.000000,8.488747)	exact=true
+  3C_cancel_joined_c2 after  local_x = -0.000000, y = 10.000000 (hand local_x=1.0, y=10.0!)
+3C_cancel_joined_c2:after	OK	-6.283185	(2.182821,10.000000,8.731283)	exact=true
+## 3D later_cut_closes_ring
+3D_cut2.5_fe5:before(exp z=5)	OK	-9.345839	(-3.487543,-0.000000,5.000000)	exact=true
+3D_cut2.5_fe5:after(hand z=5, jump would be z=7.5)	OK	-9.345839	(-3.487543,0.000000,7.500000)	exact=true
+3D_cut3.0_fe4.5:before(exp z=4.5)	OK	-9.345839	(-3.487543,-0.000000,4.500000)	exact=true
+3D_cut3.0_fe4.5:after(hand z=4.5, jump would be z=7.5)	OK	-9.345839	(-3.487543,0.000000,7.500000)	exact=true
+3D_joinedZ_cut2.5_fe5:before(exp z=5)	OK	-9.345840	(-3.487543,-0.000000,5.000000)	exact=true
+3D_joinedZ_cut2.5_fe5:after(hand z=5, jump=7.5)	OK	-9.345839	(-3.487543,-0.000000,7.500000)	exact=true
+## 3E non_parallel
+3E_tilt_mirror_cyl_radial_apart	FAIL	-	-	Mirror: the side of Extrude 1 along Line 2 is gone. Choose Front, Top or Right in Plane, or recreate the mirror with another face.
+3E_tilt_mirror_cyl_centre_apart	FAIL	-	-	Mirror: the side of Extrude 1 along Line 2 is gone. Choose Front, Top or Right in Plane, or recreate the mirror with another face.
+3E_tilt_mirror_cyl_radial_apart_plate	FAIL	-	-	Mirror: the side of Extrude 1 along Line 2 is gone. Choose Front, Top or Right in Plane, or recreate the mirror with another face.
+3E_tilt_mirror_cyl_centre_apart_plate	FAIL	-	-	Mirror: the side of Extrude 1 along Line 2 is gone. Choose Front, Top or Right in Plane, or recreate the mirror with another face.
+3E_tilt_mirror_cyl_radial_tight_box_overlap	FAIL	-	-	Mirror: the side of Extrude 1 along Line 2 is gone. Choose Front, Top or Right in Plane, or recreate the mirror with another face.
+3E_tilt_mirror_cyl_centre_tight_box_overlap	FAIL	-	-	Mirror: the side of Extrude 1 along Line 2 is gone. Choose Front, Top or Right in Plane, or recreate the mirror with another face.
+3E_tilt_mirror_cyl_radial_cross	FAIL	-	-	Mirror: the side of Extrude 1 along Line 2 is gone. Choose Front, Top or Right in Plane, or recreate the mirror with another face.
+3E_tilt_mirror_cyl_centre_cross	FAIL	-	-	Mirror: the side of Extrude 1 along Line 2 is gone. Choose Front, Top or Right in Plane, or recreate the mirror with another face.
+3E_circX_cyl_radial_apart_y14	OK	-9.345839	(3.487543,14.000000,5.000000)	exact=true
+3E_circX_cyl_centre_apart_y14	FAIL	-	-	hole None
+3E_circX_cyl_radial_tight_y12	OK	-9.345839	(3.487543,12.000000,5.000000)	exact=true
+3E_circX_cyl_centre_tight_y12	FAIL	-	-	hole None
+3E_circX_cyl_radial_tight_y10.5	OK	-9.345839	(3.487543,10.500000,5.000000)	exact=true
+3E_circX_cyl_centre_tight_y10.5	FAIL	-	-	hole None
+3E_circX_cyl_radial_cross_y6	OK	-9.345839	(3.487543,6.000000,5.000000)	exact=true
+3E_circX_cyl_centre_cross_y6	FAIL	-	-	hole None
+## 4 seed_face_whole_alone
+4_u_circX_y12_c6_orig	OK	-3.534292	(-3.500000,8.000000,5.000000)	exact=true
+4_u_circX_y12_c6_c1	FAIL	-	-	hole None
+4_u_circX_y10_c4_orig	OK	-3.534292	(-3.500000,6.000000,5.000000)	exact=true
+4_u_circX_y10_c4_c1	FAIL	-	-	hole None
+4_u_circX_y11_c6_orig	OK	-3.534292	(-3.500000,7.000000,5.000000)	exact=true
+4_u_circX_y11_c6_c1	FAIL	-	-	hole None

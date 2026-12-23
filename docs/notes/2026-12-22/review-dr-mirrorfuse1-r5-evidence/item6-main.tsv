@@ -1,0 +1,18 @@
+# item6 mode=main
+6_1_stock_wall:made	OK	vol=159193.716815	dv=-6.283185	at=(-18.000000,5.000000,19.000000)	exact=true
+6_1_stock_wall:joined(exp -18,-5,19)	FAIL	-	-	-	Hole 1: the end of Extrude 3, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+6_1_stock_wall:reopen	FAIL	-	-	-	Hole 1: the end of Extrude 3, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+6_1_stock_wall:undo_redo	FAIL	-	-	-	Hole 1: the end of Extrude 3, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+6_2_cut_after_pat_cyl:made	OK	vol=1303.918827	dv=-31.258050	at=(0.000000,0.000000,6.000000)	exact=true
+6_2_cut_after_pat_cyl:joined(exp z=6)	OK	vol=1303.918828	dv=-31.258050	at=(0.000000,0.000000,6.000000)	exact=true
+6_2_cut_after_pat_cyl:reopen	OK	vol=1303.918828	dv=-31.258050	at=(0.000000,0.000000,6.000000)	exact=true
+6_3_mirror_cut2mm:made	OK	vol=597.060481	dv=-31.258049	at=(0.000000,-0.000000,14.000000)	exact=true
+6_3_mirror_cut2mm:joined(exp z=14)	FAIL	-	-	-	Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+6_3_mirror_cut2mm:reopen	FAIL	-	-	-	Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+6_4_three_bosses:sp15(exp 10,-15,19)	OK	vol=102993.716815	dv=-6.283185	at=(10.000000,-15.000000,19.000000)	exact=true
+6_4_three_bosses:sp12(exp 4,-15,19)	OK	vol=102993.716815	dv=-6.283185	at=(4.000000,-15.000000,19.000000)	exact=true
+6_4_three_bosses:sp10(exp 0,-15,19)	FAIL	-	-	-	Hole 1: the end of Extrude 2, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+6_4_three_bosses:sp10_reopen	FAIL	-	-	-	Hole 1: the end of Extrude 2, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+6_5_before_repeat:sp20(exp z=7)	OK	vol=1561.450487	dv=-9.345840	at=(3.487543,0.000000,7.000000)	exact=true
+6_5_before_repeat:sp10(trial z=7, main z=17)	OK	vol=1561.450488	dv=-9.345839	at=(3.487543,-0.000000,17.000000)	exact=true
+6_5_before_repeat:reopen	OK	vol=1561.450488	dv=-9.345839	at=(3.487543,-0.000000,17.000000)	exact=true
