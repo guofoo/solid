@@ -1,0 +1,12 @@
+--- a/crates/engine/src/names/frames/solo.rs
++++ b/crates/engine/src/names/frames/solo.rs
+@@ -293,7 +293,8 @@
+             return false;
+         };
+         let slots = self.solo_slots(name);
+-        !slots.is_empty() && self.face_meets_other_instance(i, &slots)
++        let _ = (slots, i);
++        false
+     }
+ 
+     /// True iff `hit` clicks a face of a repeat instance that meets another instance.

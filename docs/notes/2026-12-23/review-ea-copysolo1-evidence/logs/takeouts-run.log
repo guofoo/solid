@@ -1,0 +1,12 @@
+T1_solo_measure_off exit 101
+test result: FAILED. 17 passed; 6 failed; 2 ignored; 0 measured; 0 filtered out; finished in 7.56s
+T2_drill_meets_nothing_kept exit 0
+test result: ok. 23 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 51.55s
+T3_missing_edge_fails exit 101
+test result: FAILED. 21 passed; 2 failed; 2 ignored; 0 measured; 0 filtered out; finished in 45.07s
+T4_rule3_check_off exit 101
+test result: FAILED. 22 passed; 1 failed; 2 ignored; 0 measured; 0 filtered out; finished in 51.01s
+M2_rib_not_replayed exit 101
+test result: FAILED. 22 passed; 1 failed; 2 ignored; 0 measured; 0 filtered out; finished in 50.38s
+M3_union_pieces_kept exit 0
+test result: ok. 23 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 53.00s

@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ea/probes/win.py", line 219, in <module>
+    SCRIPTS[which](w)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ea/probes/win.py", line 200, in w_edges
+    w.press('Centre')
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ea/probes/win.py", line 45, in press
+    r = self.rc('ui', 'act', f'q=role=button name="{name}"', 'press', 'wait=1')
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-ea/probes/win.py", line 38, in rc
+    r.check_returncode()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 460, in check_returncode
+    raise CalledProcessError(self.returncode, self.args, self.stdout,
+subprocess.CalledProcessError: Command '['/Users/edwardtan/git/solid-new/.worktrees/new/trialC/target/release/solid-remote', '30842', 'ui', 'act', 'q=role=button name="Centre"', 'press', 'wait=1']' returned non-zero exit status 1.

@@ -1,0 +1,36 @@
+base	c2_union_bridge	apart	AT_HAND	15.000000000,-0.999999999,9.000000000	d=1.03e-9	dv=-6.283185307	exact=true	hand=15.000000000,-1.000000000,9.000000000
+base	c2_union_bridge	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,-1.000000000,9.000000000
+base	c2_union_bridge	undone	AT_HAND	15.000000000,-0.999999999,9.000000000	d=1.03e-9	dv=-6.283185307	exact=true	hand=15.000000000,-1.000000000,9.000000000
+base	c2_union_bridge	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,-1.000000000,9.000000000
+base	c2_union_bridge	ids	stock=6	feat=7
+base	c2_union_bridge	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,-1.000000000,9.000000000
+base	i5x_position_move	apart	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i5x_position_move	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,3.000000000,9.000000000
+base	i5x_position_move	undone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i5x_position_move	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,3.000000000,9.000000000
+base	i5x_position_move	ids	stock=3	feat=4
+base	i5x_position_move	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,3.000000000,9.000000000
+base	l1_stacked_3_radial_last	apart	NEAR	3.487542956,-0.000000031,35.000001198	d=1.20e-6	dv=-9.345837952	exact=true	hand=3.487542956,0.000000000,35.000000000
+base	l1_stacked_3_radial_last	joined	MAINWORDS				Hole 1: the side of Extrude 1, copy 3 of Linear Pattern 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.	hand=3.487542956,0.000000000,25.000000000
+base	l1_stacked_3_radial_last	undone	NEAR	3.487542956,-0.000000031,35.000001198	d=1.20e-6	dv=-9.345837952	exact=true	hand=3.487542956,0.000000000,35.000000000
+base	l1_stacked_3_radial_last	redone	MAINWORDS				Hole 1: the side of Extrude 1, copy 3 of Linear Pattern 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.	hand=3.487542956,0.000000000,25.000000000
+base	l1_stacked_3_radial_last	ids	stock=3	feat=4
+base	l1_stacked_3_radial_last	reopened	MAINWORDS				Hole 1: the side of Extrude 1, copy 3 of Linear Pattern 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.	hand=3.487542956,0.000000000,25.000000000
+base	l1_stacked_10_radial_last	apart	NEAR	3.487542114,-0.000000132,140.000024375	d=2.44e-5	dv=-9.345832699	exact=true	hand=3.487542114,0.000000000,140.000000000
+base	l1_stacked_10_radial_last	joined	MAINWORDS				Hole 1: the side of Extrude 1, copy 10 of Linear Pattern 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.	hand=3.487542114,0.000000000,95.000000000
+base	l1_stacked_10_radial_last	undone	NEAR	3.487542114,-0.000000132,140.000024375	d=2.44e-5	dv=-9.345832699	exact=true	hand=3.487542114,0.000000000,140.000000000
+base	l1_stacked_10_radial_last	redone	MAINWORDS				Hole 1: the side of Extrude 1, copy 10 of Linear Pattern 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.	hand=3.487542114,0.000000000,95.000000000
+base	l1_stacked_10_radial_last	ids	stock=3	feat=4
+base	l1_stacked_10_radial_last	reopened	MAINWORDS				Hole 1: the side of Extrude 1, copy 10 of Linear Pattern 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.	hand=3.487542114,0.000000000,95.000000000
+base	l1_stacked_16_radial_last	apart	NEAR	3.487541392,-0.000000218,230.000067717	d=6.77e-5	dv=-9.345828198	exact=true	hand=3.487541392,0.000000000,230.000000000
+base	l1_stacked_16_radial_last	joined	MAINWORDS				Hole 1: the side of Extrude 1, copy 16 of Linear Pattern 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.	hand=3.487541392,0.000000000,155.000000000
+base	l1_stacked_16_radial_last	undone	NEAR	3.487541392,-0.000000218,230.000067717	d=6.77e-5	dv=-9.345828198	exact=true	hand=3.487541392,0.000000000,230.000000000
+base	l1_stacked_16_radial_last	redone	MAINWORDS				Hole 1: the side of Extrude 1, copy 16 of Linear Pattern 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.	hand=3.487541392,0.000000000,155.000000000
+base	l1_stacked_16_radial_last	ids	stock=3	feat=4
+base	l1_stacked_16_radial_last	reopened	MAINWORDS				Hole 1: the side of Extrude 1, copy 16 of Linear Pattern 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.	hand=3.487541392,0.000000000,155.000000000
+base	l1_three_cylinders_pick3	apart	AT_HAND	24.000000000,0.000000001,9.000000000	d=1.10e-9	dv=-6.283185307	exact=true	hand=24.000000000,0.000000000,9.000000000
+base	l1_three_cylinders_pick3	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=16.000000000,0.000000000,9.000000000
+base	l1_three_cylinders_pick3	undone	AT_HAND	24.000000000,0.000000001,9.000000000	d=1.10e-9	dv=-6.283185307	exact=true	hand=24.000000000,0.000000000,9.000000000
+base	l1_three_cylinders_pick3	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=16.000000000,0.000000000,9.000000000
+base	l1_three_cylinders_pick3	ids	stock=3	feat=4
+base	l1_three_cylinders_pick3	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=16.000000000,0.000000000,9.000000000

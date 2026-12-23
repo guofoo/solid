@@ -1,0 +1,660 @@
+trial	i3_overlap_chamferOther_centre	apart	stock	OK	v=409f3b0000000001	a=4092b348c6001f0b	c=401e07e5f501a785,bcce3ea63f141200,4013fce79c864545	exact=true	vol=1998.750000000
+trial	i3_overlap_chamferOther_centre	apart	feat	OK	v=409f21de04abbf94	a=4092e58cbca8a7c2	c=401defb45ba42199,bd92e5da9c9f7564,4013effa758c7b28	exact=true	vol=1992.466814693
+trial	i3_overlap_chamferOther_centre	apart	resave_bytes_same=Some(true)
+trial	i3_overlap_chamferOther_centre	joined	stock	OK	v=409c1b0000000000	a=408ca6918c003e16	c=401006492d3f094f,bcac5b0ed8cdc20d,4013fc8f81cf0491	exact=true	vol=1798.750000000
+trial	i3_overlap_chamferOther_centre	joined	feat	OK	v=409c01de04abbecf	a=408d0b197951501a	c=400fefe66d87b9b7,bd82f7799cd1a6d4,4013ee30d12feae6	exact=true	vol=1792.466814693
+trial	i3_overlap_chamferOther_centre	joined	resave_bytes_same=Some(true)
+trial	i3_overlap_chamferOther_edges	apart	stock	OK	v=409f3b0000000001	a=4092b348c6001f0b	c=401e07e5f501a785,bcce3ea63f141200,4013fce79c864545	exact=true	vol=1998.750000000
+trial	i3_overlap_chamferOther_edges	apart	feat	OK	v=409f21de04abc122	a=4092e58cbca8a78a	c=401df964591bbbc8,bd963e4c30b4d40e,4013effa758c7ba9	exact=true	vol=1992.466814693
+trial	i3_overlap_chamferOther_edges	apart	resave_bytes_same=Some(true)
+trial	i3_overlap_chamferOther_edges	joined	stock	OK	v=409c1b0000000000	a=408ca6918c003e16	c=401006492d3f094f,bcac5b0ed8cdc20d,4013fc8f81cf0491	exact=true	vol=1798.750000000
+trial	i3_overlap_chamferOther_edges	joined	feat	OK	v=409c01de04abc0f7	a=408d0b1979514ffd	c=401002b7eaa39bd8,bd8aac29a2ceabde,4013ee30d12febac	exact=true	vol=1792.466814693
+trial	i3_overlap_chamferOther_edges	joined	resave_bytes_same=Some(true)
+trial	i3_overlap_chamferX_centre	apart	stock	OK	v=409f3b0000000001	a=4092b348c6001f0b	c=401df81a0afe587b,bcca35cfd724355a,4013fce79c864545	exact=true	vol=1998.750000000
+trial	i3_overlap_chamferX_centre	apart	feat	OK	v=409f21de04abbcf0	a=4092e58cbca8a7c3	c=401de0aa5b7a8732,bd8e8e4d75f9a10a,4013effa758c7a4d	exact=true	vol=1992.466814693
+trial	i3_overlap_chamferX_centre	apart	resave_bytes_same=Some(true)
+trial	i3_overlap_chamferX_centre	joined	stock	FAIL	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i3_overlap_chamferX_centre	joined	feat	FAIL	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i3_overlap_chamferX_centre	joined	resave_bytes_same=Some(true)
+trial	i3_overlap_chamferX_edges	apart	stock	OK	v=409f3b0000000001	a=4092b348c6001f0b	c=401df81a0afe587b,bcca35cfd724355a,4013fce79c864545	exact=true	vol=1998.750000000
+trial	i3_overlap_chamferX_edges	apart	feat	OK	v=409f21de04abc508	a=4092e58cbca8a79f	c=401de98bae7d8665,bd97d5ab9131ca0b,4013effa758c7ceb	exact=true	vol=1992.466814693
+trial	i3_overlap_chamferX_edges	apart	resave_bytes_same=Some(true)
+trial	i3_overlap_chamferX_edges	joined	stock	FAIL	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i3_overlap_chamferX_edges	joined	feat	FAIL	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i3_overlap_chamferX_edges	joined	resave_bytes_same=Some(true)
+trial	i3_overlap_chamferY_centre	apart	stock	OK	v=409f3b0000000001	a=4092b348c6001f0b	c=401dfb326e781335,3f68c31bcdd5cfe3,4013fce79c864545	exact=true	vol=1998.750000000
+trial	i3_overlap_chamferY_centre	apart	feat	OK	v=409f21de04abbfbc	a=4092e58cbca8a7c2	c=401de2f6942f4a08,3f6261c5a56678ff,4013effa758c7b34	exact=true	vol=1992.466814693
+trial	i3_overlap_chamferY_centre	apart	resave_bytes_same=Some(true)
+trial	i3_overlap_chamferY_centre	joined	stock	FAIL	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.
+trial	i3_overlap_chamferY_centre	joined	feat	FAIL	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.
+trial	i3_overlap_chamferY_centre	joined	resave_bytes_same=Some(true)
+trial	i3_overlap_chamferY_edges	apart	stock	OK	v=409f3b0000000001	a=4092b348c6001f0b	c=401dfb326e781335,3f68c31bcdd5cfe3,4013fce79c864545	exact=true	vol=1998.750000000
+trial	i3_overlap_chamferY_edges	apart	feat	OK	v=409f21de04abc122	a=4092e58cbca8a7db	c=401deca691a6e409,3f68d7194a5c12d1,4013effa758c7ba9	exact=true	vol=1992.466814693
+trial	i3_overlap_chamferY_edges	apart	resave_bytes_same=Some(true)
+trial	i3_overlap_chamferY_edges	joined	stock	FAIL	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.
+trial	i3_overlap_chamferY_edges	joined	feat	FAIL	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.
+trial	i3_overlap_chamferY_edges	joined	resave_bytes_same=Some(true)
+trial	i3_overlap_drill_centre	apart	stock	OK	v=409ea0a3a47e7fff	a=40929700d7b433fb	c=401dffffffffffff,3fb669db9e623667,4013a65891867452	exact=true	vol=1960.159807183
+trial	i3_overlap_drill_centre	apart	feat	OK	v=409e8781a92a3ffb	a=4092c944ce5cbcb2	c=401de74d9256f114,3fb5ec5dba5f17f7,401398e2ccef04b1	exact=true	vol=1953.876621876
+trial	i3_overlap_drill_centre	apart	resave_bytes_same=Some(true)
+trial	i3_overlap_drill_centre	joined	stock	OK	v=409b9093473ea792	a=408c8fb4224497b4	c=4010000000000000,3fb669db9e6289fc,4013a65891867565	exact=true	vol=1764.143826465
+trial	i3_overlap_drill_centre	joined	feat	OK	v=409b77714bea6751	a=408cf43c0f95a9eb	c=400fe2b812bf690c,3fb5de5f6d08100d,4013976291a5d5ad	exact=true	vol=1757.860641158
+trial	i3_overlap_drill_centre	joined	resave_bytes_same=Some(true)
+trial	i3_overlap_drill_edges	apart	stock	OK	v=409ea0a3a47e7fff	a=40929700d7b433fb	c=401dffffffffffff,3fb669db9e623667,4013a65891867452	exact=true	vol=1960.159807183
+trial	i3_overlap_drill_edges	apart	feat	OK	v=409e8781a92a4120	a=4092c944ce5cbc09	c=401df12e8b00f952,3fb67c4f363584d6,401398e2ccef0515	exact=true	vol=1953.876621876
+trial	i3_overlap_drill_edges	apart	resave_bytes_same=Some(true)
+trial	i3_overlap_drill_edges	joined	stock	OK	v=409b9093473ea792	a=408c8fb4224497b4	c=4010000000000000,3fb669db9e6289fc,4013a65891867565	exact=true	vol=1764.143826465
+trial	i3_overlap_drill_edges	joined	feat	OK	v=409b77714bea6889	a=408cf43c0f95a7f8	c=400ff8ae04afdcca,3fb67e5dee733692,4013976291a5d623	exact=true	vol=1757.860641158
+trial	i3_overlap_drill_edges	joined	resave_bytes_same=Some(true)
+trial	i3_overlap_filletX_centre	apart	stock	OK	v=409f3dda9e8a492b	a=4092b6fc99de9a44	c=401dfc989c5ed756,bccab33b3ed4ae22,4013fea8286665c4	exact=true	vol=1999.463495408
+trial	i3_overlap_filletX_centre	apart	feat	OK	v=409f24b8a336061a	a=4092e940908722fc	c=401de52eb32c7ad9,bd8e8b88a3b28af6,4013f1bd9aa6ba42	exact=true	vol=1993.180310101
+trial	i3_overlap_filletX_centre	apart	resave_bytes_same=Some(true)
+trial	i3_overlap_filletX_centre	joined	stock	FAIL	Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i3_overlap_filletX_centre	joined	feat	FAIL	Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i3_overlap_filletX_centre	joined	resave_bytes_same=Some(true)
+trial	i3_overlap_filletX_edges	apart	stock	OK	v=409f3dda9e8a492b	a=4092b6fc99de9a44	c=401dfc989c5ed756,bccab33b3ed4ae22,4013fea8286665c4	exact=true	vol=1999.463495408
+trial	i3_overlap_filletX_edges	apart	feat	OK	v=409f24b8a3360e32	a=4092e940908722d8	c=401dee0f35dbb79c,bd97d3806ae5025d,4013f1bd9aa6bce0	exact=true	vol=1993.180310101
+trial	i3_overlap_filletX_edges	apart	resave_bytes_same=Some(true)
+trial	i3_overlap_filletX_edges	joined	stock	FAIL	Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i3_overlap_filletX_edges	joined	feat	FAIL	Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i3_overlap_filletX_edges	joined	resave_bytes_same=Some(true)
+trial	i3_overlap_filletY_centre	apart	stock	OK	v=409f3dda9e8a492a	a=4092b6fc99de9a44	c=401dfdf073f87646,3f557d7999eef029,4013fea8286665c4	exact=true	vol=1999.463495408
+trial	i3_overlap_filletY_centre	apart	feat	OK	v=409f24b8a33608e4	a=4092e940908722fb	c=401de5b908bcd1d6,3f414ab2081ee6cb,4013f1bd9aa6bb2a	exact=true	vol=1993.180310101
+trial	i3_overlap_filletY_centre	apart	resave_bytes_same=Some(true)
+trial	i3_overlap_filletY_centre	joined	stock	FAIL	Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.
+trial	i3_overlap_filletY_centre	joined	feat	FAIL	Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.
+trial	i3_overlap_filletY_centre	joined	resave_bytes_same=Some(true)
+trial	i3_overlap_none_centre	apart	stock	OK	v=409f400000000001	a=4092c00000000000	c=401dffffffffffff,bccb13d8f4e4e51a,4014000000000000	exact=true	vol=2000.000000000
+trial	i3_overlap_none_centre	apart	feat	OK	v=409f26de04abbf93	a=4092f243f6a888b7	c=401de7cbe97454a5,bd92e2b9dbd93703,4013f3176b713aab	exact=true	vol=1993.716814693
+trial	i3_overlap_none_centre	apart	resave_bytes_same=Some(true)
+trial	i3_overlap_none_centre	joined	stock	OK	v=409c200000000002	a=408cc00000000000	c=4010000000000000,3c99d106a8a86ab6,4014000000000000	exact=true	vol=1800.000000000
+trial	i3_overlap_none_centre	joined	feat	OK	v=409c06de04abbed2	a=408d2487ed511237	c=400fe34dea7638fd,bd82f3528538c7eb,4013f1a6f53b1904	exact=true	vol=1793.716814693
+trial	i3_overlap_none_centre	joined	resave_bytes_same=Some(true)
+trial	i3_overlap_none_edges	apart	stock	OK	v=409f400000000001	a=4092c00000000000	c=401dffffffffffff,bccb13d8f4e4e51a,4014000000000000	exact=true	vol=2000.000000000
+trial	i3_overlap_none_edges	apart	feat	OK	v=409f26de04abc123	a=4092f243f6a8887f	c=401df17a58df6882,bd963aaace0ce2ae,4013f3176b713b2c	exact=true	vol=1993.716814693
+trial	i3_overlap_none_edges	apart	resave_bytes_same=Some(true)
+trial	i3_overlap_none_edges	joined	stock	OK	v=409c200000000002	a=408cc00000000000	c=4010000000000000,3c99d106a8a86ab6,4014000000000000	exact=true	vol=1800.000000000
+trial	i3_overlap_none_edges	joined	feat	OK	v=409c06de04abc0f9	a=408d2487ed5111b0	c=400ff8d37a9d9115,bd8aa6a4979f9533,4013f1a6f53b19ca	exact=true	vol=1793.716814693
+trial	i3_overlap_none_edges	joined	resave_bytes_same=Some(true)
+trial	i3_overlap_notch_centre	apart	stock	OK	v=409f280000000001	a=4092d80000000000	c=401df098020ddd97,3f8a30c94ed41570,4013f3acce717e13	exact=true	vol=1994.000000000
+trial	i3_overlap_notch_centre	apart	feat	OK	v=409f0ede04abbf93	a=40930a43f6a888b7	c=401dd844bff5915c,3f8a45faf0418474,4013e6b0470bed74	exact=true	vol=1987.716814693
+trial	i3_overlap_notch_centre	apart	resave_bytes_same=Some(true)
+trial	i3_overlap_notch_centre	joined	stock	OK	v=409c0e0000000002	a=408cc00000000000	c=400fd5a77569dd5a,3f85d08574215d54,4013f5bbfd6eff5c	exact=true	vol=1795.500000000
+trial	i3_overlap_notch_centre	joined	feat	OK	v=409bf4de04abbed1	a=408d2487ed511238	c=400fb8bcd476a8d5,3f85e421e7c13d99,4013e7507b2f3b0d	exact=true	vol=1789.216814693
+trial	i3_overlap_notch_centre	joined	resave_bytes_same=Some(true)
+trial	i3_overlap_notch_edges	apart	stock	OK	v=409f280000000001	a=4092d80000000000	c=401df098020ddd97,3f8a30c94ed41570,4013f3acce717e13	exact=true	vol=1994.000000000
+trial	i3_overlap_notch_edges	apart	feat	OK	v=409f0ede04abc121	a=40930a43f6a8887f	c=401de1faaa94022b,3f8a45faf03ace14,4013e6b0470bedf6	exact=true	vol=1987.716814693
+trial	i3_overlap_notch_edges	apart	resave_bytes_same=Some(true)
+trial	i3_overlap_notch_edges	joined	stock	OK	v=409c0e0000000002	a=408cc00000000000	c=400fd5a77569dd5a,3f85d08574215d54,4013f5bbfd6eff5c	exact=true	vol=1795.500000000
+trial	i3_overlap_notch_edges	joined	feat	OK	v=409bf4de04abc0f9	a=408d2487ed5111b0	c=400fce503ffd19f3,3f85e421e7b983a9,4013e7507b2f3bd4	exact=true	vol=1789.216814693
+trial	i3_overlap_notch_edges	joined	resave_bytes_same=Some(true)
+trial	i3_overlap_strip14_centre	apart	stock	OK	v=409d600000000002	a=4092600000000000	c=401b9310572620af,bcca9c810d336bc4,4012fa8d9df51b3c	exact=true	vol=1880.000000000
+trial	i3_overlap_strip14_centre	apart	feat	OK	v=409d46de04abb9cd	a=40929243f6a88896	c=401b81878d16ecfd,bd75f705a53ff284,4012ebf0f59318b8	exact=true	vol=1873.716814693
+trial	i3_overlap_strip14_centre	apart	resave_bytes_same=Some(true)
+trial	i3_overlap_strip14_centre	joined	stock	OK	v=409c200000000002	a=408cc00000000000	c=4010000000000000,3c99d106a8a86ab6,4014000000000000	exact=true	vol=1800.000000000
+trial	i3_overlap_strip14_centre	joined	feat	OK	v=409c06de04abbed2	a=408d2487ed511237	c=400fe34dea7638fd,bd82f3528538c7eb,4013f1a6f53b1904	exact=true	vol=1793.716814693
+trial	i3_overlap_strip14_centre	joined	resave_bytes_same=Some(true)
+trial	i3_overlap_strip14_edges	apart	stock	OK	v=409d600000000002	a=4092600000000000	c=401b9310572620af,bcca9c810d336bc4,4012fa8d9df51b3c	exact=true	vol=1880.000000000
+trial	i3_overlap_strip14_edges	apart	feat	OK	v=409d46de04abb9cd	a=40929243f6a88896	c=401b81878d16ecfd,bd75f705a53ff284,4012ebf0f59318b8	exact=true	vol=1873.716814693
+trial	i3_overlap_strip14_edges	apart	resave_bytes_same=Some(true)
+trial	i3_overlap_strip14_edges	joined	stock	OK	v=409c200000000002	a=408cc00000000000	c=4010000000000000,3c99d106a8a86ab6,4014000000000000	exact=true	vol=1800.000000000
+trial	i3_overlap_strip14_edges	joined	feat	OK	v=409c06de04abc0f9	a=408d2487ed5111b0	c=400ff8d37a9d9115,bd8aa6a4979f9533,4013f1a6f53b19ca	exact=true	vol=1793.716814693
+trial	i3_overlap_strip14_edges	joined	resave_bytes_same=Some(true)
+trial	i3_overlap_strip18_centre	apart	stock	OK	v=409ea00000000001	a=4092a00000000000	c=401d0fac687d6344,bcce4a0ea6cad24d,4013ac687d6343eb	exact=true	vol=1960.000000000
+trial	i3_overlap_strip18_centre	apart	feat	OK	v=409e86de04abc766	a=4092d243f6a8887e	c=401cf97ea942973a,bd81d29285e105fe,40139ef76e56df6d	exact=true	vol=1953.716814693
+trial	i3_overlap_strip18_centre	apart	resave_bytes_same=Some(true)
+trial	i3_overlap_strip18_centre	joined	stock	OK	v=409c200000000002	a=408cc00000000000	c=4010000000000000,3c99d106a8a86ab6,4014000000000000	exact=true	vol=1800.000000000
+trial	i3_overlap_strip18_centre	joined	feat	OK	v=409c06de04abbed2	a=408d2487ed511237	c=400fe34dea7638fd,bd82f3528538c7eb,4013f1a6f53b1904	exact=true	vol=1793.716814693
+trial	i3_overlap_strip18_centre	joined	resave_bytes_same=Some(true)
+trial	i3_overlap_strip18_edges	apart	stock	OK	v=409ea00000000001	a=4092a00000000000	c=401d0fac687d6344,bcce4a0ea6cad24d,4013ac687d6343eb	exact=true	vol=1960.000000000
+trial	i3_overlap_strip18_edges	apart	feat	OK	v=409e86de04abc20e	a=4092d243f6a88898	c=401d0014c7ac7952,bd93f78b4de9c8e9,40139ef76e56dd9c	exact=true	vol=1953.716814693
+trial	i3_overlap_strip18_edges	apart	resave_bytes_same=Some(true)
+trial	i3_overlap_strip18_edges	joined	stock	OK	v=409c200000000002	a=408cc00000000000	c=4010000000000000,3c99d106a8a86ab6,4014000000000000	exact=true	vol=1800.000000000
+trial	i3_overlap_strip18_edges	joined	feat	OK	v=409c06de04abc0f9	a=408d2487ed5111b0	c=400ff8d37a9d9115,bd8aa6a4979f9533,4013f1a6f53b19ca	exact=true	vol=1793.716814693
+trial	i3_overlap_strip18_edges	joined	resave_bytes_same=Some(true)
+trial	i3_touch_chamferOther_centre	apart	stock	OK	v=409f3b0000000001	a=4092b348c6001f0b	c=401e07e5f501a785,bcce3ea63f141200,4013fce79c864545	exact=true	vol=1998.750000000
+trial	i3_touch_chamferOther_centre	apart	feat	OK	v=409f21de04abbf94	a=4092e58cbca8a7c2	c=401defb45ba42199,bd92e5da9c9f7564,4013effa758c7b28	exact=true	vol=1992.466814693
+trial	i3_touch_chamferOther_centre	apart	resave_bytes_same=Some(true)
+trial	i3_touch_chamferOther_centre	joined	stock	OK	v=409f3b0000000000	a=408f26918c003e16	c=4014064c19d45897,3c94c449aee0aa32,4013fce79c864545	exact=true	vol=1998.750000000
+trial	i3_touch_chamferOther_centre	joined	feat	OK	v=409f21de04abc304	a=408f8b197951506b	c=4013f62bde25e4cb,bd86015f81b447a1,4013effa758c7bf4	exact=true	vol=1992.466814693
+trial	i3_touch_chamferOther_centre	joined	resave_bytes_same=Some(true)
+trial	i3_touch_chamferOther_edges	apart	stock	OK	v=409f3b0000000001	a=4092b348c6001f0b	c=401e07e5f501a785,bcce3ea63f141200,4013fce79c864545	exact=true	vol=1998.750000000
+trial	i3_touch_chamferOther_edges	apart	feat	OK	v=409f21de04abc122	a=4092e58cbca8a78a	c=401df964591bbbc8,bd963e4c30b4d40e,4013effa758c7ba9	exact=true	vol=1992.466814693
+trial	i3_touch_chamferOther_edges	apart	resave_bytes_same=Some(true)
+trial	i3_touch_chamferOther_edges	joined	stock	OK	v=409f3b0000000000	a=408f26918c003e16	c=4014064c19d45897,3c94c449aee0aa32,4013fce79c864545	exact=true	vol=1998.750000000
+trial	i3_touch_chamferOther_edges	joined	feat	OK	v=409f21de04abc200	a=408f8b1979514fcf	c=4013ffdbdb9d7cae,bd8c270be7c892c5,4013effa758c7ba0	exact=true	vol=1992.466814693
+trial	i3_touch_chamferOther_edges	joined	resave_bytes_same=Some(true)
+trial	i3_touch_chamferX_centre	apart	stock	OK	v=409f3b0000000001	a=4092b348c6001f0b	c=401df81a0afe587b,bcca35cfd724355a,4013fce79c864545	exact=true	vol=1998.750000000
+trial	i3_touch_chamferX_centre	apart	feat	OK	v=409f21de04abbcf0	a=4092e58cbca8a7c3	c=401de0aa5b7a8732,bd8e8e4d75f9a10a,4013effa758c7a4d	exact=true	vol=1992.466814693
+trial	i3_touch_chamferX_centre	apart	resave_bytes_same=Some(true)
+trial	i3_touch_chamferX_centre	joined	stock	FAIL	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i3_touch_chamferX_centre	joined	feat	FAIL	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i3_touch_chamferX_centre	joined	resave_bytes_same=Some(true)
+trial	i3_touch_chamferX_edges	apart	stock	OK	v=409f3b0000000001	a=4092b348c6001f0b	c=401df81a0afe587b,bcca35cfd724355a,4013fce79c864545	exact=true	vol=1998.750000000
+trial	i3_touch_chamferX_edges	apart	feat	OK	v=409f21de04abc508	a=4092e58cbca8a79f	c=401de98bae7d8665,bd97d5ab9131ca0b,4013effa758c7ceb	exact=true	vol=1992.466814693
+trial	i3_touch_chamferX_edges	apart	resave_bytes_same=Some(true)
+trial	i3_touch_chamferX_edges	joined	stock	FAIL	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i3_touch_chamferX_edges	joined	feat	FAIL	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i3_touch_chamferX_edges	joined	resave_bytes_same=Some(true)
+trial	i3_touch_chamferY_centre	apart	stock	OK	v=409f3b0000000001	a=4092b348c6001f0b	c=401dfb326e781335,3f68c31bcdd5cfe3,4013fce79c864545	exact=true	vol=1998.750000000
+trial	i3_touch_chamferY_centre	apart	feat	OK	v=409f21de04abbfbc	a=4092e58cbca8a7c2	c=401de2f6942f4a08,3f6261c5a56678ff,4013effa758c7b34	exact=true	vol=1992.466814693
+trial	i3_touch_chamferY_centre	apart	resave_bytes_same=Some(true)
+trial	i3_touch_chamferY_centre	joined	stock	FAIL	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.
+trial	i3_touch_chamferY_centre	joined	feat	FAIL	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.
+trial	i3_touch_chamferY_centre	joined	resave_bytes_same=Some(true)
+trial	i3_touch_chamferY_edges	apart	stock	OK	v=409f3b0000000001	a=4092b348c6001f0b	c=401dfb326e781335,3f68c31bcdd5cfe3,4013fce79c864545	exact=true	vol=1998.750000000
+trial	i3_touch_chamferY_edges	apart	feat	OK	v=409f21de04abc122	a=4092e58cbca8a7db	c=401deca691a6e409,3f68d7194a5c12d1,4013effa758c7ba9	exact=true	vol=1992.466814693
+trial	i3_touch_chamferY_edges	apart	resave_bytes_same=Some(true)
+trial	i3_touch_chamferY_edges	joined	stock	FAIL	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.
+trial	i3_touch_chamferY_edges	joined	feat	FAIL	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.
+trial	i3_touch_chamferY_edges	joined	resave_bytes_same=Some(true)
+trial	i3_touch_drill_centre	apart	stock	OK	v=409ea0a3a47e7fff	a=40929700d7b433fb	c=401dffffffffffff,3fb669db9e623667,4013a65891867452	exact=true	vol=1960.159807183
+trial	i3_touch_drill_centre	apart	feat	OK	v=409e8781a92a3ffb	a=4092c944ce5cbcb2	c=401de74d9256f114,3fb5ec5dba5f17f7,401398e2ccef04b1	exact=true	vol=1953.876621876
+trial	i3_touch_drill_centre	apart	resave_bytes_same=Some(true)
+trial	i3_touch_drill_centre	joined	stock	OK	v=409ea0a3a47e822b	a=408f0de0f4e8b0a2	c=4014000000000000,3fb669db9e624c37,4013a65891867538	exact=true	vol=1960.159807183
+trial	i3_touch_drill_centre	joined	feat	OK	v=409e8781a92a45bc	a=408f7268e239c2f7	c=4013ef890c39f94d,3fb5ec5dba612134,401398e2ccef067f	exact=true	vol=1953.876621876
+trial	i3_touch_drill_centre	joined	resave_bytes_same=Some(true)
+trial	i3_touch_drill_edges	apart	stock	OK	v=409ea0a3a47e7fff	a=40929700d7b433fb	c=401dffffffffffff,3fb669db9e623667,4013a65891867452	exact=true	vol=1960.159807183
+trial	i3_touch_drill_edges	apart	feat	OK	v=409e8781a92a4120	a=4092c944ce5cbc09	c=401df12e8b00f952,3fb67c4f363584d6,401398e2ccef0515	exact=true	vol=1953.876621876
+trial	i3_touch_drill_edges	apart	resave_bytes_same=Some(true)
+trial	i3_touch_drill_edges	joined	stock	OK	v=409ea0a3a47e822b	a=408f0de0f4e8b0a2	c=4014000000000000,3fb669db9e624c37,4013a65891867538	exact=true	vol=1960.159807183
+trial	i3_touch_drill_edges	joined	feat	OK	v=409e8781a92a442b	a=408f7268e239c0ec	c=4013f96a04e3ff54,3fb67c4f3637aed9,401398e2ccef05f7	exact=true	vol=1953.876621876
+trial	i3_touch_drill_edges	joined	resave_bytes_same=Some(true)
+trial	i3_touch_filletX_centre	apart	stock	OK	v=409f3dda9e8a492b	a=4092b6fc99de9a44	c=401dfc989c5ed756,bccab33b3ed4ae22,4013fea8286665c4	exact=true	vol=1999.463495408
+trial	i3_touch_filletX_centre	apart	feat	OK	v=409f24b8a336061a	a=4092e940908722fc	c=401de52eb32c7ad9,bd8e8b88a3b28af6,4013f1bd9aa6ba42	exact=true	vol=1993.180310101
+trial	i3_touch_filletX_centre	apart	resave_bytes_same=Some(true)
+trial	i3_touch_filletX_centre	joined	stock	FAIL	Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i3_touch_filletX_centre	joined	feat	FAIL	Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i3_touch_filletX_centre	joined	resave_bytes_same=Some(true)
+trial	i3_touch_filletX_edges	apart	stock	OK	v=409f3dda9e8a492b	a=4092b6fc99de9a44	c=401dfc989c5ed756,bccab33b3ed4ae22,4013fea8286665c4	exact=true	vol=1999.463495408
+trial	i3_touch_filletX_edges	apart	feat	OK	v=409f24b8a3360e32	a=4092e940908722d8	c=401dee0f35dbb79c,bd97d3806ae5025d,4013f1bd9aa6bce0	exact=true	vol=1993.180310101
+trial	i3_touch_filletX_edges	apart	resave_bytes_same=Some(true)
+trial	i3_touch_filletX_edges	joined	stock	FAIL	Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i3_touch_filletX_edges	joined	feat	FAIL	Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i3_touch_filletX_edges	joined	resave_bytes_same=Some(true)
+trial	i3_touch_filletY_centre	apart	stock	OK	v=409f3dda9e8a492a	a=4092b6fc99de9a44	c=401dfdf073f87646,3f557d7999eef029,4013fea8286665c4	exact=true	vol=1999.463495408
+trial	i3_touch_filletY_centre	apart	feat	OK	v=409f24b8a33608e4	a=4092e940908722fb	c=401de5b908bcd1d6,3f414ab2081ee6cb,4013f1bd9aa6bb2a	exact=true	vol=1993.180310101
+trial	i3_touch_filletY_centre	apart	resave_bytes_same=Some(true)
+trial	i3_touch_filletY_centre	joined	stock	FAIL	Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.
+trial	i3_touch_filletY_centre	joined	feat	FAIL	Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.
+trial	i3_touch_filletY_centre	joined	resave_bytes_same=Some(true)
+trial	i3_touch_none_centre	apart	stock	OK	v=409f400000000001	a=4092c00000000000	c=401dffffffffffff,bccb13d8f4e4e51a,4014000000000000	exact=true	vol=2000.000000000
+trial	i3_touch_none_centre	apart	feat	OK	v=409f26de04abbf93	a=4092f243f6a888b7	c=401de7cbe97454a5,bd92e2b9dbd93703,4013f3176b713aab	exact=true	vol=1993.716814693
+trial	i3_touch_none_centre	apart	resave_bytes_same=Some(true)
+trial	i3_touch_none_centre	joined	stock	OK	v=409f400000000001	a=408f400000000000	c=4014000000000001,bc6a7c1d8f461bc6,4014000000000000	exact=true	vol=2000.000000000
+trial	i3_touch_none_centre	joined	feat	OK	v=409f26de04abc306	a=408fa487ed511256	c=4013efdd464d90e9,bd85fe01668d87f0,4013f3176b713b77	exact=true	vol=1993.716814693
+trial	i3_touch_none_centre	joined	resave_bytes_same=Some(true)
+trial	i3_touch_none_edges	apart	stock	OK	v=409f400000000001	a=4092c00000000000	c=401dffffffffffff,bccb13d8f4e4e51a,4014000000000000	exact=true	vol=2000.000000000
+trial	i3_touch_none_edges	apart	feat	OK	v=409f26de04abc123	a=4092f243f6a8887f	c=401df17a58df6882,bd963aaace0ce2ae,4013f3176b713b2c	exact=true	vol=1993.716814693
+trial	i3_touch_none_edges	apart	resave_bytes_same=Some(true)
+trial	i3_touch_none_edges	joined	stock	OK	v=409f400000000001	a=408f400000000000	c=4014000000000001,bc6a7c1d8f461bc6,4014000000000000	exact=true	vol=2000.000000000
+trial	i3_touch_none_edges	joined	feat	OK	v=409f26de04abc202	a=408fa487ed5111bb	c=4013f98bb5b8a27a,bd8c22bf15d65b14,4013f3176b713b23	exact=true	vol=1993.716814693
+trial	i3_touch_none_edges	joined	resave_bytes_same=Some(true)
+trial	i3_touch_notch_centre	apart	stock	OK	v=409f280000000001	a=4092d80000000000	c=401df098020ddd97,3f8a30c94ed41570,4013f3acce717e13	exact=true	vol=1994.000000000
+trial	i3_touch_notch_centre	apart	feat	OK	v=409f0ede04abbf93	a=40930a43f6a888b7	c=401dd844bff5915c,3f8a45faf0418474,4013e6b0470bed74	exact=true	vol=1987.716814693
+trial	i3_touch_notch_centre	apart	resave_bytes_same=Some(true)
+trial	i3_touch_notch_centre	joined	stock	OK	v=409f280000000002	a=408f700000000000	c=4013e8e40314cc64,3f8a30c94ed417e0,4013f3acce717e13	exact=true	vol=1994.000000000
+trial	i3_touch_notch_centre	joined	feat	OK	v=409f0ede04abc306	a=408fd487ed511256	c=4013d8a21e0fc2f4,3f8a45faf05155f1,4013e6b0470bee42	exact=true	vol=1987.716814693
+trial	i3_touch_notch_centre	joined	resave_bytes_same=Some(true)
+trial	i3_touch_notch_edges	apart	stock	OK	v=409f280000000001	a=4092d80000000000	c=401df098020ddd97,3f8a30c94ed41570,4013f3acce717e13	exact=true	vol=1994.000000000
+trial	i3_touch_notch_edges	apart	feat	OK	v=409f0ede04abc121	a=40930a43f6a8887f	c=401de1faaa94022b,3f8a45faf03ace14,4013e6b0470bedf6	exact=true	vol=1987.716814693
+trial	i3_touch_notch_edges	apart	resave_bytes_same=Some(true)
+trial	i3_touch_notch_edges	joined	stock	OK	v=409f280000000002	a=408f700000000000	c=4013e8e40314cc64,3f8a30c94ed417e0,4013f3acce717e13	exact=true	vol=1994.000000000
+trial	i3_touch_notch_edges	joined	feat	OK	v=409f0ede04abc202	a=408fd487ed5111bb	c=4013e25808ae3174,3f8a45faf04b2d6d,4013e6b0470bedee	exact=true	vol=1987.716814693
+trial	i3_touch_notch_edges	joined	resave_bytes_same=Some(true)
+trial	i3_touch_strip14_centre	apart	stock	OK	v=409d600000000002	a=4092600000000000	c=401b9310572620af,bcca9c810d336bc4,4012fa8d9df51b3c	exact=true	vol=1880.000000000
+trial	i3_touch_strip14_centre	apart	feat	OK	v=409d46de04abb9cd	a=40929243f6a88896	c=401b81878d16ecfd,bd75f705a53ff284,4012ebf0f59318b8	exact=true	vol=1873.716814693
+trial	i3_touch_strip14_centre	apart	resave_bytes_same=Some(true)
+trial	i3_touch_strip14_centre	joined	stock	OK	v=409ef00000000000	a=408f200000000000	c=40139dbcc48676f2,bc94f3233ad82c6c,4013d6a052bf5a82	exact=true	vol=1980.000000000
+trial	i3_touch_strip14_centre	joined	feat	OK	v=409ed6de04abc25d	a=408f8487ed51126d	c=40138ec15d05fa41,bd86aeda8cd31751,4013c9748a0adc92	exact=true	vol=1973.716814693
+trial	i3_touch_strip14_centre	joined	resave_bytes_same=Some(true)
+trial	i3_touch_strip14_edges	apart	stock	OK	v=409d600000000002	a=4092600000000000	c=401b9310572620af,bcca9c810d336bc4,4012fa8d9df51b3c	exact=true	vol=1880.000000000
+trial	i3_touch_strip14_edges	apart	feat	OK	v=409d46de04abb9cd	a=40929243f6a88896	c=401b81878d16ecfd,bd75f705a53ff284,4012ebf0f59318b8	exact=true	vol=1873.716814693
+trial	i3_touch_strip14_edges	apart	resave_bytes_same=Some(true)
+trial	i3_touch_strip14_edges	joined	stock	OK	v=409ef00000000000	a=408f200000000000	c=40139dbcc48676f2,bc94f3233ad82c6c,4013d6a052bf5a82	exact=true	vol=1980.000000000
+trial	i3_touch_strip14_edges	joined	feat	OK	v=409ed6de04abc302	a=408f8487ed5111da	c=401396e7a79c0ea3,bd8acaa2c96ff79f,4013c9748a0adcc8	exact=true	vol=1973.716814693
+trial	i3_touch_strip14_edges	joined	resave_bytes_same=Some(true)
+trial	i3_touch_strip18_centre	apart	stock	OK	v=409ea00000000001	a=4092a00000000000	c=401d0fac687d6344,bcce4a0ea6cad24d,4013ac687d6343eb	exact=true	vol=1960.000000000
+trial	i3_touch_strip18_centre	apart	feat	OK	v=409e86de04abc766	a=4092d243f6a8887e	c=401cf97ea942973a,bd81d29285e105fe,40139ef76e56df6d	exact=true	vol=1953.716814693
+trial	i3_touch_strip18_centre	apart	resave_bytes_same=Some(true)
+trial	i3_touch_strip18_centre	joined	stock	OK	v=409f400000000001	a=408f400000000000	c=4014000000000001,bc6a7c1d8f461bc6,4014000000000000	exact=true	vol=2000.000000000
+trial	i3_touch_strip18_centre	joined	feat	OK	v=409f26de04abc306	a=408fa487ed511256	c=4013efdd464d90e9,bd85fe01668d87f0,4013f3176b713b77	exact=true	vol=1993.716814693
+trial	i3_touch_strip18_centre	joined	resave_bytes_same=Some(true)
+trial	i3_touch_strip18_edges	apart	stock	OK	v=409ea00000000001	a=4092a00000000000	c=401d0fac687d6344,bcce4a0ea6cad24d,4013ac687d6343eb	exact=true	vol=1960.000000000
+trial	i3_touch_strip18_edges	apart	feat	OK	v=409e86de04abc20e	a=4092d243f6a88898	c=401d0014c7ac7952,bd93f78b4de9c8e9,40139ef76e56dd9c	exact=true	vol=1953.716814693
+trial	i3_touch_strip18_edges	apart	resave_bytes_same=Some(true)
+trial	i3_touch_strip18_edges	joined	stock	OK	v=409f400000000001	a=408f400000000000	c=4014000000000001,bc6a7c1d8f461bc6,4014000000000000	exact=true	vol=2000.000000000
+trial	i3_touch_strip18_edges	joined	feat	OK	v=409f26de04abc202	a=408fa487ed5111bb	c=4013f98bb5b8a27a,bd8c22bf15d65b14,4013f3176b713b23	exact=true	vol=1993.716814693
+trial	i3_touch_strip18_edges	joined	resave_bytes_same=Some(true)
+trial	i4_circ_chamferPicked	apart	stock	OK	v=40af3d8000000000	a=40a2b9a463000f85	c=bcc3a87b18df2b1b,bf758dabc2a5bdc0,4013fe73edf7bb12	exact=true	vol=3998.750000000
+trial	i4_circ_chamferPicked	apart	feat	OK	v=40af30ef0255e4ae	a=40a2d2c65e5453e1	c=3d81fb995441b4a4,bf985512775f12e9,4013f801195d8629	exact=true	vol=3992.466814694
+trial	i4_circ_chamferPicked	apart	resave_bytes_same=Some(true)
+trial	i4_circ_chamferPicked	joined	stock	FAIL	Chamfer 1: Extrude 1, copy 2 of Circular Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i4_circ_chamferPicked	joined	feat	FAIL	Chamfer 1: Extrude 1, copy 2 of Circular Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i4_circ_chamferPicked	joined	resave_bytes_same=Some(true)
+trial	i4_circ_cutPicked	apart	stock	OK	v=40aec80000000000	a=40a2a80000000000	c=bfab4a12316176d9,bfc7640f980a6567,4013c19fd66a8ef2	exact=true	vol=3940.000000000
+trial	i4_circ_cutPicked	apart	feat	OK	v=40aebb6f0255df73	a=40a2c121fb54445b	c=bfaa1b31da1b2c7d,bfc9e1b1fee5d578,4013bafb7aad9a74	exact=true	vol=3933.716814693
+trial	i4_circ_cutPicked	apart	resave_bytes_same=Some(true)
+trial	i4_circ_cutPicked	joined	stock	OK	v=40a7400000000000	a=4095e00000000000	c=bf9ce739ce739e6d,bfb084210842108e,4013def7bdef7bdf	exact=true	vol=2976.000000000
+trial	i4_circ_cutPicked	joined	feat	OK	v=40a7336f0255de8b	a=40961243f6a888d5	c=bf9cf6e177ef891a,bfb3425d4b8656af,4013d63b52ce3bef	exact=true	vol=2969.716814693
+trial	i4_circ_cutPicked	joined	resave_bytes_same=Some(true)
+trial	i4_circ_cutPickedNothingJoined	apart	stock	OK	v=40aea00000000000	a=40a2a00000000000	c=bccce104d79144d9,bfd397829cbc14e0,4013ac687d6343eb	exact=true	vol=3920.000000000
+trial	i4_circ_cutPickedNothingJoined	apart	feat	OK	v=40ae936f0255da65	a=40a2b921fb544442	c=3d735b8dd7b253ef,bfd4a698684e3897,4013a5b2b8fb883e	exact=true	vol=3913.716814692
+trial	i4_circ_cutPickedNothingJoined	apart	resave_bytes_same=Some(true)
+trial	i4_circ_cutPickedNothingJoined	joined	stock	OK	v=40a7700000000001	a=4095e00000000000	c=bcd02356c9db8da3,3cbc91b50c454530,4014000000000000	exact=true	vol=3000.000000000
+trial	i4_circ_cutPickedNothingJoined	joined	feat	OK	v=40a7636f0255de8c	a=40961243f6a888d5	c=bd81f3181d5eee7a,bf857ddaa9c524b0,4013f7674222794a	exact=true	vol=2993.716814693
+trial	i4_circ_cutPickedNothingJoined	joined	resave_bytes_same=Some(true)
+trial	i4_circ_drillFromOther	apart	stock	OK	v=40aef051d23f323e	a=40a2ab806bda1dab	c=3fa6302234212139,3cd7c9f7e7a9360d,4013d39fbb97beee	exact=true	vol=3960.159807181
+trial	i4_circ_drillFromOther	apart	feat	OK	v=40aee3c0d49511ad	a=40a2c4a2672e6206	c=3fa5aae558363abf,bf9386f0a2ff0667,4013cd0b5ddb1e56	exact=true	vol=3953.876621874
+trial	i4_circ_drillFromOther	apart	resave_bytes_same=Some(true)
+trial	i4_circ_drillFromOther	joined	stock	OK	v=40a7159c952a9142	a=4096297ceff1f547	c=3fb149bc3515694d,3d650767300bf726,4013bc5938029d3a	exact=true	vol=2954.805825548
+trial	i4_circ_drillFromOther	joined	feat	FAIL	Hole 2: the end of Extrude 1, copy 2 of Circular Pattern 1 is gone. The saved pick needs a replacement.
+trial	i4_circ_drillFromOther	joined	resave_bytes_same=Some(true)
+trial	i4_circ_filletPicked	apart	stock	OK	v=40af3eed4f452053	a=40a2bb7e4cef4d22	c=bcc328835cad41f6,bf628f08369adba1,4013ff541a1a992b	exact=true	vol=3999.463495407
+trial	i4_circ_filletPicked	apart	feat	OK	v=40af325c519b0501	a=40a2d4a04843917e	c=3d81facdbed5cc62,bf95416e4c526716,4013f8e1eb4ff53a	exact=true	vol=3993.180310101
+trial	i4_circ_filletPicked	apart	resave_bytes_same=Some(true)
+trial	i4_circ_filletPicked	joined	stock	FAIL	Fillet 1: Extrude 1, copy 2 of Circular Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i4_circ_filletPicked	joined	feat	FAIL	Fillet 1: Extrude 1, copy 2 of Circular Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i4_circ_filletPicked	joined	resave_bytes_same=Some(true)
+trial	i4_circ_none	apart	stock	OK	v=40af400000000000	a=40a2c00000000000	c=bccafa72dfd93854,3cd0624dd2f1a9fc,4014000000000000	exact=true	vol=4000.000000000
+trial	i4_circ_none	apart	feat	OK	v=40af336f0255df72	a=40a2d921fb54445b	c=3d8161e893cc672b,bf9355126cb774c3,4013f98e4f311789	exact=true	vol=3993.716814693
+trial	i4_circ_none	apart	resave_bytes_same=Some(true)
+trial	i4_circ_none	joined	stock	OK	v=40a7700000000001	a=4095e00000000000	c=bcd02356c9db8da3,3cbc91b50c454530,4014000000000000	exact=true	vol=3000.000000000
+trial	i4_circ_none	joined	feat	OK	v=40a7636f0255de8c	a=40961243f6a888d5	c=bd81f3181d5eee7a,bf857ddaa9c524b0,4013f7674222794a	exact=true	vol=2993.716814693
+trial	i4_circ_none	joined	resave_bytes_same=Some(true)
+trial	i4_circ_shellOther	apart	stock	OK	v=409d800000000001	a=40ae000000000000	c=bfe1e5f75270d05f,3cf270d0456c797d,4013ffffffffffff	exact=true	vol=1888.000000000
+trial	i4_circ_shellOther	apart	feat	OK	v=409d736f0255e2f5	a=40ae00000000001b	c=bfe1ed9a6520f41b,bf947b267bcd514a,4013f851d1919138	exact=true	vol=1884.858407347
+trial	i4_circ_shellOther	apart	resave_bytes_same=Some(true)
+trial	i4_circ_shellOther	joined	stock	OK	v=4091e00000000002	a=40a2300000000000	c=bfe101ca4b305604,3cd42c57e9744c96,4014000000000001	exact=true	vol=1144.000000000
+trial	i4_circ_shellOther	joined	feat	OK	v=4091d36f0255d78a	a=40a22fffffffffaa	c=bfe10dc77f1caf71,bf8c32af2ca0fe5d,4013f34f979246b8	exact=true	vol=1140.858407346
+trial	i4_circ_shellOther	joined	resave_bytes_same=Some(true)
+trial	i4_circ_shellPicked	apart	stock	OK	v=409d7fffffffffff	a=40ae000000000000	c=bcd5bdf6e9a083a1,bfe1e5f75270d033,4013ffffffffffff	exact=true	vol=1888.000000000
+trial	i4_circ_shellPicked	apart	feat	OK	v=409d736f0255de03	a=40ae00000000000a	c=3d68f2bd4b22d46f,bfe2917398ffd513,4013f851d1918fdf	exact=true	vol=1884.858407346
+trial	i4_circ_shellPicked	apart	resave_bytes_same=Some(true)
+trial	i4_circ_shellPicked	joined	stock	OK	v=4091e00000000001	a=40a2300000000000	c=bce3fb4e2833c56a,bfe101ca4b3055e8,4014000000000000	exact=true	vol=1144.000000000
+trial	i4_circ_shellPicked	joined	feat	OK	v=4091d36f0255d789	a=40a2300000000030	c=3d27108210c3e95d,bfe17e923bcf34e0,4013f34f979246b8	exact=true	vol=1140.858407346
+trial	i4_circ_shellPicked	joined	resave_bytes_same=Some(true)
+trial	i4_featlin_chamferPicked	apart	stock	OK	v=40b6cec000000000	a=40a939a463000f84	c=40224878ddb5a571,bd0878e9aef6a4d4,401194b9d46927aa	exact=true	vol=5838.750000000
+trial	i4_featlin_chamferPicked	apart	feat	OK	v=40b6c877812aec73	a=40a952c65e5453e0	c=40224560f2866a14,bd80ddc65511433f,40118b3bd46ae8be	exact=true	vol=5832.466814692
+trial	i4_featlin_chamferPicked	apart	resave_bytes_same=Some(true)
+trial	i4_featlin_chamferPicked	joined	stock	FAIL	Chamfer 1: Extrude 2, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i4_featlin_chamferPicked	joined	feat	FAIL	Chamfer 1: Extrude 2, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i4_featlin_chamferPicked	joined	resave_bytes_same=Some(true)
+trial	i4_featlin_cutStrip14	apart	stock	OK	v=40b657ffffffffff	a=40a90fffffffffff	c=4021f5423cddfc70,bd079dae11504670,4010ddfc6b699f54	exact=true	vol=5720.000000000
+trial	i4_featlin_cutStrip14	apart	feat	OK	v=40b651b7812aedd1	a=40a92921fb54444a	c=4021f38eceac4ba3,bd6302419e9b9677,4010d41878e05f4c	exact=true	vol=5713.716814693
+trial	i4_featlin_cutStrip14	apart	resave_bytes_same=Some(true)
+trial	i4_featlin_cutStrip14	joined	stock	OK	v=40b6bc0000000000	a=40a7a7fffffffffe	c=4020885b7dccf9dc,bd06b5a4eef053e2,40117885b7dccf9d	exact=true	vol=5820.000000000
+trial	i4_featlin_cutStrip14	joined	feat	OK	v=40b6b5b7812ae916	a=40a7c121fb54449a	c=402087acbbb86175,bd7cbdd10a99d88e,40116ef813f93a2b	exact=true	vol=5813.716814691
+trial	i4_featlin_cutStrip14	joined	resave_bytes_same=Some(true)
+trial	i4_featlin_cutStrip18NothingJoined	apart	stock	OK	v=40b6a7ffffffffff	a=40a92fffffffffff	c=402226d764a26d7b,bd075ab85ef57135,40115a0a97d5a0aa	exact=true	vol=5800.000000000
+trial	i4_featlin_cutStrip18NothingJoined	apart	feat	OK	v=40b6a1b7812aef3e	a=40a94921fb54443e	c=4022241b73330cd6,bd78825520556f31,4011506c0c54eef2	exact=true	vol=5793.716814693
+trial	i4_featlin_cutStrip18NothingJoined	apart	resave_bytes_same=Some(true)
+trial	i4_featlin_cutStrip18NothingJoined	joined	stock	OK	v=40b6d00000000000	a=40a7affffffffffe	c=40209349a4d2693a,bd0899da9722d0d5,401196cb65b2d96c	exact=true	vol=5840.000000000
+trial	i4_featlin_cutStrip18NothingJoined	joined	feat	OK	v=40b6c9b7812aed20	a=40a7c921fb544494	c=40209257e9cac15c,bd7f9b9077cef102,40118d4e7d0397f6	exact=true	vol=5833.716814692
+trial	i4_featlin_cutStrip18NothingJoined	joined	resave_bytes_same=Some(true)
+trial	i4_featlin_drillFromOther	apart	stock	OK	v=40b6a828e91fa0b8	a=40a92b806bda19fd	c=40224f6cc8009eb8,3f9e4c6b6f95153e,4011581f348cefbf	exact=true	vol=5800.159807183
+trial	i4_featlin_drillFromOther	apart	feat	OK	v=40b6a1e06a4a8dd8	a=40a944a2672e5e58	c=40224c2dfb9d7e6a,3f9d92a992af80d2,40114e8032044d9f	exact=true	vol=5793.876621875
+trial	i4_featlin_drillFromOther	apart	resave_bytes_same=Some(true)
+trial	i4_featlin_drillFromOther	joined	stock	OK	v=40b6a828e91fa11d	a=40a7a3783d3a2c26	c=40209ed990013d50,3f9e4c6b6f955156,4011581f348cf01c	exact=true	vol=5800.159807183
+trial	i4_featlin_drillFromOther	joined	feat	OK	v=40b6a1e06a4a8e3d	a=40a7bc9a388e70bc	c=40209de9612efd87,3f9d92a992afbd02,40114e8032044dfc	exact=true	vol=5793.876621876
+trial	i4_featlin_drillFromOther	joined	resave_bytes_same=Some(true)
+trial	i4_featlin_filletPicked	apart	stock	OK	v=40b6cf76a7a28e36	a=40a93b7e4cef4d21	c=402249236ef147be,bd088207ba23e416,401195e6cef76cb6	exact=true	vol=5839.463495407
+trial	i4_featlin_filletPicked	apart	feat	OK	v=40b6c92e28cd7aa9	a=40a954a04843917d	c=4022460bcb96d7e5,bd80dd4905e0fb81,40118c696e0f0e18	exact=true	vol=5833.180310099
+trial	i4_featlin_filletPicked	apart	resave_bytes_same=Some(true)
+trial	i4_featlin_filletPicked	joined	stock	FAIL	Fillet 1: Extrude 2, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i4_featlin_filletPicked	joined	feat	FAIL	Fillet 1: Extrude 2, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i4_featlin_filletPicked	joined	resave_bytes_same=Some(true)
+trial	i4_featlin_none	apart	stock	OK	v=40b6cfffffffffff	a=40a93fffffffffff	c=402249a4d269349f,bd07385d0b903abe,401196cb65b2d96d	exact=true	vol=5840.000000000
+trial	i4_featlin_none	apart	feat	OK	v=40b6c9b7812aed1f	a=40a95921fb54445a	c=4022466a1a72db0f,bd7f98d0ebbb6b7d,40118d4e7d0397f6	exact=true	vol=5833.716814692
+trial	i4_featlin_none	apart	resave_bytes_same=Some(true)
+trial	i4_featlin_none	joined	stock	OK	v=40b6d00000000000	a=40a7affffffffffe	c=40209349a4d2693a,bd0899da9722d0d5,401196cb65b2d96c	exact=true	vol=5840.000000000
+trial	i4_featlin_none	joined	feat	OK	v=40b6c9b7812aed20	a=40a7c921fb544494	c=40209257e9cac15c,bd7f9b9077cef102,40118d4e7d0397f6	exact=true	vol=5833.716814692
+trial	i4_featlin_none	joined	resave_bytes_same=Some(true)
+trial	i4_featmir_chamferPicked	apart	stock	OK	v=40b6cec000000000	a=40a939a463000f84	c=40224878ddb5a571,bd09ed9563065add,401194b9d46927aa	exact=true	vol=5838.750000000
+trial	i4_featmir_chamferPicked	apart	feat	OK	v=40b6c877812aed20	a=40a952c65e5453df	c=40224560f286668c,bd0089366011552d,40118b3bd46ae978	exact=true	vol=5832.466814692
+trial	i4_featmir_chamferPicked	apart	resave_bytes_same=Some(true)
+trial	i4_featmir_chamferPicked	joined	stock	FAIL	Chamfer 1: Extrude 2, the copy of Mirror 1 edge (Line 4 / end) is gone. The saved pick needs a replacement.
+trial	i4_featmir_chamferPicked	joined	feat	FAIL	Chamfer 1: Extrude 2, the copy of Mirror 1 edge (Line 4 / end) is gone. The saved pick needs a replacement.
+trial	i4_featmir_chamferPicked	joined	resave_bytes_same=Some(true)
+trial	i4_featmir_cutStrip14	apart	stock	OK	v=40b6580000000000	a=40a90fffffffffff	c=4021f5423cddfc70,bd08b0a7fb1d6ee4,4010ddfc6b699f54	exact=true	vol=5720.000000000
+trial	i4_featmir_cutStrip14	apart	feat	OK	v=40b651b7812aedd2	a=40a92921fb54444a	c=4021f38eceac4bef,bd630696475c1284,4010d41878e05f4b	exact=true	vol=5713.716814693
+trial	i4_featmir_cutStrip14	apart	resave_bytes_same=Some(true)
+trial	i4_featmir_cutStrip14	joined	stock	OK	v=40b6bc0000000000	a=40a7a7fffffffffe	c=4020885b7dccf9dd,bd069f1f9128fb62,40117885b7dccf9d	exact=true	vol=5820.000000000
+trial	i4_featmir_cutStrip14	joined	feat	OK	v=40b6b5b7812ae916	a=40a7c121fb54449a	c=402087acbbb86175,bd7cbda6107e62e0,40116ef813f93a2a	exact=true	vol=5813.716814691
+trial	i4_featmir_cutStrip14	joined	resave_bytes_same=Some(true)
+trial	i4_featmir_cutStrip18NothingJoined	apart	stock	OK	v=40b6a7fffffffffe	a=40a92fffffffffff	c=402226d764a26d7b,bd09490fe9d849e8,40115a0a97d5a0a9	exact=true	vol=5800.000000000
+trial	i4_featmir_cutStrip18NothingJoined	apart	feat	OK	v=40b6a1b7812aef3d	a=40a94921fb54443e	c=4022241b73330c1a,bd78863117c94ca1,4011506c0c54eef1	exact=true	vol=5793.716814693
+trial	i4_featmir_cutStrip18NothingJoined	apart	resave_bytes_same=Some(true)
+trial	i4_featmir_cutStrip18NothingJoined	joined	stock	OK	v=40b6d00000000000	a=40a7affffffffffe	c=40209349a4d2693a,bd086cf758b6ce07,401196cb65b2d96d	exact=true	vol=5840.000000000
+trial	i4_featmir_cutStrip18NothingJoined	joined	feat	OK	v=40b6c9b7812aed20	a=40a7c921fb544494	c=40209257e9cac15c,bd7f9b9077cef102,40118d4e7d0397f6	exact=true	vol=5833.716814692
+trial	i4_featmir_cutStrip18NothingJoined	joined	resave_bytes_same=Some(true)
+trial	i4_featmir_drillFromOther	apart	stock	OK	v=40b6a828e91fa0b8	a=40a92b806bda19fd	c=40224f6cc8009eb9,3f9e4c6b6f9514b9,4011581f348cefbf	exact=true	vol=5800.159807183
+trial	i4_featmir_drillFromOther	apart	feat	OK	v=40b6a1e06a4a8dd8	a=40a944a2672e5e58	c=40224c2dfb9d7e62,3f9d92a992af804d,40114e8032044d9f	exact=true	vol=5793.876621875
+trial	i4_featmir_drillFromOther	apart	resave_bytes_same=Some(true)
+trial	i4_featmir_drillFromOther	joined	stock	OK	v=40b6a828e91fa11d	a=40a7a3783d3a2da0	c=40209ed990013d50,3f9e4c6b6f955128,4011581f348cf01c	exact=true	vol=5800.159807183
+trial	i4_featmir_drillFromOther	joined	feat	OK	v=40b6a1e06a4a8e3d	a=40a7bc9a388e7236	c=40209de9612efd87,3f9d92a992afbcd5,40114e8032044dfc	exact=true	vol=5793.876621876
+trial	i4_featmir_drillFromOther	joined	resave_bytes_same=Some(true)
+trial	i4_featmir_filletPicked	apart	stock	OK	v=40b6cf76a7a29880	a=40a93b7e4cef4cdc	c=402249236ef15269,bd09c9c394097251,401195e6cef776e8	exact=true	vol=5839.463495409
+trial	i4_featmir_filletPicked	apart	feat	OK	v=40b6c92e28cd85a0	a=40a954a048439137	c=4022460bcb96df0d,bd0065a5fa4e40d1,40118c696e0f190c	exact=true	vol=5833.180310102
+trial	i4_featmir_filletPicked	apart	resave_bytes_same=Some(true)
+trial	i4_featmir_filletPicked	joined	stock	FAIL	Fillet 1: Extrude 2, the copy of Mirror 1 edge (Line 4 / end) is gone. The saved pick needs a replacement.
+trial	i4_featmir_filletPicked	joined	feat	FAIL	Fillet 1: Extrude 2, the copy of Mirror 1 edge (Line 4 / end) is gone. The saved pick needs a replacement.
+trial	i4_featmir_filletPicked	joined	resave_bytes_same=Some(true)
+trial	i4_featmir_none	apart	stock	OK	v=40b6d00000000000	a=40a93fffffffffff	c=402249a4d26934a0,bd0850e951b34c46,401196cb65b2d96c	exact=true	vol=5840.000000000
+trial	i4_featmir_none	apart	feat	OK	v=40b6c9b7812aed20	a=40a95921fb54445a	c=4022466a1a72db07,bd7f9aff7623aa3f,40118d4e7d0397f6	exact=true	vol=5833.716814692
+trial	i4_featmir_none	apart	resave_bytes_same=Some(true)
+trial	i4_featmir_none	joined	stock	OK	v=40b6d00000000000	a=40a7affffffffffe	c=40209349a4d2693a,bd086cf758b6ce07,401196cb65b2d96d	exact=true	vol=5840.000000000
+trial	i4_featmir_none	joined	feat	OK	v=40b6c9b7812aed20	a=40a7c921fb544494	c=40209257e9cac15c,bd7f9b9077cef102,40118d4e7d0397f6	exact=true	vol=5833.716814692
+trial	i4_featmir_none	joined	resave_bytes_same=Some(true)
+trial	i4_grid_chamferPicked	apart	stock	OK	v=40c1935fffffffff	a=40b514d2318007c3	c=402dffa7ffe7b95a,402dffffffffffff,4013ff4fffcf72b5	exact=true	vol=8998.750000000
+trial	i4_grid_chamferPicked	apart	feat	OK	v=40c1903bc09576a0	a=40b521632f2a29f1	c=402dffbed56c7052,402dfffffffffe0a,4013fc73380919fb	exact=true	vol=8992.466814692
+trial	i4_grid_chamferPicked	apart	resave_bytes_same=Some(true)
+trial	i4_grid_chamferPicked	joined	stock	FAIL	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i4_grid_chamferPicked	joined	feat	FAIL	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i4_grid_chamferPicked	joined	resave_bytes_same=Some(true)
+trial	i4_grid_cutPicked18	apart	stock	OK	v=40c1880000000000	a=40b5200000000000	c=402dfa862911cbfa,402e000000000000,4013f50c522397f5	exact=true	vol=8976.000000000
+trial	i4_grid_cutPicked18	apart	feat	OK	v=40c184dbc09576d4	a=40b52c90fdaa222d	c=402dfa852daf3ac0,402dfffffffffe2c,4013f22bd75d40f5	exact=true	vol=8969.716814693
+trial	i4_grid_cutPicked18	apart	resave_bytes_same=Some(true)
+trial	i4_grid_cutPicked18	joined	stock	OK	v=40c17c0000000000	a=40a7bfffffffffff	c=4023e48c02becc88,4023f246015f6642,4013ea099bcbd6d2	exact=true	vol=8952.000000000
+trial	i4_grid_cutPicked18	joined	feat	OK	v=40c178dbc09576d5	a=40a7d921fb544418	c=4023e4871311b588,4023f2438988d621,4013e7252c60ebe6	exact=true	vol=8945.716814693
+trial	i4_grid_cutPicked18	joined	resave_bytes_same=Some(true)
+trial	i4_grid_drillFromOther	apart	stock	OK	v=40c1761eaed7b6f8	a=40b508a050e3937e	c=402dffffffffffff,402e0ebe19802412,4013e283ccffb649	exact=true	vol=8940.239710774
+trial	i4_grid_drillFromOther	apart	feat	OK	v=40c172fa6f6d2dcc	a=40b515314e8db5aa	c=402e00000000004c,402e0e81cade5349,4013df9d0955e9c1	exact=true	vol=8933.956525466
+trial	i4_grid_drillFromOther	apart	resave_bytes_same=Some(true)
+trial	i4_grid_drillFromOther	joined	stock	OK	v=40c16e16c10836bc	a=40a7f94b7398c5a2	c=4024000000000001,402413934dfcb6f2,4013da56fa4de69c	exact=true	vol=8924.177765872
+trial	i4_grid_drillFromOther	joined	feat	FAIL	Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 is gone. The saved pick needs a replacement.
+trial	i4_grid_drillFromOther	joined	resave_bytes_same=Some(true)
+trial	i4_grid_filletPicked	apart	stock	OK	v=40c193bb53d148e3	a=40b515bf2677a691	c=402dffd9cda404f1,402dffffffffffff,4013ffb39b480b20	exact=true	vol=8999.463495408
+trial	i4_grid_filletPicked	apart	feat	OK	v=40c190971466bf84	a=40b522502421c8bf	c=402dfff0ab9a6456,402dfffffffffe0a,4013fcd6f434853b	exact=true	vol=8993.180310100
+trial	i4_grid_filletPicked	apart	resave_bytes_same=Some(true)
+trial	i4_grid_filletPicked	joined	stock	FAIL	Fillet 1: Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i4_grid_filletPicked	joined	feat	FAIL	Fillet 1: Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i4_grid_filletPicked	joined	resave_bytes_same=Some(true)
+trial	i4_grid_none	apart	stock	OK	v=40c1940000000000	a=40b5180000000000	c=402dffffffffffff,402e000000000000,4014000000000000	exact=true	vol=9000.000000000
+trial	i4_grid_none	apart	feat	OK	v=40c190dbc09576d3	a=40b52490fdaa222d	c=402e00000000004c,402dfffffffffe2e,4013fd2371c66377	exact=true	vol=8993.716814693
+trial	i4_grid_none	apart	resave_bytes_same=Some(true)
+trial	i4_grid_none	joined	stock	OK	v=40c1940000000000	a=40a76fffffffffff	c=4024000000000001,4023ffffffffffff,4014000000000000	exact=true	vol=9000.000000000
+trial	i4_grid_none	joined	feat	OK	v=40c190dbc09576d5	a=40a78921fb544418	c=4023ffffffffff0f,4023fffffffffaeb,4013fd2371c6634b	exact=true	vol=8993.716814693
+trial	i4_grid_none	joined	resave_bytes_same=Some(true)
+trial	i4_grid_shellOther	apart	stock	OK	v=40b0e80000000000	a=40c11c0000000000	c=402e93a340d3fe1a,402e7191458f6102,4014000000000000	exact=true	vol=4328.000000000
+trial	i4_grid_shellOther	apart	feat	OK	v=40b0e4dbc0957622	a=40c11c0000000007	c=402e93beb535257f,402e71a664017dfb,4013fca719766ba6	exact=true	vol=4324.858407346
+trial	i4_grid_shellOther	apart	resave_bytes_same=Some(true)
+trial	i4_grid_shellOther	joined	stock	OK	v=40a3900000000001	a=40b3dfffffffffff	c=40269820b73529b8,4023ffffffffffff,4014000000000000	exact=true	vol=2504.000000000
+trial	i4_grid_shellOther	joined	feat	OK	v=40a389b7812af37c	a=40b3dfffffffffe0	c=402698f64aa8104f,4023fffffffffbae,4013fa361e92bf7a	exact=true	vol=2500.858407347
+trial	i4_grid_shellOther	joined	resave_bytes_same=Some(true)
+trial	i4_grid_shellPicked	apart	stock	OK	v=40b0e80000000000	a=40c11c0000000000	c=402dffffffffffff,402e000000000000,40144423f6893a34	exact=true	vol=4328.000000000
+trial	i4_grid_shellPicked	apart	feat	OK	v=40b0e4dbc0957622	a=40c11c0000000007	c=402dffffffffffc2,402dfffffffffe7d,401440d7bbddb824	exact=true	vol=4324.858407346
+trial	i4_grid_shellPicked	apart	resave_bytes_same=Some(true)
+trial	i4_grid_shellPicked	joined	stock	FAIL	Shell 1: the start of Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 is gone. The saved pick needs a replacement.
+trial	i4_grid_shellPicked	joined	feat	FAIL	Shell 1: the start of Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 is gone. The saved pick needs a replacement.
+trial	i4_grid_shellPicked	joined	resave_bytes_same=Some(true)
+trial	i4_mirror_chamferPicked	apart	stock	OK	v=409f3b0000000000	a=4092b348c6001f0b	c=401df81a0afe5879,bcdf3808944de266,4013fce79c864545	exact=true	vol=1998.750000000
+trial	i4_mirror_chamferPicked	apart	feat	OK	v=409f21de04abc313	a=4092e58cbca8a7c2	c=401de0aa5b7a7a45,bd65196ab237c28e,4013effa758c7c49	exact=true	vol=1992.466814693
+trial	i4_mirror_chamferPicked	apart	resave_bytes_same=Some(true)
+trial	i4_mirror_chamferPicked	joined	stock	FAIL	Chamfer 1: Extrude 1, the copy of Mirror 1 edge (Line 4 / end) is gone. The saved pick needs a replacement.
+trial	i4_mirror_chamferPicked	joined	feat	FAIL	Chamfer 1: Extrude 1, the copy of Mirror 1 edge (Line 4 / end) is gone. The saved pick needs a replacement.
+trial	i4_mirror_chamferPicked	joined	resave_bytes_same=Some(true)
+trial	i4_mirror_cutStrip14	apart	stock	OK	v=409d600000000000	a=4092600000000000	c=401b9310572620ac,bcb2b9cc51cd6878,4012fa8d9df51b3c	exact=true	vol=1880.000000000
+trial	i4_mirror_cutStrip14	apart	feat	OK	v=409d46de04abb9cb	a=40929243f6a88896	c=401b81878d16eda3,bd75f4d8328cd80c,4012ebf0f59318b7	exact=true	vol=1873.716814693
+trial	i4_mirror_cutStrip14	apart	resave_bytes_same=Some(true)
+trial	i4_mirror_cutStrip14	joined	stock	OK	v=409ef00000000000	a=408f200000000000	c=40139dbcc48676f2,3c884c6858253eb0,4013d6a052bf5a81	exact=true	vol=1980.000000000
+trial	i4_mirror_cutStrip14	joined	feat	OK	v=409ed6de04abc25d	a=408f8487ed51126c	c=40138ec15d05fa41,bd86ae8d3f06f12f,4013c9748a0adc91	exact=true	vol=1973.716814693
+trial	i4_mirror_cutStrip14	joined	resave_bytes_same=Some(true)
+trial	i4_mirror_cutStrip18NothingJoined	apart	stock	OK	v=409ea00000000000	a=4092a00000000000	c=401d0fac687d6343,bcb321693138ce79,4013ac687d6343eb	exact=true	vol=1960.000000000
+trial	i4_mirror_cutStrip18NothingJoined	apart	feat	OK	v=409e86de04abc7a8	a=4092d243f6a8887e	c=401cf97ea9428c1b,bd8204c093888569,40139ef76e56df84	exact=true	vol=1953.716814694
+trial	i4_mirror_cutStrip18NothingJoined	apart	resave_bytes_same=Some(true)
+trial	i4_mirror_cutStrip18NothingJoined	joined	stock	OK	v=409f400000000002	a=408f400000000000	c=4013ffffffffffff,3c9d7517f3fa907d,4014000000000000	exact=true	vol=2000.000000000
+trial	i4_mirror_cutStrip18NothingJoined	joined	feat	OK	v=409f26de04abc306	a=408fa487ed511256	c=4013efdd464d90e8,bd85fe01668d87f0,4013f3176b713b77	exact=true	vol=1993.716814693
+trial	i4_mirror_cutStrip18NothingJoined	joined	resave_bytes_same=Some(true)
+trial	i4_mirror_drillFromOther	apart	stock	OK	v=409ea0a3a47e7ffe	a=40929700d7b433fb	c=401e000000000000,3fb669db9e623689,4013a65891867452	exact=true	vol=1960.159807183
+trial	i4_mirror_drillFromOther	apart	feat	OK	v=409e8781a92a3ffb	a=4092c944ce5cbcb2	c=401de74d9256ed9c,3fb5ec5dba5f1819,401398e2ccef04b1	exact=true	vol=1953.876621876
+trial	i4_mirror_drillFromOther	apart	resave_bytes_same=Some(true)
+trial	i4_mirror_drillFromOther	joined	stock	OK	v=409ea0a3a47e822b	a=408f0de0f4e8b68a	c=4014000000000000,3fb669db9e624c37,4013a65891867538	exact=true	vol=1960.159807183
+trial	i4_mirror_drillFromOther	joined	feat	OK	v=409e8781a92a45bc	a=408f7268e239c8df	c=4013ef890c39f94c,3fb5ec5dba612134,401398e2ccef067f	exact=true	vol=1953.876621876
+trial	i4_mirror_drillFromOther	joined	resave_bytes_same=Some(true)
+trial	i4_mirror_filletPicked	apart	stock	OK	v=409f3dda9e8a640b	a=4092b6fc99de99b8	c=401dfc989c5f058a,bcdc7e09937cc60d,4013fea828666dce	exact=true	vol=1999.463495409
+trial	i4_mirror_filletPicked	apart	feat	OK	v=409f24b8a336271e	a=4092e9409087226f	c=401de52eb32c9c5c,bd65161f0b0c3f8b,4013f1bd9aa6c45b	exact=true	vol=1993.180310103
+trial	i4_mirror_filletPicked	apart	resave_bytes_same=Some(true)
+trial	i4_mirror_filletPicked	joined	stock	FAIL	Fillet 1: Extrude 1, the copy of Mirror 1 edge (Line 4 / end) is gone. The saved pick needs a replacement.
+trial	i4_mirror_filletPicked	joined	feat	FAIL	Fillet 1: Extrude 1, the copy of Mirror 1 edge (Line 4 / end) is gone. The saved pick needs a replacement.
+trial	i4_mirror_filletPicked	joined	resave_bytes_same=Some(true)
+trial	i4_mirror_none	apart	stock	OK	v=409f400000000001	a=4092c00000000000	c=401dffffffffffff,bcb7c6a53ea20297,4014000000000000	exact=true	vol=2000.000000000
+trial	i4_mirror_none	apart	feat	OK	v=409f26de04abbf94	a=4092f243f6a888b7	c=401de7cbe9745170,bd92e242038db61b,4013f3176b713aac	exact=true	vol=1993.716814693
+trial	i4_mirror_none	apart	resave_bytes_same=Some(true)
+trial	i4_mirror_none	joined	stock	OK	v=409f400000000002	a=408f400000000000	c=4013ffffffffffff,3c9d7517f3fa907d,4014000000000000	exact=true	vol=2000.000000000
+trial	i4_mirror_none	joined	feat	OK	v=409f26de04abc306	a=408fa487ed511256	c=4013efdd464d90e8,bd85fe01668d87f0,4013f3176b713b77	exact=true	vol=1993.716814693
+trial	i4_mirror_none	joined	resave_bytes_same=Some(true)
+trial	i4_mirror_shellOther	apart	stock	OK	v=408c7ffffffffffe	a=409d400000000000	c=4020af286bca1af1,bce08898def94dcc,4014000000000000	exact=true	vol=912.000000000
+trial	i4_mirror_shellOther	apart	feat	OK	v=408c66de04abb0a8	a=409d400000000039	c=4020a35ff0d49e03,bd99c57effd26f0d,4013f01262e4b9d1	exact=true	vol=908.858407346
+trial	i4_mirror_shellOther	apart	resave_bytes_same=Some(true)
+trial	i4_mirror_shellOther	joined	stock	OK	v=4088800000000004	a=4099200000000000	c=40171a1f58d0fac3,3c9ae3d664c8aa89,4014000000000001	exact=true	vol=784.000000000
+trial	i4_mirror_shellOther	joined	feat	OK	v=408866de04abb880	a=409920000000013c	c=401708b7e51a89fe,bd84ffff7fbd3b84,4013ed75f99c4a0f	exact=true	vol=780.858407346
+trial	i4_mirror_shellOther	joined	resave_bytes_same=Some(true)
+trial	i4_mirror_shellPicked	apart	stock	OK	v=408c800000000000	a=409d400000000000	c=401aa1af286bca1a,3c9bd840de091ca6,4014000000000000	exact=true	vol=912.000000000
+trial	i4_mirror_shellPicked	apart	feat	OK	v=408c66de04abb0a8	a=409d400000000010	c=401a842812a681ba,bd99c34cc6588fec,4013f01262e4b9d2	exact=true	vol=908.858407346
+trial	i4_mirror_shellPicked	apart	resave_bytes_same=Some(true)
+trial	i4_mirror_shellPicked	joined	stock	OK	v=4088800000000006	a=4099200000000000	c=4010e5e0a72f0534,3cb12be5ecc9ad3d,4014000000000000	exact=true	vol=784.000000000
+trial	i4_mirror_shellPicked	joined	feat	OK	v=408866de04abbfc5	a=4099200000000131	c=4010ce156207e6c0,bd786ad63e7e42b0,4013ed75f99c4c75	exact=true	vol=780.858407347
+trial	i4_mirror_shellPicked	joined	resave_bytes_same=Some(true)
+trial	i5_count_back_joined	apart	stock	OK	v=409f400000000001	a=4092c00000000000	c=401dffffffffffff,bccb13d8f4e4e51a,4014000000000000	exact=true	vol=2000.000000000
+trial	i5_count_back_joined	apart	feat	OK	v=409f26de04abbf93	a=4092f243f6a888b7	c=401de7cbe97454a5,bd92e2b9dbd93703,4013f3176b713aab	exact=true	vol=1993.716814693
+trial	i5_count_back_joined	apart	resave_bytes_same=Some(true)
+trial	i5_count_back_joined	joined	stock	OK	v=409f400000000001	a=408f400000000000	c=4014000000000001,bc6a7c1d8f461bc6,4014000000000000	exact=true	vol=2000.000000000
+trial	i5_count_back_joined	joined	feat	OK	v=409f26de04abc306	a=408fa487ed511256	c=4013efdd464d90e9,bd85fe01668d87f0,4013f3176b713b77	exact=true	vol=1993.716814693
+trial	i5_count_back_joined	joined	resave_bytes_same=Some(true)
+trial	i5_cut_splits_cap	apart	stock	OK	v=409ef00000000001	a=4092b00000000000	c=401de0f83e0f83e0,bcb10e092d220950,4013d6a052bf5a81	exact=true	vol=1980.000000000
+trial	i5_cut_splits_cap	apart	feat	OK	v=409ed6de04abbd7d	a=4092e243f6a8889a	c=401dc6cad25c0044,bd8d436d1b721519,4013c9748a0adb45	exact=true	vol=1973.716814693
+trial	i5_cut_splits_cap	apart	resave_bytes_same=Some(true)
+trial	i5_cut_splits_cap	joined	stock	OK	v=409ea00000000000	a=4090200000000000	c=401397829cbc14e5,bc836f802c9e0138,4013ac687d6343eb	exact=true	vol=1960.000000000
+trial	i5_cut_splits_cap	joined	feat	FAIL	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+trial	i5_cut_splits_cap	joined	resave_bytes_same=Some(true)
+trial	i5_cut_takes_copy	apart	stock	OK	v=4092c00000000000	a=408b800000000000	c=4015555555555554,bcc5252759a968b8,4014000000000000	exact=true	vol=1200.000000000
+trial	i5_cut_takes_copy	apart	feat	OK	v=4092a6de04abb9ce	a=408be487ed51112c	c=4015110fc5c6c933,bd813b7fad07e9ba,4013ea70c5314b59	exact=true	vol=1193.716814693
+trial	i5_cut_takes_copy	apart	resave_bytes_same=Some(true)
+trial	i5_cut_takes_copy	joined	stock	OK	v=4089000000000001	a=4080400000000000	c=bff0000000000002,bc90e92f2b798d38,4014000000000000	exact=true	vol=800.000000000
+trial	i5_cut_takes_copy	joined	feat	FAIL	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+trial	i5_cut_takes_copy	joined	resave_bytes_same=Some(true)
+trial	i5_drill3_pick3	apart	stock	OK	v=40a6f87abb5edbe5	a=409be281438e4df7	c=402dffffffffffff,3fb669db9e622025,4013a658918672ba	exact=true	vol=2940.239710774
+trial	i5_drill3_pick3	apart	feat	OK	v=40a6ebe9bdb4b733	a=409c14c53a36d6ae	c=402def8d8f9deb14,3fb616494a8c20c1,40139d61d97e5356	exact=true	vol=2933.956525466
+trial	i5_drill3_pick3	apart	resave_bytes_same=Some(true)
+trial	i5_drill3_pick3	joined	stock	OK	v=40a6f87abb5ee2fd	a=4095c260890e9655	c=4024000000000001,3fb669db9e61f557,4013a658918675b1	exact=true	vol=2940.239710775
+trial	i5_drill3_pick3	joined	feat	OK	v=40a6ebe9bdb4c828	a=4095f4a47fb71f13	c=4023f5090a695203,3fb616494a8c8ff0,40139d61d97e5a40	exact=true	vol=2933.956525468
+trial	i5_drill3_pick3	joined	resave_bytes_same=Some(true)
+trial	i5_hole_then_pattern	apart	stock	OK	v=409f400000000001	a=4092c00000000000	c=401dffffffffffff,bccb13d8f4e4e51a,4014000000000000	exact=true	vol=2000.000000000
+trial	i5_hole_then_pattern	apart	feat	OK	v=409f0dbc095780cf	a=40932487ed511269	c=401dcf70a5834e64,bf836c8a98945ae1,4013e619f1df99a5	exact=true	vol=1987.433629386
+trial	i5_hole_then_pattern	apart	resave_bytes_same=Some(true)
+trial	i5_hole_then_pattern	joined	stock	OK	v=409f400000000001	a=408f400000000000	c=4014000000000001,bc6a7c1d8f461bc6,4014000000000000	exact=true	vol=2000.000000000
+trial	i5_hole_then_pattern	joined	feat	OK	v=409f0dbc095785d2	a=40900487ed5113cc	c=4013dfa06e578d7e,bf836c8a987072db,4013e619f1df9aa4	exact=true	vol=1987.433629386
+trial	i5_hole_then_pattern	joined	resave_bytes_same=Some(true)
+trial	i5_release_later	apart	stock	FAIL	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i5_release_later	apart	feat	FAIL	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i5_release_later	apart	resave_bytes_same=Some(true)
+trial	i5_release_later	joined	stock	FAIL	no solid
+trial	i5_release_later	joined	feat	OK	v=409f26de04abc306	a=408fa487ed511256	c=4013efdd464d90e9,bd85fe01668d87f0,4013f3176b713b77	exact=true	vol=1993.716814693
+trial	i5_release_later	joined	resave_bytes_same=Some(true)
+trial	i5_scale_far10km	apart	stock	OK	v=409f400000000002	a=4092c00000000000	c=416312d0f0000000,bcd05515b4dd6b39,4014000000000000	exact=true	vol=2000.000000000
+trial	i5_scale_far10km	apart	feat	OK	v=409f26e62e703f2d	a=4092f23fe179d36e	c=416312d0ef3e9e62,3d087b6e18aedc91,4013f31ba02751e2	exact=false	vol=1993.724786524
+trial	i5_scale_far10km	apart	resave_bytes_same=Some(true)
+trial	i5_scale_far10km	joined	stock	OK	v=409f400000000002	a=408f400000000000	c=416312d0a0000000,bc6a7c1d8f461bd5,4014000000000000	exact=true	vol=2000.000000000
+trial	i5_scale_far10km	joined	feat	OK	v=409f26e62e703f2f	a=408fa47fc2f3a6dd	c=416312d09f7f1442,3d087b6e18aedc90,4013f31ba02751e2	exact=false	vol=1993.724786524
+trial	i5_scale_far10km	joined	resave_bytes_same=Some(true)
+trial	i5_scale_far10km_chamfer	apart	stock	OK	v=409f3afffffe9545	a=4092b348c5ff4567	c=416312d0efc0d058,bdb35be089d86650,4013fce79c85d0fb	exact=true	vol=1998.749999979
+trial	i5_scale_far10km_chamfer	apart	feat	OK	v=409f21e62e703ea3	a=4092e588a779f27d	c=416312d0ef058ff3,3d3173cc174e8167,4013effeabc076d1	exact=false	vol=1992.474786524
+trial	i5_scale_far10km_chamfer	apart	resave_bytes_same=Some(true)
+trial	i5_scale_far10km_chamfer	joined	stock	FAIL	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i5_scale_far10km_chamfer	joined	feat	FAIL	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i5_scale_far10km_chamfer	joined	resave_bytes_same=Some(true)
+trial	i5_scale_tenth	apart	stock	OK	v=4000000000000000	a=4028000000000000	c=3fe8000000000002,bc6c2769e3141fa4,3fe0000000000000	exact=true	vol=2.000000000
+trial	i5_scale_tenth	apart	feat	OK	v=3fffe6439a497863	a=40284056fe485d12	c=3fe7eca32129dd52,bd5e369cd63d465b,3fdfeb58abe85ddf	exact=true	vol=1.993716815
+trial	i5_scale_tenth	apart	resave_bytes_same=Some(true)
+trial	i5_scale_tenth	joined	stock	OK	v=4000000000000000	a=4024000000000000	c=3fdffffffffffffe,3c94000000000000,3fe0000000000000	exact=true	vol=2.000000000
+trial	i5_scale_tenth	joined	feat	OK	v=3fffe6439a497bed	a=40244056fe485da8	c=3fdfe62ed6e28172,bd5196e7ebab453c,3fdfeb58abe85f26	exact=true	vol=1.993716815
+trial	i5_scale_tenth	joined	resave_bytes_same=Some(true)
+trial	i5_scale_tenth_chamfer	apart	stock	OK	v=3ffffae147ae147c	a=4027efb94f5c50b0	c=3fe7f9ae6f31e065,bc80823ccc2bafd5,3fdffb0c2da3a208	exact=true	vol=1.998750000
+trial	i5_scale_tenth_chamfer	apart	feat	OK	v=3fffe124e1f78a2c	a=402830104da4adc3	c=3fe7e6eeaf9538f7,bd587136d5ed3c0b,3fdfe65d88e0c3ae	exact=true	vol=1.992466815
+trial	i5_scale_tenth_chamfer	apart	resave_bytes_same=Some(true)
+trial	i5_scale_tenth_chamfer	joined	stock	FAIL	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i5_scale_tenth_chamfer	joined	feat	FAIL	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i5_scale_tenth_chamfer	joined	resave_bytes_same=Some(true)
+trial	i5_scale_x1000	apart	stock	OK	v=427d1a94a2000000	a=41d1e1a300000000	c=40bd4c0000000002,bd72a327fe86ee8c,40b3880000000000	exact=true	vol=2000000000000.000000000
+trial	i5_scale_x1000	apart	feat	OK	v=427d032c8536509f	a=41d21192d8a75201	c=40bd345d21fb9aad,be3271bb79fc4094,40b37b64deec934b	exact=true	vol=1993716814693.038818359
+trial	i5_scale_x1000	apart	resave_bytes_same=Some(true)
+trial	i5_scale_x1000	joined	stock	OK	v=427d1a94a2000000	a=41cdcd6500000000	c=40b3880000000000,bd5af597599029f4,40b3880000000000	exact=true	vol=2000000000000.000000000
+trial	i5_scale_x1000	joined	feat	OK	v=427d032c853653d3	a=41ce2d44b14ea4e1	c=40b3783e16a7bf83,be257ae0444c1a04,40b37b64deec9413	exact=true	vol=1993716814693.239013672
+trial	i5_scale_x1000	joined	resave_bytes_same=Some(true)
+trial	i5_scale_x1000_chamfer	apart	stock	OK	v=427d15ec8a380001	a=41d1d58292f3f59b	c=40bd44496ebc626a,bd6ae7b88e47c766,40b384fa2edb1fa6	exact=true	vol=1998750000000.000244141
+trial	i5_scale_x1000_chamfer	apart	feat	OK	v=427cfe846d6e4e29	a=41d205726b9b479c	c=40bd2d665d55a80a,be2dd70d3ab71f55,40b3785a96cb2f6f	exact=true	vol=1992466814692.885009766
+trial	i5_scale_x1000_chamfer	apart	resave_bytes_same=Some(true)
+trial	i5_scale_x1000_chamfer	joined	stock	FAIL	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i5_scale_x1000_chamfer	joined	feat	FAIL	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i5_scale_x1000_chamfer	joined	resave_bytes_same=Some(true)
+trial	i5_suppress_later	apart	stock	FAIL	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i5_suppress_later	apart	feat	FAIL	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.
+trial	i5_suppress_later	apart	resave_bytes_same=Some(true)
+trial	i5_suppress_later	joined	stock	OK	v=409f400000000001	a=408f400000000000	c=4014000000000001,bc6a7c1d8f461bc6,4014000000000000	exact=true	vol=2000.000000000
+trial	i5_suppress_later	joined	feat	OK	v=409f26de04abc306	a=408fa487ed511256	c=4013efdd464d90e9,bd85fe01668d87f0,4013f3176b713b77	exact=true	vol=1993.716814693
+trial	i5_suppress_later	joined	resave_bytes_same=Some(true)
+trial	i5_three_123_h1	apart	stock	OK	v=40a7700000000000	a=409c200000000000	c=402dffffffffffff,bccb75483d2154a9,4014000000000000	exact=true	vol=3000.000000000
+trial	i5_three_123_h1	apart	feat	OK	v=40a7636f0255db4e	a=409c5243f6a888b7	c=402e101e63ff5ff8,bd85e4af21a51a9f,4013f767422278a3	exact=true	vol=2993.716814693
+trial	i5_three_123_h1	apart	resave_bytes_same=Some(true)
+trial	i5_three_123_h1	joined	stock	OK	v=40a7700000000002	a=4095e00000000000	c=4024000000000001,3c9288e412041f29,4014000000000000	exact=true	vol=3000.000000000
+trial	i5_three_123_h1	joined	feat	OK	v=40a7636f0255e613	a=40961243f6a886b2	c=40240abeed54eadd,bda84c5bf2fa68cc,4013f76742227cba	exact=true	vol=2993.716814694
+trial	i5_three_123_h1	joined	resave_bytes_same=Some(true)
+trial	i5_three_123_h2	apart	stock	OK	v=40a7636f0255db4e	a=409c5243f6a888b7	c=402e101e63ff5ff8,bd85e4af21a51a9f,4013f767422278a3	exact=true	vol=2993.716814693
+trial	i5_three_123_h2	apart	feat	OK	v=40a756de04abb69c	a=409c8487ed51116e	c=402e102711bb1400,bd95ef9c931d06e0,4013eec5426ba9ab	exact=true	vol=2987.433629385
+trial	i5_three_123_h2	apart	resave_bytes_same=Some(true)
+trial	i5_three_123_h2	joined	stock	OK	v=40a7636f0255e613	a=40961243f6a886b2	c=40240abeed54eadd,bda84c5bf2fa68cc,4013f76742227cba	exact=true	vol=2993.716814694
+trial	i5_three_123_h2	joined	feat	OK	v=40a756de04abc16a	a=40964487ed510ee4	c=40240ac4b67cb4c3,bdb3d1ed7cdd4570,4013eec5426bad45	exact=true	vol=2987.433629386
+trial	i5_three_123_h2	joined	resave_bytes_same=Some(true)
+trial	i5_three_123_h3	apart	stock	OK	v=40a756de04abb69c	a=409c8487ed51116e	c=402e102711bb1400,bd95ef9c931d06e0,4013eec5426ba9ab	exact=true	vol=2987.433629385
+trial	i5_three_123_h3	apart	feat	OK	v=40a74a4d070191ea	a=409cb6cbe3f99a25	c=402e0000000002b4,bda07c5ef5fcb08a,4013e619f1df94db	exact=true	vol=2981.150444078
+trial	i5_three_123_h3	apart	resave_bytes_same=Some(true)
+trial	i5_three_123_h3	joined	stock	OK	v=40a756de04abc16a	a=40964487ed510ee4	c=40240ac4b67cb4c3,bdb3d1ed7cdd4570,4013eec5426bad45	exact=true	vol=2987.433629386
+trial	i5_three_123_h3	joined	feat	OK	v=40a74a4d0701a699	a=409676cbe3f997a4	c=4024000000000903,bdb644c855e88c65,4013e619f1df9c3c	exact=true	vol=2981.150444080
+trial	i5_three_123_h3	joined	resave_bytes_same=Some(true)
+trial	i5_three_132_h1	apart	stock	OK	v=40a7700000000000	a=409c200000000000	c=402dffffffffffff,bccb75483d2154a9,4014000000000000	exact=true	vol=3000.000000000
+trial	i5_three_132_h1	apart	feat	OK	v=40a7636f0255db4e	a=409c5243f6a888b7	c=402e101e63ff5ff8,bd85e4af21a51a9f,4013f767422278a3	exact=true	vol=2993.716814693
+trial	i5_three_132_h1	apart	resave_bytes_same=Some(true)
+trial	i5_three_132_h1	joined	stock	OK	v=40a7700000000002	a=4095e00000000000	c=4024000000000001,3c9288e412041f29,4014000000000000	exact=true	vol=3000.000000000
+trial	i5_three_132_h1	joined	feat	OK	v=40a7636f0255e613	a=40961243f6a886b2	c=40240abeed54eadd,bda84c5bf2fa68cc,4013f76742227cba	exact=true	vol=2993.716814694
+trial	i5_three_132_h1	joined	resave_bytes_same=Some(true)
+trial	i5_three_132_h2	apart	stock	OK	v=40a7636f0255db4e	a=409c5243f6a888b7	c=402e101e63ff5ff8,bd85e4af21a51a9f,4013f767422278a3	exact=true	vol=2993.716814693
+trial	i5_three_132_h2	apart	feat	OK	v=40a756de04abb69c	a=409c8487ed51116e	c=402e0000000001cc,bd95ef9d15390f30,4013eec5426ba9ab	exact=true	vol=2987.433629385
+trial	i5_three_132_h2	apart	resave_bytes_same=Some(true)
+trial	i5_three_132_h2	joined	stock	OK	v=40a7636f0255e613	a=40961243f6a886b2	c=40240abeed54eadd,bda84c5bf2fa68cc,4013f76742227cba	exact=true	vol=2993.716814694
+trial	i5_three_132_h2	joined	feat	OK	v=40a756de04abcb42	a=40964487ed510f72	c=4024000000000bd8,bdad272bfa37ea42,4013eec5426bb184	exact=true	vol=2987.433629387
+trial	i5_three_132_h2	joined	resave_bytes_same=Some(true)
+trial	i5_three_132_h3	apart	stock	OK	v=40a756de04abb69c	a=409c8487ed51116e	c=402e0000000001cc,bd95ef9d15390f30,4013eec5426ba9ab	exact=true	vol=2987.433629385
+trial	i5_three_132_h3	apart	feat	OK	v=40a74a4d070191ea	a=409cb6cbe3f99a25	c=402e0000000002b4,bda07c5ef5fcb08a,4013e619f1df94db	exact=true	vol=2981.150444078
+trial	i5_three_132_h3	apart	resave_bytes_same=Some(true)
+trial	i5_three_132_h3	joined	stock	OK	v=40a756de04abcb42	a=40964487ed510f72	c=4024000000000bd8,bdad272bfa37ea42,4013eec5426bb184	exact=true	vol=2987.433629387
+trial	i5_three_132_h3	joined	feat	OK	v=40a74a4d0701a699	a=409676cbe3f997a4	c=4024000000000903,bdb644c855e88c65,4013e619f1df9c3c	exact=true	vol=2981.150444080
+trial	i5_three_132_h3	joined	resave_bytes_same=Some(true)
+trial	i5_three_213_h1	apart	stock	OK	v=40a7700000000000	a=409c200000000000	c=402dffffffffffff,bccb75483d2154a9,4014000000000000	exact=true	vol=3000.000000000
+trial	i5_three_213_h1	apart	feat	OK	v=40a7636f0255db4e	a=409c5243f6a888b7	c=402e0000000000e5,bd85e4afd756bbd1,4013f767422278a2	exact=true	vol=2993.716814693
+trial	i5_three_213_h1	apart	resave_bytes_same=Some(true)
+trial	i5_three_213_h1	joined	stock	OK	v=40a7700000000002	a=4095e00000000000	c=4024000000000001,3c9288e412041f29,4014000000000000	exact=true	vol=3000.000000000
+trial	i5_three_213_h1	joined	feat	OK	v=40a7636f0255db57	a=40961243f6a88832	c=4023fffffffffd28,bd9e8452c9a3d4a4,4013f7674222781f	exact=true	vol=2993.716814693
+trial	i5_three_213_h1	joined	resave_bytes_same=Some(true)
+trial	i5_three_213_h2	apart	stock	OK	v=40a7636f0255db4e	a=409c5243f6a888b7	c=402e0000000000e5,bd85e4afd756bbd1,4013f767422278a2	exact=true	vol=2993.716814693
+trial	i5_three_213_h2	apart	feat	OK	v=40a756de04abb69c	a=409c8487ed51116e	c=402e102711bb1400,bd95ef9c931d06e0,4013eec5426ba9ab	exact=true	vol=2987.433629385
+trial	i5_three_213_h2	apart	resave_bytes_same=Some(true)
+trial	i5_three_213_h2	joined	stock	OK	v=40a7636f0255db57	a=40961243f6a88832	c=4023fffffffffd28,bd9e8452c9a3d4a4,4013f7674222781f	exact=true	vol=2993.716814693
+trial	i5_three_213_h2	joined	feat	OK	v=40a756de04abc16a	a=40964487ed510ee4	c=40240ac4b67cb4c3,bdb3d1ed7cdd4570,4013eec5426bad45	exact=true	vol=2987.433629386
+trial	i5_three_213_h2	joined	resave_bytes_same=Some(true)
+trial	i5_three_213_h3	apart	stock	OK	v=40a756de04abb69c	a=409c8487ed51116e	c=402e102711bb1400,bd95ef9c931d06e0,4013eec5426ba9ab	exact=true	vol=2987.433629385
+trial	i5_three_213_h3	apart	feat	OK	v=40a74a4d070191ea	a=409cb6cbe3f99a25	c=402e0000000002b4,bda07c5ef5fcb08a,4013e619f1df94db	exact=true	vol=2981.150444078
+trial	i5_three_213_h3	apart	resave_bytes_same=Some(true)
+trial	i5_three_213_h3	joined	stock	OK	v=40a756de04abc16a	a=40964487ed510ee4	c=40240ac4b67cb4c3,bdb3d1ed7cdd4570,4013eec5426bad45	exact=true	vol=2987.433629386
+trial	i5_three_213_h3	joined	feat	OK	v=40a74a4d0701a699	a=409676cbe3f997a4	c=4024000000000903,bdb644c855e88c65,4013e619f1df9c3c	exact=true	vol=2981.150444080
+trial	i5_three_213_h3	joined	resave_bytes_same=Some(true)
+trial	i5_three_231_h1	apart	stock	OK	v=40a7700000000000	a=409c200000000000	c=402dffffffffffff,bccb75483d2154a9,4014000000000000	exact=true	vol=3000.000000000
+trial	i5_three_231_h1	apart	feat	OK	v=40a7636f0255db4e	a=409c5243f6a888b7	c=402e0000000000e5,bd85e4afd756bbd1,4013f767422278a2	exact=true	vol=2993.716814693
+trial	i5_three_231_h1	apart	resave_bytes_same=Some(true)
+trial	i5_three_231_h1	joined	stock	OK	v=40a7700000000002	a=4095e00000000000	c=4024000000000001,3c9288e412041f29,4014000000000000	exact=true	vol=3000.000000000
+trial	i5_three_231_h1	joined	feat	OK	v=40a7636f0255db57	a=40961243f6a88832	c=4023fffffffffd28,bd9e8452c9a3d4a4,4013f7674222781f	exact=true	vol=2993.716814693
+trial	i5_three_231_h1	joined	resave_bytes_same=Some(true)
+trial	i5_three_231_h2	apart	stock	OK	v=40a7636f0255db4e	a=409c5243f6a888b7	c=402e0000000000e5,bd85e4afd756bbd1,4013f767422278a2	exact=true	vol=2993.716814693
+trial	i5_three_231_h2	apart	feat	OK	v=40a756de04abb69c	a=409c8487ed51116e	c=402defd8ee44ef98,bd95ef9d7042c9ba,4013eec5426ba9ab	exact=true	vol=2987.433629385
+trial	i5_three_231_h2	apart	resave_bytes_same=Some(true)
+trial	i5_three_231_h2	joined	stock	OK	v=40a7636f0255db57	a=40961243f6a88832	c=4023fffffffffd28,bd9e8452c9a3d4a4,4013f7674222781f	exact=true	vol=2993.716814693
+trial	i5_three_231_h2	joined	feat	OK	v=40a756de04abc086	a=40964487ed5110f1	c=4023f53b49835161,bda4181b692a2827,4013eec5426bace3	exact=true	vol=2987.433629386
+trial	i5_three_231_h2	joined	resave_bytes_same=Some(true)
+trial	i5_three_231_h3	apart	stock	OK	v=40a756de04abb69c	a=409c8487ed51116e	c=402defd8ee44ef98,bd95ef9d7042c9ba,4013eec5426ba9ab	exact=true	vol=2987.433629385
+trial	i5_three_231_h3	apart	feat	OK	v=40a74a4d070191ea	a=409cb6cbe3f99a25	c=402e0000000002b4,bda07c5ef5fcb08a,4013e619f1df94db	exact=true	vol=2981.150444078
+trial	i5_three_231_h3	apart	resave_bytes_same=Some(true)
+trial	i5_three_231_h3	joined	stock	OK	v=40a756de04abc086	a=40964487ed5110f1	c=4023f53b49835161,bda4181b692a2827,4013eec5426bace3	exact=true	vol=2987.433629386
+trial	i5_three_231_h3	joined	feat	OK	v=40a74a4d0701a699	a=409676cbe3f997a4	c=4024000000000903,bdb644c855e88c65,4013e619f1df9c3c	exact=true	vol=2981.150444080
+trial	i5_three_231_h3	joined	resave_bytes_same=Some(true)
+trial	i5_three_312_h1	apart	stock	OK	v=40a7700000000000	a=409c200000000000	c=402dffffffffffff,bccb75483d2154a9,4014000000000000	exact=true	vol=3000.000000000
+trial	i5_three_312_h1	apart	feat	OK	v=40a7636f0255db4e	a=409c5243f6a888b7	c=402defe19c00a1d2,bd85e4b0db02fc42,4013f767422278a2	exact=true	vol=2993.716814693
+trial	i5_three_312_h1	apart	resave_bytes_same=Some(true)
+trial	i5_three_312_h1	joined	stock	OK	v=40a7700000000002	a=4095e00000000000	c=4024000000000001,3c9288e412041f29,4014000000000000	exact=true	vol=3000.000000000
+trial	i5_three_312_h1	joined	feat	OK	v=40a7636f0255e531	a=40961243f6a888bf	c=4023f54112ab20f6,bd832c7366fe493e,4013f76742227c58	exact=true	vol=2993.716814694
+trial	i5_three_312_h1	joined	resave_bytes_same=Some(true)
+trial	i5_three_312_h2	apart	stock	OK	v=40a7636f0255db4e	a=409c5243f6a888b7	c=402defe19c00a1d2,bd85e4b0db02fc42,4013f767422278a2	exact=true	vol=2993.716814693
+trial	i5_three_312_h2	apart	feat	OK	v=40a756de04abb69c	a=409c8487ed51116e	c=402e0000000001cc,bd95ef9d15390f30,4013eec5426ba9ab	exact=true	vol=2987.433629385
+trial	i5_three_312_h2	apart	resave_bytes_same=Some(true)
+trial	i5_three_312_h2	joined	stock	OK	v=40a7636f0255e531	a=40961243f6a888bf	c=4023f54112ab20f6,bd832c7366fe493e,4013f76742227c58	exact=true	vol=2993.716814694
+trial	i5_three_312_h2	joined	feat	OK	v=40a756de04abcb42	a=40964487ed510f72	c=4024000000000bd8,bdad272bfa37ea42,4013eec5426bb184	exact=true	vol=2987.433629387
+trial	i5_three_312_h2	joined	resave_bytes_same=Some(true)
+trial	i5_three_312_h3	apart	stock	OK	v=40a756de04abb69c	a=409c8487ed51116e	c=402e0000000001cc,bd95ef9d15390f30,4013eec5426ba9ab	exact=true	vol=2987.433629385
+trial	i5_three_312_h3	apart	feat	OK	v=40a74a4d070191ea	a=409cb6cbe3f99a25	c=402e0000000002b4,bda07c5ef5fcb08a,4013e619f1df94db	exact=true	vol=2981.150444078
+trial	i5_three_312_h3	apart	resave_bytes_same=Some(true)
+trial	i5_three_312_h3	joined	stock	OK	v=40a756de04abcb42	a=40964487ed510f72	c=4024000000000bd8,bdad272bfa37ea42,4013eec5426bb184	exact=true	vol=2987.433629387
+trial	i5_three_312_h3	joined	feat	OK	v=40a74a4d0701a699	a=409676cbe3f997a4	c=4024000000000903,bdb644c855e88c65,4013e619f1df9c3c	exact=true	vol=2981.150444080
+trial	i5_three_312_h3	joined	resave_bytes_same=Some(true)
+trial	i5_three_321_h1	apart	stock	OK	v=40a7700000000000	a=409c200000000000	c=402dffffffffffff,bccb75483d2154a9,4014000000000000	exact=true	vol=3000.000000000
+trial	i5_three_321_h1	apart	feat	OK	v=40a7636f0255db4e	a=409c5243f6a888b7	c=402defe19c00a1d2,bd85e4b0db02fc42,4013f767422278a2	exact=true	vol=2993.716814693
+trial	i5_three_321_h1	apart	resave_bytes_same=Some(true)
+trial	i5_three_321_h1	joined	stock	OK	v=40a7700000000002	a=4095e00000000000	c=4024000000000001,3c9288e412041f29,4014000000000000	exact=true	vol=3000.000000000
+trial	i5_three_321_h1	joined	feat	OK	v=40a7636f0255e531	a=40961243f6a888bf	c=4023f54112ab20f6,bd832c7366fe493e,4013f76742227c58	exact=true	vol=2993.716814694
+trial	i5_three_321_h1	joined	resave_bytes_same=Some(true)
+trial	i5_three_321_h2	apart	stock	OK	v=40a7636f0255db4e	a=409c5243f6a888b7	c=402defe19c00a1d2,bd85e4b0db02fc42,4013f767422278a2	exact=true	vol=2993.716814693
+trial	i5_three_321_h2	apart	feat	OK	v=40a756de04abb69c	a=409c8487ed51116e	c=402defd8ee44ef98,bd95ef9d7042c9ba,4013eec5426ba9ab	exact=true	vol=2987.433629385
+trial	i5_three_321_h2	apart	resave_bytes_same=Some(true)
+trial	i5_three_321_h2	joined	stock	OK	v=40a7636f0255e531	a=40961243f6a888bf	c=4023f54112ab20f6,bd832c7366fe493e,4013f76742227c58	exact=true	vol=2993.716814694
+trial	i5_three_321_h2	joined	feat	OK	v=40a756de04abc086	a=40964487ed5110f1	c=4023f53b49835161,bda4181b692a2827,4013eec5426bace3	exact=true	vol=2987.433629386
+trial	i5_three_321_h2	joined	resave_bytes_same=Some(true)
+trial	i5_three_321_h3	apart	stock	OK	v=40a756de04abb69c	a=409c8487ed51116e	c=402defd8ee44ef98,bd95ef9d7042c9ba,4013eec5426ba9ab	exact=true	vol=2987.433629385
+trial	i5_three_321_h3	apart	feat	OK	v=40a74a4d070191ea	a=409cb6cbe3f99a25	c=402e0000000002b4,bda07c5ef5fcb08a,4013e619f1df94db	exact=true	vol=2981.150444078
+trial	i5_three_321_h3	apart	resave_bytes_same=Some(true)
+trial	i5_three_321_h3	joined	stock	OK	v=40a756de04abc086	a=40964487ed5110f1	c=4023f53b49835161,bda4181b692a2827,4013eec5426bace3	exact=true	vol=2987.433629386
+trial	i5_three_321_h3	joined	feat	OK	v=40a74a4d0701a699	a=409676cbe3f997a4	c=4024000000000903,bdb644c855e88c65,4013e619f1df9c3c	exact=true	vol=2981.150444080
+trial	i5_three_321_h3	joined	resave_bytes_same=Some(true)
+trial	i5_turned17	apart	stock	OK	v=409f400000000003	a=4092c00000000000	c=401e000000000001,bcc66e446cb784cd,4014000000000000	exact=true	vol=2000.000000000
+trial	i5_turned17	apart	feat	OK	v=409f26de04abb831	a=4092f243f6a88903	c=401de7cbe9745421,bd86dd23820a4de8,4013f3176b713809	exact=true	vol=1993.716814693
+trial	i5_turned17	apart	resave_bytes_same=Some(true)
+trial	i5_turned17	joined	stock	OK	v=409ec451edddc566	a=40904e3486652fd0	c=4013ffffffffffff,bcc0463b51aa3e61,4014000000000000	exact=true	vol=1969.080008950
+trial	i5_turned17	joined	feat	OK	v=409eab2ff2897f09	a=409080787d0db923	c=4013ef9c340475ea,bd83afb76a3c9c15,4013f2e35cd058d5	exact=true	vol=1962.796823643
+trial	i5_turned17	joined	resave_bytes_same=Some(true)
+trial	i5_twenty_pick1	apart	stock	OK	v=40d3880000000000	a=40c7700000000000	c=405c800000000001,bccc926e74d9e69e,4014000000000000	exact=true	vol=20000.000000000
+trial	i5_twenty_pick1	apart	feat	OK	v=40d3866de04aae9a	a=40c776487ed51116	c=405c824af6aa5f1a,bd9096ba1fcf40e6,4013feb67a032dc1	exact=true	vol=19993.716814681
+trial	i5_twenty_pick1	apart	resave_bytes_same=Some(true)
+trial	i5_twenty_pick1	joined	stock	OK	v=40d3880000000000	a=40c0040000000000	c=4057c00000000000,3ca201685760d0a5,4014000000000000	exact=true	vol=20000.000000000
+trial	i5_twenty_pick1	joined	feat	OK	v=40d3866de04ac45e	a=40c00a487ed51430	c=4057c1e922e33eb3,bdae075ddfafac00,4013feb67a0337a9	exact=true	vol=19993.716814701
+trial	i5_twenty_pick1	joined	resave_bytes_same=Some(true)
+trial	i5_twenty_pick10	apart	stock	OK	v=40d3880000000000	a=40c7700000000000	c=405c800000000001,bccc926e74d9e69e,4014000000000000	exact=true	vol=20000.000000000
+trial	i5_twenty_pick10	apart	feat	OK	v=40d3866de04aae9a	a=40c776487ed51116	c=405c801ee48fb3b4,bd9096ba52dc9ab8,4013feb67a032dc1	exact=true	vol=19993.716814681
+trial	i5_twenty_pick10	apart	resave_bytes_same=Some(true)
+trial	i5_twenty_pick10	joined	stock	OK	v=40d3880000000000	a=40c0040000000000	c=4057c00000000000,3ca201685760d0a5,4014000000000000	exact=true	vol=20000.000000000
+trial	i5_twenty_pick10	joined	feat	OK	v=40d3866de04ab4cf	a=40c00a487ed50d55	c=4057c019be77baf1,bda6d174a23a3fc7,4013feb67a032fb1	exact=true	vol=19993.716814686
+trial	i5_twenty_pick10	joined	resave_bytes_same=Some(true)
+trial	i5_twenty_pick20	apart	stock	OK	v=40d3880000000000	a=40c7700000000000	c=405c800000000001,bccc926e74d9e69e,4014000000000000	exact=true	vol=20000.000000000
+trial	i5_twenty_pick20	apart	feat	OK	v=40d3866de04aae9a	a=40c776487ed51117	c=405c7db509559fec,bd9096ba3faff0df,4013feb67a032dc1	exact=true	vol=19993.716814681
+trial	i5_twenty_pick20	apart	resave_bytes_same=Some(true)
+trial	i5_twenty_pick20	joined	stock	OK	v=40d3880000000000	a=40c0040000000000	c=4057c00000000000,3ca201685760d0a5,4014000000000000	exact=true	vol=20000.000000000
+trial	i5_twenty_pick20	joined	feat	OK	v=40d3866de04ab934	a=40c00a487ed50fba	c=4057be16dd1cbd17,bd8b607c210abf90,4013feb67a0331f1	exact=true	vol=19993.716814690
+trial	i5_twenty_pick20	joined	resave_bytes_same=Some(true)
+trial	i5_union_one_piece	apart	stock	OK	v=40a0600000000001	a=4095180000000000	c=401ed30dadec7540,3fd01f44659e4a3e,4015196792909c56	exact=true	vol=2096.000000000
+trial	i5_union_one_piece	apart	feat	OK	v=40a0536f0255e13f	a=40954a43f6a888b7	c=401ebc98afd22c98,3fd0444ec66bbef0,40150def679834d8	exact=true	vol=2089.716814693
+trial	i5_union_one_piece	apart	resave_bytes_same=Some(true)
+trial	i5_union_one_piece	joined	stock	OK	v=409f300000000002	a=4091600000000000	c=40137160f640a42c,3fd0ee0b495cdb9e,40152780c5008356	exact=true	vol=1996.000000000
+trial	i5_union_one_piece	joined	feat	OK	v=409f16de04abc27e	a=40919243f6a88911	c=401363fe71542fe0,3fd1159964ad08a6,40151b806e89cf06	exact=true	vol=1989.716814693
+trial	i5_union_one_piece	joined	resave_bytes_same=Some(true)
+trial	i5_union_two_pieces	apart	stock	OK	v=40a0700000000001	a=4095580000000000	c=401ead4329db02eb,3fd00f92fb221180,40152fb2211855a8	exact=true	vol=2104.000000000
+trial	i5_union_two_pieces	apart	feat	OK	v=40a0636f0255e13f	a=40958a43f6a888b7	c=401e96c71e3a9b79,3fd0346d29cde3e6,4015245640665be2	exact=true	vol=2097.716814693
+trial	i5_union_two_pieces	apart	resave_bytes_same=Some(true)
+trial	i5_union_two_pieces	joined	stock	OK	v=409f500000000002	a=4091a00000000000	c=4013555555555556,3fd0dcbe1576093e,40153ed9ad38b7f4	exact=true	vol=2004.000000000
+trial	i5_union_two_pieces	joined	feat	OK	v=409f36de04abc26c	a=4091d243f6a88944	c=401347e9f460546d,3fd0ea51c82f6396,401532f870d5c7dc	exact=true	vol=1997.716814693
+trial	i5_union_two_pieces	joined	resave_bytes_same=Some(true)

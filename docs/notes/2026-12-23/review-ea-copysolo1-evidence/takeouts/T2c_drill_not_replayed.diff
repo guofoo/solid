@@ -1,0 +1,11 @@
+--- a/crates/engine/src/exact/recipe.rs
++++ b/crates/engine/src/exact/recipe.rs
+@@ -782,7 +782,7 @@
+                 if let Some(whole_cutters) = origins
+                     .solo_replay
+                     .as_ref()
+-                    .and_then(|w| w.drills.get(&hkey))
++                    .and_then(|_w| None::<&crate::hole_shape::Cutters>)
+                     .cloned()
+                 {
+                     whole_cutters

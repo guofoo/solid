@@ -1,0 +1,104 @@
+app/src/export/seedfail.solid	17	FAIL	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	cpu=0.8399
+crates/model/tests/digits/knob-v1.solid	13	exact	v=40d5708f02cc980b	a=40b65a208d633806	c=3f9f5b4e7345b93a,402b0128f912028a,bd9c2e5045e76206		cpu=20.3405
+crates/model/tests/fixtures/by-hand-5/cover-mirror-timeout.solid	15	exact	v=40ee277d7c95c54a	a=40e1e4b8db6c82fc	c=bff86066f2a5670b,400160a187a4f62e,bfa57ceae945b798		cpu=7.1780
+crates/model/tests/fixtures/cover-v1.solid	14	exact	v=40e8cadf48520397	a=40dde8fec0468393	c=bffeb018d11c4099,40017e39c35cd288,3d8c877aa392f2dd		cpu=5.9433
+crates/model/tests/fixtures/recheck-border.solid	17	exact	v=4103f38a3000302e	a=40e3be8790751734	c=c047a0fa9c98d372,40168305deaecb40,c0234653432300fe		cpu=2.3232
+crates/model/tests/seed_off/enclosure-utn.solid	17	exact	v=40f3095c63822e8c	a=40ea1510004d72c8	c=bfd4514e451b3c72,c0191182e68baf69,3fb1457c6e908aad		cpu=4.0578
+crates/model/tests/seed_off/review_ab/C-seedfail.solid	17	FAIL	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	cpu=0.9442
+crates/model/tests/seed_off/review_ab/CM-seedfail.solid	17	FAIL	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	cpu=0.8934
+crates/model/tests/seed_off/review_ab/F70n-on.solid	17	exact	v=40f310b9582340b8	a=40e9fd8024ae72e8	c=bfd44975812093e8,c018fd041ed8e0ed,3fb9bdeaceab18f4		cpu=3.6706
+crates/model/tests/seed_off/review_ab/L-m1sup.solid	17	FAIL	Sketch 3: could not verify the side of Extrude 1 along Line 1.	cpu=0.9399
+crates/model/tests/seed_off/review_ab/LL-m1sup.solid	17	exact	v=40f31467d273c9ce	a=40e9f1b836def2f8	c=bfd70573269f0294,c018f2caa99931ae,3fb57a381aae316d		cpu=3.1155
+crates/model/tests/seed_off/review_ab/LM-m1sup.solid	17	exact	v=40f31467d273c9ce	a=40e9f1b836def2f8	c=bfd70573269f0294,c018f2caa99931ae,3fb57a381aae316d		cpu=3.1334
+crates/model/tests/seed_off/review_ab/M-m1sup.solid	17	FAIL	Sketch 3: could not verify the side of Extrude 1 along Line 1.	cpu=0.9880
+crates/model/tests/seed_off/review_ab/ML-m1sup.solid	17	exact	v=40f31467d273c9ce	a=40e9f1b836def2f8	c=bfd70573269f0294,c018f2caa99931ae,3fb57a381aae316d		cpu=3.2282
+crates/model/tests/seed_off/review_ab/MM-m1sup.solid	17	exact	v=40f31467d273c9ce	a=40e9f1b836def2f8	c=bfd70573269f0294,c018f2caa99931ae,3fb57a381aae316d		cpu=2.9681
+crates/model/tests/seed_off/review_ab/RP-on.solid	17	exact	v=40f310b9582340b8	a=40e9fd8024ae72e8	c=bfd44975812093e9,c018fd041ed8e0ed,3fb9bdeaceab18f4		cpu=3.7099
+crates/model/tests/seed_off/review_ab/RPxy-seedsup.solid	17	exact	v=40f318164cc452e4	a=40e9e5f0490f7308	c=bfd441a2ca634ca1,c018e89525b32e29,3fb1382a626192c0		cpu=2.8044
+crates/model/tests/shown-as-tag/mirror2.solid	3	approx	v=408f40000010c6f8	a=408c200000035afd	c=bc95d867c3e1283f,4004000000082912,4014000000000000	a sketch detail is smaller than the exact surface tolerance	cpu=0.0013
+demos/fixtures/history-plate.solid	13	exact	v=40d3908ec580cfa2	a=40d4405e2eb4f208	c=4007dc0336ac2ccb,40234d1512a813a6,3fe44745a708dab9		cpu=3.3791
+docs/notes/2026-12-02/by-hand-4/cover.solid	14	exact	v=40f6338ae6381ee5	a=40e2fcf136984331	c=bff6ccd72fe2cfda,4009351cbaa0579c,bd481fadda9fc8a6		cpu=8.5620
+docs/notes/2026-12-02/by-hand-4/pb2.solid	15	exact	v=410e55b9e9489aad	a=40e4ed1e792d7562	c=3de5c3e461873660,40396bf58f169e90,bdbee5754d720bc0		cpu=4.2940
+docs/notes/2026-12-02/by-hand-4/pillow.solid	15	exact	v=410a501b2eca0f05	a=40e28675fbd6d96c	c=3d9fe273bdf1751b,4038aa0804b7ecac,bda9acc85737e9d3		cpu=4.3239
+docs/notes/2026-12-02/by-hand-5/cap-v1.solid	16	exact	v=40ea6a910544b84f	a=40d0bf391bc3dd62	c=bfa7b9cf3121e1fc,4023f4aa9fa83b78,bd28655172e5cf53		cpu=7.2571
+docs/notes/2026-12-02/by-hand-5/cover-mirror-timeout.solid	15	exact	v=40ee277d7c95c54a	a=40e1e4b8db6c82fc	c=bff86066f2a5670b,400160a187a4f62e,bfa57ceae945b798		cpu=8.0036
+docs/notes/2026-12-02/by-hand-5/enclosure-utn.solid	17	exact	v=40f3095c63822e8c	a=40ea1510004d72c8	c=bfd4514e451b3c72,c0191182e68baf69,3fb1457c6e908aad		cpu=4.4064
+docs/notes/2026-12-02/by-hand-5/knob-v1.solid	13	exact	v=40d5708f02cc980b	a=40b65a208d633806	c=3f9f5b4e7345b93a,402b0128f912028a,bd9c2e5045e76206		cpu=23.1458
+docs/notes/2026-12-03/by-hand-6/cap-n1.solid	16	exact	v=40f4f75f13c8881c	a=40d81ad4c1cbfe29	c=bf9de4a2d038a08e,4027ba4b1c0a276c,bd2a553a73181528		cpu=7.1933
+docs/notes/2026-12-03/by-hand-6/cover-n1.solid	15	exact	v=40ee277d7c95c54a	a=40e1e4b8db6c82fc	c=bff86066f2a5670b,400160a187a4f62e,bfa57ceae945b798		cpu=8.1707
+docs/notes/2026-12-03/by-hand-7/bracket.solid	13	exact	v=40f7773eba976a91	a=40da1b34988064b7	c=bd997bfbcc41d634,4034381f45d48d14,c023a65e9d4950a7		cpu=1.1062
+docs/notes/2026-12-03/by-hand-7/tray.solid	18	exact	v=40e171dd968b790a	a=40ddd1b9c34773c0	c=bd19eb5d8691594c,401f678bf25752ed,bfd499c81b1d6b67		cpu=2.1499
+docs/notes/2026-12-03/review-l-probes/win/sheave-pattern.solid	15	exact	v=40ea418a8f70d84a	a=40d42c3bbb9911b1	c=40246a127fdafbc0,bf9bd3c1134aea92,3e0fd4ee04524757		cpu=14.1458
+docs/notes/2026-12-04/by-hand-9/parts/block.solid	14	exact	v=40eeabbc6bde9c8a	a=40d24007566567df	c=bfa3d7128971e07e,402ce669856c7200,bff01006c7abcc32		cpu=10.1251
+docs/notes/2026-12-04/by-hand-9/parts/bushing-cp-axisY.solid	8	exact	v=40e4e012e3b60183	a=40cdf9293d13c133	c=3db845f7d40adc9d,bfe69fd1297f78a0,c026b166ec920d54		cpu=5.5201
+docs/notes/2026-12-04/by-hand-9/parts/rs-block-built.solid	14	exact	v=40ea9a00f8114e10	a=40d04ca2f5634d02	c=3fbf30394a7947b4,402cb440c5a1fc9e,bff252ab235a0df8		cpu=9.2455
+docs/notes/2026-12-04/review-n-work/nested-0-1.solid	4	exact	v=40d5c1726a711cb2	a=40b7f5dbbaa84174	c=bfc099f0047f7e10,4023fa588c26f2ba,3d951b4917fcdb92		cpu=0.5106
+docs/notes/2026-12-04/review-n-work/seat-command.solid	3	exact	v=40d15398ebf8149c	a=40b5c7eddf4dddc7	c=bfba04d958a5941a,bfa8d723591797b0,3d3f4f67f498d9d4		cpu=0.4280
+docs/notes/2026-12-05/review-r-work/parts/cbore-overlap-3.solid	3	approx	v=40d161132bcb1b84	a=40b5a1ebb95c79df	c=3fb8e8303c078631,4013dadd85637e67,0000000000000000	the exact kernel could not verify this shape	cpu=0.1025
+docs/notes/2026-12-05/review-r-work/parts/csink-overlap-5.solid	3	exact	v=40d169c23b042cb1	a=40b5785a9bdf1a6e	c=3fb231987963992d,4013e1e93c8621f1,bd3c9b3d6dfbe5ea		cpu=2.2717
+docs/notes/2026-12-05/review-r-work/parts/legacy-block500--10.1.solid	3	FAIL	Hole 1: The face is no longer at the stored point. Pick it again.	cpu=0.0030
+docs/notes/2026-12-05/review-r-work/parts/legacy-block500-2.1.solid	3	FAIL	Hole 1: The face is no longer at the stored point. Pick it again.	cpu=0.0025
+docs/notes/2026-12-05/review-r-work/parts/main-cbore-overlap-3.solid	3	approx	v=40d161132bcb1b84	a=40b5a1ebb95c79df	c=3fb8e8303c078631,4013dadd85637e67,0000000000000000	the exact kernel could not verify this shape	cpu=0.1036
+docs/notes/2026-12-05/review-r-work/parts/main-seat-over-fillet.solid	4	exact	v=40d165502421d80e	a=40b5457932c05a09	c=bf97a62d3278f222,4013d8d613a687c4,bd90a26d09f75e20		cpu=0.2082
+docs/notes/2026-12-05/review-r-work/parts/multi-3-14-reopen.solid	4	exact	v=40d635d73a629fc1	a=40b8baf92dcfff9d	c=bfb0f94412f34ee6,4023fffffffffffd,3fac4a1c1f94748c		cpu=0.6526
+docs/notes/2026-12-05/review-r-work/parts/multi-ui.solid	4	exact	v=40d635d73a629fc1	a=40b8baf92dcfff9d	c=bfb0f94412f34ee6,4023fffffffffffd,3fac4a1c1f94748c		cpu=0.6498
+docs/notes/2026-12-05/review-r-work/parts/nested-0-1.solid	4	exact	v=40d5c1726a711cb2	a=40b7f5dbbaa84174	c=bfc099f0047f7e10,4023fa588c26f2ba,3d951b4917fcdb92		cpu=0.4979
+docs/notes/2026-12-05/review-r-work/parts/over-deep-pocket.solid	5	exact	v=40eed4256175aae3	a=40c69f6a7a295490	c=3f946186db45f712,4023d540f8ba08ce,bc45476472551234		cpu=0.1209
+docs/notes/2026-12-05/review-r-work/parts/placed-step-0-0.0002.solid	5	approx	v=40e76696ba4599a0	a=40c21db0bad2890f	c=3f9017af512c7405,4023fa5eb497a1c1,3f834df1024feefd	a dimension is outside the exact size range	cpu=0.0059
+docs/notes/2026-12-05/review-r-work/parts/placed-step-201000-0.002.solid	5	approx	v=40e7669a69fd82a4	a=40c21db81a425b44	c=41088940203bf3d8,4023fa61dc233491,3f83465e3373a1df	a dimension is outside the exact size range	cpu=0.0059
+docs/notes/2026-12-05/review-r-work/parts/roundseat-cbore-liny.solid	3	exact	v=40db5491167b2e6e	a=40b4fa2ee127fd37	c=bfc1032f2da5847f,bfaa59b84159bf9a,bd6a2d0599db8473		cpu=0.9585
+docs/notes/2026-12-05/review-r-work/parts/seat-Counterbore-28.solid	3	exact	v=40d15398ebf8149c	a=40b5c7eddf4dddc7	c=bfba04d958a5941a,bfa8d723591797b0,3d3f4f67f498d9d4		cpu=0.4364
+docs/notes/2026-12-05/review-r-work/parts/seat-tangent-edge.solid	3	approx	v=40d153add6ff5f47	a=40b5c7df952abd2c	c=bfbdb299bcd29dba,4013ce62181f1083,0000000000000000	the exact kernel could not verify this shape	cpu=0.1262
+docs/notes/2026-12-05/review-r-work/parts/seatmatrix-outside-sink-next-Linear.solid	5	exact	v=40d99be3058818a1	a=40c334be0732b788	c=bfa81db17d5b3dff,3fb041c79750b847,3d241ffaa860ed72		cpu=1.9213
+docs/notes/2026-12-05/review-r-work/parts/seatmatrix-slot-sink-next-Linear.solid	7	exact	v=40d973e305881965	a=40c380be0732b6f1	c=bfcb6aeda9681d79,3fa0ff81399d33dc,3d40e048cd5a8f2a		cpu=1.9775
+docs/notes/2026-12-05/review-r-work/parts/tapped.solid	3	exact	v=40ef166fcd7c012e	a=40c67e5615c6139f	c=bcc49642db7aa42c,4023eff4d36623c9,3c3ee1644937f642		cpu=0.3114
+docs/notes/2026-12-05/review-r-work/parts/terrace-face-0-Mirror-pattern.solid	6	exact	v=40e7569341c06d6b	a=40c23db2f8fe6673	c=3fa5c9c357cff832,4023ef9f11493411,3f9a2550cfd08215		cpu=0.0719
+docs/notes/2026-12-05/review-r-work/parts/terrace-one-0-Linear-pattern.solid	6	exact	v=40e7569341c06d6b	a=40c23db2f8fe6673	c=3fa5c9c357cff832,4023ef9f11493411,3f9a2550cfd08215		cpu=0.0737
+docs/notes/2026-12-05/review-r-work/parts/three-points-one-off-reopen.solid	4	exact	v=40d674ac2eb549d2	a=40b7d8c757d99ca8	c=3fb6625d30b335bf,4023fffffffffffd,bd58677c70142300		cpu=0.4811
+docs/notes/2026-12-05/review-r-work/parts/tilt-z-far.solid	3	exact	v=40ef0afc51da5754	a=40c66d5f25ba00e7	c=408f412f2326fe7e,407f4bee443f933a,c085e3a5e353f7cf		cpu=0.3796
+docs/notes/2026-12-05/review-r-work/parts/tolerance-50-1000-0.00000100.solid	3	exact	v=419395cb8976ce8e	a=41399c734d55db39	c=bd3220349417799c,bd30bc68b82ed7ba,bcf9bbda52da0300		cpu=0.0925
+docs/notes/2026-12-05/review-t-work/cap-active-trimmed.solid	16	exact	v=40f4f75f13c887fd	a=40d81ad4c1cbfe28	c=bf9de4a2d038ac5a,4027ba4b1c0a2753,bd27e187fac90f5a		cpu=6.7912
+docs/notes/2026-12-05/review-t-work/side/rebuilding-before.solid	16	exact	v=40f4f75f13c887fd	a=40d81ad4c1cbfe28	c=bf9de4a2d038ac5a,4027ba4b1c0a2753,bd27e187fac90f5a		cpu=6.7698
+docs/notes/2026-12-05/review-w-work/parts/mirror-round.solid	2	exact	v=40b5a5c4fa157eee	a=40a12e3ace9ab247	c=3d04b1f84f0522a3,bcb7d63536672291,3dbc1e321690d2fc		cpu=0.1959
+docs/notes/2026-12-05/review-w-work/parts/pattern-round.solid	2	exact	v=40b3e1614e286700	a=40a28e168d366e01	c=4038000000000000,3ca074d2771fad41,bcdae0f932adb7d4		cpu=0.3074
+docs/notes/2026-12-06/by-hand-10/parts/cover-before-resave.solid	14	exact	v=40f18069480cc237	a=40d466409eaac8c6	c=bffc936ad2728c84,4016ffad30ee841a,bde51c841ba0139e		cpu=6.3695
+docs/notes/2026-12-06/by-hand-10/parts/plate-before-resave.solid	16	exact	v=40f6fc454e5324ed	a=40dadbab0615c94d	c=bfd3b8b738566aa3,40142d52c5309dd1,400f22750a8e7528		cpu=3.2276
+docs/notes/2026-12-06/by-hand-11/parts/bracket.solid	13	exact	v=40f7773eba976a91	a=40da1b34988064b7	c=bd997bfbcc41d634,4034381f45d48d14,c023a65e9d4950a7		cpu=1.0169
+docs/notes/2026-12-06/by-hand-11/parts/hinge-built.solid	12	exact	v=40bdd4e4f574af0e	a=40b8f8e450600cbd	c=3dd925b4fafae755,3ffbb88b0b677f48,40041c9cfda9e293		cpu=6.6327
+docs/notes/2026-12-06/by-hand-11/parts/holes-m2.solid	7	exact	v=40ec48d1902b6bfe	a=40d04790fbb05c61	c=3fd8fdb62654013d,4014000000000000,bf9dfd40facb8c72		cpu=1.2072
+docs/notes/2026-12-06/by-hand-12/parts/o-bracket.solid	13	exact	v=40f9ec1b9d37efcc	a=40dce0d602cf1901	c=bdcf4b2b4c48185e,4032c7c177bea4d2,c02f897a210621e7		cpu=1.0254
+docs/notes/2026-12-06/review-ab-work/parts-mid/A-1.solid	12	exact	v=41324e07024613b7	a=41011ce3f6e7bef2	c=3f91b2f25418e005,bf64eac14bd08f42,3f84eac14c1a5d47		cpu=0.1535
+docs/notes/2026-12-06/review-ab-work/parts-mid/A-23.solid	12	exact	v=41324d79a3205f75	a=41011fd5f25b9de4	c=3f941d68e7ef817e,bf6c292c77701ed3,3f7b5b3283a728e6		cpu=0.2143
+docs/notes/2026-12-06/review-ab-work/parts-mid/B-12.solid	12	exact	v=41324e07024613b7	a=41011ce3f6e7bef2	c=3f91b2f25418e005,bf64eac14bd08f42,3f84eac14c1a5d47		cpu=0.1629
+docs/notes/2026-12-06/review-ab-work/parts-mid/B-3.solid	12	exact	v=41324c5ee4d4f6f1	a=410125b9e9435bb8	c=3f941e9fb7f7af48,bf7553a94cb34d29,3f8c2adf9b17352d		cpu=0.3599
+docs/notes/2026-12-06/review-ab-work/parts-mid/C-13.solid	12	exact	v=41324e07024613b7	a=41011ce3f6e7bef2	c=3f91b2f25418e005,bf64eac14bd08f42,3f84eac14c1a5d47		cpu=0.1467
+docs/notes/2026-12-06/review-ab-work/parts-mid/C-none.solid	12	exact	v=41324a29683e25e9	a=41013181d712da8a	c=bf8b602737001559,bf81ea37c904f6dc,3f8c2e467f348bac		cpu=0.7138
+docs/notes/2026-12-06/review-ab-work/parts-mid/D-2.solid	12	exact	v=41324d79a3205f75	a=41011fd5f25b9de4	c=3f941d68e7ef817e,bf6c292c77701ed3,3f7b5b3283a728e6		cpu=0.2073
+docs/notes/2026-12-06/review-ab-work/parts-p4/flange-nonotch.solid	5	exact	v=40f2703e32c23620	a=40d34a956a2e4851	c=bce90ed811cab922,bca61e99351a41ed,bd024d8b5394a7d6		cpu=0.6935
+docs/notes/2026-12-06/review-ab-work/parts-p4/why.solid	6	FAIL	Hole 1: the top of Plate has split. The saved pick needs a replacement.	cpu=0.0090
+docs/notes/2026-12-06/review-ab-work/parts-side/boss-placed-on.solid	6	exact	v=413254d4616bc7f9	a=41012df1fb73df52	c=3f941556fc13eb83,3f8d510da8cc0000,4014073d4bc341a3		cpu=0.1386
+docs/notes/2026-12-06/review-ab-work/parts-side/cut-on.solid	6	exact	v=41324b74616bc7f9	a=410123f1fb73df52	c=3f941fa19fd7b384,bf7f7071e9fd1bc6,3f8c2c48ac8406ff		cpu=0.1328
+docs/notes/2026-12-06/review-ab-work/parts-side/cut-seed.solid	6	exact	v=41324e94616bc7f9	a=410119f1fb73df52	c=3f941c323d6e97f0,bf5b598c01d95936,3f8c277989241662		cpu=0.0725
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedfail.solid	17	FAIL	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	cpu=1.0380
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedfail.solid	17	FAIL	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.	cpu=1.1236
+docs/notes/2026-12-06/review-ab-work/parts-v2/F70n-on.solid	17	exact	v=40f310b9582340b8	a=40e9fd8024ae72e8	c=bfd44975812093e8,c018fd041ed8e0ed,3fb9bdeaceab18f4		cpu=4.1943
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-m1sup.solid	17	FAIL	Sketch 3: could not verify the side of Extrude 1 along Line 1.	cpu=1.0831
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-m1sup.solid	17	exact	v=40f31467d273c9ce	a=40e9f1b836def2f8	c=bfd70573269f0294,c018f2caa99931ae,3fb57a381aae316d		cpu=3.4841
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-m1sup.solid	17	exact	v=40f31467d273c9ce	a=40e9f1b836def2f8	c=bfd70573269f0294,c018f2caa99931ae,3fb57a381aae316d		cpu=3.4554
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-m1sup.solid	17	FAIL	Sketch 3: could not verify the side of Extrude 1 along Line 1.	cpu=1.0704
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-m1sup.solid	17	exact	v=40f31467d273c9ce	a=40e9f1b836def2f8	c=bfd70573269f0294,c018f2caa99931ae,3fb57a381aae316d		cpu=3.4544
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-m1sup.solid	17	exact	v=40f31467d273c9ce	a=40e9f1b836def2f8	c=bfd70573269f0294,c018f2caa99931ae,3fb57a381aae316d		cpu=3.4525
+docs/notes/2026-12-06/review-ab-work/parts-v2/RP-on.solid	17	exact	v=40f310b9582340b8	a=40e9fd8024ae72e8	c=bfd44975812093e9,c018fd041ed8e0ed,3fb9bdeaceab18f4		cpu=3.6689
+docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedsup.solid	17	exact	v=40f318164cc452e4	a=40e9e5f0490f7308	c=bfd441a2ca634ca1,c018e89525b32e29,3fb1382a626192c0		cpu=2.7691
+docs/notes/2026-12-06/review-ad-work/files-two-parts.solid	13	FAIL	The face of Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm.	cpu=0.0329
+docs/notes/2026-12-06/review-ad-work/files-two-parts.solid	16	FAIL	The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm.	cpu=0.0095
+docs/notes/2026-12-07/review-ag-4-parts/f1-bracket-sketch4-after-replace-reference.solid	13	exact	v=40f9ddf87fd887bc	a=40dcf865de6e17aa	c=3fb8980a99d3ba6e,4032c45b419d6146,c02f78d3fdd69c18		cpu=1.1197
+samples/flange.solid	10	exact	v=40f301b64ba4da59	a=40d525328dcea803	c=3cfe4e1c7ead1b56,4033f85198d2392a,3cfd439d6d73ed88		cpu=1.9563
+tools/gate/parts/cover-v1.solid	14	exact	v=40e8cadf48520397	a=40dde8fec0468393	c=bffeb018d11c4099,40017e39c35cd288,3d8c877aa392f2dd		cpu=6.3574
+tools/gate/parts/knob2.solid	13	exact	v=40d58510fda750ca	a=40b60730d5828b98	c=3f5fa55b244d0751,402aed24b2272cc0,bd8a1e9dbd368a54		cpu=13.4828
+tools/gate/parts/pillow-v1.solid	15	exact	v=4107621b2ec9c814	a=40e01a75fbd6ddc9	c=3de5b3da52e64da2,403b00abe5765469,bda7b7cdefddaf85		cpu=4.0071
+crates/model/tests/shown-as-tag/rside.solid	2	approx	v=407f40000010c6f8	a=407f40000004b296	c=401400000002dd02,4004000000082912,4014000000000000	a sketch detail is smaller than the exact surface tolerance	cpu=0.0002
+docs/notes/2026-12-03/review-l-probes/win/old-sheave-built.solid	14	exact	v=40ea54dbfbc32c8a	a=40d405d2255ffa8d	c=40247cd7d889a1e6,bfa58c2dee9c951f,bf8eb20512cf0cfb		cpu=6.3378
+docs/notes/2026-12-05/review-w-work/parts/coax-intersection1.solid	5	exact	v=41040e1fca8c2a6c	a=40df2d8786f6c928	c=bd0b03de1dd79ecf,3ce754a998b237e3,3ccbec47d1818075		cpu=0.1163
+docs/notes/2026-12-05/review-w-work/parts/replay-ball.solid	1	exact	v=40b05cca4adc62b1	a=4093a28c59d5433b	c=0000000000000000,0000000000000000,bcd0000000000000		cpu=0.0332
+docs/notes/2026-12-06/by-hand-10/parts/link-built.solid	15	exact	v=40e3de5c8f285c87	a=40cb388852abe6a6	c=40430be08ea95f48,3db0edf5615b9726,bde4d1fe37c01580		cpu=6.5177

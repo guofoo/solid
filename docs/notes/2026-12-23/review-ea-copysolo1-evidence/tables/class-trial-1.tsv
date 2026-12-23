@@ -1,0 +1,330 @@
+1	trial	ordRR	BodyLinear	Offset	None	OnPickedCopy	MadeApart	AT_HAND	15.999999999,1.000000001,9.000000000	15.999999999,1.000000001,9.000000000	false	d=0.000e0
+1	trial	ordRR	BodyLinear	Offset	None	OnPickedCopy	EditedJoin	AT_HAND	11.000000000,1.000000001,9.000000000	10.999999999,1.000000001,9.000000000	false	d=2.276e-10
+1	trial	ordRR	BodyLinear	Offset	None	OnPickedCopy	Undo	AT_HAND	15.999999999,1.000000001,9.000000000	15.999999999,1.000000001,9.000000000	false	d=0.000e0
+1	trial	ordRR	BodyLinear	Offset	None	OnPickedCopy	Redo	AT_HAND	11.000000000,1.000000001,9.000000000	10.999999999,1.000000001,9.000000000	false	d=2.276e-10
+1	trial	ordRR	BodyLinear	Offset	None	OnPickedCopy	Reopened	AT_HAND	11.000000000,1.000000001,9.000000000	10.999999999,1.000000001,9.000000000	false	d=2.276e-10
+5	trial	ordRR	BodyLinear	ReferencePlane	None	OnPickedCopy	MadeApart	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=3.775e-13
+5	trial	ordRR	BodyLinear	ReferencePlane	None	OnPickedCopy	EditedJoin	AT_HAND	10.000000000,0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	false	d=4.232e-13
+5	trial	ordRR	BodyLinear	ReferencePlane	None	OnPickedCopy	Undo	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=3.775e-13
+5	trial	ordRR	BodyLinear	ReferencePlane	None	OnPickedCopy	Redo	AT_HAND	10.000000000,0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	false	d=4.232e-13
+5	trial	ordRR	BodyLinear	ReferencePlane	None	OnPickedCopy	Reopened	AT_HAND	10.000000000,0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	false	d=4.232e-13
+9	trial	ordRR	BodyCircular	RadialHole	None	OnPickedCopy	MadeApart	AT_HAND	0.000000001,15.487543196,4.999999995	0.000000000,15.487543000,5.000000000	true	d=1.963e-7
+9	trial	ordRR	BodyCircular	RadialHole	None	OnPickedCopy	EditedJoin	MAINWORDS		0.000000000,8.487543000,5.000000000	true	Hole 1: the side of Extrude 1, copy 2 of Circular Pattern 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.
+9	trial	ordRR	BodyCircular	RadialHole	None	OnPickedCopy	Undo	AT_HAND	0.000000001,15.487543196,4.999999995	0.000000000,15.487543000,5.000000000	true	d=1.963e-7
+9	trial	ordRR	BodyCircular	RadialHole	None	OnPickedCopy	Redo	MAINWORDS		0.000000000,8.487543000,5.000000000	true	Hole 1: the side of Extrude 1, copy 2 of Circular Pattern 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.
+9	trial	ordRR	BodyCircular	RadialHole	None	OnPickedCopy	Reopened	MAINWORDS		0.000000000,8.487543000,5.000000000	true	Hole 1: the side of Extrude 1, copy 2 of Circular Pattern 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.
+13	trial	ordRR	BodyMirrorKeep	Offset	None	OnPickedCopy	MadeApart	AT_HAND	14.000000000,1.000000001,9.000000000	14.000000000,1.000000001,9.000000000	false	d=0.000e0
+13	trial	ordRR	BodyMirrorKeep	Offset	None	OnPickedCopy	EditedJoin	AT_HAND	9.000000000,1.000000001,9.000000000	9.000000000,1.000000001,9.000000000	false	d=5.864e-10
+13	trial	ordRR	BodyMirrorKeep	Offset	None	OnPickedCopy	Undo	AT_HAND	14.000000000,1.000000001,9.000000000	14.000000000,1.000000001,9.000000000	false	d=0.000e0
+13	trial	ordRR	BodyMirrorKeep	Offset	None	OnPickedCopy	Redo	AT_HAND	9.000000000,1.000000001,9.000000000	9.000000000,1.000000001,9.000000000	false	d=5.864e-10
+13	trial	ordRR	BodyMirrorKeep	Offset	None	OnPickedCopy	Reopened	AT_HAND	9.000000000,1.000000001,9.000000000	9.000000000,1.000000001,9.000000000	false	d=5.864e-10
+17	trial	ordRR	BodyMirrorKeep	ReferencePlane	None	OnPickedCopy	MadeApart	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=3.164e-13
+17	trial	ordRR	BodyMirrorKeep	ReferencePlane	None	OnPickedCopy	EditedJoin	AT_HAND	10.000000000,-0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	false	d=4.749e-15
+17	trial	ordRR	BodyMirrorKeep	ReferencePlane	None	OnPickedCopy	Undo	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=3.164e-13
+17	trial	ordRR	BodyMirrorKeep	ReferencePlane	None	OnPickedCopy	Redo	AT_HAND	10.000000000,-0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	false	d=4.749e-15
+17	trial	ordRR	BodyMirrorKeep	ReferencePlane	None	OnPickedCopy	Reopened	AT_HAND	10.000000000,-0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	false	d=4.749e-15
+21	trial	ordRR	BodyMirrorNoKeep	RadialHole	None	OnPickedCopy	MadeApart	AT_HAND	3.487543196,-0.000000001,20.000000005	3.487543000,0.000000000,20.000000000	false	d=1.963e-7
+21	trial	ordRR	BodyMirrorNoKeep	RadialHole	None	OnPickedCopy	EditedJoin	AT_HAND	3.487543116,-0.000000012,15.000000129	3.487543000,0.000000000,15.000000000	false	d=1.738e-7
+21	trial	ordRR	BodyMirrorNoKeep	RadialHole	None	OnPickedCopy	Undo	AT_HAND	3.487543196,-0.000000001,20.000000005	3.487543000,0.000000000,20.000000000	false	d=1.963e-7
+21	trial	ordRR	BodyMirrorNoKeep	RadialHole	None	OnPickedCopy	Redo	AT_HAND	3.487543116,-0.000000012,15.000000129	3.487543000,0.000000000,15.000000000	false	d=1.738e-7
+21	trial	ordRR	BodyMirrorNoKeep	RadialHole	None	OnPickedCopy	Reopened	AT_HAND	3.487543116,-0.000000012,15.000000129	3.487543000,0.000000000,15.000000000	false	d=1.738e-7
+25	trial	ordRR	FeatureLinear	Offset	None	OnPickedCopy	MadeApart	AT_HAND	16.000000000,1.000000001,13.000000000	16.000000000,1.000000001,13.000000000	false	d=0.000e0
+25	trial	ordRR	FeatureLinear	Offset	None	OnPickedCopy	EditedJoin	AT_HAND	11.000000000,1.000000001,13.000000000	11.000000000,1.000000001,13.000000000	false	d=1.366e-12
+25	trial	ordRR	FeatureLinear	Offset	None	OnPickedCopy	Undo	AT_HAND	16.000000000,1.000000001,13.000000000	16.000000000,1.000000001,13.000000000	false	d=0.000e0
+25	trial	ordRR	FeatureLinear	Offset	None	OnPickedCopy	Redo	AT_HAND	11.000000000,1.000000001,13.000000000	11.000000000,1.000000001,13.000000000	false	d=1.366e-12
+25	trial	ordRR	FeatureLinear	Offset	None	OnPickedCopy	Reopened	AT_HAND	11.000000000,1.000000001,13.000000000	11.000000000,1.000000001,13.000000000	false	d=1.366e-12
+29	trial	ordRR	FeatureLinear	ReferencePlane	None	OnPickedCopy	MadeApart	AT_HAND	15.000000000,-0.000000000,15.000000000	15.000000000,0.000000000,15.000000000	false	d=1.818e-12
+29	trial	ordRR	FeatureLinear	ReferencePlane	None	OnPickedCopy	EditedJoin	AT_HAND	10.000000000,-0.000000000,15.000000000	10.000000000,0.000000000,15.000000000	false	d=1.703e-12
+29	trial	ordRR	FeatureLinear	ReferencePlane	None	OnPickedCopy	Undo	AT_HAND	15.000000000,-0.000000000,15.000000000	15.000000000,0.000000000,15.000000000	false	d=1.818e-12
+29	trial	ordRR	FeatureLinear	ReferencePlane	None	OnPickedCopy	Redo	AT_HAND	10.000000000,-0.000000000,15.000000000	10.000000000,0.000000000,15.000000000	false	d=1.703e-12
+29	trial	ordRR	FeatureLinear	ReferencePlane	None	OnPickedCopy	Reopened	AT_HAND	10.000000000,-0.000000000,15.000000000	10.000000000,0.000000000,15.000000000	false	d=1.703e-12
+33	trial	ordRR	FeatureMirrorKeep	RadialHole	None	OnPickedCopy	MadeApart	AT_HAND	18.487543181,-0.000000008,9.000000003	18.487543000,0.000000000,9.000000000	true	d=1.809e-7
+33	trial	ordRR	FeatureMirrorKeep	RadialHole	None	OnPickedCopy	EditedJoin	AT_HAND	11.487543181,-0.000000008,9.000000003	11.487543000,0.000000000,9.000000000	true	d=1.809e-7
+33	trial	ordRR	FeatureMirrorKeep	RadialHole	None	OnPickedCopy	Undo	AT_HAND	18.487543181,-0.000000008,9.000000003	18.487543000,0.000000000,9.000000000	true	d=1.809e-7
+33	trial	ordRR	FeatureMirrorKeep	RadialHole	None	OnPickedCopy	Redo	AT_HAND	11.487543181,-0.000000008,9.000000003	11.487543000,0.000000000,9.000000000	true	d=1.809e-7
+33	trial	ordRR	FeatureMirrorKeep	RadialHole	None	OnPickedCopy	Reopened	AT_HAND	11.487543181,-0.000000008,9.000000003	11.487543000,0.000000000,9.000000000	true	d=1.809e-7
+37	trial	ordRR	RepeatOfRepeat	Offset	None	OnPickedCopy	MadeApart	AT_HAND	16.000000000,16.000000001,9.000000000	16.000000000,16.000000001,9.000000000	false	d=0.000e0
+37	trial	ordRR	RepeatOfRepeat	Offset	None	OnPickedCopy	EditedJoin	AT_HAND	11.000000000,16.000000001,9.000000000	11.000000000,16.000000001,9.000000000	false	d=6.515e-13
+37	trial	ordRR	RepeatOfRepeat	Offset	None	OnPickedCopy	Undo	AT_HAND	16.000000000,16.000000001,9.000000000	16.000000000,16.000000001,9.000000000	false	d=0.000e0
+37	trial	ordRR	RepeatOfRepeat	Offset	None	OnPickedCopy	Redo	AT_HAND	11.000000000,16.000000001,9.000000000	11.000000000,16.000000001,9.000000000	false	d=6.515e-13
+37	trial	ordRR	RepeatOfRepeat	Offset	None	OnPickedCopy	Reopened	AT_HAND	11.000000000,16.000000001,9.000000000	11.000000000,16.000000001,9.000000000	false	d=6.515e-13
+41	trial	ordRR	RepeatOfRepeat	ReferencePlane	None	OnPickedCopy	MadeApart	AT_HAND	15.000000000,15.000000000,11.000000000	15.000000000,15.000000000,11.000000000	false	d=7.433e-13
+41	trial	ordRR	RepeatOfRepeat	ReferencePlane	None	OnPickedCopy	EditedJoin	AT_HAND	10.000000000,15.000000000,11.000000000	10.000000000,15.000000000,11.000000000	false	d=2.127e-13
+41	trial	ordRR	RepeatOfRepeat	ReferencePlane	None	OnPickedCopy	Undo	AT_HAND	15.000000000,15.000000000,11.000000000	15.000000000,15.000000000,11.000000000	false	d=7.433e-13
+41	trial	ordRR	RepeatOfRepeat	ReferencePlane	None	OnPickedCopy	Redo	AT_HAND	10.000000000,15.000000000,11.000000000	10.000000000,15.000000000,11.000000000	false	d=2.127e-13
+41	trial	ordRR	RepeatOfRepeat	ReferencePlane	None	OnPickedCopy	Reopened	AT_HAND	10.000000000,15.000000000,11.000000000	10.000000000,15.000000000,11.000000000	false	d=2.127e-13
+45	trial	ordLS	BodyLinear	Centre	None	ThroughBoth	MadeApart	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+45	trial	ordLS	BodyLinear	Centre	None	ThroughBoth	EditedJoin	AT_HAND	10.000000000,0.000000001,9.000000000	10.000000000,0.000000001,9.000000000	false	d=6.470e-10
+45	trial	ordLS	BodyLinear	Centre	None	ThroughBoth	Undo	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+45	trial	ordLS	BodyLinear	Centre	None	ThroughBoth	Redo	AT_HAND	10.000000000,0.000000001,9.000000000	10.000000000,0.000000001,9.000000000	false	d=6.470e-10
+45	trial	ordLS	BodyLinear	Centre	None	ThroughBoth	Reopened	AT_HAND	10.000000000,0.000000001,9.000000000	10.000000000,0.000000001,9.000000000	false	d=6.470e-10
+49	trial	ordLS	BodyLinear	Centre	Cut	ThroughBoth	MadeApart	AT_HAND	15.000000000,0.750000001,9.000000000	15.000000000,0.750000001,9.000000000	false	d=0.000e0
+49	trial	ordLS	BodyLinear	Centre	Cut	ThroughBoth	EditedJoin	AT_HAND	10.000000000,0.750000001,9.000000000	10.000000000,0.750000001,9.000000000	false	d=6.144e-10
+49	trial	ordLS	BodyLinear	Centre	Cut	ThroughBoth	Undo	AT_HAND	15.000000000,0.750000001,9.000000000	15.000000000,0.750000001,9.000000000	false	d=0.000e0
+49	trial	ordLS	BodyLinear	Centre	Cut	ThroughBoth	Redo	AT_HAND	10.000000000,0.750000001,9.000000000	10.000000000,0.750000001,9.000000000	false	d=6.144e-10
+49	trial	ordLS	BodyLinear	Centre	Cut	ThroughBoth	Reopened	AT_HAND	10.000000000,0.750000001,9.000000000	10.000000000,0.750000001,9.000000000	false	d=6.144e-10
+53	trial	ordLS	BodyLinear	Centre	Union	ThroughBoth	MadeApart	AT_HAND	15.000000000,1.250000001,9.000000000	15.000000000,1.250000001,9.000000000	false	d=0.000e0
+53	trial	ordLS	BodyLinear	Centre	Union	ThroughBoth	EditedJoin	AT_HAND	10.000000000,1.250000001,9.000000000	10.000000000,1.250000001,9.000000000	false	d=2.440e-10
+53	trial	ordLS	BodyLinear	Centre	Union	ThroughBoth	Undo	AT_HAND	15.000000000,1.250000001,9.000000000	15.000000000,1.250000001,9.000000000	false	d=0.000e0
+53	trial	ordLS	BodyLinear	Centre	Union	ThroughBoth	Redo	AT_HAND	10.000000000,1.250000001,9.000000000	10.000000000,1.250000001,9.000000000	false	d=2.440e-10
+53	trial	ordLS	BodyLinear	Centre	Union	ThroughBoth	Reopened	AT_HAND	10.000000000,1.250000001,9.000000000	10.000000000,1.250000001,9.000000000	false	d=2.440e-10
+57	trial	ordLS	BodyLinear	Centre	Intersect	ThroughBoth	MadeApart	AT_HAND	15.000000000,0.500000001,9.000000000	15.000000000,0.500000001,9.000000000	false	d=0.000e0
+57	trial	ordLS	BodyLinear	Centre	Intersect	ThroughBoth	EditedJoin	AT_HAND	10.000000000,0.500000001,9.000000000	10.000000000,0.500000000,9.000000000	false	d=8.509e-10
+57	trial	ordLS	BodyLinear	Centre	Intersect	ThroughBoth	Undo	AT_HAND	15.000000000,0.500000001,9.000000000	15.000000000,0.500000001,9.000000000	false	d=0.000e0
+57	trial	ordLS	BodyLinear	Centre	Intersect	ThroughBoth	Redo	AT_HAND	10.000000000,0.500000001,9.000000000	10.000000000,0.500000000,9.000000000	false	d=8.509e-10
+57	trial	ordLS	BodyLinear	Centre	Intersect	ThroughBoth	Reopened	AT_HAND	10.000000000,0.500000001,9.000000000	10.000000000,0.500000000,9.000000000	false	d=8.509e-10
+61	trial	ordLS	BodyLinear	Centre	Hole	ThroughBoth	MadeApart	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+61	trial	ordLS	BodyLinear	Centre	Hole	ThroughBoth	EditedJoin	AT_HAND	10.000000000,0.000000001,9.000000000	10.000000000,0.000000001,9.000000000	false	d=6.469e-10
+61	trial	ordLS	BodyLinear	Centre	Hole	ThroughBoth	Undo	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+61	trial	ordLS	BodyLinear	Centre	Hole	ThroughBoth	Redo	AT_HAND	10.000000000,0.000000001,9.000000000	10.000000000,0.000000001,9.000000000	false	d=6.469e-10
+61	trial	ordLS	BodyLinear	Centre	Hole	ThroughBoth	Reopened	AT_HAND	10.000000000,0.000000001,9.000000000	10.000000000,0.000000001,9.000000000	false	d=6.469e-10
+65	trial	ordLS	BodyLinear	Centre	SketchHoles	ThroughBoth	MadeApart	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+65	trial	ordLS	BodyLinear	Centre	SketchHoles	ThroughBoth	EditedJoin	AT_HAND	10.000000000,0.000000001,9.000000000	10.000000000,0.000000001,9.000000000	false	d=6.470e-10
+65	trial	ordLS	BodyLinear	Centre	SketchHoles	ThroughBoth	Undo	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+65	trial	ordLS	BodyLinear	Centre	SketchHoles	ThroughBoth	Redo	AT_HAND	10.000000000,0.000000001,9.000000000	10.000000000,0.000000001,9.000000000	false	d=6.470e-10
+65	trial	ordLS	BodyLinear	Centre	SketchHoles	ThroughBoth	Reopened	AT_HAND	10.000000000,0.000000001,9.000000000	10.000000000,0.000000001,9.000000000	false	d=6.470e-10
+69	trial	ordLS	BodyLinear	Centre	RadialHole	ThroughBoth	-	SKIP				RadialHole requires a cylindrical stock face
+73	trial	ordLS	BodyLinear	Centre	HoleToNext	ThroughBoth	-	SKIP				HoleToNext stops at the first wall
+77	trial	ordLS	BodyLinear	Centre	Fillet	ThroughBoth	MadeApart	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	true	d=0.000e0
+77	trial	ordLS	BodyLinear	Centre	Fillet	ThroughBoth	EditedJoin	MAINWORDS		10.000000000,0.000000001,9.000000000	true	Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / Line 3) is gone. The saved pick needs a replacement.
+77	trial	ordLS	BodyLinear	Centre	Fillet	ThroughBoth	Undo	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	true	d=0.000e0
+77	trial	ordLS	BodyLinear	Centre	Fillet	ThroughBoth	Redo	MAINWORDS		10.000000000,0.000000001,9.000000000	true	Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / Line 3) is gone. The saved pick needs a replacement.
+77	trial	ordLS	BodyLinear	Centre	Fillet	ThroughBoth	Reopened	MAINWORDS		10.000000000,0.000000001,9.000000000	true	Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / Line 3) is gone. The saved pick needs a replacement.
+81	trial	ordLS	BodyLinear	Centre	Chamfer	ThroughBoth	MadeApart	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	true	d=0.000e0
+81	trial	ordLS	BodyLinear	Centre	Chamfer	ThroughBoth	EditedJoin	MAINWORDS		10.000000000,0.000000001,9.000000000	true	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / Line 3) is gone. The saved pick needs a replacement.
+81	trial	ordLS	BodyLinear	Centre	Chamfer	ThroughBoth	Undo	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	true	d=0.000e0
+81	trial	ordLS	BodyLinear	Centre	Chamfer	ThroughBoth	Redo	MAINWORDS		10.000000000,0.000000001,9.000000000	true	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / Line 3) is gone. The saved pick needs a replacement.
+81	trial	ordLS	BodyLinear	Centre	Chamfer	ThroughBoth	Reopened	MAINWORDS		10.000000000,0.000000001,9.000000000	true	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / Line 3) is gone. The saved pick needs a replacement.
+85	trial	ordLS	BodyLinear	Centre	Shell	ThroughBoth	-	SKIP				Shell on two apart bodies requires opening a shared/outermost face without splitting cap
+89	trial	ordLS	BodyLinear	Centre	Rib	ThroughBoth	-	SKIP				Rib requires an L-wall pocket
+93	trial	ordLS	BodyLinear	Centre	ExtrudeUntil	ThroughBoth	MadeApart	AT_HAND	15.000000000,0.750000001,9.000000000	15.000000000,0.750000001,9.000000000	false	d=0.000e0
+93	trial	ordLS	BodyLinear	Centre	ExtrudeUntil	ThroughBoth	EditedJoin	AT_HAND	10.000000000,0.750000001,9.000000000	10.000000000,0.750000001,9.000000000	false	d=6.470e-10
+93	trial	ordLS	BodyLinear	Centre	ExtrudeUntil	ThroughBoth	Undo	AT_HAND	15.000000000,0.750000001,9.000000000	15.000000000,0.750000001,9.000000000	false	d=0.000e0
+93	trial	ordLS	BodyLinear	Centre	ExtrudeUntil	ThroughBoth	Redo	AT_HAND	10.000000000,0.750000001,9.000000000	10.000000000,0.750000001,9.000000000	false	d=6.470e-10
+93	trial	ordLS	BodyLinear	Centre	ExtrudeUntil	ThroughBoth	Reopened	AT_HAND	10.000000000,0.750000001,9.000000000	10.000000000,0.750000001,9.000000000	false	d=6.470e-10
+97	trial	full	BodyLinear	Centre	Cut	OnJoin	-	SKIP				join edge/face does not exist while copies are apart
+101	trial	full	BodyLinear	Centre	Union	OnJoin	-	SKIP				join edge/face does not exist while copies are apart
+105	trial	full	BodyLinear	Centre	Intersect	OnJoin	-	SKIP				site OnJoin requires already-joined copies
+109	trial	full	BodyLinear	Centre	Hole	OnJoin	-	SKIP				site OnJoin requires already-joined copies
+113	trial	full	BodyLinear	Centre	SketchHoles	OnJoin	-	SKIP				site OnJoin requires already-joined copies
+117	trial	full	BodyLinear	Centre	RadialHole	OnJoin	-	SKIP				site OnJoin requires already-joined copies
+121	trial	full	BodyLinear	Centre	HoleToNext	OnJoin	-	SKIP				site OnJoin requires already-joined copies
+125	trial	full	BodyLinear	Centre	Fillet	OnJoin	-	SKIP				join edge/face does not exist while copies are apart
+129	trial	full	BodyLinear	Centre	Chamfer	OnJoin	-	SKIP				join edge/face does not exist while copies are apart
+133	trial	full	BodyLinear	Centre	Shell	OnJoin	-	SKIP				site OnJoin requires already-joined copies
+137	trial	full	BodyLinear	Centre	Rib	OnJoin	-	SKIP				site OnJoin requires already-joined copies
+141	trial	full	BodyLinear	Centre	ExtrudeUntil	OnJoin	-	SKIP				site OnJoin requires already-joined copies
+145	trial	full	BodyLinear	Offset	Cut	OnOtherCopy	MadeApart	AT_HAND	15.999999999,1.000000001,9.000000000	15.999999999,1.000000001,9.000000000	false	d=0.000e0
+145	trial	full	BodyLinear	Offset	Cut	OnOtherCopy	EditedJoin	AT_HAND	11.000000000,1.000000001,9.000000000	10.999999999,1.000000001,9.000000000	false	d=2.274e-10
+145	trial	full	BodyLinear	Offset	Cut	OnOtherCopy	Undo	AT_HAND	15.999999999,1.000000001,9.000000000	15.999999999,1.000000001,9.000000000	false	d=0.000e0
+145	trial	full	BodyLinear	Offset	Cut	OnOtherCopy	Redo	AT_HAND	11.000000000,1.000000001,9.000000000	10.999999999,1.000000001,9.000000000	false	d=2.274e-10
+145	trial	full	BodyLinear	Offset	Cut	OnOtherCopy	Reopened	AT_HAND	11.000000000,1.000000001,9.000000000	10.999999999,1.000000001,9.000000000	false	d=2.274e-10
+149	trial	full	BodyLinear	Offset	Union	OnOtherCopy	MadeApart	AT_HAND	16.000000000,1.000000001,9.000000000	16.000000000,1.000000001,9.000000000	false	d=0.000e0
+149	trial	full	BodyLinear	Offset	Union	OnOtherCopy	EditedJoin	AT_HAND	11.000000000,1.000000000,9.000000000	11.000000000,1.000000001,9.000000000	false	d=8.580e-11
+149	trial	full	BodyLinear	Offset	Union	OnOtherCopy	Undo	AT_HAND	16.000000000,1.000000001,9.000000000	16.000000000,1.000000001,9.000000000	false	d=0.000e0
+149	trial	full	BodyLinear	Offset	Union	OnOtherCopy	Redo	AT_HAND	11.000000000,1.000000000,9.000000000	11.000000000,1.000000001,9.000000000	false	d=8.580e-11
+149	trial	full	BodyLinear	Offset	Union	OnOtherCopy	Reopened	AT_HAND	11.000000000,1.000000000,9.000000000	11.000000000,1.000000001,9.000000000	false	d=8.580e-11
+153	trial	full	BodyLinear	Offset	Intersect	OnOtherCopy	-	SKIP				Intersect on only one copy removes the other copy
+157	trial	full	BodyLinear	Offset	Hole	OnOtherCopy	MadeApart	AT_HAND	15.999999999,1.000000001,9.000000000	15.999999999,1.000000001,9.000000000	false	d=0.000e0
+157	trial	full	BodyLinear	Offset	Hole	OnOtherCopy	EditedJoin	AT_HAND	11.000000000,1.000000001,9.000000000	10.999999999,1.000000001,9.000000000	false	d=2.271e-10
+157	trial	full	BodyLinear	Offset	Hole	OnOtherCopy	Undo	AT_HAND	15.999999999,1.000000001,9.000000000	15.999999999,1.000000001,9.000000000	false	d=0.000e0
+157	trial	full	BodyLinear	Offset	Hole	OnOtherCopy	Redo	AT_HAND	11.000000000,1.000000001,9.000000000	10.999999999,1.000000001,9.000000000	false	d=2.271e-10
+157	trial	full	BodyLinear	Offset	Hole	OnOtherCopy	Reopened	AT_HAND	11.000000000,1.000000001,9.000000000	10.999999999,1.000000001,9.000000000	false	d=2.271e-10
+161	trial	full	BodyLinear	Offset	SketchHoles	OnOtherCopy	MadeApart	AT_HAND	15.999999999,1.000000001,9.000000000	15.999999999,1.000000001,9.000000000	false	d=0.000e0
+161	trial	full	BodyLinear	Offset	SketchHoles	OnOtherCopy	EditedJoin	AT_HAND	11.000000000,1.000000001,9.000000000	10.999999999,1.000000001,9.000000000	false	d=2.271e-10
+161	trial	full	BodyLinear	Offset	SketchHoles	OnOtherCopy	Undo	AT_HAND	15.999999999,1.000000001,9.000000000	15.999999999,1.000000001,9.000000000	false	d=0.000e0
+161	trial	full	BodyLinear	Offset	SketchHoles	OnOtherCopy	Redo	AT_HAND	11.000000000,1.000000001,9.000000000	10.999999999,1.000000001,9.000000000	false	d=2.271e-10
+161	trial	full	BodyLinear	Offset	SketchHoles	OnOtherCopy	Reopened	AT_HAND	11.000000000,1.000000001,9.000000000	10.999999999,1.000000001,9.000000000	false	d=2.271e-10
+165	trial	full	BodyLinear	Offset	RadialHole	OnOtherCopy	-	SKIP				RadialHole requires a cylindrical stock face
+169	trial	full	BodyLinear	Offset	HoleToNext	OnOtherCopy	MadeApart	AT_HAND	15.999999999,1.000000001,9.000000000	15.999999999,1.000000001,9.000000000	false	d=0.000e0
+169	trial	full	BodyLinear	Offset	HoleToNext	OnOtherCopy	EditedJoin	AT_HAND	11.000000000,1.000000001,9.000000000	10.999999999,1.000000001,9.000000000	false	d=2.271e-10
+169	trial	full	BodyLinear	Offset	HoleToNext	OnOtherCopy	Undo	AT_HAND	15.999999999,1.000000001,9.000000000	15.999999999,1.000000001,9.000000000	false	d=0.000e0
+169	trial	full	BodyLinear	Offset	HoleToNext	OnOtherCopy	Redo	AT_HAND	11.000000000,1.000000001,9.000000000	10.999999999,1.000000001,9.000000000	false	d=2.271e-10
+169	trial	full	BodyLinear	Offset	HoleToNext	OnOtherCopy	Reopened	AT_HAND	11.000000000,1.000000001,9.000000000	10.999999999,1.000000001,9.000000000	false	d=2.271e-10
+173	trial	full	BodyLinear	Offset	Fillet	OnOtherCopy	MadeApart	AT_HAND	15.999999999,1.000000001,9.000000000	15.999999999,1.000000001,9.000000000	false	d=0.000e0
+173	trial	full	BodyLinear	Offset	Fillet	OnOtherCopy	EditedJoin	AT_HAND	11.000000000,1.000000001,9.000000000	10.999999999,1.000000001,9.000000000	false	d=2.268e-10
+173	trial	full	BodyLinear	Offset	Fillet	OnOtherCopy	Undo	AT_HAND	15.999999999,1.000000001,9.000000000	15.999999999,1.000000001,9.000000000	false	d=0.000e0
+173	trial	full	BodyLinear	Offset	Fillet	OnOtherCopy	Redo	AT_HAND	11.000000000,1.000000001,9.000000000	10.999999999,1.000000001,9.000000000	false	d=2.268e-10
+173	trial	full	BodyLinear	Offset	Fillet	OnOtherCopy	Reopened	AT_HAND	11.000000000,1.000000001,9.000000000	10.999999999,1.000000001,9.000000000	false	d=2.268e-10
+177	trial	full	BodyLinear	Offset	Chamfer	OnOtherCopy	MadeApart	AT_HAND	15.999999999,1.000000001,9.000000000	15.999999999,1.000000001,9.000000000	false	d=0.000e0
+177	trial	full	BodyLinear	Offset	Chamfer	OnOtherCopy	EditedJoin	AT_HAND	11.000000000,1.000000001,9.000000000	10.999999999,1.000000001,9.000000000	false	d=2.270e-10
+177	trial	full	BodyLinear	Offset	Chamfer	OnOtherCopy	Undo	AT_HAND	15.999999999,1.000000001,9.000000000	15.999999999,1.000000001,9.000000000	false	d=0.000e0
+177	trial	full	BodyLinear	Offset	Chamfer	OnOtherCopy	Redo	AT_HAND	11.000000000,1.000000001,9.000000000	10.999999999,1.000000001,9.000000000	false	d=2.270e-10
+177	trial	full	BodyLinear	Offset	Chamfer	OnOtherCopy	Reopened	AT_HAND	11.000000000,1.000000001,9.000000000	10.999999999,1.000000001,9.000000000	false	d=2.270e-10
+181	trial	full	BodyLinear	Offset	Shell	OnOtherCopy	MadeApart	AT_HAND	15.999999999,1.000000001,9.500000000	15.999999999,1.000000001,9.500000000	true	d=0.000e0
+181	trial	full	BodyLinear	Offset	Shell	OnOtherCopy	EditedJoin	AT_HAND	11.000000000,1.000000000,9.500000000	10.999999999,1.000000001,9.500000000	true	d=4.821e-10
+181	trial	full	BodyLinear	Offset	Shell	OnOtherCopy	Undo	AT_HAND	15.999999999,1.000000001,9.500000000	15.999999999,1.000000001,9.500000000	true	d=0.000e0
+181	trial	full	BodyLinear	Offset	Shell	OnOtherCopy	Redo	AT_HAND	11.000000000,1.000000000,9.500000000	10.999999999,1.000000001,9.500000000	true	d=4.821e-10
+181	trial	full	BodyLinear	Offset	Shell	OnOtherCopy	Reopened	AT_HAND	11.000000000,1.000000000,9.500000000	10.999999999,1.000000001,9.500000000	true	d=4.821e-10
+185	trial	full	BodyLinear	Offset	Rib	OnOtherCopy	-	SKIP				Rib requires an L-wall pocket
+189	trial	full	BodyLinear	Offset	ExtrudeUntil	OnOtherCopy	MadeApart	AT_HAND	15.999999999,1.000000001,9.000000000	15.999999999,1.000000001,9.000000000	false	d=0.000e0
+189	trial	full	BodyLinear	Offset	ExtrudeUntil	OnOtherCopy	EditedJoin	AT_HAND	11.000000000,1.000000001,9.000000000	10.999999999,1.000000001,9.000000000	false	d=2.271e-10
+189	trial	full	BodyLinear	Offset	ExtrudeUntil	OnOtherCopy	Undo	AT_HAND	15.999999999,1.000000001,9.000000000	15.999999999,1.000000001,9.000000000	false	d=0.000e0
+189	trial	full	BodyLinear	Offset	ExtrudeUntil	OnOtherCopy	Redo	AT_HAND	11.000000000,1.000000001,9.000000000	10.999999999,1.000000001,9.000000000	false	d=2.271e-10
+189	trial	full	BodyLinear	Offset	ExtrudeUntil	OnOtherCopy	Reopened	AT_HAND	11.000000000,1.000000001,9.000000000	10.999999999,1.000000001,9.000000000	false	d=2.271e-10
+193	trial	full	BodyLinear	TwoEdges	Cut	OnPickedCopy	MadeApart	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+193	trial	full	BodyLinear	TwoEdges	Cut	OnPickedCopy	EditedJoin	AT_HAND	10.000000000,0.000000001,9.000000000	10.000000000,0.000000001,9.000000000	false	d=5.739e-10
+193	trial	full	BodyLinear	TwoEdges	Cut	OnPickedCopy	Undo	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+193	trial	full	BodyLinear	TwoEdges	Cut	OnPickedCopy	Redo	AT_HAND	10.000000000,0.000000001,9.000000000	10.000000000,0.000000001,9.000000000	false	d=5.739e-10
+193	trial	full	BodyLinear	TwoEdges	Cut	OnPickedCopy	Reopened	AT_HAND	10.000000000,0.000000001,9.000000000	10.000000000,0.000000001,9.000000000	false	d=5.739e-10
+197	trial	full	BodyLinear	TwoEdges	Union	OnPickedCopy	MadeApart	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+197	trial	full	BodyLinear	TwoEdges	Union	OnPickedCopy	EditedJoin	AT_HAND	10.000000000,0.000000001,9.000000000	10.000000000,0.000000001,9.000000000	false	d=4.260e-10
+197	trial	full	BodyLinear	TwoEdges	Union	OnPickedCopy	Undo	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+197	trial	full	BodyLinear	TwoEdges	Union	OnPickedCopy	Redo	AT_HAND	10.000000000,0.000000001,9.000000000	10.000000000,0.000000001,9.000000000	false	d=4.260e-10
+197	trial	full	BodyLinear	TwoEdges	Union	OnPickedCopy	Reopened	AT_HAND	10.000000000,0.000000001,9.000000000	10.000000000,0.000000001,9.000000000	false	d=4.260e-10
+201	trial	full	BodyLinear	TwoEdges	Intersect	OnPickedCopy	-	SKIP				Intersect on only one copy removes the other copy
+205	trial	full	BodyLinear	TwoEdges	Hole	OnPickedCopy	MadeApart	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+205	trial	full	BodyLinear	TwoEdges	Hole	OnPickedCopy	EditedJoin	AT_HAND	10.000000000,0.000000001,9.000000000	10.000000000,0.000000001,9.000000000	false	d=5.739e-10
+205	trial	full	BodyLinear	TwoEdges	Hole	OnPickedCopy	Undo	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+205	trial	full	BodyLinear	TwoEdges	Hole	OnPickedCopy	Redo	AT_HAND	10.000000000,0.000000001,9.000000000	10.000000000,0.000000001,9.000000000	false	d=5.739e-10
+205	trial	full	BodyLinear	TwoEdges	Hole	OnPickedCopy	Reopened	AT_HAND	10.000000000,0.000000001,9.000000000	10.000000000,0.000000001,9.000000000	false	d=5.739e-10
+209	trial	full	BodyLinear	TwoEdges	SketchHoles	OnPickedCopy	MadeApart	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+209	trial	full	BodyLinear	TwoEdges	SketchHoles	OnPickedCopy	EditedJoin	AT_HAND	10.000000000,0.000000001,9.000000000	10.000000000,0.000000001,9.000000000	false	d=5.739e-10
+209	trial	full	BodyLinear	TwoEdges	SketchHoles	OnPickedCopy	Undo	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+209	trial	full	BodyLinear	TwoEdges	SketchHoles	OnPickedCopy	Redo	AT_HAND	10.000000000,0.000000001,9.000000000	10.000000000,0.000000001,9.000000000	false	d=5.739e-10
+209	trial	full	BodyLinear	TwoEdges	SketchHoles	OnPickedCopy	Reopened	AT_HAND	10.000000000,0.000000001,9.000000000	10.000000000,0.000000001,9.000000000	false	d=5.739e-10
+213	trial	full	BodyLinear	TwoEdges	RadialHole	OnPickedCopy	-	SKIP				RadialHole requires a cylindrical stock face
+217	trial	full	BodyLinear	TwoEdges	HoleToNext	OnPickedCopy	MadeApart	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+217	trial	full	BodyLinear	TwoEdges	HoleToNext	OnPickedCopy	EditedJoin	AT_HAND	10.000000000,0.000000001,9.000000000	10.000000000,0.000000001,9.000000000	false	d=5.739e-10
+217	trial	full	BodyLinear	TwoEdges	HoleToNext	OnPickedCopy	Undo	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+217	trial	full	BodyLinear	TwoEdges	HoleToNext	OnPickedCopy	Redo	AT_HAND	10.000000000,0.000000001,9.000000000	10.000000000,0.000000001,9.000000000	false	d=5.739e-10
+217	trial	full	BodyLinear	TwoEdges	HoleToNext	OnPickedCopy	Reopened	AT_HAND	10.000000000,0.000000001,9.000000000	10.000000000,0.000000001,9.000000000	false	d=5.739e-10
+221	trial	full	BodyLinear	TwoEdges	Fillet	OnPickedCopy	MadeApart	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	true	d=0.000e0
+221	trial	full	BodyLinear	TwoEdges	Fillet	OnPickedCopy	EditedJoin	MAINWORDS		10.000000000,0.000000001,9.000000000	true	Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / Line 3) is gone. The saved pick needs a replacement.
+221	trial	full	BodyLinear	TwoEdges	Fillet	OnPickedCopy	Undo	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	true	d=0.000e0
+221	trial	full	BodyLinear	TwoEdges	Fillet	OnPickedCopy	Redo	MAINWORDS		10.000000000,0.000000001,9.000000000	true	Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / Line 3) is gone. The saved pick needs a replacement.
+221	trial	full	BodyLinear	TwoEdges	Fillet	OnPickedCopy	Reopened	MAINWORDS		10.000000000,0.000000001,9.000000000	true	Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / Line 3) is gone. The saved pick needs a replacement.
+225	trial	full	BodyLinear	TwoEdges	Chamfer	OnPickedCopy	MadeApart	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	true	d=0.000e0
+225	trial	full	BodyLinear	TwoEdges	Chamfer	OnPickedCopy	EditedJoin	MAINWORDS		10.000000000,0.000000001,9.000000000	true	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / Line 3) is gone. The saved pick needs a replacement.
+225	trial	full	BodyLinear	TwoEdges	Chamfer	OnPickedCopy	Undo	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	true	d=0.000e0
+225	trial	full	BodyLinear	TwoEdges	Chamfer	OnPickedCopy	Redo	MAINWORDS		10.000000000,0.000000001,9.000000000	true	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / Line 3) is gone. The saved pick needs a replacement.
+225	trial	full	BodyLinear	TwoEdges	Chamfer	OnPickedCopy	Reopened	MAINWORDS		10.000000000,0.000000001,9.000000000	true	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / Line 3) is gone. The saved pick needs a replacement.
+229	trial	full	BodyLinear	TwoEdges	Shell	OnPickedCopy	-	SKIP				Shell on two apart bodies requires opening a shared/outermost face without splitting cap
+233	trial	full	BodyLinear	TwoEdges	Rib	OnPickedCopy	-	SKIP				Rib requires an L-wall pocket
+237	trial	full	BodyLinear	TwoEdges	ExtrudeUntil	OnPickedCopy	MadeApart	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+237	trial	full	BodyLinear	TwoEdges	ExtrudeUntil	OnPickedCopy	EditedJoin	AT_HAND	10.000000000,0.000000001,9.000000000	10.000000000,0.000000001,9.000000000	false	d=5.739e-10
+237	trial	full	BodyLinear	TwoEdges	ExtrudeUntil	OnPickedCopy	Undo	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+237	trial	full	BodyLinear	TwoEdges	ExtrudeUntil	OnPickedCopy	Redo	AT_HAND	10.000000000,0.000000001,9.000000000	10.000000000,0.000000001,9.000000000	false	d=5.739e-10
+237	trial	full	BodyLinear	TwoEdges	ExtrudeUntil	OnPickedCopy	Reopened	AT_HAND	10.000000000,0.000000001,9.000000000	10.000000000,0.000000001,9.000000000	false	d=5.739e-10
+241	trial	full	BodyLinear	RadialHole	None	OnPickedCopy	MadeApart	AT_HAND	3.487543076,-0.000000017,20.000000296	3.487543000,0.000000000,20.000000000	false	d=3.059e-7
+241	trial	full	BodyLinear	RadialHole	None	OnPickedCopy	EditedJoin	AT_HAND	3.487543116,-0.000000012,15.000000129	3.487543000,0.000000000,15.000000000	false	d=1.738e-7
+241	trial	full	BodyLinear	RadialHole	None	OnPickedCopy	Undo	AT_HAND	3.487543076,-0.000000017,20.000000296	3.487543000,0.000000000,20.000000000	false	d=3.059e-7
+241	trial	full	BodyLinear	RadialHole	None	OnPickedCopy	Redo	AT_HAND	3.487543116,-0.000000012,15.000000129	3.487543000,0.000000000,15.000000000	false	d=1.738e-7
+241	trial	full	BodyLinear	RadialHole	None	OnPickedCopy	Reopened	AT_HAND	3.487543116,-0.000000012,15.000000129	3.487543000,0.000000000,15.000000000	false	d=1.738e-7
+245	trial	full	BodyLinear	RadialHole	Cut	ThroughBoth	-	SKIP				round reader with a later step (skipped, unnamed in the engineer's count)
+249	trial	full	BodyLinear	RadialHole	Union	ThroughBoth	-	SKIP				round reader with a later step (skipped, unnamed in the engineer's count)
+253	trial	full	BodyLinear	RadialHole	Intersect	ThroughBoth	-	SKIP				round reader with a later step (skipped, unnamed in the engineer's count)
+257	trial	full	BodyLinear	RadialHole	Hole	ThroughBoth	-	SKIP				round reader with a later step (skipped, unnamed in the engineer's count)
+261	trial	full	BodyLinear	RadialHole	SketchHoles	ThroughBoth	-	SKIP				round reader with a later step (skipped, unnamed in the engineer's count)
+265	trial	full	BodyLinear	RadialHole	RadialHole	ThroughBoth	-	SKIP				round reader with a later step (skipped, unnamed in the engineer's count)
+269	trial	full	BodyLinear	RadialHole	HoleToNext	ThroughBoth	-	SKIP				round reader with a later step (skipped, unnamed in the engineer's count)
+273	trial	full	BodyLinear	RadialHole	Fillet	ThroughBoth	-	SKIP				round reader with a later step (skipped, unnamed in the engineer's count)
+277	trial	full	BodyLinear	RadialHole	Chamfer	ThroughBoth	-	SKIP				round reader with a later step (skipped, unnamed in the engineer's count)
+281	trial	full	BodyLinear	RadialHole	Shell	ThroughBoth	-	SKIP				round reader with a later step (skipped, unnamed in the engineer's count)
+285	trial	full	BodyLinear	RadialHole	Rib	ThroughBoth	-	SKIP				round reader with a later step (skipped, unnamed in the engineer's count)
+289	trial	full	BodyLinear	RadialHole	ExtrudeUntil	ThroughBoth	-	SKIP				round reader with a later step (skipped, unnamed in the engineer's count)
+293	trial	full	BodyLinear	SketchOnFace	Cut	OnJoin	-	SKIP				join edge/face does not exist while copies are apart
+297	trial	full	BodyLinear	SketchOnFace	Union	OnJoin	-	SKIP				join edge/face does not exist while copies are apart
+301	trial	full	BodyLinear	SketchOnFace	Intersect	OnJoin	-	SKIP				site OnJoin requires already-joined copies
+305	trial	full	BodyLinear	SketchOnFace	Hole	OnJoin	-	SKIP				site OnJoin requires already-joined copies
+309	trial	full	BodyLinear	SketchOnFace	SketchHoles	OnJoin	-	SKIP				site OnJoin requires already-joined copies
+313	trial	full	BodyLinear	SketchOnFace	RadialHole	OnJoin	-	SKIP				site OnJoin requires already-joined copies
+317	trial	full	BodyLinear	SketchOnFace	HoleToNext	OnJoin	-	SKIP				site OnJoin requires already-joined copies
+321	trial	full	BodyLinear	SketchOnFace	Fillet	OnJoin	-	SKIP				join edge/face does not exist while copies are apart
+325	trial	full	BodyLinear	SketchOnFace	Chamfer	OnJoin	-	SKIP				join edge/face does not exist while copies are apart
+329	trial	full	BodyLinear	SketchOnFace	Shell	OnJoin	-	SKIP				site OnJoin requires already-joined copies
+333	trial	full	BodyLinear	SketchOnFace	Rib	OnJoin	-	SKIP				site OnJoin requires already-joined copies
+337	trial	full	BodyLinear	SketchOnFace	ExtrudeUntil	OnJoin	-	SKIP				site OnJoin requires already-joined copies
+341	trial	full	BodyLinear	ReferencePlane	Cut	OnOtherCopy	MadeApart	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=3.178e-13
+341	trial	full	BodyLinear	ReferencePlane	Cut	OnOtherCopy	EditedJoin	AT_HAND	10.000000000,0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	false	d=7.550e-15
+341	trial	full	BodyLinear	ReferencePlane	Cut	OnOtherCopy	Undo	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=3.178e-13
+341	trial	full	BodyLinear	ReferencePlane	Cut	OnOtherCopy	Redo	AT_HAND	10.000000000,0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	false	d=7.550e-15
+341	trial	full	BodyLinear	ReferencePlane	Cut	OnOtherCopy	Reopened	AT_HAND	10.000000000,0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	false	d=7.550e-15
+345	trial	full	BodyLinear	ReferencePlane	Union	OnOtherCopy	MadeApart	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=5.773e-15
+345	trial	full	BodyLinear	ReferencePlane	Union	OnOtherCopy	EditedJoin	AT_HAND	10.000000000,-0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	false	d=1.332e-15
+345	trial	full	BodyLinear	ReferencePlane	Union	OnOtherCopy	Undo	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=5.773e-15
+345	trial	full	BodyLinear	ReferencePlane	Union	OnOtherCopy	Redo	AT_HAND	10.000000000,-0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	false	d=1.332e-15
+345	trial	full	BodyLinear	ReferencePlane	Union	OnOtherCopy	Reopened	AT_HAND	10.000000000,-0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	false	d=1.332e-15
+349	trial	full	BodyLinear	ReferencePlane	Intersect	OnOtherCopy	-	SKIP				Intersect on only one copy removes the other copy
+353	trial	full	BodyLinear	ReferencePlane	Hole	OnOtherCopy	MadeApart	AT_HAND	15.000000000,0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=1.956e-10
+353	trial	full	BodyLinear	ReferencePlane	Hole	OnOtherCopy	EditedJoin	AT_HAND	10.000000000,-0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	false	d=2.112e-10
+353	trial	full	BodyLinear	ReferencePlane	Hole	OnOtherCopy	Undo	AT_HAND	15.000000000,0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=1.956e-10
+353	trial	full	BodyLinear	ReferencePlane	Hole	OnOtherCopy	Redo	AT_HAND	10.000000000,-0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	false	d=2.112e-10
+353	trial	full	BodyLinear	ReferencePlane	Hole	OnOtherCopy	Reopened	AT_HAND	10.000000000,-0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	false	d=2.112e-10
+357	trial	full	BodyLinear	ReferencePlane	SketchHoles	OnOtherCopy	MadeApart	AT_HAND	15.000000000,0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=1.956e-10
+357	trial	full	BodyLinear	ReferencePlane	SketchHoles	OnOtherCopy	EditedJoin	AT_HAND	10.000000000,-0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	false	d=2.112e-10
+357	trial	full	BodyLinear	ReferencePlane	SketchHoles	OnOtherCopy	Undo	AT_HAND	15.000000000,0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=1.956e-10
+357	trial	full	BodyLinear	ReferencePlane	SketchHoles	OnOtherCopy	Redo	AT_HAND	10.000000000,-0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	false	d=2.112e-10
+357	trial	full	BodyLinear	ReferencePlane	SketchHoles	OnOtherCopy	Reopened	AT_HAND	10.000000000,-0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	false	d=2.112e-10
+361	trial	full	BodyLinear	ReferencePlane	RadialHole	OnOtherCopy	-	SKIP				RadialHole requires a cylindrical stock face
+365	trial	full	BodyLinear	ReferencePlane	HoleToNext	OnOtherCopy	MadeApart	AT_HAND	15.000000000,0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=3.723e-10
+365	trial	full	BodyLinear	ReferencePlane	HoleToNext	OnOtherCopy	EditedJoin	AT_HAND	10.000000000,-0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	false	d=5.074e-10
+365	trial	full	BodyLinear	ReferencePlane	HoleToNext	OnOtherCopy	Undo	AT_HAND	15.000000000,0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=3.723e-10
+365	trial	full	BodyLinear	ReferencePlane	HoleToNext	OnOtherCopy	Redo	AT_HAND	10.000000000,-0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	false	d=5.074e-10
+365	trial	full	BodyLinear	ReferencePlane	HoleToNext	OnOtherCopy	Reopened	AT_HAND	10.000000000,-0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	false	d=5.074e-10
+369	trial	full	BodyLinear	ReferencePlane	Fillet	OnOtherCopy	MadeApart	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=5.781e-11
+369	trial	full	BodyLinear	ReferencePlane	Fillet	OnOtherCopy	EditedJoin	AT_HAND	10.000000000,-0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	false	d=9.054e-11
+369	trial	full	BodyLinear	ReferencePlane	Fillet	OnOtherCopy	Undo	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=5.781e-11
+369	trial	full	BodyLinear	ReferencePlane	Fillet	OnOtherCopy	Redo	AT_HAND	10.000000000,-0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	false	d=9.054e-11
+369	trial	full	BodyLinear	ReferencePlane	Fillet	OnOtherCopy	Reopened	AT_HAND	10.000000000,-0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	false	d=9.054e-11
+373	trial	full	BodyLinear	ReferencePlane	Chamfer	OnOtherCopy	MadeApart	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=5.301e-13
+373	trial	full	BodyLinear	ReferencePlane	Chamfer	OnOtherCopy	EditedJoin	AT_HAND	10.000000000,0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	false	d=2.274e-13
+373	trial	full	BodyLinear	ReferencePlane	Chamfer	OnOtherCopy	Undo	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=5.301e-13
+373	trial	full	BodyLinear	ReferencePlane	Chamfer	OnOtherCopy	Redo	AT_HAND	10.000000000,0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	false	d=2.274e-13
+373	trial	full	BodyLinear	ReferencePlane	Chamfer	OnOtherCopy	Reopened	AT_HAND	10.000000000,0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	false	d=2.274e-13
+377	trial	full	BodyLinear	ReferencePlane	Shell	OnOtherCopy	MadeApart	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	true	d=3.482e-13
+377	trial	full	BodyLinear	ReferencePlane	Shell	OnOtherCopy	EditedJoin	AT_HAND	10.000000000,0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	true	d=1.925e-13
+377	trial	full	BodyLinear	ReferencePlane	Shell	OnOtherCopy	Undo	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	true	d=3.482e-13
+377	trial	full	BodyLinear	ReferencePlane	Shell	OnOtherCopy	Redo	AT_HAND	10.000000000,0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	true	d=1.925e-13
+377	trial	full	BodyLinear	ReferencePlane	Shell	OnOtherCopy	Reopened	AT_HAND	10.000000000,0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	true	d=1.925e-13
+381	trial	full	BodyLinear	ReferencePlane	Rib	OnOtherCopy	-	SKIP				Rib requires an L-wall pocket
+385	trial	full	BodyLinear	ReferencePlane	ExtrudeUntil	OnOtherCopy	MadeApart	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=6.217e-14
+385	trial	full	BodyLinear	ReferencePlane	ExtrudeUntil	OnOtherCopy	EditedJoin	AT_HAND	10.000000000,0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	false	d=3.184e-13
+385	trial	full	BodyLinear	ReferencePlane	ExtrudeUntil	OnOtherCopy	Undo	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=6.217e-14
+385	trial	full	BodyLinear	ReferencePlane	ExtrudeUntil	OnOtherCopy	Redo	AT_HAND	10.000000000,0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	false	d=3.184e-13
+385	trial	full	BodyLinear	ReferencePlane	ExtrudeUntil	OnOtherCopy	Reopened	AT_HAND	10.000000000,0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	false	d=3.184e-13
+389	trial	full	BodyCircular	Offset	None	OnPickedCopy	MadeApart	AT_HAND	-1.000000001,13.000000000,9.000000000	-1.000000001,13.000000000,9.000000000	true	d=0.000e0
+389	trial	full	BodyCircular	Offset	None	OnPickedCopy	EditedJoin	AT_HAND	-0.999999999,5.999999999,9.000000000	-1.000000001,6.000000000,9.000000000	true	d=2.208e-9
+389	trial	full	BodyCircular	Offset	None	OnPickedCopy	Undo	AT_HAND	-1.000000001,13.000000000,9.000000000	-1.000000001,13.000000000,9.000000000	true	d=0.000e0
+389	trial	full	BodyCircular	Offset	None	OnPickedCopy	Redo	AT_HAND	-0.999999999,5.999999999,9.000000000	-1.000000001,6.000000000,9.000000000	true	d=2.208e-9
+389	trial	full	BodyCircular	Offset	None	OnPickedCopy	Reopened	AT_HAND	-0.999999999,5.999999999,9.000000000	-1.000000001,6.000000000,9.000000000	true	d=2.208e-9
+393	trial	full	BodyCircular	ReferencePlane	None	OnPickedCopy	MadeApart	AT_HAND	0.000000000,12.000000000,11.000000000	0.000000000,12.000000000,11.000000000	true	d=5.009e-13
+393	trial	full	BodyCircular	ReferencePlane	None	OnPickedCopy	EditedJoin	AT_HAND	0.000000000,5.000000000,11.000000000	0.000000000,5.000000000,11.000000000	true	d=4.293e-13
+393	trial	full	BodyCircular	ReferencePlane	None	OnPickedCopy	Undo	AT_HAND	0.000000000,12.000000000,11.000000000	0.000000000,12.000000000,11.000000000	true	d=5.009e-13
+393	trial	full	BodyCircular	ReferencePlane	None	OnPickedCopy	Redo	AT_HAND	0.000000000,5.000000000,11.000000000	0.000000000,5.000000000,11.000000000	true	d=4.293e-13
+393	trial	full	BodyCircular	ReferencePlane	None	OnPickedCopy	Reopened	AT_HAND	0.000000000,5.000000000,11.000000000	0.000000000,5.000000000,11.000000000	true	d=4.293e-13
+397	trial	full	BodyMirrorKeep	RadialHole	None	OnPickedCopy	MadeApart	AT_HAND	3.487543317,0.000000014,19.999999704	3.487543000,0.000000000,20.000000000	false	d=4.336e-7
+397	trial	full	BodyMirrorKeep	RadialHole	None	OnPickedCopy	EditedJoin	AT_HAND	3.487543116,-0.000000012,15.000000129	3.487543000,0.000000000,15.000000000	false	d=1.738e-7
+397	trial	full	BodyMirrorKeep	RadialHole	None	OnPickedCopy	Undo	AT_HAND	3.487543317,0.000000014,19.999999704	3.487543000,0.000000000,20.000000000	false	d=4.336e-7
+397	trial	full	BodyMirrorKeep	RadialHole	None	OnPickedCopy	Redo	AT_HAND	3.487543116,-0.000000012,15.000000129	3.487543000,0.000000000,15.000000000	false	d=1.738e-7
+397	trial	full	BodyMirrorKeep	RadialHole	None	OnPickedCopy	Reopened	AT_HAND	3.487543116,-0.000000012,15.000000129	3.487543000,0.000000000,15.000000000	false	d=1.738e-7
+401	trial	full	BodyMirrorNoKeep	Offset	None	OnPickedCopy	MadeApart	AT_HAND	14.000000000,1.000000000,9.000000000	14.000000000,1.000000000,9.000000000	false	d=0.000e0
+401	trial	full	BodyMirrorNoKeep	Offset	None	OnPickedCopy	EditedJoin	AT_HAND	9.000000000,1.000000001,9.000000000	9.000000000,1.000000000,9.000000000	false	d=7.853e-10
+401	trial	full	BodyMirrorNoKeep	Offset	None	OnPickedCopy	Undo	AT_HAND	14.000000000,1.000000000,9.000000000	14.000000000,1.000000000,9.000000000	false	d=0.000e0
+401	trial	full	BodyMirrorNoKeep	Offset	None	OnPickedCopy	Redo	AT_HAND	9.000000000,1.000000001,9.000000000	9.000000000,1.000000000,9.000000000	false	d=7.853e-10
+401	trial	full	BodyMirrorNoKeep	Offset	None	OnPickedCopy	Reopened	AT_HAND	9.000000000,1.000000001,9.000000000	9.000000000,1.000000000,9.000000000	false	d=7.853e-10
+405	trial	full	BodyMirrorNoKeep	ReferencePlane	None	OnPickedCopy	MadeApart	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=1.577e-13
+405	trial	full	BodyMirrorNoKeep	ReferencePlane	None	OnPickedCopy	EditedJoin	AT_HAND	10.000000000,-0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	false	d=4.749e-15
+405	trial	full	BodyMirrorNoKeep	ReferencePlane	None	OnPickedCopy	Undo	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=1.577e-13
+405	trial	full	BodyMirrorNoKeep	ReferencePlane	None	OnPickedCopy	Redo	AT_HAND	10.000000000,-0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	false	d=4.749e-15
+405	trial	full	BodyMirrorNoKeep	ReferencePlane	None	OnPickedCopy	Reopened	AT_HAND	10.000000000,-0.000000000,11.000000000	10.000000000,0.000000000,11.000000000	false	d=4.749e-15
+409	trial	full	FeatureLinear	RadialHole	None	OnPickedCopy	MadeApart	AT_HAND	18.487543164,-0.000000005,9.000000017	18.487543000,0.000000000,9.000000000	true	d=1.651e-7
+409	trial	full	FeatureLinear	RadialHole	None	OnPickedCopy	EditedJoin	MAINWORDS		11.487543000,0.000000000,9.000000000	true	Hole 1: the side of Extrude 2, copy 2 of Linear Pattern 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.
+409	trial	full	FeatureLinear	RadialHole	None	OnPickedCopy	Undo	AT_HAND	18.487543164,-0.000000005,9.000000017	18.487543000,0.000000000,9.000000000	true	d=1.651e-7
+409	trial	full	FeatureLinear	RadialHole	None	OnPickedCopy	Redo	MAINWORDS		11.487543000,0.000000000,9.000000000	true	Hole 1: the side of Extrude 2, copy 2 of Linear Pattern 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.
+409	trial	full	FeatureLinear	RadialHole	None	OnPickedCopy	Reopened	MAINWORDS		11.487543000,0.000000000,9.000000000	true	Hole 1: the side of Extrude 2, copy 2 of Linear Pattern 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.
+413	trial	full	FeatureMirrorKeep	Offset	None	OnPickedCopy	MadeApart	AT_HAND	14.000000000,1.000000001,13.000000000	14.000000000,1.000000001,13.000000000	true	d=0.000e0
+413	trial	full	FeatureMirrorKeep	Offset	None	OnPickedCopy	EditedJoin	AT_HAND	9.000000000,1.000000002,13.000000000	9.000000000,1.000000001,13.000000000	true	d=4.774e-10
+413	trial	full	FeatureMirrorKeep	Offset	None	OnPickedCopy	Undo	AT_HAND	14.000000000,1.000000001,13.000000000	14.000000000,1.000000001,13.000000000	true	d=0.000e0
+413	trial	full	FeatureMirrorKeep	Offset	None	OnPickedCopy	Redo	AT_HAND	9.000000000,1.000000002,13.000000000	9.000000000,1.000000001,13.000000000	true	d=4.774e-10
+413	trial	full	FeatureMirrorKeep	Offset	None	OnPickedCopy	Reopened	AT_HAND	9.000000000,1.000000002,13.000000000	9.000000000,1.000000001,13.000000000	true	d=4.774e-10
+417	trial	full	FeatureMirrorKeep	ReferencePlane	None	OnPickedCopy	MadeApart	AT_HAND	15.000000000,-0.000000000,15.000000000	15.000000000,0.000000000,15.000000000	true	d=1.746e-12
+417	trial	full	FeatureMirrorKeep	ReferencePlane	None	OnPickedCopy	EditedJoin	AT_HAND	10.000000000,-0.000000000,15.000000000	10.000000000,0.000000000,15.000000000	true	d=1.552e-12
+417	trial	full	FeatureMirrorKeep	ReferencePlane	None	OnPickedCopy	Undo	AT_HAND	15.000000000,-0.000000000,15.000000000	15.000000000,0.000000000,15.000000000	true	d=1.746e-12
+417	trial	full	FeatureMirrorKeep	ReferencePlane	None	OnPickedCopy	Redo	AT_HAND	10.000000000,-0.000000000,15.000000000	10.000000000,0.000000000,15.000000000	true	d=1.552e-12
+417	trial	full	FeatureMirrorKeep	ReferencePlane	None	OnPickedCopy	Reopened	AT_HAND	10.000000000,-0.000000000,15.000000000	10.000000000,0.000000000,15.000000000	true	d=1.552e-12
+421	trial	full	RepeatOfRepeat	RadialHole	None	OnPickedCopy	MadeApart	AT_HAND	3.487543076,14.999999983,20.000000296	3.487543000,15.000000000,20.000000000	false	d=3.059e-7
+421	trial	full	RepeatOfRepeat	RadialHole	None	OnPickedCopy	EditedJoin	AT_HAND	3.487543116,14.999999988,15.000000129	3.487543000,15.000000000,15.000000000	false	d=1.738e-7
+421	trial	full	RepeatOfRepeat	RadialHole	None	OnPickedCopy	Undo	AT_HAND	3.487543076,14.999999983,20.000000296	3.487543000,15.000000000,20.000000000	false	d=3.059e-7
+421	trial	full	RepeatOfRepeat	RadialHole	None	OnPickedCopy	Redo	AT_HAND	3.487543116,14.999999988,15.000000129	3.487543000,15.000000000,15.000000000	false	d=1.738e-7
+421	trial	full	RepeatOfRepeat	RadialHole	None	OnPickedCopy	Reopened	AT_HAND	3.487543116,14.999999988,15.000000129	3.487543000,15.000000000,15.000000000	false	d=1.738e-7

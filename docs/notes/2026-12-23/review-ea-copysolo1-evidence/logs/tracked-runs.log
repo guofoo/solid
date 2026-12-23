@@ -1,0 +1,12 @@
+tracked-trial start Wed Dec 23 07:18:58 2026
+tracked-trial shard 0 exit 0 cpu 305.99 [brep] the faces' names: topology::face::p2: upstream status 1001; the entities are listed without them
+tracked-trial shard 1 exit 0 cpu 358.73 
+tracked-trial shard 2 exit 0 cpu 285.12 
+tracked-trial shard 3 exit 0 cpu 372.82 
+tracked-trial end Wed Dec 23 07:25:22 2026 total_cpu 1322.67 wall 383.9
+tracked-base start Wed Dec 23 07:25:22 2026
+tracked-base shard 0 exit 0 cpu 307.53 [brep] the faces' names: topology::face::p2: upstream status 1001; the entities are listed without them
+tracked-base shard 1 exit 0 cpu 355.89 
+tracked-base shard 2 exit 0 cpu 289.02 
+tracked-base shard 3 exit 0 cpu 368.78 
+tracked-base end Wed Dec 23 07:31:46 2026 total_cpu 1321.22 wall 383.3

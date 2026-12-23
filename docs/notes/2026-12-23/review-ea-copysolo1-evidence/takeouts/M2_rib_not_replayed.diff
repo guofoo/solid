@@ -1,0 +1,11 @@
+--- a/crates/engine/src/exact/recipe.rs
++++ b/crates/engine/src/exact/recipe.rs
+@@ -700,7 +700,7 @@
+             if let Some(prism_solid) = origins
+                 .solo_replay
+                 .as_ref()
+-                .and_then(|w| w.ribs.get(&rkey))
++                .and_then(|_w| None::<&Solid>)
+                 .cloned()
+             {
+                 let prism = lower(graph, worker, &prism_solid, stop, depth + 1, origins)?;

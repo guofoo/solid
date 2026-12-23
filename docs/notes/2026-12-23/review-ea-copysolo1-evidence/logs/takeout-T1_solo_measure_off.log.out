@@ -1,0 +1,77 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialC/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialC/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.94s
+     Running tests/copy_frames.rs (target/release/build/solid-model/c2a7ee8511033239/out/copy_frames-c2a7ee8511033239)
+
+running 25 tests
+test a_nested_copy_moves_in_recipe_order ... ok
+test class::a_cut_and_a_copy_across_a_joined_cap_keep_the_hand_place ... FAILED
+test a_point_and_a_repeat_can_both_name_a_drill_floor ... ok
+test class::a_whole_side_of_a_notched_octagon_keeps_its_centred_hole_on_both_copies ... ok
+test corpus::review_dn_read3_corpus_cells ... FAILED
+test class::a_cut_and_a_copy_across_the_mirrored_end_keep_the_hand_place ... ok
+test corpus::review_dr_read2_silent_moves_repaired_at_hand ... FAILED
+test class::a_later_cut_and_a_copy_across_the_face_keep_the_hand_place_or_fail_in_mains_words ... FAILED
+test item2_table::dr_item2_full_10560_cells ... ignored
+test law_s_class::law_s_class_table ... FAILED
+test law_s_class::law_s_class_table_full ... ignored
+test law_s_class::law_s_later_rib_on_other_copy ... ok
+test law_s_class::law_s_stage1_and_n735_required_cases ... FAILED
+test legacy_main_documents_keep_their_open_and_toggle_results ... ok
+test removing_the_last_copy_reference_restores_the_old_file_bytes ... ok
+test corpus::review_dr_read2_eight_lost_cells_all_land_at_hand ... ok
+test the_angular_zero_of_a_radial_hole_stays_on_the_copy ... ok
+test the_hole_anchor_uses_the_resolved_face_mirror ... ok
+test the_mark_belongs_to_the_picked_copy_even_in_a_duplicate ... ok
+test the_new_extrusion_follows_the_repeat ... ok
+test ticking_keep_leaves_the_new_extrusion_on_the_copy ... ok
+test unticking_keep_leaves_the_new_extrusion_on_the_copy ... ok
+test the_copy_grid_reaches_through_later_features ... ok
+test damaged_copy_marks_report_an_unreadable_name ... ok
+test class::a_cut_of_the_whole_section_holds_the_end_under_a_turned_copy ... ok
+
+failures:
+
+---- class::a_cut_and_a_copy_across_a_joined_cap_keep_the_hand_place stdout ----
+
+thread 'class::a_cut_and_a_copy_across_a_joined_cap_keep_the_hand_place' (344537970) panicked at crates/model/tests/copy_frames/class.rs:233:5:
+At([2.182820625272842, 5.000000000570535, 8.731282501495802])
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- corpus::review_dn_read3_corpus_cells stdout ----
+
+thread 'corpus::review_dn_read3_corpus_cells' (344538329) panicked at crates/model/tests/copy_frames/corpus.rs:259:9:
+DN S4_shell: [-20.000000000768335, -9.999999996641787, 19.000000001017884]
+
+---- corpus::review_dr_read2_silent_moves_repaired_at_hand stdout ----
+
+thread 'corpus::review_dr_read2_silent_moves_repaired_at_hand' (344538458) panicked at crates/model/tests/copy_frames/corpus.rs:210:9:
+3A_rect30: [7.964101614221098, 2.0000000010945316, 9.000000000203375] vs [3.464101613949456, 2.0000000009591896, 9.00000000000977]
+
+---- class::a_later_cut_and_a_copy_across_the_face_keep_the_hand_place_or_fail_in_mains_words stdout ----
+
+thread 'class::a_later_cut_and_a_copy_across_the_face_keep_the_hand_place_or_fail_in_mains_words' (344538049) panicked at crates/model/tests/copy_frames/class.rs:156:5:
+Circle Linear Cap { side: -1.0 } copy from +1 to 8.5, edited: At([5.249999999863971, 9.230474983738185e-10, 9.000000000169937]), hand [1.0, 0.0, 9.0]
+
+---- law_s_class::law_s_class_table stdout ----
+
+thread 'law_s_class::law_s_class_table' (344538635) panicked at crates/model/tests/copy_frames/law_s_class.rs:505:32:
+BodyLinearxCentre EditedJoin: got [4.99999999971466, 1.1807768931715734e-9, 9.000000000192772] hand [10.0, 0.0, 9.0]
+
+---- law_s_class::law_s_stage1_and_n735_required_cases stdout ----
+
+thread 'law_s_class::law_s_stage1_and_n735_required_cases' (344538719) panicked at crates/model/tests/copy_frames/law_s_class.rs:882:46:
+called `Result::unwrap()` on an `Err` value: "The hole entry is outside its named face."
+
+
+failures:
+    class::a_cut_and_a_copy_across_a_joined_cap_keep_the_hand_place
+    class::a_later_cut_and_a_copy_across_the_face_keep_the_hand_place_or_fail_in_mains_words
+    corpus::review_dn_read3_corpus_cells
+    corpus::review_dr_read2_silent_moves_repaired_at_hand
+    law_s_class::law_s_class_table
+    law_s_class::law_s_stage1_and_n735_required_cases
+
+test result: FAILED. 17 passed; 6 failed; 2 ignored; 0 measured; 0 filtered out; finished in 7.56s
+
+error: test failed, to rerun pass `-p solid-model --test copy_frames`

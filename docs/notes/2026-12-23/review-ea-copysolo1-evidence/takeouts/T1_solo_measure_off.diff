@@ -1,0 +1,11 @@
+--- a/crates/engine/src/bindings.rs
++++ b/crates/engine/src/bindings.rs
+@@ -1178,7 +1178,7 @@
+                         }
+                     } else if !opening && (n.is_centred() || n.offset().is_some()) {
+                         let slots = mesh.solo_slots(n);
+-                        if !slots.is_empty() && mesh.face_meets_other_instance(id, &slots) {
++                        if false && !slots.is_empty() && mesh.face_meets_other_instance(id, &slots) {
+                             let (solo_solid, reduced) = crate::names::frames::solo::reduce_to_instance(source, &slots)
+                                 .ok_or_else(|| missing_face(n, &tag.label, help))?;
+                             crate::names::frames::solo::record_build();

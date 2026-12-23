@@ -1,0 +1,32 @@
+trial	c2_intersect_keeps_both	apart	AT_HAND	15.000000000,0.000000001,9.000000000	d=9.00e-10	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+trial	c2_intersect_keeps_both	joined	AT_HAND	10.000000000,0.000000001,9.000000000	d=6.36e-10	dv=-6.283185307	exact=true	hand=10.000000000,0.000000000,9.000000000
+trial	c2_intersect_keeps_both	undone	AT_HAND	15.000000000,0.000000001,9.000000000	d=9.00e-10	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+trial	c2_intersect_keeps_both	redone	AT_HAND	10.000000000,0.000000001,9.000000000	d=6.36e-10	dv=-6.283185307	exact=true	hand=10.000000000,0.000000000,9.000000000
+trial	c2_intersect_keeps_both	ids	stock=6	feat=7
+trial	c2_intersect_keeps_both	reopened	AT_HAND	10.000000000,0.000000001,9.000000000	d=6.36e-10	dv=-6.283185307	exact=true	hand=10.000000000,0.000000000,9.000000000
+trial	aj_overlap8_top_centre	apart	AT_HAND	4.000000000,0.000000001,9.000000000	d=8.29e-10	dv=-6.283185307	exact=true	hand=4.000000000,0.000000000,9.000000000
+trial	aj_overlap8_top_centre	joined	AT_HAND	4.500000000,0.000000001,9.000000000	d=1.03e-9	dv=-6.283185307	exact=true	hand=4.500000000,0.000000000,9.000000000
+trial	aj_overlap8_top_centre	undone	AT_HAND	4.000000000,0.000000001,9.000000000	d=8.29e-10	dv=-6.283185307	exact=true	hand=4.000000000,0.000000000,9.000000000
+trial	aj_overlap8_top_centre	redone	AT_HAND	4.500000000,0.000000001,9.000000000	d=1.03e-9	dv=-6.283185307	exact=true	hand=4.500000000,0.000000000,9.000000000
+trial	aj_overlap8_top_centre	ids	stock=3	feat=4
+trial	aj_overlap8_top_centre	reopened	AT_HAND	4.500000000,0.000000001,9.000000000	d=1.03e-9	dv=-6.283185307	exact=true	hand=4.500000000,0.000000000,9.000000000
+trial	i5x_delete_later	apart	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,9.000000000
+trial	i5x_delete_later	joined	EDIT_REFUSED
+trial	l1_stacked_6_radial_last	apart	NEAR	3.487542595,-0.000000069,80.000007525	d=7.53e-6	dv=-9.345835697	exact=true	hand=3.487542595,0.000000000,80.000000000
+trial	l1_stacked_6_radial_last	joined	NEAR	3.487542795,-0.000000042,55.000003340	d=3.35e-6	dv=-9.345836949	exact=true	hand=3.487542595,0.000000000,55.000000000
+trial	l1_stacked_6_radial_last	undone	NEAR	3.487542595,-0.000000069,80.000007525	d=7.53e-6	dv=-9.345835697	exact=true	hand=3.487542595,0.000000000,80.000000000
+trial	l1_stacked_6_radial_last	redone	NEAR	3.487542795,-0.000000042,55.000003340	d=3.35e-6	dv=-9.345836949	exact=true	hand=3.487542595,0.000000000,55.000000000
+trial	l1_stacked_6_radial_last	ids	stock=3	feat=4
+trial	l1_stacked_6_radial_last	reopened	NEAR	3.487542795,-0.000000042,55.000003340	d=3.35e-6	dv=-9.345836949	exact=true	hand=3.487542595,0.000000000,55.000000000
+trial	l1_stacked_14_radial_last	apart	NEAR	3.487541632,-0.000000189,200.000050862	d=5.09e-5	dv=-9.345829699	exact=true	hand=3.487541632,0.000000000,200.000000000
+trial	l1_stacked_14_radial_last	joined	MAINWORDS				Hole 1: the side of Extrude 1, copy 14 of Linear Pattern 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.	hand=3.487541632,0.000000000,135.000000000
+trial	l1_stacked_14_radial_last	undone	NEAR	3.487541632,-0.000000189,200.000050862	d=5.09e-5	dv=-9.345829699	exact=true	hand=3.487541632,0.000000000,200.000000000
+trial	l1_stacked_14_radial_last	redone	MAINWORDS				Hole 1: the side of Extrude 1, copy 14 of Linear Pattern 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.	hand=3.487541632,0.000000000,135.000000000
+trial	l1_stacked_14_radial_last	ids	stock=3	feat=4
+trial	l1_stacked_14_radial_last	reopened	MAINWORDS				Hole 1: the side of Extrude 1, copy 14 of Linear Pattern 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.	hand=3.487541632,0.000000000,135.000000000
+trial	l1_twenty_cylinders_pick20	apart	AT_HAND	228.000000006,0.000000012,8.999999996	d=1.38e-8	dv=-6.283185319	exact=true	hand=228.000000000,0.000000000,9.000000000
+trial	l1_twenty_cylinders_pick20	joined	AT_HAND	152.000000001,0.000000007,9.000000000	d=6.80e-9	dv=-6.283185306	exact=true	hand=152.000000000,0.000000000,9.000000000
+trial	l1_twenty_cylinders_pick20	undone	AT_HAND	228.000000006,0.000000012,8.999999996	d=1.38e-8	dv=-6.283185319	exact=true	hand=228.000000000,0.000000000,9.000000000
+trial	l1_twenty_cylinders_pick20	redone	AT_HAND	152.000000001,0.000000007,9.000000000	d=6.80e-9	dv=-6.283185306	exact=true	hand=152.000000000,0.000000000,9.000000000
+trial	l1_twenty_cylinders_pick20	ids	stock=3	feat=4
+trial	l1_twenty_cylinders_pick20	reopened	AT_HAND	152.000000001,0.000000007,9.000000000	d=6.80e-9	dv=-6.283185306	exact=true	hand=152.000000000,0.000000000,9.000000000

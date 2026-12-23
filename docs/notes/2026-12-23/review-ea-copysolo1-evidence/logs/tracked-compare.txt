@@ -1,0 +1,30 @@
+roots trial 419 base 419 files 414
+identical rows 419
+differ 0
+only trial [] only base []
+pattern/mirror files rows 395 files 390 identical 395
+states trial {'FAIL': 46, 'exact': 353, 'approx': 20}
+top20 cpu base vs trial
+  docs/notes/2026-12-02/by-hand-5/knob-probe.solid#13  base 53.274  trial 51.114  ratio 0.959
+  docs/notes/2026-12-02/by-hand-5/knob.solid#13  base 49.706  trial 50.730  ratio 1.021
+  crates/model/tests/digits/knob.solid#13  base 47.732  trial 44.996  ratio 0.943
+  docs/notes/2026-12-05/review-w-work/parts/pattern-pole.solid#5  base 35.633  trial 41.312  ratio 1.159
+  docs/notes/2026-12-05/review-w-work/parts/mirror-pole.solid#5  base 32.335  trial 33.890  ratio 1.048
+  docs/notes/2026-12-02/by-hand-5/knob-hole-timeout.solid#13  base 26.649  trial 25.188  ratio 0.945
+  docs/notes/2026-12-03/by-hand-6/knob-n2.solid#13  base 25.281  trial 25.338  ratio 1.002
+  docs/notes/2026-12-02/by-hand-5/knob-v1.solid#13  base 23.997  trial 23.146  ratio 0.965
+  crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid#13  base 23.469  trial 22.303  ratio 0.950
+  crates/model/tests/digits/knob-v1.solid#13  base 21.348  trial 20.340  ratio 0.953
+  crates/model/tests/fixtures/knob2.solid#13  base 15.746  trial 13.464  ratio 0.855
+  docs/notes/2026-12-02/by-hand-4/knob2.solid#13  base 15.608  trial 13.047  ratio 0.836
+  docs/notes/2026-12-03/review-l-probes/win/sheave-pattern.solid#15  base 14.015  trial 14.146  ratio 1.009
+  docs/notes/2026-12-03/review-l-probes/win/sheave-pattern-w.solid#15  base 14.004  trial 14.327  ratio 1.023
+  docs/notes/2026-12-05/review-r-work/parts/count-60.solid#3  base 13.364  trial 13.566  ratio 1.015
+  docs/notes/2026-12-02/by-hand-5/cover-fresh.solid#15  base 12.389  trial 11.498  ratio 0.928
+  docs/notes/2026-12-02/by-hand-5/cover-fresh-hole-timeout.solid#15  base 12.374  trial 11.647  ratio 0.941
+  tools/gate/parts/knob2.solid#13  base 12.053  trial 13.483  ratio 1.119
+  docs/notes/2026-12-04/by-hand-9/parts/rb.solid#14  base 11.419  trial 11.903  ratio 1.042
+  crates/model/tests/fixtures/by-hand-5/cover-fresh-hole-timeout.solid#15  base 11.046  trial 10.493  ratio 0.950
+  top20 sum base 471.44 trial 465.93
+all rows cpu base 1320.16 trial 1321.53 ratio 1.001
+pattern/mirror rows cpu base 1271.26 trial 1267.52 ratio 0.997

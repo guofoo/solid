@@ -1,0 +1,12 @@
+open-trial-reads-trial start Wed Dec 23 07:08:20 2026
+open-trial-reads-trial shard 0 exit 0 cpu 37.72 
+open-trial-reads-trial end Wed Dec 23 07:09:01 2026 total_cpu 37.72 wall 41.2
+open-trial-reads-base start Wed Dec 23 07:09:01 2026
+open-trial-reads-base shard 0 exit 0 cpu 36.17 
+open-trial-reads-base end Wed Dec 23 07:09:39 2026 total_cpu 36.17 wall 38.0
+open-base-reads-trial start Wed Dec 23 07:09:39 2026
+open-base-reads-trial shard 0 exit 0 cpu 28.45 
+open-base-reads-trial end Wed Dec 23 07:10:10 2026 total_cpu 28.45 wall 30.3
+open-base-reads-base start Wed Dec 23 07:10:10 2026
+open-base-reads-base shard 0 exit 0 cpu 29.33 
+open-base-reads-base end Wed Dec 23 07:10:41 2026 total_cpu 29.33 wall 30.9

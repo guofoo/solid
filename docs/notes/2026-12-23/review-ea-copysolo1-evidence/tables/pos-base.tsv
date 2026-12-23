@@ -1,0 +1,18 @@
+base	single	none	on_repeat	(0.000000000, -0.000000000, 9.000000000) dv=-6.283185 exact=true stock_centre=(0.000000, -0.000000, 5.000000)
+base	single	none	on_hole	(0.000000000, -0.000000000, 9.000000000) dv=-6.283185 exact=true stock_centre=(0.000000, -0.000000, 5.000000)
+base	single	move_y3	on_repeat	(0.000000000, 3.000000000, 9.000000000) dv=-6.283185 exact=true stock_centre=(0.000000, 3.000000, 5.000000)
+base	single	move_y3	on_hole	(0.000000000, -0.000000000, 9.000000000) dv=-6.283185 exact=true stock_centre=(0.000000, -0.000000, 5.000000)
+base	single	turn_z17	on_repeat	(-0.000000000, 0.000000000, 9.000000000) dv=-6.283185 exact=true stock_centre=(0.000000, -0.000000, 5.000000)
+base	single	turn_z17	on_hole	(0.000000000, -0.000000000, 9.000000000) dv=-6.283185 exact=true stock_centre=(0.000000, -0.000000, 5.000000)
+base	apart	none	on_repeat	(15.000000000, 0.000000001, 9.000000000) dv=-6.283185 exact=true stock_centre=(7.500000, -0.000000, 5.000000)
+base	apart	none	on_hole	(15.000000000, 0.000000001, 9.000000000) dv=-6.283185 exact=true stock_centre=(7.500000, -0.000000, 5.000000)
+base	apart	move_y3	on_repeat	(15.000000000, 3.000000001, 9.000000000) dv=-6.283185 exact=true stock_centre=(7.500000, 3.000000, 5.000000)
+base	apart	move_y3	on_hole	(15.000000000, 0.000000001, 9.000000000) dv=-6.283185 exact=true stock_centre=(7.500000, -0.000000, 5.000000)
+base	apart	turn_z17	on_repeat	(14.344571339, 4.385575572, 9.000000000) dv=-6.283185 exact=true stock_centre=(7.172286, 2.192788, 5.000000)
+base	apart	turn_z17	on_hole	(15.000000000, 0.000000001, 9.000000000) dv=-6.283185 exact=true stock_centre=(7.500000, -0.000000, 5.000000)
+base	joined	none	on_repeat	FAIL Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+base	joined	none	on_hole	FAIL Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+base	joined	move_y3	on_repeat	FAIL Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+base	joined	move_y3	on_hole	FAIL Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+base	joined	turn_z17	on_repeat	FAIL Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+base	joined	turn_z17	on_hole	FAIL Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.

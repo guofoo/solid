@@ -1,0 +1,47 @@
+{
+  "format": "solid-document",
+  "version": 46,
+  "units": "mm",
+  "next_id": 5,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {"plane": "xy", "next_ids": [2, 2, 1], "points": [{"id": 1, "at": [0.0, 0.0]}], "curves": [{"id": 1, "number": 1, "type": "circle", "center": 1, "radius": 5.0}], "constraints": [], "outlines": [{"id": 1, "curves": [1]}]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Extrude 1",
+      "extrude": {"sketch": 1, "height": 10.0, "both": false, "draft": 0.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Linear Pattern 1",
+      "pattern": {"source": 2, "type": "linear", "axis": "z", "spacing": 10.0, "count": 4},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 4,
+      "name": "Hole 1",
+      "pick_names": [{"faces":[{"item":2,"role":"side","curve":1,"parents":[{"item":3,"role":"instance 3","arity":0}]}],"description":"the side of Extrude 1, copy 4 of Linear Pattern 1 along Circle 1","curve_labels":["Circle 1"],"fixed_to":[3]}],
+      "hole": {"source": 3, "diameter": 2.0, "depth": 3.0, "cylinder": {"from_end": 5.0, "angle": 0.0, "upper": false}},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    }
+  ]
+}

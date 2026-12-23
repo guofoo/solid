@@ -1,0 +1,330 @@
+1	base	ordRR	BodyLinear	Offset	None	OnPickedCopy	MadeApart	AT_HAND	15.999999999,1.000000001,9.000000000	15.999999999,1.000000001,9.000000000	false	d=0.000e0
+1	base	ordRR	BodyLinear	Offset	None	OnPickedCopy	EditedJoin	MAINWORDS		10.999999999,1.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+1	base	ordRR	BodyLinear	Offset	None	OnPickedCopy	Undo	AT_HAND	15.999999999,1.000000001,9.000000000	15.999999999,1.000000001,9.000000000	false	d=0.000e0
+1	base	ordRR	BodyLinear	Offset	None	OnPickedCopy	Redo	MAINWORDS		10.999999999,1.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+1	base	ordRR	BodyLinear	Offset	None	OnPickedCopy	Reopened	MAINWORDS		10.999999999,1.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+5	base	ordRR	BodyLinear	ReferencePlane	None	OnPickedCopy	MadeApart	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=3.775e-13
+5	base	ordRR	BodyLinear	ReferencePlane	None	OnPickedCopy	EditedJoin	MAINWORDS		10.000000000,0.000000000,11.000000000	false	Plane 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+5	base	ordRR	BodyLinear	ReferencePlane	None	OnPickedCopy	Undo	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=3.775e-13
+5	base	ordRR	BodyLinear	ReferencePlane	None	OnPickedCopy	Redo	MAINWORDS		10.000000000,0.000000000,11.000000000	false	Plane 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+5	base	ordRR	BodyLinear	ReferencePlane	None	OnPickedCopy	Reopened	MAINWORDS		10.000000000,0.000000000,11.000000000	false	Plane 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+9	base	ordRR	BodyCircular	RadialHole	None	OnPickedCopy	MadeApart	AT_HAND	0.000000001,15.487543196,4.999999995	0.000000000,15.487543000,5.000000000	true	d=1.963e-7
+9	base	ordRR	BodyCircular	RadialHole	None	OnPickedCopy	EditedJoin	MAINWORDS		0.000000000,8.487543000,5.000000000	true	Hole 1: the side of Extrude 1, copy 2 of Circular Pattern 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.
+9	base	ordRR	BodyCircular	RadialHole	None	OnPickedCopy	Undo	AT_HAND	0.000000001,15.487543196,4.999999995	0.000000000,15.487543000,5.000000000	true	d=1.963e-7
+9	base	ordRR	BodyCircular	RadialHole	None	OnPickedCopy	Redo	MAINWORDS		0.000000000,8.487543000,5.000000000	true	Hole 1: the side of Extrude 1, copy 2 of Circular Pattern 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.
+9	base	ordRR	BodyCircular	RadialHole	None	OnPickedCopy	Reopened	MAINWORDS		0.000000000,8.487543000,5.000000000	true	Hole 1: the side of Extrude 1, copy 2 of Circular Pattern 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.
+13	base	ordRR	BodyMirrorKeep	Offset	None	OnPickedCopy	MadeApart	AT_HAND	14.000000000,1.000000001,9.000000000	14.000000000,1.000000001,9.000000000	false	d=0.000e0
+13	base	ordRR	BodyMirrorKeep	Offset	None	OnPickedCopy	EditedJoin	MAINWORDS		9.000000000,1.000000001,9.000000000	false	Hole 1: the end of Extrude 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.
+13	base	ordRR	BodyMirrorKeep	Offset	None	OnPickedCopy	Undo	AT_HAND	14.000000000,1.000000001,9.000000000	14.000000000,1.000000001,9.000000000	false	d=0.000e0
+13	base	ordRR	BodyMirrorKeep	Offset	None	OnPickedCopy	Redo	MAINWORDS		9.000000000,1.000000001,9.000000000	false	Hole 1: the end of Extrude 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.
+13	base	ordRR	BodyMirrorKeep	Offset	None	OnPickedCopy	Reopened	MAINWORDS		9.000000000,1.000000001,9.000000000	false	Hole 1: the end of Extrude 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.
+17	base	ordRR	BodyMirrorKeep	ReferencePlane	None	OnPickedCopy	MadeApart	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=3.164e-13
+17	base	ordRR	BodyMirrorKeep	ReferencePlane	None	OnPickedCopy	EditedJoin	MAINWORDS		10.000000000,0.000000000,11.000000000	false	Plane 1: the end of Extrude 1, the copy of Mirror 1 is gone. Pick a flat face.
+17	base	ordRR	BodyMirrorKeep	ReferencePlane	None	OnPickedCopy	Undo	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=3.164e-13
+17	base	ordRR	BodyMirrorKeep	ReferencePlane	None	OnPickedCopy	Redo	MAINWORDS		10.000000000,0.000000000,11.000000000	false	Plane 1: the end of Extrude 1, the copy of Mirror 1 is gone. Pick a flat face.
+17	base	ordRR	BodyMirrorKeep	ReferencePlane	None	OnPickedCopy	Reopened	MAINWORDS		10.000000000,0.000000000,11.000000000	false	Plane 1: the end of Extrude 1, the copy of Mirror 1 is gone. Pick a flat face.
+21	base	ordRR	BodyMirrorNoKeep	RadialHole	None	OnPickedCopy	MadeApart	AT_HAND	3.487543196,-0.000000001,20.000000005	3.487543000,0.000000000,20.000000000	false	d=1.963e-7
+21	base	ordRR	BodyMirrorNoKeep	RadialHole	None	OnPickedCopy	EditedJoin	MAINWORDS		3.487543000,0.000000000,15.000000000	false	Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+21	base	ordRR	BodyMirrorNoKeep	RadialHole	None	OnPickedCopy	Undo	AT_HAND	3.487543196,-0.000000001,20.000000005	3.487543000,0.000000000,20.000000000	false	d=1.963e-7
+21	base	ordRR	BodyMirrorNoKeep	RadialHole	None	OnPickedCopy	Redo	MAINWORDS		3.487543000,0.000000000,15.000000000	false	Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+21	base	ordRR	BodyMirrorNoKeep	RadialHole	None	OnPickedCopy	Reopened	MAINWORDS		3.487543000,0.000000000,15.000000000	false	Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+25	base	ordRR	FeatureLinear	Offset	None	OnPickedCopy	MadeApart	AT_HAND	16.000000000,1.000000001,13.000000000	16.000000000,1.000000001,13.000000000	false	d=0.000e0
+25	base	ordRR	FeatureLinear	Offset	None	OnPickedCopy	EditedJoin	MAINWORDS		11.000000000,1.000000001,13.000000000	false	Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+25	base	ordRR	FeatureLinear	Offset	None	OnPickedCopy	Undo	AT_HAND	16.000000000,1.000000001,13.000000000	16.000000000,1.000000001,13.000000000	false	d=0.000e0
+25	base	ordRR	FeatureLinear	Offset	None	OnPickedCopy	Redo	MAINWORDS		11.000000000,1.000000001,13.000000000	false	Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+25	base	ordRR	FeatureLinear	Offset	None	OnPickedCopy	Reopened	MAINWORDS		11.000000000,1.000000001,13.000000000	false	Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+29	base	ordRR	FeatureLinear	ReferencePlane	None	OnPickedCopy	MadeApart	AT_HAND	15.000000000,-0.000000000,15.000000000	15.000000000,0.000000000,15.000000000	false	d=1.818e-12
+29	base	ordRR	FeatureLinear	ReferencePlane	None	OnPickedCopy	EditedJoin	MAINWORDS		10.000000000,0.000000000,15.000000000	false	Plane 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+29	base	ordRR	FeatureLinear	ReferencePlane	None	OnPickedCopy	Undo	AT_HAND	15.000000000,-0.000000000,15.000000000	15.000000000,0.000000000,15.000000000	false	d=1.818e-12
+29	base	ordRR	FeatureLinear	ReferencePlane	None	OnPickedCopy	Redo	MAINWORDS		10.000000000,0.000000000,15.000000000	false	Plane 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+29	base	ordRR	FeatureLinear	ReferencePlane	None	OnPickedCopy	Reopened	MAINWORDS		10.000000000,0.000000000,15.000000000	false	Plane 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+33	base	ordRR	FeatureMirrorKeep	RadialHole	None	OnPickedCopy	MadeApart	AT_HAND	18.487543181,-0.000000008,9.000000003	18.487543000,0.000000000,9.000000000	true	d=1.809e-7
+33	base	ordRR	FeatureMirrorKeep	RadialHole	None	OnPickedCopy	EditedJoin	AT_HAND	11.487543181,-0.000000008,9.000000003	11.487543000,0.000000000,9.000000000	true	d=1.809e-7
+33	base	ordRR	FeatureMirrorKeep	RadialHole	None	OnPickedCopy	Undo	AT_HAND	18.487543181,-0.000000008,9.000000003	18.487543000,0.000000000,9.000000000	true	d=1.809e-7
+33	base	ordRR	FeatureMirrorKeep	RadialHole	None	OnPickedCopy	Redo	AT_HAND	11.487543181,-0.000000008,9.000000003	11.487543000,0.000000000,9.000000000	true	d=1.809e-7
+33	base	ordRR	FeatureMirrorKeep	RadialHole	None	OnPickedCopy	Reopened	AT_HAND	11.487543181,-0.000000008,9.000000003	11.487543000,0.000000000,9.000000000	true	d=1.809e-7
+37	base	ordRR	RepeatOfRepeat	Offset	None	OnPickedCopy	MadeApart	AT_HAND	16.000000000,16.000000001,9.000000000	16.000000000,16.000000001,9.000000000	false	d=0.000e0
+37	base	ordRR	RepeatOfRepeat	Offset	None	OnPickedCopy	EditedJoin	MAINWORDS		11.000000000,16.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 is gone. The saved pick needs a replacement.
+37	base	ordRR	RepeatOfRepeat	Offset	None	OnPickedCopy	Undo	AT_HAND	16.000000000,16.000000001,9.000000000	16.000000000,16.000000001,9.000000000	false	d=0.000e0
+37	base	ordRR	RepeatOfRepeat	Offset	None	OnPickedCopy	Redo	MAINWORDS		11.000000000,16.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 is gone. The saved pick needs a replacement.
+37	base	ordRR	RepeatOfRepeat	Offset	None	OnPickedCopy	Reopened	MAINWORDS		11.000000000,16.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 is gone. The saved pick needs a replacement.
+41	base	ordRR	RepeatOfRepeat	ReferencePlane	None	OnPickedCopy	MadeApart	AT_HAND	15.000000000,15.000000000,11.000000000	15.000000000,15.000000000,11.000000000	false	d=7.433e-13
+41	base	ordRR	RepeatOfRepeat	ReferencePlane	None	OnPickedCopy	EditedJoin	MAINWORDS		10.000000000,15.000000000,11.000000000	false	Plane 1: the end of Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 is gone. Pick a flat face.
+41	base	ordRR	RepeatOfRepeat	ReferencePlane	None	OnPickedCopy	Undo	AT_HAND	15.000000000,15.000000000,11.000000000	15.000000000,15.000000000,11.000000000	false	d=7.433e-13
+41	base	ordRR	RepeatOfRepeat	ReferencePlane	None	OnPickedCopy	Redo	MAINWORDS		10.000000000,15.000000000,11.000000000	false	Plane 1: the end of Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 is gone. Pick a flat face.
+41	base	ordRR	RepeatOfRepeat	ReferencePlane	None	OnPickedCopy	Reopened	MAINWORDS		10.000000000,15.000000000,11.000000000	false	Plane 1: the end of Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 is gone. Pick a flat face.
+45	base	ordLS	BodyLinear	Centre	None	ThroughBoth	MadeApart	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+45	base	ordLS	BodyLinear	Centre	None	ThroughBoth	EditedJoin	MAINWORDS		10.000000000,0.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+45	base	ordLS	BodyLinear	Centre	None	ThroughBoth	Undo	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+45	base	ordLS	BodyLinear	Centre	None	ThroughBoth	Redo	MAINWORDS		10.000000000,0.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+45	base	ordLS	BodyLinear	Centre	None	ThroughBoth	Reopened	MAINWORDS		10.000000000,0.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+49	base	ordLS	BodyLinear	Centre	Cut	ThroughBoth	MadeApart	AT_HAND	15.000000000,0.750000001,9.000000000	15.000000000,0.750000001,9.000000000	false	d=0.000e0
+49	base	ordLS	BodyLinear	Centre	Cut	ThroughBoth	EditedJoin	MAINWORDS		10.000000000,0.750000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+49	base	ordLS	BodyLinear	Centre	Cut	ThroughBoth	Undo	AT_HAND	15.000000000,0.750000001,9.000000000	15.000000000,0.750000001,9.000000000	false	d=0.000e0
+49	base	ordLS	BodyLinear	Centre	Cut	ThroughBoth	Redo	MAINWORDS		10.000000000,0.750000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+49	base	ordLS	BodyLinear	Centre	Cut	ThroughBoth	Reopened	MAINWORDS		10.000000000,0.750000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+53	base	ordLS	BodyLinear	Centre	Union	ThroughBoth	MadeApart	AT_HAND	15.000000000,1.250000001,9.000000000	15.000000000,1.250000001,9.000000000	false	d=0.000e0
+53	base	ordLS	BodyLinear	Centre	Union	ThroughBoth	EditedJoin	MAINWORDS		10.000000000,1.250000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1, the piece beside the side of Extrude 1, copy 2 of Linear Pattern 1 along Line 3 is gone. The saved pick needs a replacement.
+53	base	ordLS	BodyLinear	Centre	Union	ThroughBoth	Undo	AT_HAND	15.000000000,1.250000001,9.000000000	15.000000000,1.250000001,9.000000000	false	d=0.000e0
+53	base	ordLS	BodyLinear	Centre	Union	ThroughBoth	Redo	MAINWORDS		10.000000000,1.250000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1, the piece beside the side of Extrude 1, copy 2 of Linear Pattern 1 along Line 3 is gone. The saved pick needs a replacement.
+53	base	ordLS	BodyLinear	Centre	Union	ThroughBoth	Reopened	MAINWORDS		10.000000000,1.250000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1, the piece beside the side of Extrude 1, copy 2 of Linear Pattern 1 along Line 3 is gone. The saved pick needs a replacement.
+57	base	ordLS	BodyLinear	Centre	Intersect	ThroughBoth	MadeApart	AT_HAND	15.000000000,0.500000001,9.000000000	15.000000000,0.500000001,9.000000000	false	d=0.000e0
+57	base	ordLS	BodyLinear	Centre	Intersect	ThroughBoth	EditedJoin	MAINWORDS		10.000000000,0.500000000,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+57	base	ordLS	BodyLinear	Centre	Intersect	ThroughBoth	Undo	AT_HAND	15.000000000,0.500000001,9.000000000	15.000000000,0.500000001,9.000000000	false	d=0.000e0
+57	base	ordLS	BodyLinear	Centre	Intersect	ThroughBoth	Redo	MAINWORDS		10.000000000,0.500000000,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+57	base	ordLS	BodyLinear	Centre	Intersect	ThroughBoth	Reopened	MAINWORDS		10.000000000,0.500000000,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+61	base	ordLS	BodyLinear	Centre	Hole	ThroughBoth	MadeApart	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+61	base	ordLS	BodyLinear	Centre	Hole	ThroughBoth	EditedJoin	MAINWORDS		10.000000000,0.000000001,9.000000000	false	Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+61	base	ordLS	BodyLinear	Centre	Hole	ThroughBoth	Undo	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+61	base	ordLS	BodyLinear	Centre	Hole	ThroughBoth	Redo	MAINWORDS		10.000000000,0.000000001,9.000000000	false	Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+61	base	ordLS	BodyLinear	Centre	Hole	ThroughBoth	Reopened	MAINWORDS		10.000000000,0.000000001,9.000000000	false	Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+65	base	ordLS	BodyLinear	Centre	SketchHoles	ThroughBoth	MadeApart	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+65	base	ordLS	BodyLinear	Centre	SketchHoles	ThroughBoth	EditedJoin	MAINWORDS		10.000000000,0.000000001,9.000000000	false	Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+65	base	ordLS	BodyLinear	Centre	SketchHoles	ThroughBoth	Undo	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+65	base	ordLS	BodyLinear	Centre	SketchHoles	ThroughBoth	Redo	MAINWORDS		10.000000000,0.000000001,9.000000000	false	Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+65	base	ordLS	BodyLinear	Centre	SketchHoles	ThroughBoth	Reopened	MAINWORDS		10.000000000,0.000000001,9.000000000	false	Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+69	base	ordLS	BodyLinear	Centre	RadialHole	ThroughBoth	-	SKIP				RadialHole requires a cylindrical stock face
+73	base	ordLS	BodyLinear	Centre	HoleToNext	ThroughBoth	-	SKIP				HoleToNext stops at the first wall
+77	base	ordLS	BodyLinear	Centre	Fillet	ThroughBoth	MadeApart	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	true	d=0.000e0
+77	base	ordLS	BodyLinear	Centre	Fillet	ThroughBoth	EditedJoin	MAINWORDS		10.000000000,0.000000001,9.000000000	true	Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / Line 3) is gone. The saved pick needs a replacement.
+77	base	ordLS	BodyLinear	Centre	Fillet	ThroughBoth	Undo	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	true	d=0.000e0
+77	base	ordLS	BodyLinear	Centre	Fillet	ThroughBoth	Redo	MAINWORDS		10.000000000,0.000000001,9.000000000	true	Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / Line 3) is gone. The saved pick needs a replacement.
+77	base	ordLS	BodyLinear	Centre	Fillet	ThroughBoth	Reopened	MAINWORDS		10.000000000,0.000000001,9.000000000	true	Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / Line 3) is gone. The saved pick needs a replacement.
+81	base	ordLS	BodyLinear	Centre	Chamfer	ThroughBoth	MadeApart	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	true	d=0.000e0
+81	base	ordLS	BodyLinear	Centre	Chamfer	ThroughBoth	EditedJoin	MAINWORDS		10.000000000,0.000000001,9.000000000	true	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / Line 3) is gone. The saved pick needs a replacement.
+81	base	ordLS	BodyLinear	Centre	Chamfer	ThroughBoth	Undo	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	true	d=0.000e0
+81	base	ordLS	BodyLinear	Centre	Chamfer	ThroughBoth	Redo	MAINWORDS		10.000000000,0.000000001,9.000000000	true	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / Line 3) is gone. The saved pick needs a replacement.
+81	base	ordLS	BodyLinear	Centre	Chamfer	ThroughBoth	Reopened	MAINWORDS		10.000000000,0.000000001,9.000000000	true	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / Line 3) is gone. The saved pick needs a replacement.
+85	base	ordLS	BodyLinear	Centre	Shell	ThroughBoth	-	SKIP				Shell on two apart bodies requires opening a shared/outermost face without splitting cap
+89	base	ordLS	BodyLinear	Centre	Rib	ThroughBoth	-	SKIP				Rib requires an L-wall pocket
+93	base	ordLS	BodyLinear	Centre	ExtrudeUntil	ThroughBoth	MadeApart	AT_HAND	15.000000000,0.750000001,9.000000000	15.000000000,0.750000001,9.000000000	false	d=0.000e0
+93	base	ordLS	BodyLinear	Centre	ExtrudeUntil	ThroughBoth	EditedJoin	MAINWORDS		10.000000000,0.750000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+93	base	ordLS	BodyLinear	Centre	ExtrudeUntil	ThroughBoth	Undo	AT_HAND	15.000000000,0.750000001,9.000000000	15.000000000,0.750000001,9.000000000	false	d=0.000e0
+93	base	ordLS	BodyLinear	Centre	ExtrudeUntil	ThroughBoth	Redo	MAINWORDS		10.000000000,0.750000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+93	base	ordLS	BodyLinear	Centre	ExtrudeUntil	ThroughBoth	Reopened	MAINWORDS		10.000000000,0.750000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+97	base	full	BodyLinear	Centre	Cut	OnJoin	-	SKIP				join edge/face does not exist while copies are apart
+101	base	full	BodyLinear	Centre	Union	OnJoin	-	SKIP				join edge/face does not exist while copies are apart
+105	base	full	BodyLinear	Centre	Intersect	OnJoin	-	SKIP				site OnJoin requires already-joined copies
+109	base	full	BodyLinear	Centre	Hole	OnJoin	-	SKIP				site OnJoin requires already-joined copies
+113	base	full	BodyLinear	Centre	SketchHoles	OnJoin	-	SKIP				site OnJoin requires already-joined copies
+117	base	full	BodyLinear	Centre	RadialHole	OnJoin	-	SKIP				site OnJoin requires already-joined copies
+121	base	full	BodyLinear	Centre	HoleToNext	OnJoin	-	SKIP				site OnJoin requires already-joined copies
+125	base	full	BodyLinear	Centre	Fillet	OnJoin	-	SKIP				join edge/face does not exist while copies are apart
+129	base	full	BodyLinear	Centre	Chamfer	OnJoin	-	SKIP				join edge/face does not exist while copies are apart
+133	base	full	BodyLinear	Centre	Shell	OnJoin	-	SKIP				site OnJoin requires already-joined copies
+137	base	full	BodyLinear	Centre	Rib	OnJoin	-	SKIP				site OnJoin requires already-joined copies
+141	base	full	BodyLinear	Centre	ExtrudeUntil	OnJoin	-	SKIP				site OnJoin requires already-joined copies
+145	base	full	BodyLinear	Offset	Cut	OnOtherCopy	MadeApart	AT_HAND	15.999999999,1.000000001,9.000000000	15.999999999,1.000000001,9.000000000	false	d=0.000e0
+145	base	full	BodyLinear	Offset	Cut	OnOtherCopy	EditedJoin	MAINWORDS		10.999999999,1.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+145	base	full	BodyLinear	Offset	Cut	OnOtherCopy	Undo	AT_HAND	15.999999999,1.000000001,9.000000000	15.999999999,1.000000001,9.000000000	false	d=0.000e0
+145	base	full	BodyLinear	Offset	Cut	OnOtherCopy	Redo	MAINWORDS		10.999999999,1.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+145	base	full	BodyLinear	Offset	Cut	OnOtherCopy	Reopened	MAINWORDS		10.999999999,1.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+149	base	full	BodyLinear	Offset	Union	OnOtherCopy	MadeApart	AT_HAND	16.000000000,1.000000001,9.000000000	16.000000000,1.000000001,9.000000000	false	d=0.000e0
+149	base	full	BodyLinear	Offset	Union	OnOtherCopy	EditedJoin	MAINWORDS		11.000000000,1.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+149	base	full	BodyLinear	Offset	Union	OnOtherCopy	Undo	AT_HAND	16.000000000,1.000000001,9.000000000	16.000000000,1.000000001,9.000000000	false	d=0.000e0
+149	base	full	BodyLinear	Offset	Union	OnOtherCopy	Redo	MAINWORDS		11.000000000,1.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+149	base	full	BodyLinear	Offset	Union	OnOtherCopy	Reopened	MAINWORDS		11.000000000,1.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+153	base	full	BodyLinear	Offset	Intersect	OnOtherCopy	-	SKIP				Intersect on only one copy removes the other copy
+157	base	full	BodyLinear	Offset	Hole	OnOtherCopy	MadeApart	AT_HAND	15.999999999,1.000000001,9.000000000	15.999999999,1.000000001,9.000000000	false	d=0.000e0
+157	base	full	BodyLinear	Offset	Hole	OnOtherCopy	EditedJoin	MAINWORDS		10.999999999,1.000000001,9.000000000	false	Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+157	base	full	BodyLinear	Offset	Hole	OnOtherCopy	Undo	AT_HAND	15.999999999,1.000000001,9.000000000	15.999999999,1.000000001,9.000000000	false	d=0.000e0
+157	base	full	BodyLinear	Offset	Hole	OnOtherCopy	Redo	MAINWORDS		10.999999999,1.000000001,9.000000000	false	Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+157	base	full	BodyLinear	Offset	Hole	OnOtherCopy	Reopened	MAINWORDS		10.999999999,1.000000001,9.000000000	false	Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+161	base	full	BodyLinear	Offset	SketchHoles	OnOtherCopy	MadeApart	AT_HAND	15.999999999,1.000000001,9.000000000	15.999999999,1.000000001,9.000000000	false	d=0.000e0
+161	base	full	BodyLinear	Offset	SketchHoles	OnOtherCopy	EditedJoin	MAINWORDS		10.999999999,1.000000001,9.000000000	false	Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+161	base	full	BodyLinear	Offset	SketchHoles	OnOtherCopy	Undo	AT_HAND	15.999999999,1.000000001,9.000000000	15.999999999,1.000000001,9.000000000	false	d=0.000e0
+161	base	full	BodyLinear	Offset	SketchHoles	OnOtherCopy	Redo	MAINWORDS		10.999999999,1.000000001,9.000000000	false	Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+161	base	full	BodyLinear	Offset	SketchHoles	OnOtherCopy	Reopened	MAINWORDS		10.999999999,1.000000001,9.000000000	false	Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+165	base	full	BodyLinear	Offset	RadialHole	OnOtherCopy	-	SKIP				RadialHole requires a cylindrical stock face
+169	base	full	BodyLinear	Offset	HoleToNext	OnOtherCopy	MadeApart	AT_HAND	15.999999999,1.000000001,9.000000000	15.999999999,1.000000001,9.000000000	false	d=0.000e0
+169	base	full	BodyLinear	Offset	HoleToNext	OnOtherCopy	EditedJoin	MAINWORDS		10.999999999,1.000000001,9.000000000	false	Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+169	base	full	BodyLinear	Offset	HoleToNext	OnOtherCopy	Undo	AT_HAND	15.999999999,1.000000001,9.000000000	15.999999999,1.000000001,9.000000000	false	d=0.000e0
+169	base	full	BodyLinear	Offset	HoleToNext	OnOtherCopy	Redo	MAINWORDS		10.999999999,1.000000001,9.000000000	false	Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+169	base	full	BodyLinear	Offset	HoleToNext	OnOtherCopy	Reopened	MAINWORDS		10.999999999,1.000000001,9.000000000	false	Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+173	base	full	BodyLinear	Offset	Fillet	OnOtherCopy	MadeApart	AT_HAND	15.999999999,1.000000001,9.000000000	15.999999999,1.000000001,9.000000000	false	d=0.000e0
+173	base	full	BodyLinear	Offset	Fillet	OnOtherCopy	EditedJoin	MAINWORDS		10.999999999,1.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+173	base	full	BodyLinear	Offset	Fillet	OnOtherCopy	Undo	AT_HAND	15.999999999,1.000000001,9.000000000	15.999999999,1.000000001,9.000000000	false	d=0.000e0
+173	base	full	BodyLinear	Offset	Fillet	OnOtherCopy	Redo	MAINWORDS		10.999999999,1.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+173	base	full	BodyLinear	Offset	Fillet	OnOtherCopy	Reopened	MAINWORDS		10.999999999,1.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+177	base	full	BodyLinear	Offset	Chamfer	OnOtherCopy	MadeApart	AT_HAND	15.999999999,1.000000001,9.000000000	15.999999999,1.000000001,9.000000000	false	d=0.000e0
+177	base	full	BodyLinear	Offset	Chamfer	OnOtherCopy	EditedJoin	MAINWORDS		10.999999999,1.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+177	base	full	BodyLinear	Offset	Chamfer	OnOtherCopy	Undo	AT_HAND	15.999999999,1.000000001,9.000000000	15.999999999,1.000000001,9.000000000	false	d=0.000e0
+177	base	full	BodyLinear	Offset	Chamfer	OnOtherCopy	Redo	MAINWORDS		10.999999999,1.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+177	base	full	BodyLinear	Offset	Chamfer	OnOtherCopy	Reopened	MAINWORDS		10.999999999,1.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+181	base	full	BodyLinear	Offset	Shell	OnOtherCopy	MadeApart	AT_HAND	15.999999999,1.000000001,9.500000000	15.999999999,1.000000001,9.500000000	true	d=0.000e0
+181	base	full	BodyLinear	Offset	Shell	OnOtherCopy	EditedJoin	MAINWORDS		10.999999999,1.000000001,9.500000000	true	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+181	base	full	BodyLinear	Offset	Shell	OnOtherCopy	Undo	AT_HAND	15.999999999,1.000000001,9.500000000	15.999999999,1.000000001,9.500000000	true	d=0.000e0
+181	base	full	BodyLinear	Offset	Shell	OnOtherCopy	Redo	MAINWORDS		10.999999999,1.000000001,9.500000000	true	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+181	base	full	BodyLinear	Offset	Shell	OnOtherCopy	Reopened	MAINWORDS		10.999999999,1.000000001,9.500000000	true	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+185	base	full	BodyLinear	Offset	Rib	OnOtherCopy	-	SKIP				Rib requires an L-wall pocket
+189	base	full	BodyLinear	Offset	ExtrudeUntil	OnOtherCopy	MadeApart	AT_HAND	15.999999999,1.000000001,9.000000000	15.999999999,1.000000001,9.000000000	false	d=0.000e0
+189	base	full	BodyLinear	Offset	ExtrudeUntil	OnOtherCopy	EditedJoin	MAINWORDS		10.999999999,1.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+189	base	full	BodyLinear	Offset	ExtrudeUntil	OnOtherCopy	Undo	AT_HAND	15.999999999,1.000000001,9.000000000	15.999999999,1.000000001,9.000000000	false	d=0.000e0
+189	base	full	BodyLinear	Offset	ExtrudeUntil	OnOtherCopy	Redo	MAINWORDS		10.999999999,1.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+189	base	full	BodyLinear	Offset	ExtrudeUntil	OnOtherCopy	Reopened	MAINWORDS		10.999999999,1.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+193	base	full	BodyLinear	TwoEdges	Cut	OnPickedCopy	MadeApart	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+193	base	full	BodyLinear	TwoEdges	Cut	OnPickedCopy	EditedJoin	MAINWORDS		10.000000000,0.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+193	base	full	BodyLinear	TwoEdges	Cut	OnPickedCopy	Undo	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+193	base	full	BodyLinear	TwoEdges	Cut	OnPickedCopy	Redo	MAINWORDS		10.000000000,0.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+193	base	full	BodyLinear	TwoEdges	Cut	OnPickedCopy	Reopened	MAINWORDS		10.000000000,0.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+197	base	full	BodyLinear	TwoEdges	Union	OnPickedCopy	MadeApart	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+197	base	full	BodyLinear	TwoEdges	Union	OnPickedCopy	EditedJoin	MAINWORDS		10.000000000,0.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+197	base	full	BodyLinear	TwoEdges	Union	OnPickedCopy	Undo	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+197	base	full	BodyLinear	TwoEdges	Union	OnPickedCopy	Redo	MAINWORDS		10.000000000,0.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+197	base	full	BodyLinear	TwoEdges	Union	OnPickedCopy	Reopened	MAINWORDS		10.000000000,0.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+201	base	full	BodyLinear	TwoEdges	Intersect	OnPickedCopy	-	SKIP				Intersect on only one copy removes the other copy
+205	base	full	BodyLinear	TwoEdges	Hole	OnPickedCopy	MadeApart	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+205	base	full	BodyLinear	TwoEdges	Hole	OnPickedCopy	EditedJoin	MAINWORDS		10.000000000,0.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+205	base	full	BodyLinear	TwoEdges	Hole	OnPickedCopy	Undo	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+205	base	full	BodyLinear	TwoEdges	Hole	OnPickedCopy	Redo	MAINWORDS		10.000000000,0.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+205	base	full	BodyLinear	TwoEdges	Hole	OnPickedCopy	Reopened	MAINWORDS		10.000000000,0.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+209	base	full	BodyLinear	TwoEdges	SketchHoles	OnPickedCopy	MadeApart	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+209	base	full	BodyLinear	TwoEdges	SketchHoles	OnPickedCopy	EditedJoin	MAINWORDS		10.000000000,0.000000001,9.000000000	false	Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+209	base	full	BodyLinear	TwoEdges	SketchHoles	OnPickedCopy	Undo	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+209	base	full	BodyLinear	TwoEdges	SketchHoles	OnPickedCopy	Redo	MAINWORDS		10.000000000,0.000000001,9.000000000	false	Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+209	base	full	BodyLinear	TwoEdges	SketchHoles	OnPickedCopy	Reopened	MAINWORDS		10.000000000,0.000000001,9.000000000	false	Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+213	base	full	BodyLinear	TwoEdges	RadialHole	OnPickedCopy	-	SKIP				RadialHole requires a cylindrical stock face
+217	base	full	BodyLinear	TwoEdges	HoleToNext	OnPickedCopy	MadeApart	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+217	base	full	BodyLinear	TwoEdges	HoleToNext	OnPickedCopy	EditedJoin	MAINWORDS		10.000000000,0.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+217	base	full	BodyLinear	TwoEdges	HoleToNext	OnPickedCopy	Undo	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+217	base	full	BodyLinear	TwoEdges	HoleToNext	OnPickedCopy	Redo	MAINWORDS		10.000000000,0.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+217	base	full	BodyLinear	TwoEdges	HoleToNext	OnPickedCopy	Reopened	MAINWORDS		10.000000000,0.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+221	base	full	BodyLinear	TwoEdges	Fillet	OnPickedCopy	MadeApart	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	true	d=0.000e0
+221	base	full	BodyLinear	TwoEdges	Fillet	OnPickedCopy	EditedJoin	MAINWORDS		10.000000000,0.000000001,9.000000000	true	Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / Line 3) is gone. The saved pick needs a replacement.
+221	base	full	BodyLinear	TwoEdges	Fillet	OnPickedCopy	Undo	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	true	d=0.000e0
+221	base	full	BodyLinear	TwoEdges	Fillet	OnPickedCopy	Redo	MAINWORDS		10.000000000,0.000000001,9.000000000	true	Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / Line 3) is gone. The saved pick needs a replacement.
+221	base	full	BodyLinear	TwoEdges	Fillet	OnPickedCopy	Reopened	MAINWORDS		10.000000000,0.000000001,9.000000000	true	Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / Line 3) is gone. The saved pick needs a replacement.
+225	base	full	BodyLinear	TwoEdges	Chamfer	OnPickedCopy	MadeApart	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	true	d=0.000e0
+225	base	full	BodyLinear	TwoEdges	Chamfer	OnPickedCopy	EditedJoin	MAINWORDS		10.000000000,0.000000001,9.000000000	true	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / Line 3) is gone. The saved pick needs a replacement.
+225	base	full	BodyLinear	TwoEdges	Chamfer	OnPickedCopy	Undo	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	true	d=0.000e0
+225	base	full	BodyLinear	TwoEdges	Chamfer	OnPickedCopy	Redo	MAINWORDS		10.000000000,0.000000001,9.000000000	true	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / Line 3) is gone. The saved pick needs a replacement.
+225	base	full	BodyLinear	TwoEdges	Chamfer	OnPickedCopy	Reopened	MAINWORDS		10.000000000,0.000000001,9.000000000	true	Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / Line 3) is gone. The saved pick needs a replacement.
+229	base	full	BodyLinear	TwoEdges	Shell	OnPickedCopy	-	SKIP				Shell on two apart bodies requires opening a shared/outermost face without splitting cap
+233	base	full	BodyLinear	TwoEdges	Rib	OnPickedCopy	-	SKIP				Rib requires an L-wall pocket
+237	base	full	BodyLinear	TwoEdges	ExtrudeUntil	OnPickedCopy	MadeApart	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+237	base	full	BodyLinear	TwoEdges	ExtrudeUntil	OnPickedCopy	EditedJoin	MAINWORDS		10.000000000,0.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+237	base	full	BodyLinear	TwoEdges	ExtrudeUntil	OnPickedCopy	Undo	AT_HAND	15.000000000,0.000000001,9.000000000	15.000000000,0.000000001,9.000000000	false	d=0.000e0
+237	base	full	BodyLinear	TwoEdges	ExtrudeUntil	OnPickedCopy	Redo	MAINWORDS		10.000000000,0.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+237	base	full	BodyLinear	TwoEdges	ExtrudeUntil	OnPickedCopy	Reopened	MAINWORDS		10.000000000,0.000000001,9.000000000	false	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+241	base	full	BodyLinear	RadialHole	None	OnPickedCopy	MadeApart	AT_HAND	3.487543076,-0.000000017,20.000000296	3.487543000,0.000000000,20.000000000	false	d=3.059e-7
+241	base	full	BodyLinear	RadialHole	None	OnPickedCopy	EditedJoin	MAINWORDS		3.487543000,0.000000000,15.000000000	false	Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+241	base	full	BodyLinear	RadialHole	None	OnPickedCopy	Undo	AT_HAND	3.487543076,-0.000000017,20.000000296	3.487543000,0.000000000,20.000000000	false	d=3.059e-7
+241	base	full	BodyLinear	RadialHole	None	OnPickedCopy	Redo	MAINWORDS		3.487543000,0.000000000,15.000000000	false	Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+241	base	full	BodyLinear	RadialHole	None	OnPickedCopy	Reopened	MAINWORDS		3.487543000,0.000000000,15.000000000	false	Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+245	base	full	BodyLinear	RadialHole	Cut	ThroughBoth	-	SKIP				round reader with a later step (skipped, unnamed in the engineer's count)
+249	base	full	BodyLinear	RadialHole	Union	ThroughBoth	-	SKIP				round reader with a later step (skipped, unnamed in the engineer's count)
+253	base	full	BodyLinear	RadialHole	Intersect	ThroughBoth	-	SKIP				round reader with a later step (skipped, unnamed in the engineer's count)
+257	base	full	BodyLinear	RadialHole	Hole	ThroughBoth	-	SKIP				round reader with a later step (skipped, unnamed in the engineer's count)
+261	base	full	BodyLinear	RadialHole	SketchHoles	ThroughBoth	-	SKIP				round reader with a later step (skipped, unnamed in the engineer's count)
+265	base	full	BodyLinear	RadialHole	RadialHole	ThroughBoth	-	SKIP				round reader with a later step (skipped, unnamed in the engineer's count)
+269	base	full	BodyLinear	RadialHole	HoleToNext	ThroughBoth	-	SKIP				round reader with a later step (skipped, unnamed in the engineer's count)
+273	base	full	BodyLinear	RadialHole	Fillet	ThroughBoth	-	SKIP				round reader with a later step (skipped, unnamed in the engineer's count)
+277	base	full	BodyLinear	RadialHole	Chamfer	ThroughBoth	-	SKIP				round reader with a later step (skipped, unnamed in the engineer's count)
+281	base	full	BodyLinear	RadialHole	Shell	ThroughBoth	-	SKIP				round reader with a later step (skipped, unnamed in the engineer's count)
+285	base	full	BodyLinear	RadialHole	Rib	ThroughBoth	-	SKIP				round reader with a later step (skipped, unnamed in the engineer's count)
+289	base	full	BodyLinear	RadialHole	ExtrudeUntil	ThroughBoth	-	SKIP				round reader with a later step (skipped, unnamed in the engineer's count)
+293	base	full	BodyLinear	SketchOnFace	Cut	OnJoin	-	SKIP				join edge/face does not exist while copies are apart
+297	base	full	BodyLinear	SketchOnFace	Union	OnJoin	-	SKIP				join edge/face does not exist while copies are apart
+301	base	full	BodyLinear	SketchOnFace	Intersect	OnJoin	-	SKIP				site OnJoin requires already-joined copies
+305	base	full	BodyLinear	SketchOnFace	Hole	OnJoin	-	SKIP				site OnJoin requires already-joined copies
+309	base	full	BodyLinear	SketchOnFace	SketchHoles	OnJoin	-	SKIP				site OnJoin requires already-joined copies
+313	base	full	BodyLinear	SketchOnFace	RadialHole	OnJoin	-	SKIP				site OnJoin requires already-joined copies
+317	base	full	BodyLinear	SketchOnFace	HoleToNext	OnJoin	-	SKIP				site OnJoin requires already-joined copies
+321	base	full	BodyLinear	SketchOnFace	Fillet	OnJoin	-	SKIP				join edge/face does not exist while copies are apart
+325	base	full	BodyLinear	SketchOnFace	Chamfer	OnJoin	-	SKIP				join edge/face does not exist while copies are apart
+329	base	full	BodyLinear	SketchOnFace	Shell	OnJoin	-	SKIP				site OnJoin requires already-joined copies
+333	base	full	BodyLinear	SketchOnFace	Rib	OnJoin	-	SKIP				site OnJoin requires already-joined copies
+337	base	full	BodyLinear	SketchOnFace	ExtrudeUntil	OnJoin	-	SKIP				site OnJoin requires already-joined copies
+341	base	full	BodyLinear	ReferencePlane	Cut	OnOtherCopy	MadeApart	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=3.178e-13
+341	base	full	BodyLinear	ReferencePlane	Cut	OnOtherCopy	EditedJoin	MAINWORDS		10.000000000,0.000000000,11.000000000	false	Plane 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+341	base	full	BodyLinear	ReferencePlane	Cut	OnOtherCopy	Undo	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=3.178e-13
+341	base	full	BodyLinear	ReferencePlane	Cut	OnOtherCopy	Redo	MAINWORDS		10.000000000,0.000000000,11.000000000	false	Plane 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+341	base	full	BodyLinear	ReferencePlane	Cut	OnOtherCopy	Reopened	MAINWORDS		10.000000000,0.000000000,11.000000000	false	Plane 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+345	base	full	BodyLinear	ReferencePlane	Union	OnOtherCopy	MadeApart	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=5.773e-15
+345	base	full	BodyLinear	ReferencePlane	Union	OnOtherCopy	EditedJoin	MAINWORDS		10.000000000,0.000000000,11.000000000	false	Plane 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+345	base	full	BodyLinear	ReferencePlane	Union	OnOtherCopy	Undo	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=5.773e-15
+345	base	full	BodyLinear	ReferencePlane	Union	OnOtherCopy	Redo	MAINWORDS		10.000000000,0.000000000,11.000000000	false	Plane 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+345	base	full	BodyLinear	ReferencePlane	Union	OnOtherCopy	Reopened	MAINWORDS		10.000000000,0.000000000,11.000000000	false	Plane 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+349	base	full	BodyLinear	ReferencePlane	Intersect	OnOtherCopy	-	SKIP				Intersect on only one copy removes the other copy
+353	base	full	BodyLinear	ReferencePlane	Hole	OnOtherCopy	MadeApart	AT_HAND	15.000000000,0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=1.956e-10
+353	base	full	BodyLinear	ReferencePlane	Hole	OnOtherCopy	EditedJoin	MAINWORDS		10.000000000,0.000000000,11.000000000	false	Plane 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+353	base	full	BodyLinear	ReferencePlane	Hole	OnOtherCopy	Undo	AT_HAND	15.000000000,0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=1.956e-10
+353	base	full	BodyLinear	ReferencePlane	Hole	OnOtherCopy	Redo	MAINWORDS		10.000000000,0.000000000,11.000000000	false	Plane 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+353	base	full	BodyLinear	ReferencePlane	Hole	OnOtherCopy	Reopened	MAINWORDS		10.000000000,0.000000000,11.000000000	false	Plane 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+357	base	full	BodyLinear	ReferencePlane	SketchHoles	OnOtherCopy	MadeApart	AT_HAND	15.000000000,0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=1.956e-10
+357	base	full	BodyLinear	ReferencePlane	SketchHoles	OnOtherCopy	EditedJoin	MAINWORDS		10.000000000,0.000000000,11.000000000	false	Plane 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+357	base	full	BodyLinear	ReferencePlane	SketchHoles	OnOtherCopy	Undo	AT_HAND	15.000000000,0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=1.956e-10
+357	base	full	BodyLinear	ReferencePlane	SketchHoles	OnOtherCopy	Redo	MAINWORDS		10.000000000,0.000000000,11.000000000	false	Plane 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+357	base	full	BodyLinear	ReferencePlane	SketchHoles	OnOtherCopy	Reopened	MAINWORDS		10.000000000,0.000000000,11.000000000	false	Plane 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+361	base	full	BodyLinear	ReferencePlane	RadialHole	OnOtherCopy	-	SKIP				RadialHole requires a cylindrical stock face
+365	base	full	BodyLinear	ReferencePlane	HoleToNext	OnOtherCopy	MadeApart	AT_HAND	15.000000000,0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=3.723e-10
+365	base	full	BodyLinear	ReferencePlane	HoleToNext	OnOtherCopy	EditedJoin	MAINWORDS		10.000000000,0.000000000,11.000000000	false	Plane 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+365	base	full	BodyLinear	ReferencePlane	HoleToNext	OnOtherCopy	Undo	AT_HAND	15.000000000,0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=3.723e-10
+365	base	full	BodyLinear	ReferencePlane	HoleToNext	OnOtherCopy	Redo	MAINWORDS		10.000000000,0.000000000,11.000000000	false	Plane 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+365	base	full	BodyLinear	ReferencePlane	HoleToNext	OnOtherCopy	Reopened	MAINWORDS		10.000000000,0.000000000,11.000000000	false	Plane 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+369	base	full	BodyLinear	ReferencePlane	Fillet	OnOtherCopy	MadeApart	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=5.781e-11
+369	base	full	BodyLinear	ReferencePlane	Fillet	OnOtherCopy	EditedJoin	MAINWORDS		10.000000000,0.000000000,11.000000000	false	Plane 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+369	base	full	BodyLinear	ReferencePlane	Fillet	OnOtherCopy	Undo	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=5.781e-11
+369	base	full	BodyLinear	ReferencePlane	Fillet	OnOtherCopy	Redo	MAINWORDS		10.000000000,0.000000000,11.000000000	false	Plane 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+369	base	full	BodyLinear	ReferencePlane	Fillet	OnOtherCopy	Reopened	MAINWORDS		10.000000000,0.000000000,11.000000000	false	Plane 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+373	base	full	BodyLinear	ReferencePlane	Chamfer	OnOtherCopy	MadeApart	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=5.301e-13
+373	base	full	BodyLinear	ReferencePlane	Chamfer	OnOtherCopy	EditedJoin	MAINWORDS		10.000000000,0.000000000,11.000000000	false	Plane 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+373	base	full	BodyLinear	ReferencePlane	Chamfer	OnOtherCopy	Undo	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=5.301e-13
+373	base	full	BodyLinear	ReferencePlane	Chamfer	OnOtherCopy	Redo	MAINWORDS		10.000000000,0.000000000,11.000000000	false	Plane 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+373	base	full	BodyLinear	ReferencePlane	Chamfer	OnOtherCopy	Reopened	MAINWORDS		10.000000000,0.000000000,11.000000000	false	Plane 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+377	base	full	BodyLinear	ReferencePlane	Shell	OnOtherCopy	MadeApart	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	true	d=3.482e-13
+377	base	full	BodyLinear	ReferencePlane	Shell	OnOtherCopy	EditedJoin	MAINWORDS		10.000000000,0.000000000,11.000000000	true	Plane 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+377	base	full	BodyLinear	ReferencePlane	Shell	OnOtherCopy	Undo	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	true	d=3.482e-13
+377	base	full	BodyLinear	ReferencePlane	Shell	OnOtherCopy	Redo	MAINWORDS		10.000000000,0.000000000,11.000000000	true	Plane 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+377	base	full	BodyLinear	ReferencePlane	Shell	OnOtherCopy	Reopened	MAINWORDS		10.000000000,0.000000000,11.000000000	true	Plane 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+381	base	full	BodyLinear	ReferencePlane	Rib	OnOtherCopy	-	SKIP				Rib requires an L-wall pocket
+385	base	full	BodyLinear	ReferencePlane	ExtrudeUntil	OnOtherCopy	MadeApart	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=6.217e-14
+385	base	full	BodyLinear	ReferencePlane	ExtrudeUntil	OnOtherCopy	EditedJoin	MAINWORDS		10.000000000,0.000000000,11.000000000	false	Plane 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+385	base	full	BodyLinear	ReferencePlane	ExtrudeUntil	OnOtherCopy	Undo	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=6.217e-14
+385	base	full	BodyLinear	ReferencePlane	ExtrudeUntil	OnOtherCopy	Redo	MAINWORDS		10.000000000,0.000000000,11.000000000	false	Plane 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+385	base	full	BodyLinear	ReferencePlane	ExtrudeUntil	OnOtherCopy	Reopened	MAINWORDS		10.000000000,0.000000000,11.000000000	false	Plane 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. Pick a flat face.
+389	base	full	BodyCircular	Offset	None	OnPickedCopy	MadeApart	AT_HAND	-1.000000001,13.000000000,9.000000000	-1.000000001,13.000000000,9.000000000	true	d=0.000e0
+389	base	full	BodyCircular	Offset	None	OnPickedCopy	EditedJoin	MAINWORDS		-1.000000001,6.000000000,9.000000000	true	Hole 1: the end of Extrude 1, copy 2 of Circular Pattern 1 is gone. The saved pick needs a replacement.
+389	base	full	BodyCircular	Offset	None	OnPickedCopy	Undo	AT_HAND	-1.000000001,13.000000000,9.000000000	-1.000000001,13.000000000,9.000000000	true	d=0.000e0
+389	base	full	BodyCircular	Offset	None	OnPickedCopy	Redo	MAINWORDS		-1.000000001,6.000000000,9.000000000	true	Hole 1: the end of Extrude 1, copy 2 of Circular Pattern 1 is gone. The saved pick needs a replacement.
+389	base	full	BodyCircular	Offset	None	OnPickedCopy	Reopened	MAINWORDS		-1.000000001,6.000000000,9.000000000	true	Hole 1: the end of Extrude 1, copy 2 of Circular Pattern 1 is gone. The saved pick needs a replacement.
+393	base	full	BodyCircular	ReferencePlane	None	OnPickedCopy	MadeApart	AT_HAND	0.000000000,12.000000000,11.000000000	0.000000000,12.000000000,11.000000000	true	d=5.009e-13
+393	base	full	BodyCircular	ReferencePlane	None	OnPickedCopy	EditedJoin	MAINWORDS		0.000000000,5.000000000,11.000000000	true	Plane 1: the end of Extrude 1, copy 2 of Circular Pattern 1 is gone. Pick a flat face.
+393	base	full	BodyCircular	ReferencePlane	None	OnPickedCopy	Undo	AT_HAND	0.000000000,12.000000000,11.000000000	0.000000000,12.000000000,11.000000000	true	d=5.009e-13
+393	base	full	BodyCircular	ReferencePlane	None	OnPickedCopy	Redo	MAINWORDS		0.000000000,5.000000000,11.000000000	true	Plane 1: the end of Extrude 1, copy 2 of Circular Pattern 1 is gone. Pick a flat face.
+393	base	full	BodyCircular	ReferencePlane	None	OnPickedCopy	Reopened	MAINWORDS		0.000000000,5.000000000,11.000000000	true	Plane 1: the end of Extrude 1, copy 2 of Circular Pattern 1 is gone. Pick a flat face.
+397	base	full	BodyMirrorKeep	RadialHole	None	OnPickedCopy	MadeApart	AT_HAND	3.487543317,0.000000014,19.999999704	3.487543000,0.000000000,20.000000000	false	d=4.336e-7
+397	base	full	BodyMirrorKeep	RadialHole	None	OnPickedCopy	EditedJoin	MAINWORDS		3.487543000,0.000000000,15.000000000	false	Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+397	base	full	BodyMirrorKeep	RadialHole	None	OnPickedCopy	Undo	AT_HAND	3.487543317,0.000000014,19.999999704	3.487543000,0.000000000,20.000000000	false	d=4.336e-7
+397	base	full	BodyMirrorKeep	RadialHole	None	OnPickedCopy	Redo	MAINWORDS		3.487543000,0.000000000,15.000000000	false	Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+397	base	full	BodyMirrorKeep	RadialHole	None	OnPickedCopy	Reopened	MAINWORDS		3.487543000,0.000000000,15.000000000	false	Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+401	base	full	BodyMirrorNoKeep	Offset	None	OnPickedCopy	MadeApart	AT_HAND	14.000000000,1.000000000,9.000000000	14.000000000,1.000000000,9.000000000	false	d=0.000e0
+401	base	full	BodyMirrorNoKeep	Offset	None	OnPickedCopy	EditedJoin	MAINWORDS		9.000000000,1.000000000,9.000000000	false	Hole 1: the end of Extrude 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.
+401	base	full	BodyMirrorNoKeep	Offset	None	OnPickedCopy	Undo	AT_HAND	14.000000000,1.000000000,9.000000000	14.000000000,1.000000000,9.000000000	false	d=0.000e0
+401	base	full	BodyMirrorNoKeep	Offset	None	OnPickedCopy	Redo	MAINWORDS		9.000000000,1.000000000,9.000000000	false	Hole 1: the end of Extrude 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.
+401	base	full	BodyMirrorNoKeep	Offset	None	OnPickedCopy	Reopened	MAINWORDS		9.000000000,1.000000000,9.000000000	false	Hole 1: the end of Extrude 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.
+405	base	full	BodyMirrorNoKeep	ReferencePlane	None	OnPickedCopy	MadeApart	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=1.577e-13
+405	base	full	BodyMirrorNoKeep	ReferencePlane	None	OnPickedCopy	EditedJoin	MAINWORDS		10.000000000,0.000000000,11.000000000	false	Plane 1: the end of Extrude 1, the copy of Mirror 1 is gone. Pick a flat face.
+405	base	full	BodyMirrorNoKeep	ReferencePlane	None	OnPickedCopy	Undo	AT_HAND	15.000000000,-0.000000000,11.000000000	15.000000000,0.000000000,11.000000000	false	d=1.577e-13
+405	base	full	BodyMirrorNoKeep	ReferencePlane	None	OnPickedCopy	Redo	MAINWORDS		10.000000000,0.000000000,11.000000000	false	Plane 1: the end of Extrude 1, the copy of Mirror 1 is gone. Pick a flat face.
+405	base	full	BodyMirrorNoKeep	ReferencePlane	None	OnPickedCopy	Reopened	MAINWORDS		10.000000000,0.000000000,11.000000000	false	Plane 1: the end of Extrude 1, the copy of Mirror 1 is gone. Pick a flat face.
+409	base	full	FeatureLinear	RadialHole	None	OnPickedCopy	MadeApart	AT_HAND	18.487543164,-0.000000005,9.000000017	18.487543000,0.000000000,9.000000000	true	d=1.651e-7
+409	base	full	FeatureLinear	RadialHole	None	OnPickedCopy	EditedJoin	MAINWORDS		11.487543000,0.000000000,9.000000000	true	Hole 1: the side of Extrude 2, copy 2 of Linear Pattern 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.
+409	base	full	FeatureLinear	RadialHole	None	OnPickedCopy	Undo	AT_HAND	18.487543164,-0.000000005,9.000000017	18.487543000,0.000000000,9.000000000	true	d=1.651e-7
+409	base	full	FeatureLinear	RadialHole	None	OnPickedCopy	Redo	MAINWORDS		11.487543000,0.000000000,9.000000000	true	Hole 1: the side of Extrude 2, copy 2 of Linear Pattern 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.
+409	base	full	FeatureLinear	RadialHole	None	OnPickedCopy	Reopened	MAINWORDS		11.487543000,0.000000000,9.000000000	true	Hole 1: the side of Extrude 2, copy 2 of Linear Pattern 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.
+413	base	full	FeatureMirrorKeep	Offset	None	OnPickedCopy	MadeApart	AT_HAND	14.000000000,1.000000001,13.000000000	14.000000000,1.000000001,13.000000000	true	d=0.000e0
+413	base	full	FeatureMirrorKeep	Offset	None	OnPickedCopy	EditedJoin	MAINWORDS		9.000000000,1.000000001,13.000000000	true	Hole 1: the end of Extrude 2, the copy of Mirror 1 is gone. The saved pick needs a replacement.
+413	base	full	FeatureMirrorKeep	Offset	None	OnPickedCopy	Undo	AT_HAND	14.000000000,1.000000001,13.000000000	14.000000000,1.000000001,13.000000000	true	d=0.000e0
+413	base	full	FeatureMirrorKeep	Offset	None	OnPickedCopy	Redo	MAINWORDS		9.000000000,1.000000001,13.000000000	true	Hole 1: the end of Extrude 2, the copy of Mirror 1 is gone. The saved pick needs a replacement.
+413	base	full	FeatureMirrorKeep	Offset	None	OnPickedCopy	Reopened	MAINWORDS		9.000000000,1.000000001,13.000000000	true	Hole 1: the end of Extrude 2, the copy of Mirror 1 is gone. The saved pick needs a replacement.
+417	base	full	FeatureMirrorKeep	ReferencePlane	None	OnPickedCopy	MadeApart	AT_HAND	15.000000000,-0.000000000,15.000000000	15.000000000,0.000000000,15.000000000	true	d=1.746e-12
+417	base	full	FeatureMirrorKeep	ReferencePlane	None	OnPickedCopy	EditedJoin	MAINWORDS		10.000000000,0.000000000,15.000000000	true	Plane 1: the end of Extrude 2, the copy of Mirror 1 is gone. Pick a flat face.
+417	base	full	FeatureMirrorKeep	ReferencePlane	None	OnPickedCopy	Undo	AT_HAND	15.000000000,-0.000000000,15.000000000	15.000000000,0.000000000,15.000000000	true	d=1.746e-12
+417	base	full	FeatureMirrorKeep	ReferencePlane	None	OnPickedCopy	Redo	MAINWORDS		10.000000000,0.000000000,15.000000000	true	Plane 1: the end of Extrude 2, the copy of Mirror 1 is gone. Pick a flat face.
+417	base	full	FeatureMirrorKeep	ReferencePlane	None	OnPickedCopy	Reopened	MAINWORDS		10.000000000,0.000000000,15.000000000	true	Plane 1: the end of Extrude 2, the copy of Mirror 1 is gone. Pick a flat face.
+421	base	full	RepeatOfRepeat	RadialHole	None	OnPickedCopy	MadeApart	AT_HAND	3.487543076,14.999999983,20.000000296	3.487543000,15.000000000,20.000000000	false	d=3.059e-7
+421	base	full	RepeatOfRepeat	RadialHole	None	OnPickedCopy	EditedJoin	MAINWORDS		3.487543000,15.000000000,15.000000000	false	Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+421	base	full	RepeatOfRepeat	RadialHole	None	OnPickedCopy	Undo	AT_HAND	3.487543076,14.999999983,20.000000296	3.487543000,15.000000000,20.000000000	false	d=3.059e-7
+421	base	full	RepeatOfRepeat	RadialHole	None	OnPickedCopy	Redo	MAINWORDS		3.487543000,15.000000000,15.000000000	false	Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+421	base	full	RepeatOfRepeat	RadialHole	None	OnPickedCopy	Reopened	MAINWORDS		3.487543000,15.000000000,15.000000000	false	Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.

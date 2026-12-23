@@ -1,0 +1,180 @@
+trial	i3_touch_none_centre	apart	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+trial	i3_touch_none_centre	joined	AT_HAND	10.000000000,0.000000001,9.000000000	d=8.51e-10	dv=-6.283185307	exact=true	hand=10.000000000,0.000000000,9.000000000
+trial	i3_touch_none_centre	undone	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+trial	i3_touch_none_centre	redone	AT_HAND	10.000000000,0.000000001,9.000000000	d=8.51e-10	dv=-6.283185307	exact=true	hand=10.000000000,0.000000000,9.000000000
+trial	i3_touch_none_centre	ids	stock=3	feat=4
+trial	i3_touch_none_centre	reopened	AT_HAND	10.000000000,0.000000001,9.000000000	d=8.51e-10	dv=-6.283185307	exact=true	hand=10.000000000,0.000000000,9.000000000
+trial	i3_touch_strip14_centre	apart	AT_HAND	12.000000000,0.000000000,9.000000000	d=3.98e-10	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+trial	i3_touch_strip14_centre	joined	AT_HAND	9.500000000,0.000000001,9.000000000	d=8.56e-10	dv=-6.283185307	exact=true	hand=9.500000000,0.000000000,9.000000000
+trial	i3_touch_strip14_centre	undone	AT_HAND	12.000000000,0.000000000,9.000000000	d=3.98e-10	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+trial	i3_touch_strip14_centre	redone	AT_HAND	9.500000000,0.000000001,9.000000000	d=8.56e-10	dv=-6.283185307	exact=true	hand=9.500000000,0.000000000,9.000000000
+trial	i3_touch_strip14_centre	ids	stock=6	feat=7
+trial	i3_touch_strip14_centre	reopened	AT_HAND	9.500000000,0.000000001,9.000000000	d=8.56e-10	dv=-6.283185307	exact=true	hand=9.500000000,0.000000000,9.000000000
+trial	i3_touch_drill_centre	apart	AT_HAND	15.000000000,0.683012703,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.683012702,9.000000000
+trial	i3_touch_drill_centre	joined	AT_HAND	10.000000000,0.683012703,9.000000000	d=8.79e-10	dv=-6.283185307	exact=true	hand=10.000000000,0.683012702,9.000000000
+trial	i3_touch_drill_centre	undone	AT_HAND	15.000000000,0.683012703,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.683012702,9.000000000
+trial	i3_touch_drill_centre	redone	AT_HAND	10.000000000,0.683012703,9.000000000	d=8.79e-10	dv=-6.283185307	exact=true	hand=10.000000000,0.683012702,9.000000000
+trial	i3_touch_drill_centre	ids	stock=4	feat=5
+trial	i3_touch_drill_centre	reopened	AT_HAND	10.000000000,0.683012703,9.000000000	d=8.79e-10	dv=-6.283185307	exact=true	hand=10.000000000,0.683012702,9.000000000
+trial	i3_touch_filletX_centre	apart	AT_HAND	14.750000000,0.000000001,9.000000000	d=1.13e-9	dv=-6.283185307	exact=true	hand=14.750000000,0.000000000,9.000000000
+trial	i3_touch_filletX_centre	joined	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,9.000000000
+trial	i3_touch_filletX_centre	undone	AT_HAND	14.750000000,0.000000001,9.000000000	d=1.13e-9	dv=-6.283185307	exact=true	hand=14.750000000,0.000000000,9.000000000
+trial	i3_touch_filletX_centre	redone	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,9.000000000
+trial	i3_touch_filletX_centre	ids	stock=4	feat=5
+trial	i3_touch_filletX_centre	reopened	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,9.000000000
+trial	i3_touch_filletY_centre	apart	AT_HAND	15.000000000,0.250000001,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.250000000,9.000000000
+trial	i3_touch_filletY_centre	joined	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.	hand=10.000000000,0.250000000,9.000000000
+trial	i3_touch_filletY_centre	undone	AT_HAND	15.000000000,0.250000001,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.250000000,9.000000000
+trial	i3_touch_filletY_centre	redone	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.	hand=10.000000000,0.250000000,9.000000000
+trial	i3_touch_filletY_centre	ids	stock=4	feat=5
+trial	i3_touch_filletY_centre	reopened	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.	hand=10.000000000,0.250000000,9.000000000
+trial	i3_overlap_none_centre	apart	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+trial	i3_overlap_none_centre	joined	AT_HAND	8.000000000,0.000000001,9.000000000	d=6.36e-10	dv=-6.283185307	exact=true	hand=8.000000000,0.000000000,9.000000000
+trial	i3_overlap_none_centre	undone	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+trial	i3_overlap_none_centre	redone	AT_HAND	8.000000000,0.000000001,9.000000000	d=6.36e-10	dv=-6.283185307	exact=true	hand=8.000000000,0.000000000,9.000000000
+trial	i3_overlap_none_centre	ids	stock=3	feat=4
+trial	i3_overlap_none_centre	reopened	AT_HAND	8.000000000,0.000000001,9.000000000	d=6.36e-10	dv=-6.283185307	exact=true	hand=8.000000000,0.000000000,9.000000000
+trial	i3_overlap_strip14_centre	apart	AT_HAND	12.000000000,0.000000000,9.000000000	d=3.98e-10	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+trial	i3_overlap_strip14_centre	joined	AT_HAND	8.000000000,0.000000001,9.000000000	d=6.36e-10	dv=-6.283185307	exact=true	hand=8.000000000,0.000000000,9.000000000
+trial	i3_overlap_strip14_centre	undone	AT_HAND	12.000000000,0.000000000,9.000000000	d=3.98e-10	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+trial	i3_overlap_strip14_centre	redone	AT_HAND	8.000000000,0.000000001,9.000000000	d=6.36e-10	dv=-6.283185307	exact=true	hand=8.000000000,0.000000000,9.000000000
+trial	i3_overlap_strip14_centre	ids	stock=6	feat=7
+trial	i3_overlap_strip14_centre	reopened	AT_HAND	8.000000000,0.000000001,9.000000000	d=6.36e-10	dv=-6.283185307	exact=true	hand=8.000000000,0.000000000,9.000000000
+trial	i3_overlap_drill_centre	apart	AT_HAND	15.000000000,0.683012703,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.683012702,9.000000000
+trial	i3_overlap_drill_centre	joined	AT_HAND	8.000000000,0.683012703,9.000000000	d=6.62e-10	dv=-6.283185307	exact=true	hand=8.000000000,0.683012702,9.000000000
+trial	i3_overlap_drill_centre	undone	AT_HAND	15.000000000,0.683012703,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.683012702,9.000000000
+trial	i3_overlap_drill_centre	redone	AT_HAND	8.000000000,0.683012703,9.000000000	d=6.62e-10	dv=-6.283185307	exact=true	hand=8.000000000,0.683012702,9.000000000
+trial	i3_overlap_drill_centre	ids	stock=4	feat=5
+trial	i3_overlap_drill_centre	reopened	AT_HAND	8.000000000,0.683012703,9.000000000	d=6.62e-10	dv=-6.283185307	exact=true	hand=8.000000000,0.683012702,9.000000000
+trial	i3_overlap_filletX_centre	apart	AT_HAND	14.750000000,0.000000001,9.000000000	d=1.13e-9	dv=-6.283185307	exact=true	hand=14.750000000,0.000000000,9.000000000
+trial	i3_overlap_filletX_centre	joined	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=7.750000000,0.000000000,9.000000000
+trial	i3_overlap_filletX_centre	undone	AT_HAND	14.750000000,0.000000001,9.000000000	d=1.13e-9	dv=-6.283185307	exact=true	hand=14.750000000,0.000000000,9.000000000
+trial	i3_overlap_filletX_centre	redone	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=7.750000000,0.000000000,9.000000000
+trial	i3_overlap_filletX_centre	ids	stock=4	feat=5
+trial	i3_overlap_filletX_centre	reopened	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=7.750000000,0.000000000,9.000000000
+trial	i3_overlap_filletY_centre	apart	AT_HAND	15.000000000,0.250000001,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.250000000,9.000000000
+trial	i3_overlap_filletY_centre	joined	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.	hand=8.000000000,0.250000000,9.000000000
+trial	i3_overlap_filletY_centre	undone	AT_HAND	15.000000000,0.250000001,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.250000000,9.000000000
+trial	i3_overlap_filletY_centre	redone	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.	hand=8.000000000,0.250000000,9.000000000
+trial	i3_overlap_filletY_centre	ids	stock=4	feat=5
+trial	i3_overlap_filletY_centre	reopened	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.	hand=8.000000000,0.250000000,9.000000000
+trial	i4_circ_none	apart	AT_HAND	-0.000000001,12.000000000,9.000000000	d=1.26e-9	dv=-6.283185307	exact=true	hand=0.000000000,12.000000000,9.000000000
+trial	i4_circ_none	joined	AT_HAND	0.000000001,4.999999999,9.000000000	d=1.10e-9	dv=-6.283185307	exact=true	hand=0.000000000,5.000000000,9.000000000
+trial	i4_circ_none	undone	AT_HAND	-0.000000001,12.000000000,9.000000000	d=1.26e-9	dv=-6.283185307	exact=true	hand=0.000000000,12.000000000,9.000000000
+trial	i4_circ_none	redone	AT_HAND	0.000000001,4.999999999,9.000000000	d=1.10e-9	dv=-6.283185307	exact=true	hand=0.000000000,5.000000000,9.000000000
+trial	i4_circ_none	ids	stock=3	feat=4
+trial	i4_circ_none	reopened	AT_HAND	0.000000001,4.999999999,9.000000000	d=1.10e-9	dv=-6.283185307	exact=true	hand=0.000000000,5.000000000,9.000000000
+trial	i4_circ_filletPicked	apart	AT_HAND	-0.000000001,11.750000000,9.000000000	d=1.39e-9	dv=-6.283185306	exact=true	hand=0.000000000,11.750000000,9.000000000
+trial	i4_circ_filletPicked	joined	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Circular Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=0.000000000,4.750000000,9.000000000
+trial	i4_circ_filletPicked	undone	AT_HAND	-0.000000001,11.750000000,9.000000000	d=1.39e-9	dv=-6.283185306	exact=true	hand=0.000000000,11.750000000,9.000000000
+trial	i4_circ_filletPicked	redone	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Circular Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=0.000000000,4.750000000,9.000000000
+trial	i4_circ_filletPicked	ids	stock=4	feat=5
+trial	i4_circ_filletPicked	reopened	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Circular Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=0.000000000,4.750000000,9.000000000
+trial	i4_mirror_none	apart	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.37e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+trial	i4_mirror_none	joined	AT_HAND	10.000000000,0.000000001,9.000000000	d=8.51e-10	dv=-6.283185307	exact=true	hand=10.000000000,0.000000000,9.000000000
+trial	i4_mirror_none	undone	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.37e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+trial	i4_mirror_none	redone	AT_HAND	10.000000000,0.000000001,9.000000000	d=8.51e-10	dv=-6.283185307	exact=true	hand=10.000000000,0.000000000,9.000000000
+trial	i4_mirror_none	ids	stock=3	feat=4
+trial	i4_mirror_none	reopened	AT_HAND	10.000000000,0.000000001,9.000000000	d=8.51e-10	dv=-6.283185307	exact=true	hand=10.000000000,0.000000000,9.000000000
+trial	i4_mirror_filletPicked	apart	AT_HAND	14.750000001,0.000000000,9.000000000	d=1.14e-9	dv=-6.283185307	exact=true	hand=14.750000000,0.000000000,9.000000000
+trial	i4_mirror_filletPicked	joined	MAINWORDS				Fillet 1: Extrude 1, the copy of Mirror 1 edge (Line 4 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,9.000000000
+trial	i4_mirror_filletPicked	undone	AT_HAND	14.750000001,0.000000000,9.000000000	d=1.14e-9	dv=-6.283185307	exact=true	hand=14.750000000,0.000000000,9.000000000
+trial	i4_mirror_filletPicked	redone	MAINWORDS				Fillet 1: Extrude 1, the copy of Mirror 1 edge (Line 4 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,9.000000000
+trial	i4_mirror_filletPicked	ids	stock=4	feat=5
+trial	i4_mirror_filletPicked	reopened	MAINWORDS				Fillet 1: Extrude 1, the copy of Mirror 1 edge (Line 4 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,9.000000000
+trial	i4_featlin_none	apart	AT_HAND	15.000000000,0.000000002,13.000000000	d=1.70e-9	dv=-6.283185308	exact=true	hand=15.000000000,0.000000000,13.000000000
+trial	i4_featlin_none	joined	AT_HAND	10.000000000,0.000000002,13.000000000	d=1.70e-9	dv=-6.283185308	exact=true	hand=10.000000000,0.000000000,13.000000000
+trial	i4_featlin_none	undone	AT_HAND	15.000000000,0.000000002,13.000000000	d=1.70e-9	dv=-6.283185308	exact=true	hand=15.000000000,0.000000000,13.000000000
+trial	i4_featlin_none	redone	AT_HAND	10.000000000,0.000000002,13.000000000	d=1.70e-9	dv=-6.283185308	exact=true	hand=10.000000000,0.000000000,13.000000000
+trial	i4_featlin_none	ids	stock=6	feat=7
+trial	i4_featlin_none	reopened	AT_HAND	10.000000000,0.000000002,13.000000000	d=1.70e-9	dv=-6.283185308	exact=true	hand=10.000000000,0.000000000,13.000000000
+trial	i4_featlin_filletPicked	apart	AT_HAND	14.750000000,0.000000002,13.000000000	d=1.81e-9	dv=-6.283185308	exact=true	hand=14.750000000,0.000000000,13.000000000
+trial	i4_featlin_filletPicked	joined	MAINWORDS				Fillet 1: Extrude 2, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,13.000000000
+trial	i4_featlin_filletPicked	undone	AT_HAND	14.750000000,0.000000002,13.000000000	d=1.81e-9	dv=-6.283185308	exact=true	hand=14.750000000,0.000000000,13.000000000
+trial	i4_featlin_filletPicked	redone	MAINWORDS				Fillet 1: Extrude 2, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,13.000000000
+trial	i4_featlin_filletPicked	ids	stock=7	feat=8
+trial	i4_featlin_filletPicked	reopened	MAINWORDS				Fillet 1: Extrude 2, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,13.000000000
+trial	i4_featmir_none	apart	AT_HAND	15.000000000,0.000000002,13.000000000	d=1.70e-9	dv=-6.283185308	exact=true	hand=15.000000000,0.000000000,13.000000000
+trial	i4_featmir_none	joined	AT_HAND	10.000000000,0.000000002,13.000000000	d=1.70e-9	dv=-6.283185308	exact=true	hand=10.000000000,0.000000000,13.000000000
+trial	i4_featmir_none	undone	AT_HAND	15.000000000,0.000000002,13.000000000	d=1.70e-9	dv=-6.283185308	exact=true	hand=15.000000000,0.000000000,13.000000000
+trial	i4_featmir_none	redone	AT_HAND	10.000000000,0.000000002,13.000000000	d=1.70e-9	dv=-6.283185308	exact=true	hand=10.000000000,0.000000000,13.000000000
+trial	i4_featmir_none	ids	stock=6	feat=7
+trial	i4_featmir_none	reopened	AT_HAND	10.000000000,0.000000002,13.000000000	d=1.70e-9	dv=-6.283185308	exact=true	hand=10.000000000,0.000000000,13.000000000
+trial	i4_featmir_filletPicked	apart	AT_HAND	14.750000001,-0.000000000,13.000000000	d=1.36e-9	dv=-6.283185308	exact=true	hand=14.750000000,0.000000000,13.000000000
+trial	i4_featmir_filletPicked	joined	MAINWORDS				Fillet 1: Extrude 2, the copy of Mirror 1 edge (Line 4 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,13.000000000
+trial	i4_featmir_filletPicked	undone	AT_HAND	14.750000001,-0.000000000,13.000000000	d=1.36e-9	dv=-6.283185308	exact=true	hand=14.750000000,0.000000000,13.000000000
+trial	i4_featmir_filletPicked	redone	MAINWORDS				Fillet 1: Extrude 2, the copy of Mirror 1 edge (Line 4 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,13.000000000
+trial	i4_featmir_filletPicked	ids	stock=7	feat=8
+trial	i4_featmir_filletPicked	reopened	MAINWORDS				Fillet 1: Extrude 2, the copy of Mirror 1 edge (Line 4 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,13.000000000
+trial	i4_grid_none	apart	AT_HAND	15.000000000,15.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=15.000000000,15.000000000,9.000000000
+trial	i4_grid_none	joined	AT_HAND	10.000000001,10.000000003,9.000000000	d=3.36e-9	dv=-6.283185307	exact=true	hand=10.000000000,10.000000000,9.000000000
+trial	i4_grid_none	undone	ELSEWHERE	10.000000002,15.000000003,8.999999999	d=5.00e0	dv=-6.283185310	exact=true	hand=15.000000000,15.000000000,9.000000000
+trial	i4_grid_none	redone	AT_HAND	10.000000001,10.000000003,9.000000000	d=3.36e-9	dv=-6.283185307	exact=true	hand=10.000000000,10.000000000,9.000000000
+trial	i4_grid_none	ids	stock=4	feat=5
+trial	i4_grid_none	reopened	AT_HAND	10.000000001,10.000000003,9.000000000	d=3.36e-9	dv=-6.283185307	exact=true	hand=10.000000000,10.000000000,9.000000000
+trial	i4_grid_chamferPicked	apart	AT_HAND	14.750000000,15.000000001,9.000000000	d=1.29e-9	dv=-6.283185308	exact=true	hand=14.750000000,15.000000000,9.000000000
+trial	i4_grid_chamferPicked	joined	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,10.000000000,9.000000000
+trial	i4_grid_chamferPicked	undone	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=14.750000000,15.000000000,9.000000000
+trial	i4_grid_chamferPicked	redone	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,10.000000000,9.000000000
+trial	i4_grid_chamferPicked	ids	stock=5	feat=6
+trial	i4_grid_chamferPicked	reopened	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,10.000000000,9.000000000
+trial	i5_three_123_h1	apart	AT_HAND	-0.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=0.000000000,0.000000000,9.000000000
+trial	i5_three_123_h1	joined	AT_HAND	-0.000000002,0.000000005,9.000000000	d=5.70e-9	dv=-6.283185306	exact=true	hand=0.000000000,0.000000000,9.000000000
+trial	i5_three_123_h1	undone	AT_HAND	-0.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=0.000000000,0.000000000,9.000000000
+trial	i5_three_123_h1	redone	AT_HAND	-0.000000002,0.000000005,9.000000000	d=5.70e-9	dv=-6.283185306	exact=true	hand=0.000000000,0.000000000,9.000000000
+trial	i5_three_123_h1	ids	stock=3	feat=4
+trial	i5_three_123_h1	reopened	AT_HAND	-0.000000002,0.000000005,9.000000000	d=5.70e-9	dv=-6.283185306	exact=true	hand=0.000000000,0.000000000,9.000000000
+trial	i5_three_132_h2	apart	AT_HAND	30.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=30.000000000,0.000000000,9.000000000
+trial	i5_three_132_h2	joined	AT_HAND	19.999999999,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185306	exact=true	hand=20.000000000,0.000000000,9.000000000
+trial	i5_three_132_h2	undone	AT_HAND	30.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=30.000000000,0.000000000,9.000000000
+trial	i5_three_132_h2	redone	AT_HAND	19.999999999,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185306	exact=true	hand=20.000000000,0.000000000,9.000000000
+trial	i5_three_132_h2	ids	stock=4	feat=5
+trial	i5_three_132_h2	reopened	AT_HAND	19.999999999,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185306	exact=true	hand=20.000000000,0.000000000,9.000000000
+trial	i5_three_213_h3	apart	AT_HAND	30.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=30.000000000,0.000000000,9.000000000
+trial	i5_three_213_h3	joined	AT_HAND	19.999999999,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185306	exact=true	hand=20.000000000,0.000000000,9.000000000
+trial	i5_three_213_h3	undone	AT_HAND	30.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=30.000000000,0.000000000,9.000000000
+trial	i5_three_213_h3	redone	AT_HAND	19.999999999,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185306	exact=true	hand=20.000000000,0.000000000,9.000000000
+trial	i5_three_213_h3	ids	stock=5	feat=6
+trial	i5_three_213_h3	reopened	AT_HAND	19.999999999,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185306	exact=true	hand=20.000000000,0.000000000,9.000000000
+trial	i5_three_312_h1	apart	AT_HAND	30.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=30.000000000,0.000000000,9.000000000
+trial	i5_three_312_h1	joined	AT_HAND	19.999999999,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185306	exact=true	hand=20.000000000,0.000000000,9.000000000
+trial	i5_three_312_h1	undone	AT_HAND	30.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=30.000000000,0.000000000,9.000000000
+trial	i5_three_312_h1	redone	AT_HAND	19.999999999,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185306	exact=true	hand=20.000000000,0.000000000,9.000000000
+trial	i5_three_312_h1	ids	stock=3	feat=4
+trial	i5_three_312_h1	reopened	AT_HAND	19.999999999,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185306	exact=true	hand=20.000000000,0.000000000,9.000000000
+trial	i5_three_321_h2	apart	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+trial	i5_three_321_h2	joined	AT_HAND	10.000000001,0.000000003,9.000000000	d=3.36e-9	dv=-6.283185307	exact=true	hand=10.000000000,0.000000000,9.000000000
+trial	i5_three_321_h2	undone	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+trial	i5_three_321_h2	redone	AT_HAND	10.000000001,0.000000003,9.000000000	d=3.36e-9	dv=-6.283185307	exact=true	hand=10.000000000,0.000000000,9.000000000
+trial	i5_three_321_h2	ids	stock=4	feat=5
+trial	i5_three_321_h2	reopened	AT_HAND	10.000000001,0.000000003,9.000000000	d=3.36e-9	dv=-6.283185307	exact=true	hand=10.000000000,0.000000000,9.000000000
+trial	i5_cut_splits_cap	apart	AT_HAND	15.500000000,0.000000001,9.000000000	d=1.08e-9	dv=-6.283185307	exact=true	hand=15.500000000,0.000000000,9.000000000
+trial	i5_cut_splits_cap	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=NaN,NaN,NaN
+trial	i5_cut_splits_cap	undone	AT_HAND	15.500000000,0.000000001,9.000000000	d=1.08e-9	dv=-6.283185307	exact=true	hand=15.500000000,0.000000000,9.000000000
+trial	i5_cut_splits_cap	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=NaN,NaN,NaN
+trial	i5_cut_splits_cap	ids	stock=6	feat=7
+trial	i5_cut_splits_cap	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=NaN,NaN,NaN
+trial	i5_release_later	apart	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,9.000000000
+trial	i5_release_later	joined	AT_HAND	10.000000000,0.000000001,9.000000000	d=8.51e-10	dv=-6.283185307	exact=true	hand=10.000000000,0.000000000,9.000000000
+trial	i5_release_later	undone	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,9.000000000
+trial	i5_release_later	redone	AT_HAND	10.000000000,0.000000001,9.000000000	d=8.51e-10	dv=-6.283185307	exact=true	hand=10.000000000,0.000000000,9.000000000
+trial	i5_release_later	ids	stock=4	feat=5
+trial	i5_release_later	reopened	AT_HAND	10.000000000,0.000000001,9.000000000	d=8.51e-10	dv=-6.283185307	exact=true	hand=10.000000000,0.000000000,9.000000000
+trial	i5_scale_tenth	apart	AT_HAND	1.500000000,0.000000000,0.900000000	d=1.39e-10	dv=-0.006283185	exact=true	hand=1.500000000,0.000000000,0.900000000
+trial	i5_scale_tenth	joined	AT_HAND	1.000000000,0.000000000,0.900000000	d=8.51e-11	dv=-0.006283185	exact=true	hand=1.000000000,0.000000000,0.900000000
+trial	i5_scale_tenth	undone	AT_HAND	1.500000000,0.000000000,0.900000000	d=1.39e-10	dv=-0.006283185	exact=true	hand=1.500000000,0.000000000,0.900000000
+trial	i5_scale_tenth	redone	AT_HAND	1.000000000,0.000000000,0.900000000	d=8.51e-11	dv=-0.006283185	exact=true	hand=1.000000000,0.000000000,0.900000000
+trial	i5_scale_tenth	ids	stock=3	feat=4
+trial	i5_scale_tenth	reopened	AT_HAND	1.000000000,0.000000000,0.900000000	d=8.51e-11	dv=-0.006283185	exact=true	hand=1.000000000,0.000000000,0.900000000
+trial	i5_scale_far10km	apart	AT_HAND	10000015.000000149,-0.000000000,9.000000000	d=1.49e-7	dv=-6.275213476	exact=false	hand=10000015.000000000,0.000000000,9.000000000
+trial	i5_scale_far10km	joined	AT_HAND	10000009.999999540,-0.000000000,9.000000000	d=4.60e-7	dv=-6.275213476	exact=false	hand=10000010.000000000,0.000000000,9.000000000
+trial	i5_scale_far10km	undone	AT_HAND	10000015.000000149,-0.000000000,9.000000000	d=1.49e-7	dv=-6.275213476	exact=false	hand=10000015.000000000,0.000000000,9.000000000
+trial	i5_scale_far10km	redone	AT_HAND	10000009.999999540,-0.000000000,9.000000000	d=4.60e-7	dv=-6.275213476	exact=false	hand=10000010.000000000,0.000000000,9.000000000
+trial	i5_scale_far10km	ids	stock=3	feat=4
+trial	i5_scale_far10km	reopened	AT_HAND	10000009.999999540,-0.000000000,9.000000000	d=4.60e-7	dv=-6.275213476	exact=false	hand=10000010.000000000,0.000000000,9.000000000
+trial	i5_twenty_pick1	apart	AT_HAND	0.000000006,0.000000012,8.999999996	d=1.38e-8	dv=-6.283185319	exact=true	hand=0.000000000,0.000000000,9.000000000
+trial	i5_twenty_pick1	joined	AT_HAND	-0.000000110,0.000000043,9.000000002	d=1.19e-7	dv=-6.283185299	exact=true	hand=0.000000000,0.000000000,9.000000000
+trial	i5_twenty_pick1	undone	AT_HAND	0.000000006,0.000000012,8.999999996	d=1.38e-8	dv=-6.283185319	exact=true	hand=0.000000000,0.000000000,9.000000000
+trial	i5_twenty_pick1	redone	AT_HAND	-0.000000110,0.000000043,9.000000002	d=1.19e-7	dv=-6.283185299	exact=true	hand=0.000000000,0.000000000,9.000000000
+trial	i5_twenty_pick1	ids	stock=3	feat=4
+trial	i5_twenty_pick1	reopened	AT_HAND	-0.000000110,0.000000043,9.000000002	d=1.19e-7	dv=-6.283185299	exact=true	hand=0.000000000,0.000000000,9.000000000

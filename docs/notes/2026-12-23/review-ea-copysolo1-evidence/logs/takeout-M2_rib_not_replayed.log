@@ -1,0 +1,11 @@
+=== M2_rib_not_replayed start Wed Dec 23 07:37:08 PST 2026
+=== M2_rib_not_replayed exit 101 end Wed Dec 23 07:38:04 PST 2026
+test law_s_class::law_s_later_rib_on_other_copy ... FAILED
+---- law_s_class::law_s_later_rib_on_other_copy stdout ----
+thread 'law_s_class::law_s_later_rib_on_other_copy' (344556820) panicked at crates/model/tests/copy_frames/law_s_class.rs:836:44:
+test result: FAILED. 22 passed; 1 failed; 2 ignored; 0 measured; 0 filtered out; finished in 50.38s
+error: test failed, to rerun pass `-p solid-model --test copy_frames`
+thread 'law_s_class::law_s_later_rib_on_other_copy' (344556820) panicked at crates/model/tests/copy_frames/law_s_class.rs:836:44:
+called `Result::unwrap()` on an `Err` value: "Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement."
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

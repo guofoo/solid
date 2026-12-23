@@ -1,0 +1,11 @@
+--- a/crates/engine/src/exact/recipe.rs
++++ b/crates/engine/src/exact/recipe.rs
+@@ -497,7 +497,7 @@
+             let plan = if let Some(whole) = origins.solo_replay.clone() {
+                 match solo_finish_plan(graph, worker, body, source, edges, size, whole.finishes.get(&fkey), stop)? {
+                     Some(plan) => plan,
+-                    None => return Ok(source),
++                    None => return Err(BuildError::new("take-out T3: the instance has no such edge")),
+                 }
+             } else {
+                 let plan = finish_plan(graph, worker, body, source, edges, size, stop)?;

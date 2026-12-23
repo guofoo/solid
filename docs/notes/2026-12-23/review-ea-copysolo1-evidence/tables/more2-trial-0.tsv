@@ -1,0 +1,24 @@
+trial	aj_turned45_side_centre	apart	ELSEWHERE	2.828427125,2.828427125,5.000000000	d=1.00e0	dv=-6.283185307	exact=true	hand=2.121320344,2.121320344,5.000000000
+trial	aj_turned45_side_centre	joined	ELSEWHERE	2.828427125,2.828427125,5.000000000	d=1.00e0	dv=-6.283185307	exact=true	hand=2.121320344,2.121320344,5.000000000
+trial	aj_turned45_side_centre	undone	ELSEWHERE	2.828427125,2.828427125,5.000000000	d=1.00e0	dv=-6.283185307	exact=true	hand=2.121320344,2.121320344,5.000000000
+trial	aj_turned45_side_centre	redone	ELSEWHERE	2.828427125,2.828427125,5.000000000	d=1.00e0	dv=-6.283185307	exact=true	hand=2.121320344,2.121320344,5.000000000
+trial	aj_turned45_side_centre	ids	stock=3	feat=4
+trial	aj_turned45_side_centre	reopened	ELSEWHERE	2.828427125,2.828427125,5.000000000	d=1.00e0	dv=-6.283185307	exact=true	hand=2.121320344,2.121320344,5.000000000
+trial	i5x_position_turn17	apart	AT_HAND	10.000000000,0.000000001,9.000000000	d=8.51e-10	dv=-6.283185307	exact=true	hand=10.000000000,0.000000000,9.000000000
+trial	i5x_position_turn17	joined	ELSEWHERE	79.106188337,-462.400303201,9.000000000	d=4.70e2	dv=-6.283185307	exact=true	hand=9.563047560,2.923717047,9.000000000
+trial	i5x_position_turn17	undone	AT_HAND	10.000000000,0.000000001,9.000000000	d=8.51e-10	dv=-6.283185307	exact=true	hand=10.000000000,0.000000000,9.000000000
+trial	i5x_position_turn17	redone	ELSEWHERE	79.106188337,-462.400303201,9.000000000	d=4.70e2	dv=-6.283185307	exact=true	hand=9.563047560,2.923717047,9.000000000
+trial	i5x_position_turn17	ids	stock=3	feat=4
+trial	i5x_position_turn17	reopened	ELSEWHERE	79.106188337,-462.400303201,9.000000000	d=4.70e2	dv=-6.283185307	exact=true	hand=9.563047560,2.923717047,9.000000000
+trial	l1_stacked_16_radial_last	apart	NEAR	3.487541392,-0.000000218,230.000067717	d=6.77e-5	dv=-9.345828198	exact=true	hand=3.487541392,0.000000000,230.000000000
+trial	l1_stacked_16_radial_last	joined	MAINWORDS				Hole 1: the side of Extrude 1, copy 16 of Linear Pattern 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.	hand=3.487541392,0.000000000,155.000000000
+trial	l1_stacked_16_radial_last	undone	NEAR	3.487541392,-0.000000218,230.000067717	d=6.77e-5	dv=-9.345828198	exact=true	hand=3.487541392,0.000000000,230.000000000
+trial	l1_stacked_16_radial_last	redone	MAINWORDS				Hole 1: the side of Extrude 1, copy 16 of Linear Pattern 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.	hand=3.487541392,0.000000000,155.000000000
+trial	l1_stacked_16_radial_last	ids	stock=3	feat=4
+trial	l1_stacked_16_radial_last	reopened	MAINWORDS				Hole 1: the side of Extrude 1, copy 16 of Linear Pattern 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.	hand=3.487541392,0.000000000,155.000000000
+trial	l1_three_cylinders_pick3	apart	AT_HAND	24.000000000,0.000000001,9.000000000	d=1.10e-9	dv=-6.283185307	exact=true	hand=24.000000000,0.000000000,9.000000000
+trial	l1_three_cylinders_pick3	joined	AT_HAND	16.000000000,0.000000001,9.000000000	d=1.41e-9	dv=-6.283185307	exact=true	hand=16.000000000,0.000000000,9.000000000
+trial	l1_three_cylinders_pick3	undone	AT_HAND	24.000000000,0.000000001,9.000000000	d=1.10e-9	dv=-6.283185307	exact=true	hand=24.000000000,0.000000000,9.000000000
+trial	l1_three_cylinders_pick3	redone	AT_HAND	16.000000000,0.000000001,9.000000000	d=1.41e-9	dv=-6.283185307	exact=true	hand=16.000000000,0.000000000,9.000000000
+trial	l1_three_cylinders_pick3	ids	stock=3	feat=4
+trial	l1_three_cylinders_pick3	reopened	AT_HAND	16.000000000,0.000000001,9.000000000	d=1.41e-9	dv=-6.283185307	exact=true	hand=16.000000000,0.000000000,9.000000000

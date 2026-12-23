@@ -1,0 +1,12 @@
+hand-trial start Wed Dec 23 07:06:52 2026
+hand-trial shard 0 exit 0 cpu 19.36 
+hand-trial shard 1 exit 0 cpu 20.66 
+hand-trial shard 2 exit 0 cpu 23.62 
+hand-trial shard 3 exit 0 cpu 24.70 
+hand-trial end Wed Dec 23 07:07:18 2026 total_cpu 88.34 wall 25.6
+hand-base start Wed Dec 23 07:07:18 2026
+hand-base shard 0 exit 0 cpu 13.23 
+hand-base shard 1 exit 0 cpu 14.62 
+hand-base shard 2 exit 0 cpu 16.85 
+hand-base shard 3 exit 0 cpu 16.67 
+hand-base end Wed Dec 23 07:07:36 2026 total_cpu 61.37 wall 17.8

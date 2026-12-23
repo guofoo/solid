@@ -1,0 +1,53 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialC/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialC/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.49s
+     Running tests/copy_frames.rs (target/release/build/solid-model/c2a7ee8511033239/out/copy_frames-c2a7ee8511033239)
+
+running 25 tests
+test a_nested_copy_moves_in_recipe_order ... ok
+test class::a_cut_and_a_copy_across_a_joined_cap_keep_the_hand_place ... ok
+test a_point_and_a_repeat_can_both_name_a_drill_floor ... ok
+test class::a_whole_side_of_a_notched_octagon_keeps_its_centred_hole_on_both_copies ... ok
+test class::a_cut_and_a_copy_across_the_mirrored_end_keep_the_hand_place ... ok
+test corpus::review_dn_read3_corpus_cells ... ok
+test corpus::review_dr_read2_silent_moves_repaired_at_hand ... ok
+test corpus::review_dr_read2_eight_lost_cells_all_land_at_hand ... ok
+test item2_table::dr_item2_full_10560_cells ... ignored
+test class::a_cut_of_the_whole_section_holds_the_end_under_a_turned_copy ... ok
+test law_s_class::law_s_class_table_full ... ignored
+test damaged_copy_marks_report_an_unreadable_name ... ok
+test law_s_class::law_s_later_rib_on_other_copy ... ok
+test law_s_class::law_s_stage1_and_n735_required_cases ... FAILED
+test removing_the_last_copy_reference_restores_the_old_file_bytes ... ok
+test the_angular_zero_of_a_radial_hole_stays_on_the_copy ... ok
+test legacy_main_documents_keep_their_open_and_toggle_results ... ok
+test the_hole_anchor_uses_the_resolved_face_mirror ... ok
+test the_mark_belongs_to_the_picked_copy_even_in_a_duplicate ... ok
+test the_new_extrusion_follows_the_repeat ... ok
+test ticking_keep_leaves_the_new_extrusion_on_the_copy ... ok
+test unticking_keep_leaves_the_new_extrusion_on_the_copy ... ok
+test the_copy_grid_reaches_through_later_features ... ok
+test law_s_class::law_s_class_table ... FAILED
+test class::a_later_cut_and_a_copy_across_the_face_keep_the_hand_place_or_fail_in_mains_words ... ok
+
+failures:
+
+---- law_s_class::law_s_stage1_and_n735_required_cases stdout ----
+
+thread 'law_s_class::law_s_stage1_and_n735_required_cases' (344576887) panicked at crates/model/tests/copy_frames/law_s_class.rs:882:46:
+called `Result::unwrap()` on an `Err` value: "Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement."
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- law_s_class::law_s_class_table stdout ----
+
+thread 'law_s_class::law_s_class_table' (344576535) panicked at crates/model/tests/copy_frames/law_s_class.rs:507:31:
+Later(Hole,OnOtherCopy) EditedJoin unexpected failure: Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+
+
+failures:
+    law_s_class::law_s_class_table
+    law_s_class::law_s_stage1_and_n735_required_cases
+
+test result: FAILED. 21 passed; 2 failed; 2 ignored; 0 measured; 0 filtered out; finished in 35.24s
+
+error: test failed, to rerun pass `-p solid-model --test copy_frames`

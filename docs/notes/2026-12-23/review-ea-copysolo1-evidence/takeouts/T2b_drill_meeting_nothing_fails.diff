@@ -1,0 +1,10 @@
+--- a/crates/engine/src/exact/recipe.rs
++++ b/crates/engine/src/exact/recipe.rs
+@@ -840,6 +840,7 @@
+                     .enumerate()
+                     .filter(|(_, p)| crate::combination::boxes_meet(stock_box, p.bounds(), 1e-3))
+                     .collect();
++                if kept_shafts.is_empty() { return Err(BuildError::new("take-out T2b: the drill meets nothing on the instance")); }
+                 if !kept_shafts.is_empty() {
+                     let mut cutters = Vec::with_capacity(kept_shafts.len());
+                     for (i, part) in kept_shafts {

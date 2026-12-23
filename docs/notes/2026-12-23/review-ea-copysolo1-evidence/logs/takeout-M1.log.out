@@ -1,0 +1,78 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialC/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialC/crates/model)
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialC/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:124:1
+    |
+124 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:124:1
+    |
+124 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused import: `show_number`
+ --> app/src/mass_properties.rs:2:35
+  |
+2 | use crate::{fields::measure_text, show_number, State};
+  |                                   ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `press_down` and `press_up` are never used
+   --> app/src/tests/focus_held/win.rs:128:19
+    |
+ 20 | impl Win {
+    | -------- methods in this implementation
+...
+128 |     pub(super) fn press_down(&mut self, abs: DVec2) {
+    |                   ^^^^^^^^^^
+...
+133 |     pub(super) fn press_up(&mut self, abs: DVec2) {
+    |                   ^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 5 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.92s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 2 tests
+test finish::tests::law_s_rule5_4_5c_shown_centre_equals_built_place ... FAILED
+test finish::tests::law_s_rule5_joined_cylinder_guide_matches_built_place ... FAILED
+
+failures:
+
+---- finish::tests::law_s_rule5_4_5c_shown_centre_equals_built_place stdout ----
+
+thread 'finish::tests::law_s_rule5_4_5c_shown_centre_equals_built_place' (344584649) panicked at app/src/finish/tests.rs:2295:5:
+Copy 1's crossed side face must trigger solo measurement
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- finish::tests::law_s_rule5_joined_cylinder_guide_matches_built_place stdout ----
+
+thread 'finish::tests::law_s_rule5_joined_cylinder_guide_matches_built_place' (344584650) panicked at app/src/finish/tests.rs:2411:5:
+solo guide span must be 10 mm (copy 2 alone), got 20
+
+
+failures:
+    finish::tests::law_s_rule5_4_5c_shown_centre_equals_built_place
+    finish::tests::law_s_rule5_joined_cylinder_guide_matches_built_place
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 1715 filtered out; finished in 0.18s
+
+error: test failed, to rerun pass `-p solid --bin solid`

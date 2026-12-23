@@ -1,0 +1,6 @@
+trial	picks=1	apart	cpu=0.4979,0.4760,0.4766	exact=true v=19993.716815	at_hand=1/1
+trial	picks=1	joined	cpu=0.0951,0.0948,0.0938	exact=true v=19993.716815	at_hand=1/1
+trial	picks=3	apart	cpu=0.7745,0.7752,0.7779	exact=true v=19981.150444	at_hand=3/3
+trial	picks=3	joined	cpu=0.2607,0.2654,0.2651	exact=true v=19981.150444	at_hand=3/3
+trial	picks=10	apart	cpu=3.0271,3.0885,3.1046	exact=true v=19937.168147	at_hand=10/10
+trial	picks=10	joined	cpu=1.9442,1.9720,2.0261	exact=true v=19937.168147	at_hand=10/10

@@ -1,0 +1,20 @@
+--- a/crates/engine/src/exact/recipe.rs
++++ b/crates/engine/src/exact/recipe.rs
+@@ -823,7 +823,7 @@
+                     .heads
+                     .into_iter()
+                     .enumerate()
+-                    .filter(|(_, p)| crate::combination::boxes_meet(stock_box, p.bounds(), 1e-3))
++                    .filter(|(_, p)| { let _ = p; let _ = stock_box; true })
+                     .collect();
+                 if !kept_heads.is_empty() {
+                     let mut heads = Vec::with_capacity(kept_heads.len());
+@@ -838,7 +838,7 @@
+                     .shafts
+                     .into_iter()
+                     .enumerate()
+-                    .filter(|(_, p)| crate::combination::boxes_meet(stock_box, p.bounds(), 1e-3))
++                    .filter(|(_, p)| { let _ = p; let _ = stock_box; true })
+                     .collect();
+                 if !kept_shafts.is_empty() {
+                     let mut cutters = Vec::with_capacity(kept_shafts.len());

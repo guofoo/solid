@@ -1,0 +1,11 @@
+--- a/app/src/finish/radial_hole.rs
++++ b/app/src/finish/radial_hole.rs
+@@ -137,7 +137,7 @@
+             let solo = self
+                 .shown_cylinder_solo
+                 .as_ref()
+-                .filter(|(hole, m, pick, _)| *hole == id && Arc::ptr_eq(m, mesh) && pick == face)
++                .filter(|(hole, m, pick, _)| *hole == id && { let _ = (m, mesh); true } && pick == face)
+                 .map(|(_, _, _, solo)| solo)?;
+             return self.doc.cylinder_hole_guide_with_solo(id, mesh, Some(solo));
+         }

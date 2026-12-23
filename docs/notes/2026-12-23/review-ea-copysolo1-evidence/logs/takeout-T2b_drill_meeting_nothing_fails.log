@@ -1,0 +1,19 @@
+=== T2b_drill_meeting_nothing_fails start Wed Dec 23 07:40:50 PST 2026
+=== T2b_drill_meeting_nothing_fails exit 101 end Wed Dec 23 07:41:30 PST 2026
+test law_s_class::law_s_stage1_and_n735_required_cases ... FAILED
+test law_s_class::law_s_class_table ... FAILED
+---- law_s_class::law_s_stage1_and_n735_required_cases stdout ----
+thread 'law_s_class::law_s_stage1_and_n735_required_cases' (344576887) panicked at crates/model/tests/copy_frames/law_s_class.rs:882:46:
+---- law_s_class::law_s_class_table stdout ----
+thread 'law_s_class::law_s_class_table' (344576535) panicked at crates/model/tests/copy_frames/law_s_class.rs:507:31:
+test result: FAILED. 21 passed; 2 failed; 2 ignored; 0 measured; 0 filtered out; finished in 35.24s
+error: test failed, to rerun pass `-p solid-model --test copy_frames`
+thread 'law_s_class::law_s_stage1_and_n735_required_cases' (344576887) panicked at crates/model/tests/copy_frames/law_s_class.rs:882:46:
+called `Result::unwrap()` on an `Err` value: "Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement."
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+--
+thread 'law_s_class::law_s_class_table' (344576535) panicked at crates/model/tests/copy_frames/law_s_class.rs:507:31:
+Later(Hole,OnOtherCopy) EditedJoin unexpected failure: Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+
+

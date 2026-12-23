@@ -1,0 +1,30 @@
+base	c2_shell_side_open	apart	AT_HAND	15.000000000,0.000000002,9.500000000	d=1.74e-9	dv=-3.141592654	exact=true	hand=15.000000000,0.000000000,9.500000000
+base	c2_shell_side_open	joined	MAINWORDS				Shell 1: the side of Extrude 1, copy 2 of Linear Pattern 1 along Line 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.500000000
+base	c2_shell_side_open	undone	AT_HAND	15.000000000,0.000000002,9.500000000	d=1.74e-9	dv=-3.141592654	exact=true	hand=15.000000000,0.000000000,9.500000000
+base	c2_shell_side_open	redone	MAINWORDS				Shell 1: the side of Extrude 1, copy 2 of Linear Pattern 1 along Line 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.500000000
+base	c2_shell_side_open	ids	stock=4	feat=5
+base	c2_shell_side_open	reopened	MAINWORDS				Shell 1: the side of Extrude 1, copy 2 of Linear Pattern 1 along Line 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.500000000
+base	aj_turned45_side_centre	apart	ELSEWHERE	1.792893219,3.863961031,5.000000000	d=1.77e0	dv=-6.283185307	exact=true	hand=2.121320344,2.121320344,5.000000000
+base	aj_turned45_side_centre	joined	ELSEWHERE	2.042893219,3.613961031,5.000000000	d=1.49e0	dv=-6.283185307	exact=true	hand=2.121320344,2.121320344,5.000000000
+base	aj_turned45_side_centre	undone	ELSEWHERE	1.792893219,3.863961031,5.000000000	d=1.77e0	dv=-6.283185307	exact=true	hand=2.121320344,2.121320344,5.000000000
+base	aj_turned45_side_centre	redone	ELSEWHERE	2.042893219,3.613961031,5.000000000	d=1.49e0	dv=-6.283185307	exact=true	hand=2.121320344,2.121320344,5.000000000
+base	aj_turned45_side_centre	ids	stock=3	feat=4
+base	aj_turned45_side_centre	reopened	ELSEWHERE	2.042893219,3.613961031,5.000000000	d=1.49e0	dv=-6.283185307	exact=true	hand=2.121320344,2.121320344,5.000000000
+base	aj_overlap8_side_centre	apart	AT_HAND	12.000000000,-0.000000000,5.000000000	d=1.81e-13	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,5.000000000
+base	aj_overlap8_side_centre	joined	AT_HAND	13.000000000,0.000000000,5.000000000	d=5.51e-13	dv=-6.283185307	exact=true	hand=13.000000000,0.000000000,5.000000000
+base	aj_overlap8_side_centre	undone	AT_HAND	12.000000000,-0.000000000,5.000000000	d=1.81e-13	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,5.000000000
+base	aj_overlap8_side_centre	redone	AT_HAND	13.000000000,0.000000000,5.000000000	d=5.51e-13	dv=-6.283185307	exact=true	hand=13.000000000,0.000000000,5.000000000
+base	aj_overlap8_side_centre	ids	stock=3	feat=4
+base	aj_overlap8_side_centre	reopened	AT_HAND	13.000000000,0.000000000,5.000000000	d=5.51e-13	dv=-6.283185307	exact=true	hand=13.000000000,0.000000000,5.000000000
+base	l1_sixteen_cylinders_pick16	apart	AT_HAND	180.000000002,0.000000006,8.999999998	d=6.32e-9	dv=-6.283185313	exact=true	hand=180.000000000,0.000000000,9.000000000
+base	l1_sixteen_cylinders_pick16	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 16 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=120.000000000,0.000000000,9.000000000
+base	l1_sixteen_cylinders_pick16	undone	AT_HAND	180.000000002,0.000000006,8.999999998	d=6.32e-9	dv=-6.283185313	exact=true	hand=180.000000000,0.000000000,9.000000000
+base	l1_sixteen_cylinders_pick16	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 16 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=120.000000000,0.000000000,9.000000000
+base	l1_sixteen_cylinders_pick16	ids	stock=3	feat=4
+base	l1_sixteen_cylinders_pick16	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 16 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=120.000000000,0.000000000,9.000000000
+base	l3_shell_inner_floor	apart	AT_HAND	15.000000003,-0.000000002,0.750000001	d=3.43e-9	dv=-1.570796328	exact=true	hand=15.000000000,0.000000000,0.750000000
+base	l3_shell_inner_floor	joined	MAINWORDS				Shell 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,0.750000000
+base	l3_shell_inner_floor	undone	AT_HAND	15.000000003,-0.000000002,0.750000001	d=3.43e-9	dv=-1.570796328	exact=true	hand=15.000000000,0.000000000,0.750000000
+base	l3_shell_inner_floor	redone	MAINWORDS				Shell 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,0.750000000
+base	l3_shell_inner_floor	ids	stock=4	feat=5
+base	l3_shell_inner_floor	reopened	MAINWORDS				Shell 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,0.750000000

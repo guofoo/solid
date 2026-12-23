@@ -1,0 +1,11 @@
+--- a/crates/engine/src/bindings.rs
++++ b/crates/engine/src/bindings.rs
+@@ -1190,7 +1190,7 @@
+                             let mut solo_n = crate::names::frames::solo::strip_reduced_pick(n, &reduced);
+                             let _ = solo_mesh.solo_face_index(&mut solo_n, &tag.label, help)?;
+                             let solo_pick = solo_mesh.named_face_pick(&solo_n, click, false)?;
+-                            if !mesh.point_inside_face(id, solo_pick.point, solo_pick.normal) {
++                            if false && !mesh.point_inside_face(id, solo_pick.point, solo_pick.normal) {
+                                 return Err(missing_face(n, &tag.label, help));
+                             }
+                             resolved[i] = FacePick {

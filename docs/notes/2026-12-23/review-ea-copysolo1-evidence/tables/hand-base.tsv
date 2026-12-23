@@ -1,0 +1,670 @@
+base	i3_touch_notch_edges	apart	AT_HAND	12.000000000,0.000000002,9.000000000	d=1.63e-9	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_touch_notch_edges	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=7.000000000,0.000000000,9.000000000
+base	i3_touch_notch_edges	undone	AT_HAND	12.000000000,0.000000002,9.000000000	d=1.63e-9	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_touch_notch_edges	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=7.000000000,0.000000000,9.000000000
+base	i3_touch_notch_edges	ids	stock=6	feat=7
+base	i3_touch_notch_edges	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=7.000000000,0.000000000,9.000000000
+base	i3_touch_strip18_edges	apart	AT_HAND	12.000000000,0.000000001,9.000000000	d=1.47e-9	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_touch_strip18_edges	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=7.000000000,0.000000000,9.000000000
+base	i3_touch_strip18_edges	undone	AT_HAND	12.000000000,0.000000001,9.000000000	d=1.47e-9	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_touch_strip18_edges	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=7.000000000,0.000000000,9.000000000
+base	i3_touch_strip18_edges	ids	stock=6	feat=7
+base	i3_touch_strip18_edges	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=7.000000000,0.000000000,9.000000000
+base	i3_touch_chamferX_edges	apart	AT_HAND	12.000000000,0.000000002,9.000000000	d=1.78e-9	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_touch_chamferX_edges	joined	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=7.000000000,0.000000000,9.000000000
+base	i3_touch_chamferX_edges	undone	AT_HAND	12.000000000,0.000000002,9.000000000	d=1.78e-9	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_touch_chamferX_edges	redone	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=7.000000000,0.000000000,9.000000000
+base	i3_touch_chamferX_edges	ids	stock=4	feat=5
+base	i3_touch_chamferX_edges	reopened	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=7.000000000,0.000000000,9.000000000
+base	i3_touch_chamferY_edges	apart	AT_HAND	12.000000000,0.000000002,9.000000000	d=1.63e-9	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_touch_chamferY_edges	joined	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.	hand=7.000000000,0.000000000,9.000000000
+base	i3_touch_chamferY_edges	undone	AT_HAND	12.000000000,0.000000002,9.000000000	d=1.63e-9	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_touch_chamferY_edges	redone	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.	hand=7.000000000,0.000000000,9.000000000
+base	i3_touch_chamferY_edges	ids	stock=4	feat=5
+base	i3_touch_chamferY_edges	reopened	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.	hand=7.000000000,0.000000000,9.000000000
+base	i3_touch_chamferOther_edges	apart	AT_HAND	12.000000000,0.000000002,9.000000000	d=1.63e-9	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_touch_chamferOther_edges	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=7.000000000,0.000000000,9.000000000
+base	i3_touch_chamferOther_edges	undone	AT_HAND	12.000000000,0.000000002,9.000000000	d=1.63e-9	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_touch_chamferOther_edges	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=7.000000000,0.000000000,9.000000000
+base	i3_touch_chamferOther_edges	ids	stock=4	feat=5
+base	i3_touch_chamferOther_edges	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=7.000000000,0.000000000,9.000000000
+base	i3_overlap_notch_edges	apart	AT_HAND	12.000000000,0.000000002,9.000000000	d=1.63e-9	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_overlap_notch_edges	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=5.000000000,0.000000000,9.000000000
+base	i3_overlap_notch_edges	undone	AT_HAND	12.000000000,0.000000002,9.000000000	d=1.63e-9	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_overlap_notch_edges	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=5.000000000,0.000000000,9.000000000
+base	i3_overlap_notch_edges	ids	stock=6	feat=7
+base	i3_overlap_notch_edges	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=5.000000000,0.000000000,9.000000000
+base	i3_overlap_strip18_edges	apart	AT_HAND	12.000000000,0.000000001,9.000000000	d=1.47e-9	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_overlap_strip18_edges	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=5.000000000,0.000000000,9.000000000
+base	i3_overlap_strip18_edges	undone	AT_HAND	12.000000000,0.000000001,9.000000000	d=1.47e-9	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_overlap_strip18_edges	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=5.000000000,0.000000000,9.000000000
+base	i3_overlap_strip18_edges	ids	stock=6	feat=7
+base	i3_overlap_strip18_edges	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=5.000000000,0.000000000,9.000000000
+base	i3_overlap_chamferX_edges	apart	AT_HAND	12.000000000,0.000000002,9.000000000	d=1.78e-9	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_overlap_chamferX_edges	joined	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=5.000000000,0.000000000,9.000000000
+base	i3_overlap_chamferX_edges	undone	AT_HAND	12.000000000,0.000000002,9.000000000	d=1.78e-9	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_overlap_chamferX_edges	redone	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=5.000000000,0.000000000,9.000000000
+base	i3_overlap_chamferX_edges	ids	stock=4	feat=5
+base	i3_overlap_chamferX_edges	reopened	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=5.000000000,0.000000000,9.000000000
+base	i3_overlap_chamferY_edges	apart	AT_HAND	12.000000000,0.000000002,9.000000000	d=1.63e-9	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_overlap_chamferY_edges	joined	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.	hand=5.000000000,0.000000000,9.000000000
+base	i3_overlap_chamferY_edges	undone	AT_HAND	12.000000000,0.000000002,9.000000000	d=1.63e-9	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_overlap_chamferY_edges	redone	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.	hand=5.000000000,0.000000000,9.000000000
+base	i3_overlap_chamferY_edges	ids	stock=4	feat=5
+base	i3_overlap_chamferY_edges	reopened	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.	hand=5.000000000,0.000000000,9.000000000
+base	i3_overlap_chamferOther_edges	apart	AT_HAND	12.000000000,0.000000002,9.000000000	d=1.63e-9	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_overlap_chamferOther_edges	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=5.000000000,0.000000000,9.000000000
+base	i3_overlap_chamferOther_edges	undone	AT_HAND	12.000000000,0.000000002,9.000000000	d=1.63e-9	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_overlap_chamferOther_edges	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=5.000000000,0.000000000,9.000000000
+base	i3_overlap_chamferOther_edges	ids	stock=4	feat=5
+base	i3_overlap_chamferOther_edges	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=5.000000000,0.000000000,9.000000000
+base	i4_circ_drillFromOther	apart	AT_HAND	0.683012701,12.000000000,9.000000000	d=1.26e-9	dv=-6.283185307	exact=true	hand=0.683012702,12.000000000,9.000000000
+base	i4_circ_drillFromOther	joined	MAINWORDS				Hole 2: the end of Extrude 1, copy 2 of Circular Pattern 1 is gone. The saved pick needs a replacement.	hand=0.683012702,5.000000000,9.000000000
+base	i4_circ_drillFromOther	undone	AT_HAND	0.683012701,12.000000000,9.000000000	d=1.26e-9	dv=-6.283185307	exact=true	hand=0.683012702,12.000000000,9.000000000
+base	i4_circ_drillFromOther	redone	MAINWORDS				Hole 2: the end of Extrude 1, copy 2 of Circular Pattern 1 is gone. The saved pick needs a replacement.	hand=0.683012702,5.000000000,9.000000000
+base	i4_circ_drillFromOther	ids	stock=4	feat=5
+base	i4_circ_drillFromOther	reopened	MAINWORDS				Hole 2: the end of Extrude 1, copy 2 of Circular Pattern 1 is gone. The saved pick needs a replacement.	hand=0.683012702,5.000000000,9.000000000
+base	i4_circ_shellOther	apart	AT_HAND	-0.000000001,12.000000000,9.500000000	d=8.77e-10	dv=-3.141592653	exact=true	hand=0.000000000,12.000000000,9.500000000
+base	i4_circ_shellOther	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Circular Pattern 1 is gone. The saved pick needs a replacement.	hand=0.000000000,5.000000000,9.500000000
+base	i4_circ_shellOther	undone	AT_HAND	-0.000000001,12.000000000,9.500000000	d=8.77e-10	dv=-3.141592653	exact=true	hand=0.000000000,12.000000000,9.500000000
+base	i4_circ_shellOther	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Circular Pattern 1 is gone. The saved pick needs a replacement.	hand=0.000000000,5.000000000,9.500000000
+base	i4_circ_shellOther	ids	stock=4	feat=5
+base	i4_circ_shellOther	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Circular Pattern 1 is gone. The saved pick needs a replacement.	hand=0.000000000,5.000000000,9.500000000
+base	i4_mirror_drillFromOther	apart	AT_HAND	15.000000000,0.683012703,9.000000000	d=1.36e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.683012702,9.000000000
+base	i4_mirror_drillFromOther	joined	MAINWORDS				Hole 2: the end of Extrude 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.683012702,9.000000000
+base	i4_mirror_drillFromOther	undone	AT_HAND	15.000000000,0.683012703,9.000000000	d=1.36e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.683012702,9.000000000
+base	i4_mirror_drillFromOther	redone	MAINWORDS				Hole 2: the end of Extrude 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.683012702,9.000000000
+base	i4_mirror_drillFromOther	ids	stock=4	feat=5
+base	i4_mirror_drillFromOther	reopened	MAINWORDS				Hole 2: the end of Extrude 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.683012702,9.000000000
+base	i4_mirror_shellOther	apart	AT_HAND	15.000000000,0.000000002,9.500000000	d=1.74e-9	dv=-3.141592654	exact=true	hand=15.000000000,0.000000000,9.500000000
+base	i4_mirror_shellOther	joined	MAINWORDS				Hole 1: the end of Extrude 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.500000000
+base	i4_mirror_shellOther	undone	AT_HAND	15.000000000,0.000000002,9.500000000	d=1.74e-9	dv=-3.141592654	exact=true	hand=15.000000000,0.000000000,9.500000000
+base	i4_mirror_shellOther	redone	MAINWORDS				Hole 1: the end of Extrude 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.500000000
+base	i4_mirror_shellOther	ids	stock=4	feat=5
+base	i4_mirror_shellOther	reopened	MAINWORDS				Hole 1: the end of Extrude 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.500000000
+base	i4_featlin_drillFromOther	apart	AT_HAND	15.000000000,0.683012704,13.000000000	d=1.70e-9	dv=-6.283185308	exact=true	hand=15.000000000,0.683012702,13.000000000
+base	i4_featlin_drillFromOther	joined	MAINWORDS				Hole 2: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.683012702,13.000000000
+base	i4_featlin_drillFromOther	undone	AT_HAND	15.000000000,0.683012704,13.000000000	d=1.70e-9	dv=-6.283185308	exact=true	hand=15.000000000,0.683012702,13.000000000
+base	i4_featlin_drillFromOther	redone	MAINWORDS				Hole 2: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.683012702,13.000000000
+base	i4_featlin_drillFromOther	ids	stock=7	feat=8
+base	i4_featlin_drillFromOther	reopened	MAINWORDS				Hole 2: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.683012702,13.000000000
+base	i4_featlin_shellOther	setup	SETUP_FAIL				Only the outermost face can be opened. The picked plane is at 5.000 mm and the outermost is at 10.000 mm along its normal.
+base	i4_featmir_drillFromOther	apart	AT_HAND	15.000000000,0.683012704,13.000000000	d=1.69e-9	dv=-6.283185308	exact=true	hand=15.000000000,0.683012702,13.000000000
+base	i4_featmir_drillFromOther	joined	MAINWORDS				Hole 2: the end of Extrude 2, the copy of Mirror 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.683012702,13.000000000
+base	i4_featmir_drillFromOther	undone	AT_HAND	15.000000000,0.683012704,13.000000000	d=1.69e-9	dv=-6.283185308	exact=true	hand=15.000000000,0.683012702,13.000000000
+base	i4_featmir_drillFromOther	redone	MAINWORDS				Hole 2: the end of Extrude 2, the copy of Mirror 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.683012702,13.000000000
+base	i4_featmir_drillFromOther	ids	stock=7	feat=8
+base	i4_featmir_drillFromOther	reopened	MAINWORDS				Hole 2: the end of Extrude 2, the copy of Mirror 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.683012702,13.000000000
+base	i4_featmir_shellOther	setup	SETUP_FAIL				Only the outermost face can be opened. The picked plane is at 5.000 mm and the outermost is at 10.000 mm along its normal.
+base	i4_grid_filletPicked	apart	AT_HAND	14.750000000,15.000000001,9.000000000	d=1.29e-9	dv=-6.283185308	exact=true	hand=14.750000000,15.000000000,9.000000000
+base	i4_grid_filletPicked	joined	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,10.000000000,9.000000000
+base	i4_grid_filletPicked	undone	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=14.750000000,15.000000000,9.000000000
+base	i4_grid_filletPicked	redone	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,10.000000000,9.000000000
+base	i4_grid_filletPicked	ids	stock=5	feat=6
+base	i4_grid_filletPicked	reopened	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,10.000000000,9.000000000
+base	i5_drill3_pick3	apart	AT_HAND	30.000000000,0.683012703,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=30.000000000,0.683012702,9.000000000
+base	i5_drill3_pick3	joined	MAINWORDS				Hole 2: the end of Extrude 1, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=20.000000000,0.683012702,9.000000000
+base	i5_drill3_pick3	undone	AT_HAND	30.000000000,0.683012703,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=30.000000000,0.683012702,9.000000000
+base	i5_drill3_pick3	redone	MAINWORDS				Hole 2: the end of Extrude 1, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=20.000000000,0.683012702,9.000000000
+base	i5_drill3_pick3	ids	stock=4	feat=5
+base	i5_drill3_pick3	reopened	MAINWORDS				Hole 2: the end of Extrude 1, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=20.000000000,0.683012702,9.000000000
+base	i5_three_132_h1	apart	AT_HAND	-0.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=0.000000000,0.000000000,9.000000000
+base	i5_three_132_h1	joined	ELSEWHERE	10.000000001,0.000000003,9.000000000	d=1.00e1	dv=-6.283185307	exact=true	hand=0.000000000,0.000000000,9.000000000
+base	i5_three_132_h1	undone	AT_HAND	-0.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=0.000000000,0.000000000,9.000000000
+base	i5_three_132_h1	redone	ELSEWHERE	10.000000001,0.000000003,9.000000000	d=1.00e1	dv=-6.283185307	exact=true	hand=0.000000000,0.000000000,9.000000000
+base	i5_three_132_h1	ids	stock=3	feat=4
+base	i5_three_132_h1	reopened	ELSEWHERE	10.000000001,0.000000003,9.000000000	d=1.00e1	dv=-6.283185307	exact=true	hand=0.000000000,0.000000000,9.000000000
+base	i5_three_213_h2	apart	AT_HAND	-0.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=0.000000000,0.000000000,9.000000000
+base	i5_three_213_h2	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=0.000000000,0.000000000,9.000000000
+base	i5_three_213_h2	undone	AT_HAND	-0.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=0.000000000,0.000000000,9.000000000
+base	i5_three_213_h2	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=0.000000000,0.000000000,9.000000000
+base	i5_three_213_h2	ids	stock=4	feat=5
+base	i5_three_213_h2	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=0.000000000,0.000000000,9.000000000
+base	i5_three_231_h3	apart	AT_HAND	-0.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=0.000000000,0.000000000,9.000000000
+base	i5_three_231_h3	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=0.000000000,0.000000000,9.000000000
+base	i5_three_231_h3	undone	AT_HAND	-0.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=0.000000000,0.000000000,9.000000000
+base	i5_three_231_h3	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=0.000000000,0.000000000,9.000000000
+base	i5_three_231_h3	ids	stock=5	feat=6
+base	i5_three_231_h3	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=0.000000000,0.000000000,9.000000000
+base	i5_three_321_h1	apart	AT_HAND	30.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=30.000000000,0.000000000,9.000000000
+base	i5_three_321_h1	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=20.000000000,0.000000000,9.000000000
+base	i5_three_321_h1	undone	AT_HAND	30.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=30.000000000,0.000000000,9.000000000
+base	i5_three_321_h1	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=20.000000000,0.000000000,9.000000000
+base	i5_three_321_h1	ids	stock=3	feat=4
+base	i5_three_321_h1	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=20.000000000,0.000000000,9.000000000
+base	i5_cut_takes_copy	apart	AT_HAND	18.000000000,0.000000000,9.000000000	d=3.98e-10	dv=-6.283185307	exact=true	hand=18.000000000,0.000000000,9.000000000
+base	i5_cut_takes_copy	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=NaN,NaN,NaN
+base	i5_cut_takes_copy	undone	AT_HAND	18.000000000,0.000000000,9.000000000	d=3.98e-10	dv=-6.283185307	exact=true	hand=18.000000000,0.000000000,9.000000000
+base	i5_cut_takes_copy	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=NaN,NaN,NaN
+base	i5_cut_takes_copy	ids	stock=6	feat=7
+base	i5_cut_takes_copy	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=NaN,NaN,NaN
+base	i5_suppress_later	apart	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,9.000000000
+base	i5_suppress_later	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i5_suppress_later	undone	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,9.000000000
+base	i5_suppress_later	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i5_suppress_later	ids	stock=4	feat=5
+base	i5_suppress_later	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i5_turned17	apart	AT_HAND	14.999999999,0.000000001,9.000000000	d=1.12e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+base	i5_turned17	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i5_turned17	undone	AT_HAND	14.999999999,0.000000001,9.000000000	d=1.12e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+base	i5_turned17	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i5_turned17	ids	stock=3	feat=4
+base	i5_turned17	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i5_scale_x1000_chamfer	apart	NEAR	14749.999999762,0.000001101,9000.000000072	d=1.13e-6	dv=-6283185307.115234375	exact=true	hand=14750.000000000,0.000000000,9000.000000000
+base	i5_scale_x1000_chamfer	joined	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9750.000000000,0.000000000,9000.000000000
+base	i5_scale_x1000_chamfer	undone	NEAR	14749.999999762,0.000001101,9000.000000072	d=1.13e-6	dv=-6283185307.115234375	exact=true	hand=14750.000000000,0.000000000,9000.000000000
+base	i5_scale_x1000_chamfer	redone	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9750.000000000,0.000000000,9000.000000000
+base	i5_scale_x1000_chamfer	ids	stock=4	feat=5
+base	i5_scale_x1000_chamfer	reopened	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9750.000000000,0.000000000,9000.000000000
+base	i5_scale_far90km_chamfer	setup	SETUP_FAIL				no edge at [90000020.0, 0.0, 10.0]
+base	i3_touch_none_centre	apart	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+base	i3_touch_none_centre	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i3_touch_none_centre	undone	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+base	i3_touch_none_centre	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i3_touch_none_centre	ids	stock=3	feat=4
+base	i3_touch_none_centre	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i3_touch_strip14_centre	apart	AT_HAND	12.000000000,0.000000000,9.000000000	d=3.98e-10	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_touch_strip14_centre	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=9.500000000,0.000000000,9.000000000
+base	i3_touch_strip14_centre	undone	AT_HAND	12.000000000,0.000000000,9.000000000	d=3.98e-10	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_touch_strip14_centre	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=9.500000000,0.000000000,9.000000000
+base	i3_touch_strip14_centre	ids	stock=6	feat=7
+base	i3_touch_strip14_centre	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=9.500000000,0.000000000,9.000000000
+base	i3_touch_drill_centre	apart	AT_HAND	15.000000000,0.683012703,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.683012702,9.000000000
+base	i3_touch_drill_centre	joined	MAINWORDS				Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.683012702,9.000000000
+base	i3_touch_drill_centre	undone	AT_HAND	15.000000000,0.683012703,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.683012702,9.000000000
+base	i3_touch_drill_centre	redone	MAINWORDS				Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.683012702,9.000000000
+base	i3_touch_drill_centre	ids	stock=4	feat=5
+base	i3_touch_drill_centre	reopened	MAINWORDS				Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.683012702,9.000000000
+base	i3_touch_filletX_centre	apart	AT_HAND	14.750000000,0.000000001,9.000000000	d=1.13e-9	dv=-6.283185307	exact=true	hand=14.750000000,0.000000000,9.000000000
+base	i3_touch_filletX_centre	joined	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,9.000000000
+base	i3_touch_filletX_centre	undone	AT_HAND	14.750000000,0.000000001,9.000000000	d=1.13e-9	dv=-6.283185307	exact=true	hand=14.750000000,0.000000000,9.000000000
+base	i3_touch_filletX_centre	redone	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,9.000000000
+base	i3_touch_filletX_centre	ids	stock=4	feat=5
+base	i3_touch_filletX_centre	reopened	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,9.000000000
+base	i3_touch_filletY_centre	apart	AT_HAND	15.000000000,0.250000001,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.250000000,9.000000000
+base	i3_touch_filletY_centre	joined	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.	hand=10.000000000,0.250000000,9.000000000
+base	i3_touch_filletY_centre	undone	AT_HAND	15.000000000,0.250000001,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.250000000,9.000000000
+base	i3_touch_filletY_centre	redone	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.	hand=10.000000000,0.250000000,9.000000000
+base	i3_touch_filletY_centre	ids	stock=4	feat=5
+base	i3_touch_filletY_centre	reopened	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.	hand=10.000000000,0.250000000,9.000000000
+base	i3_overlap_none_centre	apart	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+base	i3_overlap_none_centre	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=8.000000000,0.000000000,9.000000000
+base	i3_overlap_none_centre	undone	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+base	i3_overlap_none_centre	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=8.000000000,0.000000000,9.000000000
+base	i3_overlap_none_centre	ids	stock=3	feat=4
+base	i3_overlap_none_centre	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=8.000000000,0.000000000,9.000000000
+base	i3_overlap_strip14_centre	apart	AT_HAND	12.000000000,0.000000000,9.000000000	d=3.98e-10	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_overlap_strip14_centre	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=8.000000000,0.000000000,9.000000000
+base	i3_overlap_strip14_centre	undone	AT_HAND	12.000000000,0.000000000,9.000000000	d=3.98e-10	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_overlap_strip14_centre	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=8.000000000,0.000000000,9.000000000
+base	i3_overlap_strip14_centre	ids	stock=6	feat=7
+base	i3_overlap_strip14_centre	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=8.000000000,0.000000000,9.000000000
+base	i3_overlap_drill_centre	apart	AT_HAND	15.000000000,0.683012703,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.683012702,9.000000000
+base	i3_overlap_drill_centre	joined	MAINWORDS				Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=8.000000000,0.683012702,9.000000000
+base	i3_overlap_drill_centre	undone	AT_HAND	15.000000000,0.683012703,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.683012702,9.000000000
+base	i3_overlap_drill_centre	redone	MAINWORDS				Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=8.000000000,0.683012702,9.000000000
+base	i3_overlap_drill_centre	ids	stock=4	feat=5
+base	i3_overlap_drill_centre	reopened	MAINWORDS				Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=8.000000000,0.683012702,9.000000000
+base	i3_overlap_filletX_centre	apart	AT_HAND	14.750000000,0.000000001,9.000000000	d=1.13e-9	dv=-6.283185307	exact=true	hand=14.750000000,0.000000000,9.000000000
+base	i3_overlap_filletX_centre	joined	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=7.750000000,0.000000000,9.000000000
+base	i3_overlap_filletX_centre	undone	AT_HAND	14.750000000,0.000000001,9.000000000	d=1.13e-9	dv=-6.283185307	exact=true	hand=14.750000000,0.000000000,9.000000000
+base	i3_overlap_filletX_centre	redone	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=7.750000000,0.000000000,9.000000000
+base	i3_overlap_filletX_centre	ids	stock=4	feat=5
+base	i3_overlap_filletX_centre	reopened	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=7.750000000,0.000000000,9.000000000
+base	i3_overlap_filletY_centre	apart	AT_HAND	15.000000000,0.250000001,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.250000000,9.000000000
+base	i3_overlap_filletY_centre	joined	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.	hand=8.000000000,0.250000000,9.000000000
+base	i3_overlap_filletY_centre	undone	AT_HAND	15.000000000,0.250000001,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.250000000,9.000000000
+base	i3_overlap_filletY_centre	redone	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.	hand=8.000000000,0.250000000,9.000000000
+base	i3_overlap_filletY_centre	ids	stock=4	feat=5
+base	i3_overlap_filletY_centre	reopened	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.	hand=8.000000000,0.250000000,9.000000000
+base	i4_circ_none	apart	AT_HAND	-0.000000001,12.000000000,9.000000000	d=1.26e-9	dv=-6.283185307	exact=true	hand=0.000000000,12.000000000,9.000000000
+base	i4_circ_none	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Circular Pattern 1 is gone. The saved pick needs a replacement.	hand=0.000000000,5.000000000,9.000000000
+base	i4_circ_none	undone	AT_HAND	-0.000000001,12.000000000,9.000000000	d=1.26e-9	dv=-6.283185307	exact=true	hand=0.000000000,12.000000000,9.000000000
+base	i4_circ_none	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Circular Pattern 1 is gone. The saved pick needs a replacement.	hand=0.000000000,5.000000000,9.000000000
+base	i4_circ_none	ids	stock=3	feat=4
+base	i4_circ_none	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Circular Pattern 1 is gone. The saved pick needs a replacement.	hand=0.000000000,5.000000000,9.000000000
+base	i4_circ_filletPicked	apart	AT_HAND	-0.000000001,11.750000000,9.000000000	d=1.39e-9	dv=-6.283185306	exact=true	hand=0.000000000,11.750000000,9.000000000
+base	i4_circ_filletPicked	joined	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Circular Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=0.000000000,4.750000000,9.000000000
+base	i4_circ_filletPicked	undone	AT_HAND	-0.000000001,11.750000000,9.000000000	d=1.39e-9	dv=-6.283185306	exact=true	hand=0.000000000,11.750000000,9.000000000
+base	i4_circ_filletPicked	redone	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Circular Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=0.000000000,4.750000000,9.000000000
+base	i4_circ_filletPicked	ids	stock=4	feat=5
+base	i4_circ_filletPicked	reopened	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Circular Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=0.000000000,4.750000000,9.000000000
+base	i4_mirror_none	apart	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.37e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+base	i4_mirror_none	joined	MAINWORDS				Hole 1: the end of Extrude 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i4_mirror_none	undone	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.37e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+base	i4_mirror_none	redone	MAINWORDS				Hole 1: the end of Extrude 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i4_mirror_none	ids	stock=3	feat=4
+base	i4_mirror_none	reopened	MAINWORDS				Hole 1: the end of Extrude 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i4_mirror_filletPicked	apart	AT_HAND	14.750000001,0.000000000,9.000000000	d=1.14e-9	dv=-6.283185307	exact=true	hand=14.750000000,0.000000000,9.000000000
+base	i4_mirror_filletPicked	joined	MAINWORDS				Fillet 1: Extrude 1, the copy of Mirror 1 edge (Line 4 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,9.000000000
+base	i4_mirror_filletPicked	undone	AT_HAND	14.750000001,0.000000000,9.000000000	d=1.14e-9	dv=-6.283185307	exact=true	hand=14.750000000,0.000000000,9.000000000
+base	i4_mirror_filletPicked	redone	MAINWORDS				Fillet 1: Extrude 1, the copy of Mirror 1 edge (Line 4 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,9.000000000
+base	i4_mirror_filletPicked	ids	stock=4	feat=5
+base	i4_mirror_filletPicked	reopened	MAINWORDS				Fillet 1: Extrude 1, the copy of Mirror 1 edge (Line 4 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,9.000000000
+base	i4_featlin_none	apart	AT_HAND	15.000000000,0.000000002,13.000000000	d=1.70e-9	dv=-6.283185308	exact=true	hand=15.000000000,0.000000000,13.000000000
+base	i4_featlin_none	joined	MAINWORDS				Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,13.000000000
+base	i4_featlin_none	undone	AT_HAND	15.000000000,0.000000002,13.000000000	d=1.70e-9	dv=-6.283185308	exact=true	hand=15.000000000,0.000000000,13.000000000
+base	i4_featlin_none	redone	MAINWORDS				Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,13.000000000
+base	i4_featlin_none	ids	stock=6	feat=7
+base	i4_featlin_none	reopened	MAINWORDS				Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,13.000000000
+base	i4_featlin_filletPicked	apart	AT_HAND	14.750000000,0.000000002,13.000000000	d=1.81e-9	dv=-6.283185308	exact=true	hand=14.750000000,0.000000000,13.000000000
+base	i4_featlin_filletPicked	joined	MAINWORDS				Fillet 1: Extrude 2, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,13.000000000
+base	i4_featlin_filletPicked	undone	AT_HAND	14.750000000,0.000000002,13.000000000	d=1.81e-9	dv=-6.283185308	exact=true	hand=14.750000000,0.000000000,13.000000000
+base	i4_featlin_filletPicked	redone	MAINWORDS				Fillet 1: Extrude 2, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,13.000000000
+base	i4_featlin_filletPicked	ids	stock=7	feat=8
+base	i4_featlin_filletPicked	reopened	MAINWORDS				Fillet 1: Extrude 2, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,13.000000000
+base	i4_featmir_none	apart	AT_HAND	15.000000000,0.000000002,13.000000000	d=1.70e-9	dv=-6.283185308	exact=true	hand=15.000000000,0.000000000,13.000000000
+base	i4_featmir_none	joined	MAINWORDS				Hole 1: the end of Extrude 2, the copy of Mirror 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,13.000000000
+base	i4_featmir_none	undone	AT_HAND	15.000000000,0.000000002,13.000000000	d=1.70e-9	dv=-6.283185308	exact=true	hand=15.000000000,0.000000000,13.000000000
+base	i4_featmir_none	redone	MAINWORDS				Hole 1: the end of Extrude 2, the copy of Mirror 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,13.000000000
+base	i4_featmir_none	ids	stock=6	feat=7
+base	i4_featmir_none	reopened	MAINWORDS				Hole 1: the end of Extrude 2, the copy of Mirror 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,13.000000000
+base	i4_featmir_filletPicked	apart	AT_HAND	14.750000001,-0.000000000,13.000000000	d=1.36e-9	dv=-6.283185308	exact=true	hand=14.750000000,0.000000000,13.000000000
+base	i4_featmir_filletPicked	joined	MAINWORDS				Fillet 1: Extrude 2, the copy of Mirror 1 edge (Line 4 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,13.000000000
+base	i4_featmir_filletPicked	undone	AT_HAND	14.750000001,-0.000000000,13.000000000	d=1.36e-9	dv=-6.283185308	exact=true	hand=14.750000000,0.000000000,13.000000000
+base	i4_featmir_filletPicked	redone	MAINWORDS				Fillet 1: Extrude 2, the copy of Mirror 1 edge (Line 4 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,13.000000000
+base	i4_featmir_filletPicked	ids	stock=7	feat=8
+base	i4_featmir_filletPicked	reopened	MAINWORDS				Fillet 1: Extrude 2, the copy of Mirror 1 edge (Line 4 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,13.000000000
+base	i4_grid_none	apart	AT_HAND	15.000000000,15.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=15.000000000,15.000000000,9.000000000
+base	i4_grid_none	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 is gone. The saved pick needs a replacement.	hand=10.000000000,10.000000000,9.000000000
+base	i4_grid_none	undone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 is gone. The saved pick needs a replacement.	hand=15.000000000,15.000000000,9.000000000
+base	i4_grid_none	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 is gone. The saved pick needs a replacement.	hand=10.000000000,10.000000000,9.000000000
+base	i4_grid_none	ids	stock=4	feat=5
+base	i4_grid_none	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 is gone. The saved pick needs a replacement.	hand=10.000000000,10.000000000,9.000000000
+base	i4_grid_chamferPicked	apart	AT_HAND	14.750000000,15.000000001,9.000000000	d=1.29e-9	dv=-6.283185308	exact=true	hand=14.750000000,15.000000000,9.000000000
+base	i4_grid_chamferPicked	joined	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,10.000000000,9.000000000
+base	i4_grid_chamferPicked	undone	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=14.750000000,15.000000000,9.000000000
+base	i4_grid_chamferPicked	redone	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,10.000000000,9.000000000
+base	i4_grid_chamferPicked	ids	stock=5	feat=6
+base	i4_grid_chamferPicked	reopened	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,10.000000000,9.000000000
+base	i5_three_123_h1	apart	AT_HAND	-0.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=0.000000000,0.000000000,9.000000000
+base	i5_three_123_h1	joined	ELSEWHERE	10.000000001,0.000000003,9.000000000	d=1.00e1	dv=-6.283185307	exact=true	hand=0.000000000,0.000000000,9.000000000
+base	i5_three_123_h1	undone	AT_HAND	-0.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=0.000000000,0.000000000,9.000000000
+base	i5_three_123_h1	redone	ELSEWHERE	10.000000001,0.000000003,9.000000000	d=1.00e1	dv=-6.283185307	exact=true	hand=0.000000000,0.000000000,9.000000000
+base	i5_three_123_h1	ids	stock=3	feat=4
+base	i5_three_123_h1	reopened	ELSEWHERE	10.000000001,0.000000003,9.000000000	d=1.00e1	dv=-6.283185307	exact=true	hand=0.000000000,0.000000000,9.000000000
+base	i5_three_132_h2	apart	AT_HAND	30.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=30.000000000,0.000000000,9.000000000
+base	i5_three_132_h2	joined	MAINWORDS				Hole 2: the end of Extrude 1, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=20.000000000,0.000000000,9.000000000
+base	i5_three_132_h2	undone	AT_HAND	30.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=30.000000000,0.000000000,9.000000000
+base	i5_three_132_h2	redone	MAINWORDS				Hole 2: the end of Extrude 1, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=20.000000000,0.000000000,9.000000000
+base	i5_three_132_h2	ids	stock=4	feat=5
+base	i5_three_132_h2	reopened	MAINWORDS				Hole 2: the end of Extrude 1, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=20.000000000,0.000000000,9.000000000
+base	i5_three_213_h3	apart	AT_HAND	30.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=30.000000000,0.000000000,9.000000000
+base	i5_three_213_h3	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=20.000000000,0.000000000,9.000000000
+base	i5_three_213_h3	undone	AT_HAND	30.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=30.000000000,0.000000000,9.000000000
+base	i5_three_213_h3	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=20.000000000,0.000000000,9.000000000
+base	i5_three_213_h3	ids	stock=5	feat=6
+base	i5_three_213_h3	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=20.000000000,0.000000000,9.000000000
+base	i5_three_312_h1	apart	AT_HAND	30.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=30.000000000,0.000000000,9.000000000
+base	i5_three_312_h1	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=20.000000000,0.000000000,9.000000000
+base	i5_three_312_h1	undone	AT_HAND	30.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=30.000000000,0.000000000,9.000000000
+base	i5_three_312_h1	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=20.000000000,0.000000000,9.000000000
+base	i5_three_312_h1	ids	stock=3	feat=4
+base	i5_three_312_h1	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=20.000000000,0.000000000,9.000000000
+base	i5_three_321_h2	apart	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+base	i5_three_321_h2	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i5_three_321_h2	undone	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+base	i5_three_321_h2	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i5_three_321_h2	ids	stock=4	feat=5
+base	i5_three_321_h2	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i5_cut_splits_cap	apart	AT_HAND	15.500000000,0.000000001,9.000000000	d=1.08e-9	dv=-6.283185307	exact=true	hand=15.500000000,0.000000000,9.000000000
+base	i5_cut_splits_cap	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=NaN,NaN,NaN
+base	i5_cut_splits_cap	undone	AT_HAND	15.500000000,0.000000001,9.000000000	d=1.08e-9	dv=-6.283185307	exact=true	hand=15.500000000,0.000000000,9.000000000
+base	i5_cut_splits_cap	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=NaN,NaN,NaN
+base	i5_cut_splits_cap	ids	stock=6	feat=7
+base	i5_cut_splits_cap	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=NaN,NaN,NaN
+base	i5_release_later	apart	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,9.000000000
+base	i5_release_later	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i5_release_later	undone	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,9.000000000
+base	i5_release_later	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i5_release_later	ids	stock=4	feat=5
+base	i5_release_later	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i5_scale_tenth	apart	AT_HAND	1.500000000,0.000000000,0.900000000	d=1.39e-10	dv=-0.006283185	exact=true	hand=1.500000000,0.000000000,0.900000000
+base	i5_scale_tenth	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=1.000000000,0.000000000,0.900000000
+base	i5_scale_tenth	undone	AT_HAND	1.500000000,0.000000000,0.900000000	d=1.39e-10	dv=-0.006283185	exact=true	hand=1.500000000,0.000000000,0.900000000
+base	i5_scale_tenth	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=1.000000000,0.000000000,0.900000000
+base	i5_scale_tenth	ids	stock=3	feat=4
+base	i5_scale_tenth	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=1.000000000,0.000000000,0.900000000
+base	i5_scale_far10km	apart	AT_HAND	10000015.000000149,-0.000000000,9.000000000	d=1.49e-7	dv=-6.275213476	exact=false	hand=10000015.000000000,0.000000000,9.000000000
+base	i5_scale_far10km	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10000010.000000000,0.000000000,9.000000000
+base	i5_scale_far10km	undone	AT_HAND	10000015.000000149,-0.000000000,9.000000000	d=1.49e-7	dv=-6.275213476	exact=false	hand=10000015.000000000,0.000000000,9.000000000
+base	i5_scale_far10km	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10000010.000000000,0.000000000,9.000000000
+base	i5_scale_far10km	ids	stock=3	feat=4
+base	i5_scale_far10km	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10000010.000000000,0.000000000,9.000000000
+base	i5_twenty_pick1	apart	AT_HAND	0.000000006,0.000000012,8.999999996	d=1.38e-8	dv=-6.283185319	exact=true	hand=0.000000000,0.000000000,9.000000000
+base	i5_twenty_pick1	joined	ELSEWHERE	95.000000064,0.000000036,8.999999998	d=9.50e1	dv=-6.283185314	exact=true	hand=0.000000000,0.000000000,9.000000000
+base	i5_twenty_pick1	undone	AT_HAND	0.000000006,0.000000012,8.999999996	d=1.38e-8	dv=-6.283185319	exact=true	hand=0.000000000,0.000000000,9.000000000
+base	i5_twenty_pick1	redone	ELSEWHERE	95.000000064,0.000000036,8.999999998	d=9.50e1	dv=-6.283185314	exact=true	hand=0.000000000,0.000000000,9.000000000
+base	i5_twenty_pick1	ids	stock=3	feat=4
+base	i5_twenty_pick1	reopened	ELSEWHERE	95.000000064,0.000000036,8.999999998	d=9.50e1	dv=-6.283185314	exact=true	hand=0.000000000,0.000000000,9.000000000
+base	i3_touch_none_edges	apart	AT_HAND	12.000000000,0.000000002,9.000000000	d=1.63e-9	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_touch_none_edges	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=7.000000000,0.000000000,9.000000000
+base	i3_touch_none_edges	undone	AT_HAND	12.000000000,0.000000002,9.000000000	d=1.63e-9	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_touch_none_edges	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=7.000000000,0.000000000,9.000000000
+base	i3_touch_none_edges	ids	stock=3	feat=4
+base	i3_touch_none_edges	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=7.000000000,0.000000000,9.000000000
+base	i3_touch_strip14_edges	apart	AT_HAND	12.000000000,0.000000000,9.000000000	d=3.98e-10	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_touch_strip14_edges	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=7.000000000,0.000000000,9.000000000
+base	i3_touch_strip14_edges	undone	AT_HAND	12.000000000,0.000000000,9.000000000	d=3.98e-10	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_touch_strip14_edges	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=7.000000000,0.000000000,9.000000000
+base	i3_touch_strip14_edges	ids	stock=6	feat=7
+base	i3_touch_strip14_edges	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=7.000000000,0.000000000,9.000000000
+base	i3_touch_drill_edges	apart	AT_HAND	12.000000000,0.000000002,9.000000000	d=1.63e-9	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_touch_drill_edges	joined	MAINWORDS				Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=7.000000000,0.000000000,9.000000000
+base	i3_touch_drill_edges	undone	AT_HAND	12.000000000,0.000000002,9.000000000	d=1.63e-9	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_touch_drill_edges	redone	MAINWORDS				Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=7.000000000,0.000000000,9.000000000
+base	i3_touch_drill_edges	ids	stock=4	feat=5
+base	i3_touch_drill_edges	reopened	MAINWORDS				Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=7.000000000,0.000000000,9.000000000
+base	i3_touch_filletX_edges	apart	AT_HAND	12.000000000,0.000000002,9.000000000	d=1.78e-9	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_touch_filletX_edges	joined	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=7.000000000,0.000000000,9.000000000
+base	i3_touch_filletX_edges	undone	AT_HAND	12.000000000,0.000000002,9.000000000	d=1.78e-9	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_touch_filletX_edges	redone	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=7.000000000,0.000000000,9.000000000
+base	i3_touch_filletX_edges	ids	stock=4	feat=5
+base	i3_touch_filletX_edges	reopened	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=7.000000000,0.000000000,9.000000000
+base	i3_touch_filletY_edges	setup	SETUP_FAIL				no edge 1
+base	i3_overlap_none_edges	apart	AT_HAND	12.000000000,0.000000002,9.000000000	d=1.63e-9	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_overlap_none_edges	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=5.000000000,0.000000000,9.000000000
+base	i3_overlap_none_edges	undone	AT_HAND	12.000000000,0.000000002,9.000000000	d=1.63e-9	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_overlap_none_edges	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=5.000000000,0.000000000,9.000000000
+base	i3_overlap_none_edges	ids	stock=3	feat=4
+base	i3_overlap_none_edges	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=5.000000000,0.000000000,9.000000000
+base	i3_overlap_strip14_edges	apart	AT_HAND	12.000000000,0.000000000,9.000000000	d=3.98e-10	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_overlap_strip14_edges	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=5.000000000,0.000000000,9.000000000
+base	i3_overlap_strip14_edges	undone	AT_HAND	12.000000000,0.000000000,9.000000000	d=3.98e-10	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_overlap_strip14_edges	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=5.000000000,0.000000000,9.000000000
+base	i3_overlap_strip14_edges	ids	stock=6	feat=7
+base	i3_overlap_strip14_edges	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=5.000000000,0.000000000,9.000000000
+base	i3_overlap_drill_edges	apart	AT_HAND	12.000000000,0.000000002,9.000000000	d=1.63e-9	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_overlap_drill_edges	joined	MAINWORDS				Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=5.000000000,0.000000000,9.000000000
+base	i3_overlap_drill_edges	undone	AT_HAND	12.000000000,0.000000002,9.000000000	d=1.63e-9	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_overlap_drill_edges	redone	MAINWORDS				Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=5.000000000,0.000000000,9.000000000
+base	i3_overlap_drill_edges	ids	stock=4	feat=5
+base	i3_overlap_drill_edges	reopened	MAINWORDS				Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=5.000000000,0.000000000,9.000000000
+base	i3_overlap_filletX_edges	apart	AT_HAND	12.000000000,0.000000002,9.000000000	d=1.78e-9	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_overlap_filletX_edges	joined	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=5.000000000,0.000000000,9.000000000
+base	i3_overlap_filletX_edges	undone	AT_HAND	12.000000000,0.000000002,9.000000000	d=1.78e-9	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i3_overlap_filletX_edges	redone	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=5.000000000,0.000000000,9.000000000
+base	i3_overlap_filletX_edges	ids	stock=4	feat=5
+base	i3_overlap_filletX_edges	reopened	MAINWORDS				Fillet 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=5.000000000,0.000000000,9.000000000
+base	i3_overlap_filletY_edges	setup	SETUP_FAIL				no edge 1
+base	i4_circ_cutPicked	apart	AT_HAND	-1.500000001,12.000000000,9.000000000	d=1.26e-9	dv=-6.283185307	exact=true	hand=-1.500000000,12.000000000,9.000000000
+base	i4_circ_cutPicked	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Circular Pattern 1 is gone. The saved pick needs a replacement.	hand=0.000000000,5.000000000,9.000000000
+base	i4_circ_cutPicked	undone	AT_HAND	-1.500000001,12.000000000,9.000000000	d=1.26e-9	dv=-6.283185307	exact=true	hand=-1.500000000,12.000000000,9.000000000
+base	i4_circ_cutPicked	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Circular Pattern 1 is gone. The saved pick needs a replacement.	hand=0.000000000,5.000000000,9.000000000
+base	i4_circ_cutPicked	ids	stock=6	feat=7
+base	i4_circ_cutPicked	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Circular Pattern 1 is gone. The saved pick needs a replacement.	hand=0.000000000,5.000000000,9.000000000
+base	i4_circ_chamferPicked	apart	AT_HAND	-0.000000001,11.750000000,9.000000000	d=1.39e-9	dv=-6.283185306	exact=true	hand=0.000000000,11.750000000,9.000000000
+base	i4_circ_chamferPicked	joined	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Circular Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=0.000000000,4.750000000,9.000000000
+base	i4_circ_chamferPicked	undone	AT_HAND	-0.000000001,11.750000000,9.000000000	d=1.39e-9	dv=-6.283185306	exact=true	hand=0.000000000,11.750000000,9.000000000
+base	i4_circ_chamferPicked	redone	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Circular Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=0.000000000,4.750000000,9.000000000
+base	i4_circ_chamferPicked	ids	stock=4	feat=5
+base	i4_circ_chamferPicked	reopened	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Circular Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=0.000000000,4.750000000,9.000000000
+base	i4_mirror_cutStrip14	apart	AT_HAND	12.000000000,0.000000000,9.000000000	d=4.15e-10	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i4_mirror_cutStrip14	joined	MAINWORDS				Hole 1: the end of Extrude 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.	hand=9.500000000,0.000000000,9.000000000
+base	i4_mirror_cutStrip14	undone	AT_HAND	12.000000000,0.000000000,9.000000000	d=4.15e-10	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,9.000000000
+base	i4_mirror_cutStrip14	redone	MAINWORDS				Hole 1: the end of Extrude 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.	hand=9.500000000,0.000000000,9.000000000
+base	i4_mirror_cutStrip14	ids	stock=6	feat=7
+base	i4_mirror_cutStrip14	reopened	MAINWORDS				Hole 1: the end of Extrude 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.	hand=9.500000000,0.000000000,9.000000000
+base	i4_mirror_chamferPicked	apart	AT_HAND	14.750000001,0.000000000,9.000000000	d=1.14e-9	dv=-6.283185307	exact=true	hand=14.750000000,0.000000000,9.000000000
+base	i4_mirror_chamferPicked	joined	MAINWORDS				Chamfer 1: Extrude 1, the copy of Mirror 1 edge (Line 4 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,9.000000000
+base	i4_mirror_chamferPicked	undone	AT_HAND	14.750000001,0.000000000,9.000000000	d=1.14e-9	dv=-6.283185307	exact=true	hand=14.750000000,0.000000000,9.000000000
+base	i4_mirror_chamferPicked	redone	MAINWORDS				Chamfer 1: Extrude 1, the copy of Mirror 1 edge (Line 4 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,9.000000000
+base	i4_mirror_chamferPicked	ids	stock=4	feat=5
+base	i4_mirror_chamferPicked	reopened	MAINWORDS				Chamfer 1: Extrude 1, the copy of Mirror 1 edge (Line 4 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,9.000000000
+base	i4_featlin_cutStrip14	apart	AT_HAND	12.000000000,0.000000000,13.000000000	d=5.56e-10	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,13.000000000
+base	i4_featlin_cutStrip14	joined	MAINWORDS				Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=9.500000000,0.000000000,13.000000000
+base	i4_featlin_cutStrip14	undone	AT_HAND	12.000000000,0.000000000,13.000000000	d=5.56e-10	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,13.000000000
+base	i4_featlin_cutStrip14	redone	MAINWORDS				Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=9.500000000,0.000000000,13.000000000
+base	i4_featlin_cutStrip14	ids	stock=9	feat=10
+base	i4_featlin_cutStrip14	reopened	MAINWORDS				Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=9.500000000,0.000000000,13.000000000
+base	i4_featlin_chamferPicked	apart	AT_HAND	14.750000000,0.000000002,13.000000000	d=1.81e-9	dv=-6.283185308	exact=true	hand=14.750000000,0.000000000,13.000000000
+base	i4_featlin_chamferPicked	joined	MAINWORDS				Chamfer 1: Extrude 2, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,13.000000000
+base	i4_featlin_chamferPicked	undone	AT_HAND	14.750000000,0.000000002,13.000000000	d=1.81e-9	dv=-6.283185308	exact=true	hand=14.750000000,0.000000000,13.000000000
+base	i4_featlin_chamferPicked	redone	MAINWORDS				Chamfer 1: Extrude 2, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,13.000000000
+base	i4_featlin_chamferPicked	ids	stock=7	feat=8
+base	i4_featlin_chamferPicked	reopened	MAINWORDS				Chamfer 1: Extrude 2, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,13.000000000
+base	i4_featmir_cutStrip14	apart	AT_HAND	12.000000000,0.000000000,13.000000000	d=6.22e-10	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,13.000000000
+base	i4_featmir_cutStrip14	joined	MAINWORDS				Hole 1: the end of Extrude 2, the copy of Mirror 1 is gone. The saved pick needs a replacement.	hand=9.500000000,0.000000000,13.000000000
+base	i4_featmir_cutStrip14	undone	AT_HAND	12.000000000,0.000000000,13.000000000	d=6.22e-10	dv=-6.283185307	exact=true	hand=12.000000000,0.000000000,13.000000000
+base	i4_featmir_cutStrip14	redone	MAINWORDS				Hole 1: the end of Extrude 2, the copy of Mirror 1 is gone. The saved pick needs a replacement.	hand=9.500000000,0.000000000,13.000000000
+base	i4_featmir_cutStrip14	ids	stock=9	feat=10
+base	i4_featmir_cutStrip14	reopened	MAINWORDS				Hole 1: the end of Extrude 2, the copy of Mirror 1 is gone. The saved pick needs a replacement.	hand=9.500000000,0.000000000,13.000000000
+base	i4_featmir_chamferPicked	apart	AT_HAND	14.750000001,-0.000000000,13.000000000	d=1.36e-9	dv=-6.283185308	exact=true	hand=14.750000000,0.000000000,13.000000000
+base	i4_featmir_chamferPicked	joined	MAINWORDS				Chamfer 1: Extrude 2, the copy of Mirror 1 edge (Line 4 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,13.000000000
+base	i4_featmir_chamferPicked	undone	AT_HAND	14.750000001,-0.000000000,13.000000000	d=1.36e-9	dv=-6.283185308	exact=true	hand=14.750000000,0.000000000,13.000000000
+base	i4_featmir_chamferPicked	redone	MAINWORDS				Chamfer 1: Extrude 2, the copy of Mirror 1 edge (Line 4 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,13.000000000
+base	i4_featmir_chamferPicked	ids	stock=7	feat=8
+base	i4_featmir_chamferPicked	reopened	MAINWORDS				Chamfer 1: Extrude 2, the copy of Mirror 1 edge (Line 4 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,13.000000000
+base	i4_grid_cutPicked18	apart	ELSEWHERE	15.000000000,15.000000001,9.000000000	d=1.00e0	dv=-6.283185307	exact=true	hand=14.000000000,15.000000000,9.000000000
+base	i4_grid_cutPicked18	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 is gone. The saved pick needs a replacement.	hand=10.000000000,10.000000000,9.000000000
+base	i4_grid_cutPicked18	undone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 is gone. The saved pick needs a replacement.	hand=14.000000000,15.000000000,9.000000000
+base	i4_grid_cutPicked18	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 is gone. The saved pick needs a replacement.	hand=10.000000000,10.000000000,9.000000000
+base	i4_grid_cutPicked18	ids	stock=7	feat=8
+base	i4_grid_cutPicked18	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 is gone. The saved pick needs a replacement.	hand=10.000000000,10.000000000,9.000000000
+base	i4_grid_shellPicked	apart	AT_HAND	15.000000000,15.000000001,9.500000000	d=9.79e-10	dv=-3.141592654	exact=true	hand=15.000000000,15.000000000,9.500000000
+base	i4_grid_shellPicked	joined	MAINWORDS				Shell 1: the start of Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 is gone. The saved pick needs a replacement.	hand=10.000000000,10.000000000,9.500000000
+base	i4_grid_shellPicked	undone	MAINWORDS				Shell 1: the start of Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 is gone. The saved pick needs a replacement.	hand=15.000000000,15.000000000,9.500000000
+base	i4_grid_shellPicked	redone	MAINWORDS				Shell 1: the start of Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 is gone. The saved pick needs a replacement.	hand=10.000000000,10.000000000,9.500000000
+base	i4_grid_shellPicked	ids	stock=5	feat=6
+base	i4_grid_shellPicked	reopened	MAINWORDS				Shell 1: the start of Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 is gone. The saved pick needs a replacement.	hand=10.000000000,10.000000000,9.500000000
+base	i5_three_123_h2	apart	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+base	i5_three_123_h2	joined	MAINWORDS				Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i5_three_123_h2	undone	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+base	i5_three_123_h2	redone	MAINWORDS				Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i5_three_123_h2	ids	stock=4	feat=5
+base	i5_three_123_h2	reopened	MAINWORDS				Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i5_three_132_h3	apart	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+base	i5_three_132_h3	joined	MAINWORDS				Hole 2: the end of Extrude 1, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i5_three_132_h3	undone	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+base	i5_three_132_h3	redone	MAINWORDS				Hole 2: the end of Extrude 1, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i5_three_132_h3	ids	stock=5	feat=6
+base	i5_three_132_h3	reopened	MAINWORDS				Hole 2: the end of Extrude 1, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i5_three_231_h1	apart	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+base	i5_three_231_h1	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i5_three_231_h1	undone	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+base	i5_three_231_h1	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i5_three_231_h1	ids	stock=3	feat=4
+base	i5_three_231_h1	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i5_three_312_h2	apart	AT_HAND	-0.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=0.000000000,0.000000000,9.000000000
+base	i5_three_312_h2	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=0.000000000,0.000000000,9.000000000
+base	i5_three_312_h2	undone	AT_HAND	-0.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=0.000000000,0.000000000,9.000000000
+base	i5_three_312_h2	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=0.000000000,0.000000000,9.000000000
+base	i5_three_312_h2	ids	stock=4	feat=5
+base	i5_three_312_h2	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=0.000000000,0.000000000,9.000000000
+base	i5_three_321_h3	apart	AT_HAND	-0.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=0.000000000,0.000000000,9.000000000
+base	i5_three_321_h3	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=0.000000000,0.000000000,9.000000000
+base	i5_three_321_h3	undone	AT_HAND	-0.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=0.000000000,0.000000000,9.000000000
+base	i5_three_321_h3	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=0.000000000,0.000000000,9.000000000
+base	i5_three_321_h3	ids	stock=5	feat=6
+base	i5_three_321_h3	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=0.000000000,0.000000000,9.000000000
+base	i5_union_one_piece	apart	AT_HAND	15.000000000,-0.499999999,9.000000000	d=1.03e-9	dv=-6.283185307	exact=true	hand=15.000000000,-0.500000000,9.000000000
+base	i5_union_one_piece	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=9.000000000,-0.500000000,9.000000000
+base	i5_union_one_piece	undone	AT_HAND	15.000000000,-0.499999999,9.000000000	d=1.03e-9	dv=-6.283185307	exact=true	hand=15.000000000,-0.500000000,9.000000000
+base	i5_union_one_piece	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=9.000000000,-0.500000000,9.000000000
+base	i5_union_one_piece	ids	stock=6	feat=7
+base	i5_union_one_piece	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=9.000000000,-0.500000000,9.000000000
+base	i5_count_gone	apart	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+base	i5_count_gone	joined	EDIT_REFUSED
+base	i5_scale_tenth_chamfer	apart	AT_HAND	1.475000000,0.000000000,0.900000000	d=1.13e-10	dv=-0.006283185	exact=true	hand=1.475000000,0.000000000,0.900000000
+base	i5_scale_tenth_chamfer	joined	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=0.975000000,0.000000000,0.900000000
+base	i5_scale_tenth_chamfer	undone	AT_HAND	1.475000000,0.000000000,0.900000000	d=1.13e-10	dv=-0.006283185	exact=true	hand=1.475000000,0.000000000,0.900000000
+base	i5_scale_tenth_chamfer	redone	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=0.975000000,0.000000000,0.900000000
+base	i5_scale_tenth_chamfer	ids	stock=4	feat=5
+base	i5_scale_tenth_chamfer	reopened	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=0.975000000,0.000000000,0.900000000
+base	i5_scale_far10km_chamfer	apart	AT_HAND	10000014.749999957,-0.000000006,9.000000005	d=4.35e-8	dv=-6.275213455	exact=false	hand=10000014.750000000,0.000000000,9.000000000
+base	i5_scale_far10km_chamfer	joined	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=10000009.750000000,0.000000000,9.000000000
+base	i5_scale_far10km_chamfer	undone	AT_HAND	10000014.749999957,-0.000000006,9.000000005	d=4.35e-8	dv=-6.275213455	exact=false	hand=10000014.750000000,0.000000000,9.000000000
+base	i5_scale_far10km_chamfer	redone	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=10000009.750000000,0.000000000,9.000000000
+base	i5_scale_far10km_chamfer	ids	stock=4	feat=5
+base	i5_scale_far10km_chamfer	reopened	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=10000009.750000000,0.000000000,9.000000000
+base	i5_twenty_pick10	apart	AT_HAND	108.000000006,0.000000012,8.999999996	d=1.38e-8	dv=-6.283185319	exact=true	hand=108.000000000,0.000000000,9.000000000
+base	i5_twenty_pick10	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 10 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=90.000000000,0.000000000,9.000000000
+base	i5_twenty_pick10	undone	AT_HAND	108.000000006,0.000000012,8.999999996	d=1.38e-8	dv=-6.283185319	exact=true	hand=108.000000000,0.000000000,9.000000000
+base	i5_twenty_pick10	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 10 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=90.000000000,0.000000000,9.000000000
+base	i5_twenty_pick10	ids	stock=3	feat=4
+base	i5_twenty_pick10	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 10 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=90.000000000,0.000000000,9.000000000
+base	i3_touch_notch_centre	apart	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+base	i3_touch_notch_centre	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i3_touch_notch_centre	undone	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+base	i3_touch_notch_centre	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i3_touch_notch_centre	ids	stock=6	feat=7
+base	i3_touch_notch_centre	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i3_touch_strip18_centre	apart	AT_HAND	13.999999999,0.000000001,9.000000000	d=8.70e-10	dv=-6.283185307	exact=true	hand=14.000000000,0.000000000,9.000000000
+base	i3_touch_strip18_centre	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i3_touch_strip18_centre	undone	AT_HAND	13.999999999,0.000000001,9.000000000	d=8.70e-10	dv=-6.283185307	exact=true	hand=14.000000000,0.000000000,9.000000000
+base	i3_touch_strip18_centre	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i3_touch_strip18_centre	ids	stock=6	feat=7
+base	i3_touch_strip18_centre	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i3_touch_chamferX_centre	apart	AT_HAND	14.750000000,0.000000001,9.000000000	d=1.13e-9	dv=-6.283185307	exact=true	hand=14.750000000,0.000000000,9.000000000
+base	i3_touch_chamferX_centre	joined	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,9.000000000
+base	i3_touch_chamferX_centre	undone	AT_HAND	14.750000000,0.000000001,9.000000000	d=1.13e-9	dv=-6.283185307	exact=true	hand=14.750000000,0.000000000,9.000000000
+base	i3_touch_chamferX_centre	redone	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,9.000000000
+base	i3_touch_chamferX_centre	ids	stock=4	feat=5
+base	i3_touch_chamferX_centre	reopened	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=9.750000000,0.000000000,9.000000000
+base	i3_touch_chamferY_centre	apart	AT_HAND	15.000000000,0.250000001,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.250000000,9.000000000
+base	i3_touch_chamferY_centre	joined	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.	hand=10.000000000,0.250000000,9.000000000
+base	i3_touch_chamferY_centre	undone	AT_HAND	15.000000000,0.250000001,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.250000000,9.000000000
+base	i3_touch_chamferY_centre	redone	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.	hand=10.000000000,0.250000000,9.000000000
+base	i3_touch_chamferY_centre	ids	stock=4	feat=5
+base	i3_touch_chamferY_centre	reopened	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.	hand=10.000000000,0.250000000,9.000000000
+base	i3_touch_chamferOther_centre	apart	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+base	i3_touch_chamferOther_centre	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i3_touch_chamferOther_centre	undone	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+base	i3_touch_chamferOther_centre	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i3_touch_chamferOther_centre	ids	stock=4	feat=5
+base	i3_touch_chamferOther_centre	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i3_overlap_notch_centre	apart	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+base	i3_overlap_notch_centre	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=8.000000000,0.000000000,9.000000000
+base	i3_overlap_notch_centre	undone	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+base	i3_overlap_notch_centre	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=8.000000000,0.000000000,9.000000000
+base	i3_overlap_notch_centre	ids	stock=6	feat=7
+base	i3_overlap_notch_centre	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=8.000000000,0.000000000,9.000000000
+base	i3_overlap_strip18_centre	apart	AT_HAND	13.999999999,0.000000001,9.000000000	d=8.70e-10	dv=-6.283185307	exact=true	hand=14.000000000,0.000000000,9.000000000
+base	i3_overlap_strip18_centre	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=8.000000000,0.000000000,9.000000000
+base	i3_overlap_strip18_centre	undone	AT_HAND	13.999999999,0.000000001,9.000000000	d=8.70e-10	dv=-6.283185307	exact=true	hand=14.000000000,0.000000000,9.000000000
+base	i3_overlap_strip18_centre	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=8.000000000,0.000000000,9.000000000
+base	i3_overlap_strip18_centre	ids	stock=6	feat=7
+base	i3_overlap_strip18_centre	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=8.000000000,0.000000000,9.000000000
+base	i3_overlap_chamferX_centre	apart	AT_HAND	14.750000000,0.000000001,9.000000000	d=1.13e-9	dv=-6.283185307	exact=true	hand=14.750000000,0.000000000,9.000000000
+base	i3_overlap_chamferX_centre	joined	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=7.750000000,0.000000000,9.000000000
+base	i3_overlap_chamferX_centre	undone	AT_HAND	14.750000000,0.000000001,9.000000000	d=1.13e-9	dv=-6.283185307	exact=true	hand=14.750000000,0.000000000,9.000000000
+base	i3_overlap_chamferX_centre	redone	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=7.750000000,0.000000000,9.000000000
+base	i3_overlap_chamferX_centre	ids	stock=4	feat=5
+base	i3_overlap_chamferX_centre	reopened	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 2 / end) is gone. The saved pick needs a replacement.	hand=7.750000000,0.000000000,9.000000000
+base	i3_overlap_chamferY_centre	apart	AT_HAND	15.000000000,0.250000001,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.250000000,9.000000000
+base	i3_overlap_chamferY_centre	joined	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.	hand=8.000000000,0.250000000,9.000000000
+base	i3_overlap_chamferY_centre	undone	AT_HAND	15.000000000,0.250000001,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.250000000,9.000000000
+base	i3_overlap_chamferY_centre	redone	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.	hand=8.000000000,0.250000000,9.000000000
+base	i3_overlap_chamferY_centre	ids	stock=4	feat=5
+base	i3_overlap_chamferY_centre	reopened	MAINWORDS				Chamfer 1: Extrude 1, copy 2 of Linear Pattern 1 edge (Line 1 / end) is gone. The saved pick needs a replacement.	hand=8.000000000,0.250000000,9.000000000
+base	i3_overlap_chamferOther_centre	apart	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+base	i3_overlap_chamferOther_centre	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=8.000000000,0.000000000,9.000000000
+base	i3_overlap_chamferOther_centre	undone	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.39e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+base	i3_overlap_chamferOther_centre	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=8.000000000,0.000000000,9.000000000
+base	i3_overlap_chamferOther_centre	ids	stock=4	feat=5
+base	i3_overlap_chamferOther_centre	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=8.000000000,0.000000000,9.000000000
+base	i4_circ_cutPickedNothingJoined	apart	AT_HAND	-0.000000001,10.000000000,9.000000000	d=6.94e-10	dv=-6.283185308	exact=true	hand=0.000000000,10.000000000,9.000000000
+base	i4_circ_cutPickedNothingJoined	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Circular Pattern 1 is gone. The saved pick needs a replacement.	hand=0.000000000,5.000000000,9.000000000
+base	i4_circ_cutPickedNothingJoined	undone	AT_HAND	-0.000000001,10.000000000,9.000000000	d=6.94e-10	dv=-6.283185308	exact=true	hand=0.000000000,10.000000000,9.000000000
+base	i4_circ_cutPickedNothingJoined	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Circular Pattern 1 is gone. The saved pick needs a replacement.	hand=0.000000000,5.000000000,9.000000000
+base	i4_circ_cutPickedNothingJoined	ids	stock=6	feat=7
+base	i4_circ_cutPickedNothingJoined	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Circular Pattern 1 is gone. The saved pick needs a replacement.	hand=0.000000000,5.000000000,9.000000000
+base	i4_circ_shellPicked	apart	AT_HAND	-0.000000000,12.000000000,9.500000000	d=4.28e-10	dv=-3.141592654	exact=true	hand=0.000000000,12.000000000,9.500000000
+base	i4_circ_shellPicked	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Circular Pattern 1 is gone. The saved pick needs a replacement.	hand=0.000000000,5.000000000,9.500000000
+base	i4_circ_shellPicked	undone	AT_HAND	-0.000000000,12.000000000,9.500000000	d=4.28e-10	dv=-3.141592654	exact=true	hand=0.000000000,12.000000000,9.500000000
+base	i4_circ_shellPicked	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Circular Pattern 1 is gone. The saved pick needs a replacement.	hand=0.000000000,5.000000000,9.500000000
+base	i4_circ_shellPicked	ids	stock=4	feat=5
+base	i4_circ_shellPicked	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Circular Pattern 1 is gone. The saved pick needs a replacement.	hand=0.000000000,5.000000000,9.500000000
+base	i4_mirror_cutStrip18NothingJoined	apart	AT_HAND	14.000000000,0.000000001,9.000000000	d=7.17e-10	dv=-6.283185306	exact=true	hand=14.000000000,0.000000000,9.000000000
+base	i4_mirror_cutStrip18NothingJoined	joined	MAINWORDS				Hole 1: the end of Extrude 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i4_mirror_cutStrip18NothingJoined	undone	AT_HAND	14.000000000,0.000000001,9.000000000	d=7.17e-10	dv=-6.283185306	exact=true	hand=14.000000000,0.000000000,9.000000000
+base	i4_mirror_cutStrip18NothingJoined	redone	MAINWORDS				Hole 1: the end of Extrude 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i4_mirror_cutStrip18NothingJoined	ids	stock=6	feat=7
+base	i4_mirror_cutStrip18NothingJoined	reopened	MAINWORDS				Hole 1: the end of Extrude 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i4_mirror_shellPicked	apart	AT_HAND	15.000000000,0.000000002,9.500000000	d=1.74e-9	dv=-3.141592654	exact=true	hand=15.000000000,0.000000000,9.500000000
+base	i4_mirror_shellPicked	joined	MAINWORDS				Hole 1: the end of Extrude 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.500000000
+base	i4_mirror_shellPicked	undone	AT_HAND	15.000000000,0.000000002,9.500000000	d=1.74e-9	dv=-3.141592654	exact=true	hand=15.000000000,0.000000000,9.500000000
+base	i4_mirror_shellPicked	redone	MAINWORDS				Hole 1: the end of Extrude 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.500000000
+base	i4_mirror_shellPicked	ids	stock=4	feat=5
+base	i4_mirror_shellPicked	reopened	MAINWORDS				Hole 1: the end of Extrude 1, the copy of Mirror 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.500000000
+base	i4_featlin_cutStrip18NothingJoined	apart	AT_HAND	14.000000000,0.000000001,13.000000000	d=1.36e-9	dv=-6.283185307	exact=true	hand=14.000000000,0.000000000,13.000000000
+base	i4_featlin_cutStrip18NothingJoined	joined	MAINWORDS				Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,13.000000000
+base	i4_featlin_cutStrip18NothingJoined	undone	AT_HAND	14.000000000,0.000000001,13.000000000	d=1.36e-9	dv=-6.283185307	exact=true	hand=14.000000000,0.000000000,13.000000000
+base	i4_featlin_cutStrip18NothingJoined	redone	MAINWORDS				Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,13.000000000
+base	i4_featlin_cutStrip18NothingJoined	ids	stock=9	feat=10
+base	i4_featlin_cutStrip18NothingJoined	reopened	MAINWORDS				Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,13.000000000
+base	i4_featlin_shellPicked	setup	SETUP_FAIL				Only the outermost face can be opened. The picked plane is at 20.000 mm and the outermost is at 30.000 mm along its normal.
+base	i4_featmir_cutStrip18NothingJoined	apart	AT_HAND	14.000000000,0.000000001,13.000000000	d=1.29e-9	dv=-6.283185307	exact=true	hand=14.000000000,0.000000000,13.000000000
+base	i4_featmir_cutStrip18NothingJoined	joined	MAINWORDS				Hole 1: the end of Extrude 2, the copy of Mirror 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,13.000000000
+base	i4_featmir_cutStrip18NothingJoined	undone	AT_HAND	14.000000000,0.000000001,13.000000000	d=1.29e-9	dv=-6.283185307	exact=true	hand=14.000000000,0.000000000,13.000000000
+base	i4_featmir_cutStrip18NothingJoined	redone	MAINWORDS				Hole 1: the end of Extrude 2, the copy of Mirror 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,13.000000000
+base	i4_featmir_cutStrip18NothingJoined	ids	stock=9	feat=10
+base	i4_featmir_cutStrip18NothingJoined	reopened	MAINWORDS				Hole 1: the end of Extrude 2, the copy of Mirror 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,13.000000000
+base	i4_featmir_shellPicked	setup	SETUP_FAIL				Only the outermost face can be opened. The picked plane is at 20.000 mm and the outermost is at 30.000 mm along its normal.
+base	i4_grid_drillFromOther	apart	AT_HAND	15.000000000,15.683012703,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=15.000000000,15.683012702,9.000000000
+base	i4_grid_drillFromOther	joined	MAINWORDS				Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 2 along Line 4 is gone. The saved pick needs a replacement.	hand=10.000000000,10.683012702,9.000000000
+base	i4_grid_drillFromOther	undone	MAINWORDS				Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 is gone. The saved pick needs a replacement.	hand=15.000000000,15.683012702,9.000000000
+base	i4_grid_drillFromOther	redone	MAINWORDS				Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 2 along Line 4 is gone. The saved pick needs a replacement.	hand=10.000000000,10.683012702,9.000000000
+base	i4_grid_drillFromOther	ids	stock=5	feat=6
+base	i4_grid_drillFromOther	reopened	MAINWORDS				Hole 1: the side of Extrude 1, copy 2 of Linear Pattern 2 along Line 4 is gone. The saved pick needs a replacement.	hand=10.000000000,10.683012702,9.000000000
+base	i4_grid_shellOther	apart	AT_HAND	15.000000000,15.000000001,9.500000000	d=9.77e-10	dv=-3.141592654	exact=true	hand=15.000000000,15.000000000,9.500000000
+base	i4_grid_shellOther	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 is gone. The saved pick needs a replacement.	hand=10.000000000,10.000000000,9.500000000
+base	i4_grid_shellOther	undone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 is gone. The saved pick needs a replacement.	hand=15.000000000,15.000000000,9.500000000
+base	i4_grid_shellOther	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 is gone. The saved pick needs a replacement.	hand=10.000000000,10.000000000,9.500000000
+base	i4_grid_shellOther	ids	stock=5	feat=6
+base	i4_grid_shellOther	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1, copy 2 of Linear Pattern 2 is gone. The saved pick needs a replacement.	hand=10.000000000,10.000000000,9.500000000
+base	i5_three_123_h3	apart	AT_HAND	30.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=30.000000000,0.000000000,9.000000000
+base	i5_three_123_h3	joined	MAINWORDS				Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=20.000000000,0.000000000,9.000000000
+base	i5_three_123_h3	undone	AT_HAND	30.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=30.000000000,0.000000000,9.000000000
+base	i5_three_123_h3	redone	MAINWORDS				Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=20.000000000,0.000000000,9.000000000
+base	i5_three_123_h3	ids	stock=5	feat=6
+base	i5_three_123_h3	reopened	MAINWORDS				Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=20.000000000,0.000000000,9.000000000
+base	i5_three_213_h1	apart	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+base	i5_three_213_h1	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i5_three_213_h1	undone	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+base	i5_three_213_h1	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i5_three_213_h1	ids	stock=3	feat=4
+base	i5_three_213_h1	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i5_three_231_h2	apart	AT_HAND	30.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=30.000000000,0.000000000,9.000000000
+base	i5_three_231_h2	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=20.000000000,0.000000000,9.000000000
+base	i5_three_231_h2	undone	AT_HAND	30.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=30.000000000,0.000000000,9.000000000
+base	i5_three_231_h2	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=20.000000000,0.000000000,9.000000000
+base	i5_three_231_h2	ids	stock=4	feat=5
+base	i5_three_231_h2	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=20.000000000,0.000000000,9.000000000
+base	i5_three_312_h3	apart	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+base	i5_three_312_h3	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i5_three_312_h3	undone	AT_HAND	15.000000000,0.000000001,9.000000000	d=1.20e-9	dv=-6.283185307	exact=true	hand=15.000000000,0.000000000,9.000000000
+base	i5_three_312_h3	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i5_three_312_h3	ids	stock=5	feat=6
+base	i5_three_312_h3	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 3 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i5_hole_then_pattern	apart	AT_HAND	15.000000000,1.500000001,9.000000000	d=1.37e-9	dv=-12.566370614	exact=true	hand=15.000000000,1.500000000,9.000000000
+base	i5_hole_then_pattern	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,1.500000000,9.000000000
+base	i5_hole_then_pattern	undone	AT_HAND	15.000000000,1.500000001,9.000000000	d=1.37e-9	dv=-12.566370614	exact=true	hand=15.000000000,1.500000000,9.000000000
+base	i5_hole_then_pattern	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,1.500000000,9.000000000
+base	i5_hole_then_pattern	ids	stock=3	feat=5
+base	i5_hole_then_pattern	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,1.500000000,9.000000000
+base	i5_union_two_pieces	apart	AT_HAND	15.000000000,-0.499999999,9.000000000	d=1.03e-9	dv=-6.283185307	exact=true	hand=15.000000000,-0.500000000,9.000000000
+base	i5_union_two_pieces	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=9.000000000,-0.500000000,9.000000000
+base	i5_union_two_pieces	undone	AT_HAND	15.000000000,-0.499999999,9.000000000	d=1.03e-9	dv=-6.283185307	exact=true	hand=15.000000000,-0.500000000,9.000000000
+base	i5_union_two_pieces	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=9.000000000,-0.500000000,9.000000000
+base	i5_union_two_pieces	ids	stock=6	feat=7
+base	i5_union_two_pieces	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=9.000000000,-0.500000000,9.000000000
+base	i5_count_back_joined	apart	ELSEWHERE	15.000000000,0.000000001,9.000000000	d=NaN	dv=-6.283185307	exact=true	hand=NaN,NaN,NaN
+base	i5_count_back_joined	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i5_count_back_joined	undone	ELSEWHERE	15.000000000,0.000000001,9.000000000	d=NaN	dv=-6.283185307	exact=true	hand=NaN,NaN,NaN
+base	i5_count_back_joined	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i5_count_back_joined	ids	stock=3	feat=4
+base	i5_count_back_joined	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10.000000000,0.000000000,9.000000000
+base	i5_scale_x1000	apart	NEAR	14999.999999724,0.000001362,9000.000000109	d=1.39e-6	dv=-6283185306.961181641	exact=true	hand=15000.000000000,0.000000000,9000.000000000
+base	i5_scale_x1000	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10000.000000000,0.000000000,9000.000000000
+base	i5_scale_x1000	undone	NEAR	14999.999999724,0.000001362,9000.000000109	d=1.39e-6	dv=-6283185306.961181641	exact=true	hand=15000.000000000,0.000000000,9000.000000000
+base	i5_scale_x1000	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10000.000000000,0.000000000,9000.000000000
+base	i5_scale_x1000	ids	stock=3	feat=4
+base	i5_scale_x1000	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=10000.000000000,0.000000000,9000.000000000
+base	i5_scale_far90km	setup	SETUP_FAIL				unnamed
+base	i5_twenty_pick20	apart	AT_HAND	228.000000006,0.000000012,8.999999996	d=1.38e-8	dv=-6.283185319	exact=true	hand=228.000000000,0.000000000,9.000000000
+base	i5_twenty_pick20	joined	MAINWORDS				Hole 1: the end of Extrude 1, copy 20 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=190.000000000,0.000000000,9.000000000
+base	i5_twenty_pick20	undone	AT_HAND	228.000000006,0.000000012,8.999999996	d=1.38e-8	dv=-6.283185319	exact=true	hand=228.000000000,0.000000000,9.000000000
+base	i5_twenty_pick20	redone	MAINWORDS				Hole 1: the end of Extrude 1, copy 20 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=190.000000000,0.000000000,9.000000000
+base	i5_twenty_pick20	ids	stock=3	feat=4
+base	i5_twenty_pick20	reopened	MAINWORDS				Hole 1: the end of Extrude 1, copy 20 of Linear Pattern 1 is gone. The saved pick needs a replacement.	hand=190.000000000,0.000000000,9.000000000

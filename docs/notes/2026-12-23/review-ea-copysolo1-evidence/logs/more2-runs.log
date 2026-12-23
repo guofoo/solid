@@ -1,0 +1,12 @@
+more2-trial start Wed Dec 23 08:01:49 2026
+more2-trial shard 0 exit 0 cpu 17.57 
+more2-trial shard 1 exit 0 cpu 23.10 
+more2-trial shard 2 exit 0 cpu 46.34 
+more2-trial shard 3 exit 0 cpu 43.37 
+more2-trial end Wed Dec 23 08:02:35 2026 total_cpu 130.38 wall 45.9
+more2-base start Wed Dec 23 08:02:35 2026
+more2-base shard 0 exit 0 cpu 19.17 
+more2-base shard 1 exit 0 cpu 25.47 
+more2-base shard 2 exit 0 cpu 34.76 
+more2-base shard 3 exit 0 cpu 36.01 
+more2-base end Wed Dec 23 08:03:12 2026 total_cpu 115.40 wall 36.8

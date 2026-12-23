@@ -1,0 +1,19 @@
+=== T3_missing_edge_fails start Wed Dec 23 07:35:22 PST 2026
+=== T3_missing_edge_fails exit 101 end Wed Dec 23 07:36:12 PST 2026
+test law_s_class::law_s_stage1_and_n735_required_cases ... FAILED
+test law_s_class::law_s_class_table ... FAILED
+---- law_s_class::law_s_stage1_and_n735_required_cases stdout ----
+thread 'law_s_class::law_s_stage1_and_n735_required_cases' (344547909) panicked at crates/model/tests/copy_frames/law_s_class.rs:907:51:
+---- law_s_class::law_s_class_table stdout ----
+thread 'law_s_class::law_s_class_table' (344547653) panicked at crates/model/tests/copy_frames/law_s_class.rs:507:31:
+test result: FAILED. 21 passed; 2 failed; 2 ignored; 0 measured; 0 filtered out; finished in 45.07s
+error: test failed, to rerun pass `-p solid-model --test copy_frames`
+thread 'law_s_class::law_s_stage1_and_n735_required_cases' (344547909) panicked at crates/model/tests/copy_frames/law_s_class.rs:907:51:
+called `Result::unwrap()` on an `Err` value: "Hole 1: the side of Extrude 1 along Line 4 is gone. The saved pick needs a replacement."
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+--
+thread 'law_s_class::law_s_class_table' (344547653) panicked at crates/model/tests/copy_frames/law_s_class.rs:507:31:
+Later(Fillet,OnOtherCopy) EditedJoin unexpected failure: Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+
+

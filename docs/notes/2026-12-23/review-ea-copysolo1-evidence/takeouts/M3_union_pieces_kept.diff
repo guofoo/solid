@@ -1,0 +1,11 @@
+--- a/crates/engine/src/exact/recipe.rs
++++ b/crates/engine/src/exact/recipe.rs
+@@ -1032,7 +1032,7 @@
+         return Ok(base);
+     }
+     let next = node(graph, Op::Boolean { mode }, &[base, b])?;
+-    if mode == g::BoolMode::Union {
++    if false && mode == g::BoolMode::Union {
+         let next_mesh = worker.mesh_diagnostic(g::eval::brep_steps(graph, next), CHORD, Some(stop))?;
+         if crate::combination::split_pieces(&next_mesh, || {
+             Ok(worker.mesh_diagnostic(g::eval::brep_steps(graph, base), CHORD, Some(stop))?)
