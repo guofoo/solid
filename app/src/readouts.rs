@@ -17,8 +17,6 @@ const BASE_STATE_H: f64 = 74.0;
 const BASE_STATE_FAILED_H: f64 = 158.0;
 const DEFAULT_ROW_STEP: f64 = 19.2;
 const REBUILD_SPACING: f64 = 4.0;
-const REBUILD_PADDING_X: f64 = 12.0;
-const DEFAULT_REBUILD_WIDTH: f64 = 58.2;
 
 script_mod! {
     use mod.prelude.widgets.*
@@ -70,6 +68,30 @@ impl ReadoutBox {
             return self.rebuild_width;
         }
         let button = self.view.button(cx, ids!(rebuild));
+        let (fixed_w, pad_and_margin_x) = button
+            .borrow_mut()
+            .map(|mut inner| {
+                let walk = inner.walk(cx);
+                let margin_x = walk.margin.left + walk.margin.right;
+                if let Size::Fixed(w) = walk.width {
+                    return (Some(w + margin_x), 0.0);
+                }
+                let pad_x = cx.with_vm(|vm| {
+                    let val = inner.script_to_value(vm);
+                    let Some(obj) = val.as_object() else {
+                        return 0.0;
+                    };
+                    let pad_val =
+                        vm.bx.heap.value(obj, id!(padding).into(), vm.thread().trap.pass());
+                    let inset = Inset::script_from_value(vm, pad_val);
+                    inset.left + inset.right
+                });
+                (None, pad_x + margin_x)
+            })
+            .unwrap_or((None, 0.0));
+        if let Some(w) = fixed_w {
+            return w;
+        }
         let measured = button.borrow().map(|inner| {
             let scale = inner.draw_text.font_scale as f64;
             let text_w = inner
@@ -78,9 +100,9 @@ impl ReadoutBox {
                 .size_in_lpxs
                 .width as f64
                 * scale;
-            text_w + REBUILD_PADDING_X
+            text_w + pad_and_margin_x
         });
-        measured.filter(|&w| w > 0.0).unwrap_or(DEFAULT_REBUILD_WIDTH)
+        measured.unwrap_or(0.0)
     }
 
     fn row_step(&self, cx: &mut Cx) -> f64 {
@@ -155,8 +177,14 @@ impl Widget for ReadoutBox {
         } else {
             0.0
         };
+        let rebuild_spacing = self
+            .view
+            .view(cx, ids!(build_state_row))
+            .borrow()
+            .map(|row| row.layout.spacing)
+            .unwrap_or(REBUILD_SPACING);
         let rebuild_reserve = if rebuild_vis {
-            used_rb + REBUILD_SPACING
+            used_rb + rebuild_spacing
         } else {
             0.0
         };

@@ -39,6 +39,13 @@ impl Approximation {
         }
     }
 
+    /// Whether the exact build ended because its worker could not start or stopped:
+    /// Rebuild tries again (workersay1). Kept separate from [`Self::given_up`] so time
+    /// limits and worker failures stay distinct.
+    pub(crate) fn worker_failed(&self) -> bool {
+        matches!(self, Self::WorkerStart | Self::WorkerStopped(_))
+    }
+
     // Keep the split exhaustive. A test measuring a final body cannot use a preview
     // left by an interrupted or disabled build, even if the number happens to match.
     fn exact_build_failure(&self) -> Option<&str> {
@@ -128,6 +135,12 @@ impl Mesh {
     pub fn exact_given_up(&self) -> Option<&'static str> {
         self.approximation.get().and_then(Approximation::given_up)
     }
+
+    /// Whether the exact build of this body ended because its worker could not start or
+    /// stopped: Rebuild may finish it (workersay1).
+    pub fn exact_worker_failed(&self) -> bool {
+        self.approximation.get().is_some_and(Approximation::worker_failed)
+    }
 }
 
 pub(crate) fn settled(mesh: Arc<Mesh>, reason: Approximation) -> Arc<Mesh> {
@@ -176,5 +189,49 @@ mod tests {
             Some("the exact surface failed its triangle check")
         );
         assert_eq!(retry.approximation_reason(), Some(TIMEOUT));
+    }
+
+    #[test]
+    fn exact_worker_failed_is_true_for_worker_failures_only_and_given_up_is_unchanged() {
+        use Approximation::*;
+        let all = [
+            General,
+            CurvedRibContact,
+            TriangleBudget,
+            Triangles,
+            Volume,
+            Finish,
+            FinishDetail("detail".into()),
+            Shell,
+            TimedOut,
+            Watchdog,
+            Stuck,
+            MeshOnly,
+            Panicked,
+            WorkerStart,
+            WorkerStopped("The display refinement worker panicked".into()),
+            Explained("explained".into()),
+        ];
+        for cause in &all {
+            // Exhaustive check so a newly added variant must be classified here too.
+            let (want_worker, want_time) = match cause {
+                WorkerStart | WorkerStopped(_) => (true, false),
+                TimedOut | Watchdog | Stuck => (false, true),
+                General | CurvedRibContact | TriangleBudget | Triangles | Volume | Finish
+                | FinishDetail(_) | Shell | MeshOnly | Panicked | Explained(_) => (false, false),
+            };
+            assert_eq!(cause.worker_failed(), want_worker, "{cause:?}");
+            assert_eq!(cause.given_up().is_some(), want_time, "{cause:?}");
+            let error: BuildError = cause.clone().into();
+            assert_eq!(error.gave_up_for_time(), want_time, "{cause:?}");
+        }
+        let exact = MeshEngine::new().build(&Solid::Box { size: [2.; 3] }).unwrap();
+        assert!(!exact.exact_worker_failed());
+        assert_eq!(exact.exact_given_up(), None);
+        let preview = MeshEngine::mesh_only().build(&Solid::Box { size: [2.; 3] }).unwrap();
+        let ws = settled(preview.clone(), WorkerStart);
+        assert!(ws.exact_worker_failed() && ws.exact_given_up().is_none());
+        let wp = settled(preview, WorkerStopped("The display refinement worker panicked".into()));
+        assert!(wp.exact_worker_failed() && wp.exact_given_up().is_none());
     }
 }

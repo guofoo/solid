@@ -19,7 +19,8 @@ struct SettleOutcome {
     key: &'static str,
     /// Exact text placed in `build_state` after settle.
     text: &'static str,
-    /// Whether `rebuild` button is shown beside `build_state` (timed out / watchdog / stuck).
+    /// Whether `rebuild` button is shown beside `build_state` (timed out / watchdog / stuck /
+    /// worker failed).
     rebuild: bool,
     /// Whether `size_note_slot` and `mass_note_slot` hide (failed body without recovered mesh).
     failed: bool,
@@ -109,6 +110,96 @@ const SETTLE_OUTCOMES: &[SettleOutcome] = &[
         failed: false,
     },
     SettleOutcome {
+        key: "FinishDetailGeneric",
+        text: "approximate: The exact kernel could not make this 3 mm fillet.",
+        rebuild: false,
+        failed: false,
+    },
+    SettleOutcome {
+        key: "FinishDetailNoRoom",
+        text: "approximate: The exact kernel reports that the 3 mm fillet does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).",
+        rebuild: false,
+        failed: false,
+    },
+    SettleOutcome {
+        key: "FinishDetailTrim",
+        text: "approximate: The exact kernel reports that the 3 mm fillet runs into a neighbouring face it cannot trim against (often too large for the material beside the edge: try a smaller size).",
+        rebuild: false,
+        failed: false,
+    },
+    SettleOutcome {
+        key: "FinishDetailEdge",
+        text: "approximate: The exact kernel reports that the 3 mm fillet cannot be built along a selected edge.",
+        rebuild: false,
+        failed: false,
+    },
+    SettleOutcome {
+        key: "FinishDetailCornerRunsOn",
+        text: "approximate: The exact kernel reports that the 3 mm fillet cannot end at (10.000, 20.000, 30.000), where the selected edge runs on smoothly into an edge that is not selected (select that edge too).",
+        rebuild: false,
+        failed: false,
+    },
+    SettleOutcome {
+        key: "FinishDetailCornerMeet",
+        text: "approximate: The exact kernel reports that the 3 mm fillet cannot close the corner at (10.000, 20.000, 30.000), where 3 of the selected edges meet.",
+        rebuild: false,
+        failed: false,
+    },
+    SettleOutcome {
+        key: "FinishDetailCornerEnds",
+        text: "approximate: The exact kernel reports that the 3 mm fillet cannot end at (10.000, 20.000, 30.000), where the selected edge ends.",
+        rebuild: false,
+        failed: false,
+    },
+    SettleOutcome {
+        key: "FinishDetailCornerSingle",
+        text: "approximate: The exact kernel reports that the 3 mm fillet cannot end the selected edge.",
+        rebuild: false,
+        failed: false,
+    },
+    SettleOutcome {
+        key: "FinishDetailCornerUnknown",
+        text: "approximate: The exact kernel reports that the 3 mm fillet cannot close a corner where the selected edges meet.",
+        rebuild: false,
+        failed: false,
+    },
+    SettleOutcome {
+        key: "FinishDetailChamferVarying",
+        text: "approximate: The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.",
+        rebuild: false,
+        failed: false,
+    },
+    SettleOutcome {
+        key: "FinishDetailChamferCurved",
+        text: "approximate: The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.",
+        rebuild: false,
+        failed: false,
+    },
+    SettleOutcome {
+        key: "FinishDetailChamferRailSize",
+        text: "approximate: The exact kernel reports that an exact chamfer could not keep the requested size along both faces.",
+        rebuild: false,
+        failed: false,
+    },
+    SettleOutcome {
+        key: "FinishDetailChamferUntargeted",
+        text: "approximate: The exact kernel reports that an exact chamfer needs an edge between two measurable faces.",
+        rebuild: false,
+        failed: false,
+    },
+    SettleOutcome {
+        key: "FinishDetailEmpty",
+        text: "approximate: The exact kernel reports that the result is empty.",
+        rebuild: false,
+        failed: false,
+    },
+    SettleOutcome {
+        key: "FinishDetailNotClosed",
+        text: "approximate: The exact kernel reports that the result is not a closed solid.",
+        rebuild: false,
+        failed: false,
+    },
+    SettleOutcome {
         key: "Shell",
         text: "approximate: the exact shell could not be verified. Try a thinner wall",
         rebuild: false,
@@ -147,7 +238,7 @@ const SETTLE_OUTCOMES: &[SettleOutcome] = &[
     SettleOutcome {
         key: "WorkerStart",
         text: "approximate: the exact worker could not start",
-        rebuild: false,
+        rebuild: true,
         failed: false,
     },
     // All four texts `Shared::on_exit` (`crates/engine/src/display_worker.rs`) × `solid_worker::Exit`
@@ -155,25 +246,25 @@ const SETTLE_OUTCOMES: &[SettleOutcome] = &[
     SettleOutcome {
         key: "WorkerStopped",
         text: "approximate: The display refinement worker panicked",
-        rebuild: false,
+        rebuild: true,
         failed: false,
     },
     SettleOutcome {
         key: "WorkerStoppedRefinementStopped",
         text: "approximate: The display refinement worker stopped",
-        rebuild: false,
+        rebuild: true,
         failed: false,
     },
     SettleOutcome {
         key: "WorkerStoppedPreviewPanicked",
         text: "approximate: The display preview worker panicked",
-        rebuild: false,
+        rebuild: true,
         failed: false,
     },
     SettleOutcome {
         key: "WorkerStoppedPreviewStopped",
         text: "approximate: The display preview worker stopped",
-        rebuild: false,
+        rebuild: true,
         failed: false,
     },
     // --- All 9 DiagnosticKind::ShellDetail reasons (vendor/csg_brep_model/src/ops.rs & ops/shell_check.rs) ---
@@ -951,8 +1042,8 @@ fn string_literals_with_lines(src: &str, base_line: usize) -> Vec<(usize, String
 }
 
 /// Extract balanced `(...)` call arguments for every occurrence of `needle` (ending with `(`)
-/// in `src`, returning `(1-based line, args_slice)`.
-fn call_args_with_lines<'a>(src: &'a str, needle: &str) -> Vec<(usize, &'a str)> {
+/// in `src`, returning `(byte_offset, 1-based line, args_slice)`.
+fn call_args_with_lines_and_pos<'a>(src: &'a str, needle: &str) -> Vec<(usize, usize, &'a str)> {
     let bytes = src.as_bytes();
     let n = bytes.len();
     let mut out = Vec::new();
@@ -985,7 +1076,7 @@ fn call_args_with_lines<'a>(src: &'a str, needle: &str) -> Vec<(usize, &'a str)>
                     j += 1;
                 }
                 let arg_end = if depth == 0 { j - 1 } else { n };
-                out.push((line, &src[arg_start..arg_end]));
+                out.push((i, line, &src[arg_start..arg_end]));
                 line += bytes[i..arg_start].iter().filter(|&&b| b == b'\n').count();
                 i = arg_start;
                 continue;
@@ -999,47 +1090,242 @@ fn call_args_with_lines<'a>(src: &'a str, needle: &str) -> Vec<(usize, &'a str)>
     out
 }
 
+fn call_args_with_lines<'a>(src: &'a str, needle: &str) -> Vec<(usize, &'a str)> {
+    call_args_with_lines_and_pos(src, needle)
+        .into_iter()
+        .map(|(_, line, args)| (line, args))
+        .collect()
+}
+
+/// Extract string literals that represent reason text from an expression: inside `format!(...)`
+/// take only the format template (first literal), while outside `format!(...)` take every
+/// string literal (e.g. arms of a `match` or `if`/`else`).
+fn extract_reason_literals(expr: &str, base_line: usize) -> Vec<(usize, String)> {
+    let bytes = expr.as_bytes();
+    let n = bytes.len();
+    let mut out = Vec::new();
+    let mut i = 0usize;
+    let mut line = base_line;
+    while i < n {
+        if expr[i..].starts_with("format!(")
+            && (i == 0 || !(bytes[i - 1].is_ascii_alphanumeric() || bytes[i - 1] == b'_'))
+        {
+            let arg_start = i + "format!(".len();
+            let mut depth = 1i32;
+            let mut j = arg_start;
+            while j < n && depth > 0 {
+                if let Some(next) = skip_rust_literal(bytes, j) {
+                    j = next;
+                    continue;
+                }
+                match bytes[j] {
+                    b'(' => depth += 1,
+                    b')' => depth -= 1,
+                    _ => {}
+                }
+                j += 1;
+            }
+            let arg_end = if depth == 0 { j - 1 } else { n };
+            let fmt_line = line + bytes[i..arg_start].iter().filter(|&&b| b == b'\n').count();
+            if let Some((lit_line, lit)) =
+                string_literals_with_lines(&expr[arg_start..arg_end], fmt_line)
+                    .into_iter()
+                    .next()
+            {
+                out.push((lit_line, lit));
+            }
+            line += bytes[i..j].iter().filter(|&&b| b == b'\n').count();
+            i = j;
+            continue;
+        }
+        if bytes[i] == b'"'
+            || (bytes[i] == b'r'
+                && i + 1 < n
+                && (bytes[i + 1] == b'"' || bytes[i + 1] == b'#'))
+        {
+            if let Some(next) = skip_rust_literal(bytes, i) {
+                let lits = string_literals_with_lines(&expr[i..next], line);
+                out.extend(lits);
+                line += bytes[i..next].iter().filter(|&&b| b == b'\n').count();
+                i = next;
+                continue;
+            }
+        }
+        if let Some(next) = skip_rust_literal(bytes, i) {
+            line += bytes[i..next].iter().filter(|&&b| b == b'\n').count();
+            i = next;
+            continue;
+        }
+        if bytes[i] == b'\n' {
+            line += 1;
+        }
+        i += 1;
+    }
+    out
+}
+
+/// Resolve a reason constructed in a local `let [mut] ident = ...;` binding (or file `const`)
+/// before `call_offset` inside the enclosing function (settleguard2 item 3b).
+fn resolve_binding_literals(prod: &str, call_offset: usize, ident: &str) -> Vec<(usize, String)> {
+    let before = &prod[..call_offset];
+    if ident.chars().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_') {
+        let needle = format!("const {ident}");
+        if let Some(at) = prod.find(&needle) {
+            let after_name = &prod[at + needle.len()..];
+            if after_name.starts_with(':') || after_name.starts_with(' ') {
+                if let Some(eq_rel) = after_name.find('=') {
+                    let rhs_start = at + needle.len() + eq_rel + 1;
+                    let end = scan_until_semi(prod.as_bytes(), rhs_start);
+                    let rhs_line = 1 + prod[..rhs_start].bytes().filter(|&b| b == b'\n').count();
+                    return extract_reason_literals(&prod[rhs_start..end], rhs_line);
+                }
+            }
+        }
+        return Vec::new();
+    }
+    // Bound the search to the enclosing `fn ` body.
+    let mut fn_start = 0usize;
+    let mut scan = 0usize;
+    while let Some(rel) = before[scan..].find("fn ") {
+        let at = scan + rel;
+        let prev_ok = at == 0
+            || !(before.as_bytes()[at - 1].is_ascii_alphanumeric()
+                || before.as_bytes()[at - 1] == b'_');
+        if prev_ok {
+            fn_start = at;
+        }
+        scan = at + 3;
+    }
+    let scope = &before[fn_start..];
+    // Find the last `let [mut] <ident>` binding before the call.
+    let mut best_rhs: Option<usize> = None;
+    for prefix in [format!("let {ident}"), format!("let mut {ident}")] {
+        let mut cur = 0usize;
+        while let Some(rel) = scope[cur..].find(&prefix) {
+            let at = cur + rel;
+            let prev_ok = at == 0
+                || !(scope.as_bytes()[at - 1].is_ascii_alphanumeric()
+                    || scope.as_bytes()[at - 1] == b'_');
+            let after_at = at + prefix.len();
+            let next_ok = scope.as_bytes().get(after_at).is_some_and(|&b| {
+                matches!(b, b' ' | b'\t' | b'\n' | b'\r' | b':' | b'=')
+            });
+            if prev_ok && next_ok {
+                let tail = &scope[after_at..];
+                if let Some(eq_rel) = tail.find('=') {
+                    // Reject `==` comparisons or `let` statements past a `;`.
+                    let between = &tail[..eq_rel];
+                    let is_eq_eq = tail.as_bytes().get(eq_rel + 1) == Some(&b'=');
+                    if !between.contains(';') && !is_eq_eq {
+                        let abs_rhs = fn_start + after_at + eq_rel + 1;
+                        best_rhs = Some(best_rhs.map_or(abs_rhs, |prev| prev.max(abs_rhs)));
+                    }
+                }
+            }
+            cur = after_at;
+        }
+    }
+    let Some(rhs_start) = best_rhs else {
+        return Vec::new();
+    };
+    let end = scan_until_semi(prod.as_bytes(), rhs_start);
+    let rhs_line = 1 + prod[..rhs_start].bytes().filter(|&b| b == b'\n').count();
+    extract_reason_literals(&prod[rhs_start..end], rhs_line)
+}
+
 /// Find the body `{ ... }` of a named Rust function `fn <name>` in `src`, returning
 /// `(1-based start line of body, body_str)`.
 fn fn_body_with_line<'a>(src: &'a str, fn_name: &str) -> Option<(usize, &'a str)> {
-    let needle = format!("fn {fn_name}(");
-    let at = src.find(&needle)?;
-    let open_rel = src[at..].find('{')?;
-    let open = at + open_rel;
-    let end = scan_matching_delim(src.as_bytes(), open, b'{', b'}');
-    let start_line = 1 + src[..open].bytes().filter(|&b| b == b'\n').count();
-    Some((start_line, &src[open..end]))
+    let needle = format!("fn {fn_name}");
+    let mut scan = 0usize;
+    while let Some(rel) = src[scan..].find(&needle) {
+        let at = scan + rel;
+        let after = src.as_bytes().get(at + needle.len()).copied();
+        let prev_ok = at == 0
+            || !(src.as_bytes()[at - 1].is_ascii_alphanumeric()
+                || src.as_bytes()[at - 1] == b'_');
+        if prev_ok && matches!(after, Some(b'(' | b'<')) {
+            let open_rel = src[at..].find('{')?;
+            let open = at + open_rel;
+            let end = scan_matching_delim(src.as_bytes(), open, b'{', b'}');
+            let start_line = 1 + src[..open].bytes().filter(|&b| b == b'\n').count();
+            return Some((start_line, &src[open..end]));
+        }
+        scan = at + needle.len();
+    }
+    None
 }
 
-/// Check that a format/literal reason `literal` is represented in `SETTLE_OUTCOMES`: every static
-/// chunk of length >= 8 (after removing `{...}` placeholders), or the longest chunk >= 5, must
-/// appear in some row's `text` or `key`.
-fn literal_covered_by_table(literal: &str) -> bool {
-    let static_chunks: Vec<&str> = literal
-        .split('{')
-        .flat_map(|p| p.split('}').last())
-        .map(str::trim)
-        .filter(|c| !c.is_empty())
-        .collect();
-    let long_chunks: Vec<&str> = static_chunks
-        .iter()
-        .copied()
-        .filter(|c| c.len() >= 8)
-        .collect();
-    if !long_chunks.is_empty() {
-        SETTLE_OUTCOMES.iter().any(|o| {
-            long_chunks
-                .iter()
-                .all(|chunk| o.text.contains(chunk) || o.key.contains(chunk))
-        })
-    } else if let Some(&chunk) = static_chunks.iter().max_by_key(|c| c.len()) {
-        chunk.len() < 5
-            || SETTLE_OUTCOMES
-                .iter()
-                .any(|o| o.text.contains(chunk) || o.key.contains(chunk))
-    } else {
-        true
+/// Split a Rust format/literal string around `{...}` placeholders, returning every non-empty
+/// trimmed static text piece (including short words; settleguard2 item 3d).
+fn static_format_pieces(literal: &str) -> Vec<&str> {
+    let mut pieces = Vec::new();
+    let mut rest = literal;
+    while let Some(open) = rest.find('{') {
+        let before = rest[..open].trim();
+        if !before.is_empty() {
+            pieces.push(before);
+        }
+        if rest[open..].starts_with("{{") {
+            rest = &rest[open + 2..];
+            continue;
+        }
+        if let Some(close) = rest[open..].find('}') {
+            rest = &rest[open + close + 1..];
+        } else {
+            rest = "";
+            break;
+        }
     }
+    let tail = rest.trim();
+    if !tail.is_empty() {
+        pieces.push(tail);
+    }
+    pieces
+}
+
+fn text_matches_pieces_in_order(haystack: &str, pieces: &[&str]) -> bool {
+    let mut rest = haystack;
+    for &piece in pieces {
+        let Some(pos) = rest.find(piece) else {
+            return false;
+        };
+        rest = &rest[pos + piece.len()..];
+    }
+    true
+}
+
+/// Check that every static text piece of `literal` (after splitting around `{...}`, keeping short
+/// words) appears in order inside a single row of `SETTLE_OUTCOMES` (settleguard2 item 3d).
+fn literal_covered_by_table(literal: &str) -> bool {
+    let pieces = static_format_pieces(literal);
+    if pieces.is_empty()
+        || !pieces
+            .iter()
+            .any(|p| p.chars().any(|c| c.is_ascii_alphabetic()))
+    {
+        return true;
+    }
+    SETTLE_OUTCOMES
+        .iter()
+        .any(|o| text_matches_pieces_in_order(o.text, &pieces))
+}
+
+fn literal_covered_with_affixes(literal: &str, prefix: &str, suffix: &str) -> bool {
+    let pieces = static_format_pieces(literal);
+    if pieces.is_empty()
+        || !pieces
+            .iter()
+            .any(|p| p.chars().any(|c| c.is_ascii_alphabetic()))
+    {
+        return true;
+    }
+    SETTLE_OUTCOMES.iter().any(|o| {
+        let Some(mid) = o.text.strip_prefix(prefix).and_then(|s| s.strip_suffix(suffix)) else {
+            return false;
+        };
+        text_matches_pieces_in_order(mid, &pieces)
+    })
 }
 
 /// Guard:
@@ -1060,20 +1346,25 @@ fn every_engine_approximation_reason_is_in_the_settle_table() {
     let approx_raw =
         std::fs::read_to_string(root.join("crates/engine/src/approximation.rs")).unwrap();
     let approx_prod = strip_cfg_test_items(&approx_raw);
-    let mut approx_consts: std::collections::HashMap<String, String> =
+    let mut approx_consts: std::collections::HashMap<String, (usize, String)> =
         std::collections::HashMap::new();
     // Parse `const NAME: &str = "...";` in approximation.rs (e.g. TIMEOUT, STUCK, FORCED).
-    for part in approx_prod.split("const ").skip(1) {
+    let mut cscan = 0usize;
+    while let Some(rel) = approx_prod[cscan..].find("const ") {
+        let at = cscan + rel;
+        let part = &approx_prod[at + "const ".len()..];
         let cname = part
             .split(|c: char| !(c.is_alphanumeric() || c == '_'))
             .next()
             .unwrap_or("");
         if let Some(semi) = part.find(';') {
-            let lits = string_literals_with_lines(&part[..semi], 1);
-            if let Some((_, val)) = lits.into_iter().next() {
-                approx_consts.insert(cname.to_string(), val);
+            let c_line = 1 + approx_prod[..at].bytes().filter(|&b| b == b'\n').count();
+            let lits = string_literals_with_lines(&part[..semi], c_line);
+            if let Some((lit_line, val)) = lits.into_iter().next() {
+                approx_consts.insert(cname.to_string(), (lit_line, val));
             }
         }
+        cscan = at + "const ".len();
     }
 
     let enum_start = approx_prod
@@ -1105,12 +1396,14 @@ fn every_engine_approximation_reason_is_in_the_settle_table() {
         }
     }
 
-    // Parse fixed reason strings from `fn reason(&self)` in approximation.rs.
+    // Parse fixed reason strings from `fn reason(&self)` in approximation.rs, and verify that
+    // every fixed variant's words in SETTLE_OUTCOMES match the engine verbatim (settleguard2 3a).
     let mut fixed_reasons: std::collections::HashMap<String, String> =
         std::collections::HashMap::new();
-    let (_, reason_body) =
+    let (reason_start_line, reason_body) =
         fn_body_with_line(&approx_prod, "reason").expect("Approximation::reason");
-    for line in reason_body.lines() {
+    for (idx, line) in reason_body.lines().enumerate() {
+        let arm_line = reason_start_line + idx;
         let trimmed = line.trim();
         let Some(after_self) = trimmed.strip_prefix("Self::") else {
             continue;
@@ -1123,10 +1416,31 @@ fn every_engine_approximation_reason_is_in_the_settle_table() {
         }
         let vname = lhs.trim();
         let rhs_trim = rhs.trim().trim_end_matches(',');
-        if let Some((_, lit)) = string_literals_with_lines(rhs_trim, 1).into_iter().next() {
-            fixed_reasons.insert(vname.to_string(), lit);
-        } else if let Some(val) = approx_consts.get(rhs_trim) {
-            fixed_reasons.insert(vname.to_string(), val.clone());
+        let resolved = if let Some((_, lit)) =
+            string_literals_with_lines(rhs_trim, arm_line).into_iter().next()
+        {
+            Some((arm_line, lit))
+        } else {
+            approx_consts.get(rhs_trim).cloned()
+        };
+        if let Some((src_line, reason_str)) = resolved {
+            let expected = format!("approximate: {reason_str}");
+            if !SETTLE_OUTCOMES
+                .iter()
+                .any(|o| o.key == vname && o.text == expected)
+            {
+                missing.push(format!(
+                    "crates/engine/src/approximation.rs:{src_line}: Approximation::{vname} text differs from SETTLE_OUTCOMES (engine says {expected:?})"
+                ));
+            }
+            fixed_reasons.insert(vname.to_string(), reason_str);
+        }
+    }
+    for vname in &all_variants {
+        if !payload_variants.contains(vname) && !fixed_reasons.contains_key(vname) {
+            missing.push(format!(
+                "crates/engine/src/approximation.rs: fixed variant Approximation::{vname} has no parsed reason() arm"
+            ));
         }
     }
 
@@ -1144,7 +1458,7 @@ fn every_engine_approximation_reason_is_in_the_settle_table() {
         }
     }
 
-    // --- 2. Whole-file production scan of crates/engine/src/ ---
+    // --- 2. Whole-file production scan of crates/engine/src/ (3c, 3b, 3d) ---
     let engine_src = root.join("crates/engine/src");
     let engine_files: Vec<std::path::PathBuf> = crate::tests::sources::rust_files()
         .into_iter()
@@ -1158,21 +1472,51 @@ fn every_engine_approximation_reason_is_in_the_settle_table() {
         let raw = std::fs::read_to_string(path).unwrap();
         let prod = strip_cfg_test_items(&raw);
         let rel = path.strip_prefix(root).unwrap().to_string_lossy();
-        for needle in ["explain(", "unsupported(", "Approximation::Explained("] {
-            for (call_line, args) in call_args_with_lines(&prod, needle) {
-                for (lit_line, literal) in string_literals_with_lines(args, call_line) {
-                    if literal.len() < 8 {
-                        continue;
+        for needle in [
+            "explain(",
+            "unsupported(",
+            "Approximation::Explained(",
+            "Approximation::FinishDetail(",
+            "Approximation::WorkerStopped(",
+        ] {
+            for (call_offset, call_line, args) in call_args_with_lines_and_pos(&prod, needle) {
+                let direct = extract_reason_literals(args, call_line);
+                if !direct.is_empty() {
+                    for (lit_line, literal) in direct {
+                        if !literal_covered_by_table(&literal) {
+                            missing.push(format!("{rel}:{lit_line}: {needle}{literal:?})"));
+                        }
                     }
-                    if !literal_covered_by_table(&literal) {
-                        missing.push(format!("{rel}:{lit_line}: {needle}{literal:?})"));
+                } else {
+                    // Item 3b: reason built in a local binding (or const) and wrapped afterwards.
+                    let trimmed = args
+                        .trim()
+                        .trim_start_matches('&')
+                        .trim_start_matches("mut ")
+                        .trim();
+                    let ident = trimmed
+                        .split(|c: char| !(c.is_alphanumeric() || c == '_'))
+                        .next()
+                        .unwrap_or("");
+                    if !ident.is_empty()
+                        && !matches!(ident, "CHAMFER_AS_BEFORE" | "chain_words")
+                    {
+                        for (lit_line, literal) in
+                            resolve_binding_literals(&prod, call_offset, ident)
+                        {
+                            if !literal_covered_by_table(&literal) {
+                                missing.push(format!(
+                                    "{rel}:{lit_line}: {needle}{ident}) -> {literal:?}"
+                                ));
+                            }
+                        }
                     }
                 }
             }
         }
     }
 
-    // --- 3. DiagnosticKind::ShellDetail reasons in vendor/csg_brep_model/src/ ---
+    // --- 3. ShellDetail & FinishDetail facade sentences in vendor/csg_brep_model/src/ (3c) ---
     let mut vendor_files = Vec::new();
     fn walk_rs(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
         for entry in std::fs::read_dir(dir).unwrap().flatten() {
@@ -1187,6 +1531,7 @@ fn every_engine_approximation_reason_is_in_the_settle_table() {
     walk_rs(&root.join("vendor/csg_brep_model/src"), &mut vendor_files);
     vendor_files.sort();
     let mut shell_detail_count = 0usize;
+    let mut finish_facade_count = 0usize;
     for path in &vendor_files {
         let raw = std::fs::read_to_string(path).unwrap();
         let prod = strip_cfg_test_items(&raw);
@@ -1197,12 +1542,9 @@ fn every_engine_approximation_reason_is_in_the_settle_table() {
                 std::collections::HashSet::new();
             for needle in ["ShellDetail(", "detail("] {
                 for (call_line, args) in call_args_with_lines(&prod, needle) {
-                    let lits = string_literals_with_lines(args, call_line);
+                    let lits = extract_reason_literals(args, call_line);
                     if !lits.is_empty() {
                         for (lit_line, literal) in lits {
-                            if literal.len() < 8 {
-                                continue;
-                            }
                             shell_detail_count += 1;
                             if !literal_covered_by_table(&literal) {
                                 missing.push(format!(
@@ -1227,11 +1569,8 @@ fn every_engine_approximation_reason_is_in_the_settle_table() {
                                 let bind_line =
                                     1 + prod[..at].bytes().filter(|&b| b == b'\n').count();
                                 for (lit_line, literal) in
-                                    string_literals_with_lines(&prod[at..end], bind_line)
+                                    extract_reason_literals(&prod[at..end], bind_line)
                                 {
-                                    if literal.len() < 8 {
-                                        continue;
-                                    }
                                     shell_detail_count += 1;
                                     if !literal_covered_by_table(&literal) {
                                         missing.push(format!(
@@ -1248,10 +1587,7 @@ fn every_engine_approximation_reason_is_in_the_settle_table() {
         // `ops/shell_check.rs::verify` returns `Ok(Some(reason))` wrapped in `ShellDetail` by `ops.rs`.
         if rel.ends_with("ops/shell_check.rs") {
             for (call_line, args) in call_args_with_lines(&prod, "Some(") {
-                for (lit_line, literal) in string_literals_with_lines(args, call_line) {
-                    if literal.len() < 8 {
-                        continue;
-                    }
+                for (lit_line, literal) in extract_reason_literals(args, call_line) {
                     shell_detail_count += 1;
                     if !literal_covered_by_table(&literal) {
                         missing.push(format!("{rel}:{lit_line}: shell_check {literal:?}"));
@@ -1259,10 +1595,82 @@ fn every_engine_approximation_reason_is_in_the_settle_table() {
                 }
             }
         }
+        // Facade Fillet & Chamfer sentences reaching `Approximation::FinishDetail` (settleguard2 3c).
+        if rel.ends_with("vendor/csg_brep_model/src/ops.rs") {
+            const PREFIX: &str = "approximate: The exact kernel reports that ";
+            const SUFFIX: &str = ".";
+            for fn_name in ["blend_failure", "corner_failure"] {
+                let (fn_line, fn_body) =
+                    fn_body_with_line(&prod, fn_name).unwrap_or_else(|| panic!("{fn_name} in {rel}"));
+                for (call_line, args) in call_args_with_lines(fn_body, "format!(") {
+                    if let Some((lit_rel_line, literal)) =
+                        string_literals_with_lines(args, fn_line + call_line - 1)
+                            .into_iter()
+                            .next()
+                    {
+                        let pieces = static_format_pieces(&literal);
+                        if !pieces.iter().any(|p| p.chars().any(|c| c.is_ascii_alphabetic())) {
+                            continue;
+                        }
+                        finish_facade_count += 1;
+                        if !literal_covered_with_affixes(&literal, PREFIX, SUFFIX) {
+                            missing.push(format!(
+                                "{rel}:{lit_rel_line}: facade {fn_name} FinishDetail {literal:?}"
+                            ));
+                        }
+                    }
+                }
+            }
+            if let Some((fn_line, fn_body)) = fn_body_with_line(&prod, "check_solid") {
+                for (call_line, args) in call_args_with_lines(fn_body, "format!(") {
+                    if let Some((lit_rel_line, literal)) =
+                        string_literals_with_lines(args, fn_line + call_line - 1)
+                            .into_iter()
+                            .next()
+                    {
+                        let stripped = literal.strip_prefix("{op}: ").unwrap_or(&literal);
+                        finish_facade_count += 1;
+                        if !literal_covered_with_affixes(stripped, PREFIX, SUFFIX) {
+                            missing.push(format!(
+                                "{rel}:{lit_rel_line}: facade check_solid FinishDetail {literal:?}"
+                            ));
+                        }
+                    }
+                }
+            }
+            let mut kscan = 0usize;
+            while let Some(rel_at) = prod[kscan..].find("const CHAMFER_") {
+                let at = kscan + rel_at;
+                let part = &prod[at + "const ".len()..];
+                let cname = part
+                    .split(|c: char| !(c.is_alphanumeric() || c == '_'))
+                    .next()
+                    .unwrap_or("");
+                if cname.ends_with("_REFUSAL") {
+                    if let Some(semi) = part.find(';') {
+                        let c_line = 1 + prod[..at].bytes().filter(|&b| b == b'\n').count();
+                        for (lit_line, literal) in string_literals_with_lines(&part[..semi], c_line)
+                        {
+                            finish_facade_count += 1;
+                            if !literal_covered_with_affixes(&literal, PREFIX, SUFFIX) {
+                                missing.push(format!(
+                                    "{rel}:{lit_line}: facade {cname} FinishDetail {literal:?}"
+                                ));
+                            }
+                        }
+                    }
+                }
+                kscan = at + "const ".len();
+            }
+        }
     }
     assert!(
         shell_detail_count >= 9,
         "expected at least 9 ShellDetail reasons in vendor/csg_brep_model/src/, found {shell_detail_count}"
+    );
+    assert!(
+        finish_facade_count >= 15,
+        "expected at least 15 facade FinishDetail sentences in vendor/csg_brep_model/src/ops.rs, found {finish_facade_count}"
     );
 
     // --- 4. Chamfer chain sentences (CHAMFER_AS_BEFORE and chain_words in mesh_engine.rs) ---
@@ -1712,6 +2120,36 @@ fn settle_keeps_fitting_panels_still_and_only_grows_non_fitting_ones() {
         baselines.insert(win_w as i32, (br, bf));
     }
 
+    // Build two real worker-failure meshes once via DisplayWorker (workersay1) so section 1d
+    // verifies through refresh_panels that Properties offers Rebuild beside WorkerStart and
+    // WorkerStopped and settles cleanly on Frame 1.
+    let make_worker_mesh = |fail: fn(&solid_engine::DisplayWorker), label: &str| {
+        let (tx, rx) = std::sync::mpsc::channel();
+        let worker = solid_engine::DisplayWorker::new(move || {
+            let _ = tx.send(());
+        });
+        fail(&worker);
+        let solid = solid_engine::Solid::Box {
+            size: [40., 20., 10.],
+        };
+        worker.submit(solid_engine::Job {
+            revision: 1,
+            bodies: vec![(1, solid)],
+        });
+        for _ in 0..8 {
+            rx.recv_timeout(crate::worker_failures::GATE_WAIT)
+                .unwrap_or_else(|_| panic!("timed out waiting for {label}"));
+            while let Some((reply, final_answer)) = worker.poll() {
+                if final_answer {
+                    return reply.bodies[0].1.as_ref().expect(label).clone();
+                }
+            }
+        }
+        panic!("{label} did not produce a final answer within 8 wakes");
+    };
+    let ws_mesh = make_worker_mesh(solid_engine::DisplayWorker::fail_next_exact_start, "WorkerStart");
+    let wp_mesh = make_worker_mesh(solid_engine::DisplayWorker::panic_next_exact_stage, "WorkerStopped");
+
     let mut total_rows = 0usize;
     let mut law3_rows = 0usize;
     let mut law4_rows = 0usize;
@@ -2025,6 +2463,149 @@ fn settle_keeps_fitting_panels_still_and_only_grows_non_fitting_ones() {
                 "[win={win_w} | first-click 3-point band] {}",
                 probs.join("; ")
             ));
+        }
+
+        // 1c. Rebuild button padding other than the theme's (5 a side and 14 a side), with a
+        // text in the band between the button's real slot width and the old 12-px-padding width
+        // (rebuildpad1, review DP finding): Frame 1 must equal the settled frame.
+        let rb_text_w = {
+            let rb = app.ui.button(&cx, ids!(rebuild));
+            let inner = rb.borrow().unwrap();
+            inner
+                .draw_text
+                .layout(&mut cx, 0., 0., None, false, Align::default(), inner.text.as_ref())
+                .size_in_lpxs
+                .width as f64
+                * inner.draw_text.font_scale as f64
+        };
+        let old_12_slot = 220.0 - (rb_text_w + 12.0 + 4.0);
+        for (pad_side, band_lo, band_hi, expected_extra) in [
+            // Narrower padding (5 a side -> slot ~159.8 vs old 157.8): 3 lines fit at 5 a side
+            // (+0 extra rows), whereas the old 12-px constant wraps them to 6 lines (+3 latched).
+            (5.0_f64, old_12_slot + 0.3, 220.0 - (rb_text_w + 10.0 + 4.0) - 0.3, 0usize),
+            // Wider padding (14 a side -> slot ~141.8 vs old 157.8): 3 lines wrap to 6 lines
+            // (+3 extra rows) on Frame 1; old 12-px constant draws 74.0 on Frame 1 then 131.6 on Frame 3.
+            (14.0_f64, 220.0 - (rb_text_w + 28.0 + 4.0) + 3.0, old_12_slot - 3.0, 3usize),
+        ] {
+            total_rows += 1;
+            if expected_extra == 0 {
+                law3_rows += 1;
+            } else {
+                law4_rows += 1;
+            }
+            let pad_line = text_in_width_band(&mut cx, &app, "build_state", band_lo, band_hi);
+            let pad_state = format!("{pad_line}\n{pad_line}\n{pad_line}");
+            let (mut fcx, mut fapp) = crate::tests::widget_tree_without_a_window();
+            let fid = fapp.s.doc.add(ShapeKind::Box);
+            let fmesh = MeshEngine::new().build(&fapp.s.doc.solid_of(fid).unwrap());
+            assert_eq!(fapp.s.accept_body(fid, fmesh), None);
+            fapp.s.set_input_rows(vec![fid]);
+            fapp.refresh_panels(&mut fcx);
+            let mut rb = fapp.ui.button(&fcx, ids!(rebuild));
+            let pad = Inset { left: pad_side, right: pad_side, top: 3.0, bottom: 3.0 };
+            let fcx_ref = &mut fcx;
+            script_apply_eval!(fcx_ref, rb, {
+                padding: #(pad)
+            });
+            fapp.ui.widget(&fcx, ids!(rebuild)).set_visible(&mut fcx, true);
+            fapp.ui.label(&fcx, ids!(build_state)).set_text(&mut fcx, &pad_state);
+            let mut ft = UiCheckTarget::new(&mut fcx);
+            let fbody = fapp.ui.widget(&fcx, ids!(body));
+            ft.draw(&mut fcx, &fbody, dvec2(win_w, 1050.));
+            let ph_f1 = rect_of(&fcx, &fapp, "position_heading").pos.y;
+            let bsr_f1 = rect_of(&fcx, &fapp, "build_state_row").size.y;
+            let rb_f1 = rect_of(&fcx, &fapp, "rebuild").size.x;
+            for _ in 0..2 {
+                ft.draw(&mut fcx, &fbody, dvec2(win_w, 1050.));
+            }
+            let ph_f3 = rect_of(&fcx, &fapp, "position_heading").pos.y;
+            let bsr_f3 = rect_of(&fcx, &fapp, "build_state_row").size.y;
+            let expected_ph = base_fields[0] + expected_extra as f64 * row_step;
+            let expected_bsr = 74.0 + expected_extra as f64 * row_step;
+            let mut probs = Vec::new();
+            let expected_rb_w = rb_text_w + 2.0 * pad_side;
+            if (rb_f1 - expected_rb_w).abs() > 0.5 {
+                probs.push(format!(
+                    "rebuild pad={pad_side} drawn width={rb_f1:.2}, expected {expected_rb_w:.2}"
+                ));
+            }
+            if (ph_f1 - ph_f3).abs() > 0.01 || (ph_f1 - expected_ph).abs() > 0.5 {
+                probs.push(format!(
+                    "rebuild pad={pad_side} position_heading f1={ph_f1:.1} f3={ph_f3:.1}, expected {expected_ph:.1} (rb_w={rb_f1:.2})"
+                ));
+            }
+            if (bsr_f1 - bsr_f3).abs() > 0.01 || (bsr_f1 - expected_bsr).abs() > 0.5 {
+                probs.push(format!(
+                    "rebuild pad={pad_side} build_state_row f1={bsr_f1:.1} f3={bsr_f3:.1}, expected {expected_bsr:.1}"
+                ));
+            }
+            if !probs.is_empty() {
+                failed_rows += 1;
+                failures.push(format!(
+                    "[win={win_w} | first-frame Rebuild padding={pad_side}] {}",
+                    probs.join("; ")
+                ));
+            }
+        }
+
+        // 1d. Real DisplayWorker failures (WorkerStart and WorkerStopped) through refresh_panels
+        // (workersay1): Rebuild must be visible beside the reason and Frame 1 must equal Frame 3.
+        for (wlabel, wmesh, want_state) in [
+            ("WorkerStart", &ws_mesh, "approximate: the exact worker could not start"),
+            (
+                "WorkerStopped",
+                &wp_mesh,
+                "approximate: The display refinement worker panicked",
+            ),
+        ] {
+            total_rows += 1;
+            law3_rows += 1;
+            let (mut fcx, mut fapp) = crate::tests::widget_tree_without_a_window();
+            let fid = fapp.s.doc.add(ShapeKind::Box);
+            fapp.s.doc.set_shape(
+                fid,
+                Shape::Box {
+                    width: 40.,
+                    height: 20.,
+                    depth: 10.,
+                },
+            );
+            assert_eq!(fapp.s.accept_body(fid, Ok(wmesh.clone())), None);
+            fapp.s.set_input_rows(vec![fid]);
+            fapp.refresh_panels(&mut fcx);
+            let mut probs = Vec::new();
+            if !fapp.ui.widget(&fcx, ids!(rebuild)).visible() {
+                probs.push(format!("{wlabel}: rebuild button is hidden"));
+            }
+            let got_state = fapp.ui.label(&fcx, ids!(build_state)).text();
+            if got_state != want_state {
+                probs.push(format!("{wlabel}: build_state={got_state:?}, expected {want_state:?}"));
+            }
+            let mut ft = UiCheckTarget::new(&mut fcx);
+            let fbody = fapp.ui.widget(&fcx, ids!(body));
+            ft.draw(&mut fcx, &fbody, dvec2(win_w, 1050.));
+            let ph_f1 = rect_of(&fcx, &fapp, "position_heading").pos.y;
+            let bsr_f1 = rect_of(&fcx, &fapp, "build_state_row").size.y;
+            for _ in 0..2 {
+                ft.draw(&mut fcx, &fbody, dvec2(win_w, 1050.));
+            }
+            let ph_f3 = rect_of(&fcx, &fapp, "position_heading").pos.y;
+            let bsr_f3 = rect_of(&fcx, &fapp, "build_state_row").size.y;
+            if (ph_f1 - ph_f3).abs() > 0.01 {
+                probs.push(format!("{wlabel}: position_heading moved f1={ph_f1:.1} -> f3={ph_f3:.1}"));
+            }
+            if (bsr_f1 - bsr_f3).abs() > 0.01 {
+                probs.push(format!("{wlabel}: build_state_row moved f1={bsr_f1:.1} -> f3={bsr_f3:.1}"));
+            }
+            let bs_rect = rect_of(&fcx, &fapp, "build_state");
+            let rb_rect = rect_of(&fcx, &fapp, "rebuild");
+            if rb_rect.size.x <= 1.0 || rb_rect.pos.x < bs_rect.pos.x + bs_rect.size.x - 0.5 {
+                probs.push(format!("{wlabel}: rebuild overlaps or missing ({bs_rect:?} vs {rb_rect:?})"));
+            }
+            if !probs.is_empty() {
+                failed_rows += 1;
+                failures.push(format!("[win={win_w} | real {wlabel}] {}", probs.join("; ")));
+            }
         }
     }
 
