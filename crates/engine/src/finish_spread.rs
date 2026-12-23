@@ -15,6 +15,16 @@ pub(crate) fn rounding_at(reach: f64, size: f64) -> f64 {
     3_f64.sqrt() / 2. * f64::EPSILON * reach + 4. * f64::EPSILON * size
 }
 
+/// Distance (mm) for rounding at the largest absolute coordinate (N-657).
+/// The Shell refusal includes the stock diagonal as `span` for construction
+/// across the stock. Exact volume passes zero. The integral uses coordinates
+/// at this reach even for a sketch drawn there without a move. On 4,567 exact
+/// builds the least factor was 1.83 spacings at reach. With this factor of
+/// four times epsilon the worst miss used 30.01% of its allowance (3.3× margin).
+pub(crate) fn rounding(reach: f64, span: f64) -> f64 {
+    4. * f64::EPSILON * (reach + span)
+}
+
 /// A body's area (mm2) and the perimeters of its triangles together (mm).
 pub(crate) fn area_and_edges(body: &TriMesh) -> [f64; 2] {
     let (mut area, mut edges) = (0., 0.);
@@ -27,7 +37,7 @@ pub(crate) fn area_and_edges(body: &TriMesh) -> [f64; 2] {
 }
 
 /// The largest coordinate of a box (mm), and its diagonal.
-fn reach_and_size(lo: [f64; 3], hi: [f64; 3]) -> (f64, f64) {
+pub(crate) fn reach_and_size(lo: [f64; 3], hi: [f64; 3]) -> (f64, f64) {
     let reach = lo.iter().chain(&hi).fold(0., |r: f64, c| r.max(c.abs()));
     (reach, (0..3).map(|k| (hi[k] - lo[k]).powi(2)).sum::<f64>().sqrt())
 }

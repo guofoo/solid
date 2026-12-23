@@ -277,9 +277,7 @@ impl App {
         for (i, field) in fields.iter().enumerate() {
             if self.ui.text_input(cx, field).returned(actions).is_none() { continue; }
             if let Some(next) = fields.get(i + 1) {
-                let input = self.ui.text_input(cx, next);
-                input.take_key_focus_from_user(cx);
-                if let Some(mut widget) = input.borrow_mut() { widget.select_all(cx); };
+                self.give_field_keys_from_user(cx, next[0], crate::field_keys::Caret::All);
             } else {
                 if !self.apply_sketch_picks(cx) { self.sketch_command(cx, SketchCommand::ApplyPattern(tool)); }
             }

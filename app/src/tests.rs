@@ -40,6 +40,37 @@ pub(crate) fn record_take(app: &App, cx: &Cx) {
     solid_engine::testtime::observation("take", combine::TAKES.get(), &app.ui.label(cx, ids!(status)).text(), &rows);
 }
 
+/// N-633: a field asked for the keys waits for the frame that draws it, and the window holds
+/// what is typed meanwhile. A tree with no window never draws: a test that settles on held input
+/// draws the asked field here, as the window's frame would; the window then gives it the keys and
+/// the held input back (`App::field_keys_frame`), after the platform's turn that lands the focus
+/// (`Event::KeyFocus`, then the window's own actions, its `ResumeInput` among them). Nothing when
+/// no field waits.
+pub(crate) fn frame_for_asked_field(cx: &mut Cx, app: &mut App) {
+    let Some(key) = app.field_keys_asked() else { return };
+    let widget = app.ui.widget(cx, &[key]);
+    let mut target = makepad_widgets::ui_checks::UiCheckTarget::new(cx);
+    target.draw(cx, &widget, dvec2(170., 32.));
+    let mut actions = cx.capture_actions(|cx| app.field_keys_frame(cx));
+    for _ in 0..100 {
+        let prev = cx.keyboard.key_focus();
+        cx.action(());
+        cx.handle_actions();
+        let focus = cx.keyboard.key_focus();
+        if focus != prev {
+            let event = Event::KeyFocus(KeyFocusEvent { prev, focus });
+            let moved = cx.capture_actions(|cx| app.handle_event(cx, &event));
+            actions.extend(moved);
+        }
+        if actions.is_empty() {
+            if focus == prev { break; }
+            continue;
+        }
+        let event = Event::Actions(std::mem::take(&mut actions));
+        actions = cx.capture_actions(|cx| app.handle_event(cx, &event));
+    }
+}
+
 pub(super) fn wait_for_file(cx: &mut Cx, app: &mut App) {
     #[cfg(feature = "testtime")]
     let _phase = solid_engine::testtime::span(solid_engine::testtime::Phase::Wait);
@@ -143,5 +174,6 @@ pub(crate) mod sources;
 pub(crate) use sources::code_alone;
 mod temp_places;
 mod demo_lines;
+mod focus_held;
 
 pub(crate) mod status;

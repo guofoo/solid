@@ -123,6 +123,7 @@ fn until(cx: &mut Cx, app: &mut App, fact: &str, done: impl Fn(&App) -> bool) {
             "waiting for {fact}: {}",
             app.ui.label(cx, ids!(status)).text()
         );
+        crate::tests::frame_for_asked_field(cx, app);
         app.handle_event(cx, &Event::Signal);
         std::thread::yield_now();
     }

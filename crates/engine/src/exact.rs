@@ -979,18 +979,22 @@ fn read_next_faces(
 ///
 /// What the move rounds, and only that (round 5, N-666): the kernel's move (`p5::transform`,
 /// `mirror::mirror` under `csg_brep`) works out every vertex, every curve's points and every
-/// surface's frame or control points at the place it puts them, one at a time; nothing is summed
-/// or solved across the body there (the planes it re-derives from their moved control points are
-/// held by the measurement in `tests/exact_moves.rs`). A translation by `at` rounds only the
+/// surface's frame or control points at the place it puts them, one at a time. The out-and-back
+/// cases in `crates/model/tests/shell_documents/moves.rs` check the finished body's volume
+/// after the kernel has rebuilt the moved geometry. A translation by `at` rounds only the
 /// coordinates it changes, each by half a unit in the last place of where it lands: at most
 /// `ε/2` times the length of the corner's coordinates on those axes. A mirror in a plane at `c`
 /// along axis k works out `2 (x - c)`, twice half a unit of `x - c` (at most where it lands and
 /// `c` together), and then `x - 2 (x - c)`, half a unit of where it lands; in a plane through the
 /// origin both are exact and it rounds nothing. A turn rounds the turn's entries, three products
 /// and two sums of each coordinate: six units in the last place of the corner's distance from
-/// the origin before it, besides where it lands. The body's own size is the measurement's to
-/// hold (`EXACT_ROUNDING` and `EXACT_VOLUME_ERROR`), not the move's: a 4 m Box moved 100 mm
-/// lost a digit to a charge of four roundings of its size (review DE, finding 4).
+/// the origin before it, besides where it lands.
+///
+/// [`Mesh::volume_error`] charges the exact measurement separately (N-657): four epsilons
+/// of the final reach times the area, plus the size-dependent integration error on faces
+/// that need it. Charging every move four epsilons of the size cost a 4 m Box moved
+/// 100 mm a digit (review DE, finding 4). A Chamfer cut on the stock's triangles carries
+/// the move distance from [`Exact::triangles_moved`] into its own triangle allowance.
 ///
 /// Where a corner stands at each step is bounded from where it ends: the body's box, and every
 /// move after that step on the way to the end, axis by axis where no turn follows and as a

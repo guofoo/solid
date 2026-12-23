@@ -492,10 +492,12 @@ fn corrected(source: Typed, sent: &str, dest: Typed, all: bool, then: Then) -> S
                 words,
                 ends,
             ),
+            // Size refuses a size with no first point and keeps the keys (N-656 law D): its
+            // text stays as typed. Before law D the keys went nowhere.
             Return if size => want(
                 value,
                 draft,
-                "none",
+                "Size",
                 4,
                 "Click the first point before entering a size".into(),
                 ends,

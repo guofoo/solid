@@ -502,6 +502,7 @@ fn answered(v: &mut Visit, form: Form) {
     let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while v.app.s.pending_feature_name().is_some() || v.app.input_is_held() {
         assert!(std::time::Instant::now() < until, "{form:?}: waiting for the feature: {}", v.app.status_text());
+        v.frame();
         v.app.handle_signal(&mut v.cx);
         std::thread::yield_now();
     }
@@ -612,10 +613,11 @@ fn law_u_g_inside_one_visit() {
 }
 
 /// Law U (e) for these fields, sent as a person sends it: a refused draft is the same visit
-/// and keeps its history wherever the focus went (N-457). A refused Return lets the focus go as
-/// every Return does (`TextInput` keeps it only with `keep_focus_on_submit`); a press on Apply
-/// Row takes it to the button (`press_with_focus`). Back in the field by a press, Cmd+Z brings
-/// back the entry before the refused text, and the form's exit writes that entry.
+/// and keeps its history (N-457). A Return lets the focus go as every Return does (`TextInput`
+/// keeps it only with `keep_focus_on_submit`) and a press on Apply Row takes it to the button
+/// (`press_with_focus`); since N-656 (law D) the refusal gives the field the keys back. Back in
+/// the field by a press, Cmd+Z brings back the entry before the refused text, and the form's
+/// exit writes that entry.
 #[test]
 fn law_u_g_a_refused_entry() {
     let mut faults = vec![];
@@ -634,7 +636,7 @@ fn law_u_g_a_refused_entry() {
         form.exit(&mut v);
         let (_, figure) = form.written(&mut v);
         eprintln!("LAW-U-G refused {form:?}: {refused:?} refused by {exit:?}, focus kept {kept}, the field reads {waiting:?}, back by a press Cmd+Z shows {undone:?}, wrote {figure}");
-        if kept || waiting != refused || undone != first || figure != form.wanted(None) {
+        if !kept || waiting != refused || undone != first || figure != form.wanted(None) {
             faults.push(format!("{form:?}: kept {kept}, waiting {waiting:?}, undone {undone:?} for {first:?}, wrote {figure}"));
         }
     }
@@ -839,6 +841,10 @@ fn law_u_e_refused_entries_keep_their_visit() {
         let row = refusal(form, exit, refused, first);
         println!("R4\t{}", row.join("\t"));
         if row[11] != "holds" || row[10] != "true" || row[6] != "false" { broken.push(row.join(" | ")); }
+        // N-656, law D: a refusal keeps the keys in the field it refuses. The field's Return and
+        // its form's button let the focus go; the refusal gives it back. (The view's click is the
+        // view's: the view takes the keys in the window, and it is not drawn here.)
+        else if exit != Exit::Click && row[5] != "the field" { broken.push(format!("law D: the keys on {} | {}", row[5], row.join(" | "))); }
     }
     eprintln!("LAW-U-E refusals: {} cells, {} broken", refusals().len(), broken.len());
     assert!(broken.is_empty(), "{broken:#?}");

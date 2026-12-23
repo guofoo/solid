@@ -574,6 +574,71 @@ its end. The bar shortens long names to make room for those words.
 The fields’ answers also distinguish full and partial turns, small
 drafts and cone shapes when rounding hides the difference.
 
+**A field that comes up for typing takes the keys at once** (`focusheld1`, N-633)
+
+Double-click Box 1 and click its “Width 60 mm” label in the view. The
+bar shows the width for you to type over. The field used to come up
+without the keys: typing 7 and 5 changed nothing, and Backspace deleted
+the box. Now the 60 is selected and takes what you type: 7, 5, Return
+makes the width 75, and the saved file holds 75.
+
+The name asked for a copy when the file changed on disk did the same,
+the first time it came up and every time after. Clicking into that name
+let letters in, but Backspace still deleted the body. Now a field that
+comes up for you to type in has the keys before anything you type can
+reach the part. Keys typed before it is drawn wait and then go into it.
+
+Clicking a choice field opened its list but left the keys with the part.
+Among them are a Sketch Row’s Direction, the section’s Plane, an
+Extrude’s End, a pattern’s Axis and a Hole’s Depth, Kind and Size. A
+letter could switch the tool, and Backspace or Cmd+Z could change the
+part. Now the click gives the field the keys. While its list is open no
+key reaches the part, and Escape closes the list. Return or Tab in the
+field closes the list as the field’s turn ends, and so do Tab and
+Shift+Tab on its ▾, a click elsewhere and the end of the command. A
+click on another field used to close the list and leave the keys
+nowhere, so Backspace deleted the box; now that click closes the list
+and goes on to the field, which takes the keys.
+
+The Mirror’s “Plane ▾” and a Circular Pattern’s “Axis ▾” were the same:
+with the list open, Backspace deleted the body. Now a key on either does
+nothing to the part; Escape closes the list and cancels the Mirror or
+the Circular Pattern, as before. Revolve and Revolve Cut
+open their list of axes by themselves, the keys left on the view: while
+it is open a key does nothing there, and Escape cancels the Revolve as
+before. Wherever the keys are while a list is open, only the list’s
+field or button takes them; Cmd+S still saves.
+
+A field that refuses what you typed keeps the keys. Return on an empty
+name for the copy said “Enter a new filename or a full path” and left
+the keys nowhere, so Backspace deleted Box 1. Typing “abc” or −5 for
+Box 1’s Width in Properties said so and gave the keys to the view, and
+Backspace deleted the box; so did a Count of 1 for a Circular Pattern,
+“abc” for the Width label’s value and for the section’s Offset. Now
+every field that can refuse what you type keeps the keys when Return
+or its form’s button is refused: the copy’s name (also a name the disk
+refuses), Size, a command’s value and count, a Sketch Row’s fields, the
+fields of Properties (the name, sizes, counts, position, rotation,
+density), a dimension’s value and the section’s Plane and Offset. Where
+the field goes back to what it read, that text is selected, so what you
+type next replaces it. Tab or a click away from a refused field takes
+the keys where you sent them, as it does from any field.
+
+**Still open** (`focusheld1`)
+
+- Tab stops on a choice field’s ▾ button as well as on the field (in a
+  feature’s panel the button comes first). A key there no longer reaches
+  the part: a letter, Backspace or Cmd+Z does nothing.
+- Shift+Tab from Properties goes on through the tree’s rows to the
+  toolbar’s buttons, as before, and a key there still reaches the part:
+  with the keys on Intersect, Backspace deleted Box 1.
+- With a choice field’s list open, a click on a button (Apply Row, for
+  one) only closes the list; a second click presses it.
+- An existing Sketch Row’s Direction takes typing that Apply does not
+  read: Apply answers “The sketch pattern already has these settings.”
+- With Revolve’s list of axes replaced by the view’s menu, pressing
+  Revolve again opens the list, and the bar adds “Revolve cancelled”.
+
 **A field’s Cmd+Z reaches only what you typed in it this time** (`fieldundo1`)
 
 Cmd+Z and Cmd+Shift+Z in a field undo and redo what you typed during
@@ -594,9 +659,8 @@ If the drawing or form asks for your entry and leaves it waiting, you
 can go back to that field and undo the typing. This works for Size, a
 command’s value and count, the fields of a new Sketch Row and the name
 for a copy when a file has changed on disk. Try a Radius of −1, a Count
-of 1 or “oops” for Spacing. Return may let the focus go and Apply may
-take it to the button. Go back to the field you were editing and Cmd+Z
-brings back the entry before it. This also works when a click can’t use
+of 1 or “oops” for Spacing. The refusal gives the field the keys back,
+and Cmd+Z there brings back the entry before it. This also works when a click can’t use
 a length, a command still needs a pick or the sketch is checking support
 edges. A drawing click that leaves Size unused, like placing a free
 corner of a Path, keeps that entry’s history too. Selecting a line with
