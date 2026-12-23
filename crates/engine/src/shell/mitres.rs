@@ -451,3 +451,24 @@ fn fill(out: &mut TriMesh, n: Vec3d, rings: Vec<Vec<u32>>) -> Option<()> {
     }
     (count == ids.len()).then_some(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn contact_counts_patches_holes_and_their_edges() {
+        let loops = vec![vec![0, 1, 2, 3], vec![4, 5, 6, 7], vec![8, 9, 10, 11]];
+        let at = |i: u32| {
+            let (left, right) = [(0., 6.), (2., 4.), (8., 10.)][i as usize / 4];
+            let x = if matches!(i % 4, 1 | 2) { right } else { left };
+            let y = if i % 4 < 2 { left } else { right };
+            Vec3d::new(x, y, 0.)
+        };
+        let n = Vec3d::new(0., 0., 1.);
+        let on = |x, y| touches(&loops, n, Vec3d::new(x, y, 0.), at);
+        assert!(on(1., 1.) && on(9., 9.));
+        assert!(!on(3., 3.) && !on(7., 7.));
+        assert!(on(2., 3.) && on(4., 4.) && on(6., 5.));
+    }
+}
