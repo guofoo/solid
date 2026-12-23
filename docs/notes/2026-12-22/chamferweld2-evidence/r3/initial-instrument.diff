@@ -1,0 +1,36 @@
+diff --git a/vendor/csg_brep_model/src/engine.rs b/vendor/csg_brep_model/src/engine.rs
+index 69d86d68..4f18b988 100644
+--- a/vendor/csg_brep_model/src/engine.rs
++++ b/vendor/csg_brep_model/src/engine.rs
+@@ -881,6 +881,7 @@ impl Worker {
+             self.chamfer_unmeasured = 0;
+             self.chamfer_weld = Default::default();
+             let mut checked = None;
++            let _time = matches!(step.op, BrepOp::Chamfer {..}).then(|| ops::ChamferTiming("chamfer",crate::cost::thread_cpu()));
+             let stage = crate::cost::stage(step_stage(&step.op));
+             let body = self.step(step, &mut checked)?;
+             drop(stage);
+diff --git a/vendor/csg_brep_model/src/ops.rs b/vendor/csg_brep_model/src/ops.rs
+index 57790903..89072336 100644
+--- a/vendor/csg_brep_model/src/ops.rs
++++ b/vendor/csg_brep_model/src/ops.rs
+@@ -851,6 +851,7 @@ fn verify_chamfer_rails(
+ ) -> Result<(usize, ChamferWeld), BrepError> {
+     let (stats, surviving) = crate::tess::measure_chamfer_rails(k, b, snap, size, CHAMFER_RAIL_TOL)?;
+     let count = evaluate_chamfer_rail_stats(&stats, size)?;
++    let _timer = ChamferTiming("weld",crate::cost::thread_cpu());
+     let weld = weld::measure(k, stock, b, edges, size, snap, &surviving)?;
+     Ok((count, weld))
+ }
+@@ -1458,3 +1459,11 @@ mod chamfer_verdict_tests {
+         assert!((out_end.stats.as_ref().unwrap().max_d - 2.0).abs() < 1e-9);
+     }
+ }
++
++pub(crate) struct ChamferTiming(pub &'static str,pub u64);
++impl Drop for ChamferTiming {
++    fn drop(&mut self) {
++        let ns=crate::cost::thread_cpu().saturating_sub(self.1);
++        eprintln!("THREAD_NS {} {}",self.0,ns);
++    }
++}

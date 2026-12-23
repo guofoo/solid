@@ -1,0 +1,17 @@
+cost3.tsv 1163758
+grid3.tsv 2073332
+r3/arcs2.out 1043821
+r3/area.out 621174
+r3/base.out 1404582
+r3/control.out 753056
+r3/faces.out 1040563
+r3/free.out 1066817
+r3/local.out 515910
+r3/old.out 627907
+r3/previous.out 1035737
+r3/proposed.out 1041881
+r3/reference.out 1036785
+r3/refine.out 1040997
+r3/separate.out 1042206
+r3/skin.out 610185
+r3/sweep.out 504668

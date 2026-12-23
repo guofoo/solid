@@ -1,0 +1,4 @@
+bash "$W/run" facade cargo test --release --offline -p makepad-csg-brep-model --no-fail-fast
+bash "$W/run" engine cargo test --release --offline -p solid-engine --no-fail-fast
+bash "$W/run" model cargo test --release --offline -p solid-model --test chamfer_weld --test chamfer_runs --test chamferend --test shell_documents --test sketch_file_roundtrip --no-fail-fast
+bash "$W/run" volumes tools/gate/volumes.sh

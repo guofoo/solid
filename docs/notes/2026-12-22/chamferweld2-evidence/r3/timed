@@ -1,0 +1,23 @@
+set -e
+ulimit -t 1800
+git diff c607aee4 HEAD -- crates/engine vendor/csg_brep_model > "$W/all.diff"
+for name in initial clocked; do
+ test -z "$(git status --short)"
+ if test "$name" = initial; then git apply -R "$W/all.diff"; fi
+ cp "$W/weld_probe.rs" crates/model/examples/weld_probe.rs
+ python3 "$W/timing.py"
+ code=0
+ bash "$W/run" "$name-build" cargo build --release --offline -p solid-model --example weld_probe || code=$?
+ mv crates/model/examples/weld_probe.rs "$W/weld_probe.rs"
+ if test "$name" = initial; then
+  git diff c607aee4 -- vendor/csg_brep_model/src/ops.rs vendor/csg_brep_model/src/engine.rs > "$W/$name-instrument.diff"
+  git apply -R "$W/$name-instrument.diff"
+  git apply "$W/all.diff"
+ else
+  git diff -- vendor/csg_brep_model/src/ops.rs vendor/csg_brep_model/src/engine.rs > "$W/$name-instrument.diff"
+  git apply -R "$W/$name-instrument.diff"
+ fi
+ test -z "$(git status --short)"
+ test "$code" = 0
+ bash "$W/run" "$name-parts" /usr/bin/time -p target/release/examples/weld_probe parts
+done

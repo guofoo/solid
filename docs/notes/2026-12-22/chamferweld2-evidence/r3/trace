@@ -1,0 +1,10 @@
+from pathlib import Path
+p=Path('vendor/csg_brep_model/src/ops.rs')
+s=p.read_text()
+i=s.index('    let weld = weld::measure')
+s=s[:i]+'''    {
+        use makepad_csg_brep::topology::brep::p1;
+        eprintln!("ZZ {size} {stats:?} {:?}",p1::vertices(b,None)?.iter().map(|&v|{let p=b.vertex(v).unwrap().point;[p.x,p.y,p.z]}).collect::<Vec<_>>());
+    }
+'''+s[i:]
+p.write_text(s)

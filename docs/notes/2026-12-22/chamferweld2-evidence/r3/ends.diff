@@ -1,0 +1,25 @@
+diff --git a/vendor/csg_brep_model/src/ops.rs b/vendor/csg_brep_model/src/ops.rs
+index 57790903..b879e466 100644
+--- a/vendor/csg_brep_model/src/ops.rs
++++ b/vendor/csg_brep_model/src/ops.rs
+@@ -851,6 +851,20 @@ fn verify_chamfer_rails(
+ ) -> Result<(usize, ChamferWeld), BrepError> {
+     let (stats, surviving) = crate::tess::measure_chamfer_rails(k, b, snap, size, CHAMFER_RAIL_TOL)?;
+     let count = evaluate_chamfer_rail_stats(&stats, size)?;
++    {
++        use makepad_csg_brep::topology::{brep::p1,edge};
++        for e in p1::edges(b,None)? {
++            let Some(c)=edge::curve(b,e)? else {continue};
++            let iv=b.edge(e)?.interval;
++            let (a,z)=edge::start_end_vertices(b,e)?;
++            for (v,t) in [(a,iv.min()),(z,iv.max())]{
++                let Some(v)=v else{continue};
++                let p=b.vertex(v)?.point;
++                let q=c.evaluate_point(k,t)?;
++                if p.distance(q)>1e-10{eprintln!("GAP {} {:?} {:?}",p.distance(q),[p.x,p.y,p.z],[q.x,q.y,q.z]);}
++            }
++        }
++    }
+     let weld = weld::measure(k, stock, b, edges, size, snap, &surviving)?;
+     Ok((count, weld))
+ }

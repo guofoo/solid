@@ -1,0 +1,3269 @@
+case	old_measure_miss	skin_step	new_step	price_red	area_miss	without_charge_miss
+ang60 -0.0001 built	False	0.001	0.001	False	False	False
+ang60 -0.0001 open	False	0.001	0.001	False	False	False
+ang60 -0.00005 built	False	0.001	0.001	False	False	False
+ang60 -0.00005 open	False	0.001	0.001	False	False	False
+ang60 -0.00003 built	False	1	0.1	False	False	True
+ang60 -0.00003 open	False	1	0.1	False	False	True
+ang60 -0.00001 built	False	0.1	0.01	False	False	True
+ang60 -0.00001 open	False	0.1	0.01	False	False	True
+ang60 0 built	False	0.001	0.001	False	False	False
+ang60 0 open	False	0.001	0.001	False	False	False
+ang60 0.00001 built	False	0.1	0.01	False	False	True
+ang60 0.00001 open	False	0.1	0.01	False	False	True
+ang60 0.00003 built	False	1	0.01	False	False	True
+ang60 0.00003 open	False	1	0.01	False	False	True
+ang60 0.00005 built	False	-	-	False	False	False
+ang60 0.00005 open	False	-	-	False	False	False
+ang60 0.0001 built	False	-	-	False	False	False
+ang60 0.0001 open	False	-	-	False	False	False
+ang90 -0.0001 built	False	0.001	0.001	False	False	False
+ang90 -0.0001 open	False	0.001	0.001	False	False	False
+ang90 -0.00005 built	False	0.001	0.001	False	False	False
+ang90 -0.00005 open	False	0.001	0.001	False	False	False
+ang90 -0.00003 built	False	1	0.1	False	False	True
+ang90 -0.00003 open	False	1	0.1	False	False	True
+ang90 -0.00001 built	False	0.1	0.01	False	False	True
+ang90 -0.00001 open	False	0.1	0.01	False	False	True
+ang90 0 built	False	0.001	0.001	False	False	False
+ang90 0 open	False	0.001	0.001	False	False	False
+ang90 0.00001 built	False	0.1	0.01	False	False	True
+ang90 0.00001 open	False	0.1	0.01	False	False	True
+ang90 0.00003 built	False	1	0.01	False	False	True
+ang90 0.00003 open	False	1	0.01	False	False	True
+ang90 0.00005 built	False	1	0.1	False	False	True
+ang90 0.00005 open	False	1	0.1	False	False	True
+ang90 0.0001 built	False	-	-	False	False	False
+ang90 0.0001 open	False	-	-	False	False	False
+ang120 -0.0001 built	False	0.001	0.001	False	False	False
+ang120 -0.0001 open	False	0.001	0.001	False	False	False
+ang120 -0.00005 built	False	1	0.1	False	False	True
+ang120 -0.00005 open	False	1	0.1	False	False	True
+ang120 -0.00003 built	False	1	0.1	False	False	True
+ang120 -0.00003 open	False	1	0.1	False	False	True
+ang120 -0.00001 built	False	0.1	0.01	False	False	True
+ang120 -0.00001 open	False	0.1	0.01	False	False	True
+ang120 0 built	False	0.001	0.001	False	False	False
+ang120 0 open	False	0.001	0.001	False	False	False
+ang120 0.00001 built	False	-	-	False	False	False
+ang120 0.00001 open	False	-	-	False	False	False
+ang120 0.00003 built	False	-	-	False	False	False
+ang120 0.00003 open	False	-	-	False	False	False
+ang120 0.00005 built	False	-	-	False	False	False
+ang120 0.00005 open	False	-	-	False	False	False
+ang120 0.0001 built	False	-	-	False	False	False
+ang120 0.0001 open	False	-	-	False	False	False
+ang150 -0.0001 built	False	0.001	0.001	False	False	False
+ang150 -0.0001 open	False	0.001	0.001	False	False	False
+ang150 -0.00005 built	False	1000	1000	False	True	False
+ang150 -0.00005 open	False	1000	1000	False	True	False
+ang150 -0.00003 built	False	1	0.1	False	False	True
+ang150 -0.00003 open	False	1	0.1	False	False	True
+ang150 -0.00001 built	False	0.1	0.01	False	False	True
+ang150 -0.00001 open	False	0.1	0.01	False	False	True
+ang150 0 built	False	0.001	0.001	False	False	False
+ang150 0 open	False	0.001	0.001	False	False	False
+ang150 0.00001 built	False	-	-	False	False	False
+ang150 0.00001 open	False	-	-	False	False	False
+ang150 0.00003 built	False	-	-	False	False	False
+ang150 0.00003 open	False	-	-	False	False	False
+ang150 0.00005 built	False	-	-	False	False	False
+ang150 0.00005 open	False	-	-	False	False	False
+ang150 0.0001 built	False	-	-	False	False	False
+ang150 0.0001 open	False	-	-	False	False	False
+curved -0.0001 built	False	0.001	0.001	False	False	False
+curved -0.0001 open	False	0.001	0.001	False	False	False
+curved -0.00005 built	False	0.001	0.001	False	False	False
+curved -0.00005 open	False	0.001	0.001	False	False	False
+curved -0.00003 built	False	1	0.01	False	False	True
+curved -0.00003 open	False	1	0.01	False	False	True
+curved -0.00001 built	False	0.1	0.01	False	False	True
+curved -0.00001 open	False	0.1	0.01	False	False	True
+curved 0 built	False	0.001	0.001	False	False	False
+curved 0 open	False	0.001	0.001	False	False	False
+curved 0.00001 built	False	0.1	0.001	False	False	True
+curved 0.00001 open	False	0.1	0.001	False	False	True
+curved 0.00003 built	False	1	0.01	False	False	True
+curved 0.00003 open	False	1	0.01	False	False	True
+curved 0.00005 built	False	1	0.01	False	False	True
+curved 0.00005 open	False	1	0.01	False	False	True
+curved 0.0001 built	False	-	-	False	False	False
+curved 0.0001 open	False	-	-	False	False	False
+pointed -0.0001 built	False	0.001	0.001	False	False	False
+pointed -0.0001 open	False	0.001	0.001	False	False	False
+pointed -0.00005 built	False	1	0.001	False	False	True
+pointed -0.00005 open	False	1	0.001	False	False	True
+pointed -0.00003 built	False	1	0.001	False	False	True
+pointed -0.00003 open	False	1	0.001	False	False	True
+pointed -0.00001 built	False	0.1	0.001	False	False	True
+pointed -0.00001 open	False	0.1	0.001	False	False	True
+pointed 0 built	False	-	-	False	False	False
+pointed 0 open	False	-	-	False	False	False
+pointed 0.00001 built	False	-	-	False	False	False
+pointed 0.00001 open	False	-	-	False	False	False
+pointed 0.00003 built	False	-	-	False	False	False
+pointed 0.00003 open	False	-	-	False	False	False
+pointed 0.00005 built	False	-	-	False	False	False
+pointed 0.00005 open	False	-	-	False	False	False
+pointed 0.0001 built	False	-	-	False	False	False
+pointed 0.0001 open	False	-	-	False	False	False
+size_2mm -0.0001 built	False	0.001	0.001	False	False	False
+size_2mm -0.0001 open	False	0.001	0.001	False	False	False
+size_2mm -0.00005 built	False	1	1	False	False	False
+size_2mm -0.00005 open	False	1	1	False	False	False
+size_2mm -0.00003 built	False	0.001	0.001	False	False	True
+size_2mm -0.00003 open	False	0.001	0.001	False	False	True
+size_2mm -0.00001 built	False	0.001	0.001	False	False	True
+size_2mm -0.00001 open	False	0.001	0.001	False	False	True
+size_2mm 0 built	False	0.001	0.001	False	False	False
+size_2mm 0 open	False	0.001	0.001	False	False	False
+size_2mm 0.00001 built	False	0.001	0.001	False	False	True
+size_2mm 0.00001 open	False	0.001	0.001	False	False	True
+size_2mm 0.00003 built	False	0.001	0.001	False	False	True
+size_2mm 0.00003 open	False	0.001	0.001	False	False	True
+size_2mm 0.00005 built	False	0.01	0.001	False	False	True
+size_2mm 0.00005 open	False	0.01	0.001	False	False	True
+size_2mm 0.0001 built	False	-	-	False	False	False
+size_2mm 0.0001 open	False	-	-	False	False	False
+pattern_mirror -0.00001 built	False	10000	100	True	False	True
+pattern_mirror -0.00001 open	False	10000	100	True	False	True
+circular -0.00001 built	False	10000	100	True	False	True
+circular -0.00001 open	False	10000	100	True	False	True
+size_2000mm -0.0001 built	False	0.001	0.001	False	False	False
+size_2000mm -0.0001 open	False	0.001	0.001	False	False	False
+size_2000mm -0.00005 built	False	10000	100	True	False	True
+size_2000mm -0.00005 open	False	10000	100	True	False	True
+size_2000mm -0.00003 built	False	1000	100	False	False	True
+size_2000mm -0.00003 open	False	1000	100	False	False	True
+size_2000mm -0.00001 built	False	1000	10	False	False	True
+size_2000mm -0.00001 open	False	1000	10	False	False	True
+size_2000mm 0 built	False	0.001	0.001	False	False	False
+size_2000mm 0 open	False	0.001	0.001	False	False	False
+size_2000mm 0.00001 built	False	1000	10	False	False	True
+size_2000mm 0.00001 open	False	1000	10	False	False	True
+size_2000mm 0.00003 built	False	1000	100	False	False	True
+size_2000mm 0.00003 open	False	1000	100	False	False	True
+size_2000mm 0.00005 built	False	-	-	False	False	False
+size_2000mm 0.00005 open	False	-	-	False	False	False
+size_2000mm 0.0001 built	False	-	-	False	False	False
+size_2000mm 0.0001 open	False	-	-	False	False	False
+far_1km -0.0001 built	False	0.001	0.001	False	False	False
+far_1km -0.0001 open	False	0.001	0.001	False	False	False
+far_1km -0.00005 built	False	0.001	0.001	False	False	False
+far_1km -0.00005 open	False	0.001	0.001	False	False	False
+far_1km -0.00003 built	False	1	0.1	False	False	True
+far_1km -0.00003 open	False	1	0.1	False	False	True
+far_1km -0.00001 built	False	0.1	0.01	False	False	True
+far_1km -0.00001 open	False	0.1	0.01	False	False	True
+far_1km 0 built	False	0.001	0.001	False	False	False
+far_1km 0 open	False	0.001	0.001	False	False	False
+far_1km 0.00001 built	False	0.1	0.01	False	False	True
+far_1km 0.00001 open	False	0.1	0.01	False	False	True
+far_1km 0.00003 built	False	1	0.01	False	False	True
+far_1km 0.00003 open	False	1	0.01	False	False	True
+far_1km 0.00005 built	False	1	0.1	False	False	True
+far_1km 0.00005 open	False	1	0.1	False	False	True
+far_1km 0.0001 built	False	-	-	False	False	False
+far_1km 0.0001 open	False	-	-	False	False	False
+far_100km -0.0001 built	False	1000	1000	False	False	False
+far_100km -0.0001 open	False	1000	1000	False	False	False
+far_100km -0.00005 built	False	1000	1000	False	False	False
+far_100km -0.00005 open	False	1000	1000	False	False	False
+far_100km -0.00003 built	False	1000	1000	False	False	False
+far_100km -0.00003 open	False	1000	1000	False	False	False
+far_100km -0.00001 built	False	1000	1000	False	False	False
+far_100km -0.00001 open	False	1000	1000	False	False	False
+far_100km 0 built	False	-	-	False	False	False
+far_100km 0 open	False	-	-	False	False	False
+far_100km 0.00001 built	False	-	-	False	False	False
+far_100km 0.00001 open	False	-	-	False	False	False
+far_100km 0.00003 built	False	-	-	False	False	False
+far_100km 0.00003 open	False	-	-	False	False	False
+far_100km 0.00005 built	False	-	-	False	False	False
+far_100km 0.00005 open	False	-	-	False	False	False
+far_100km 0.0001 built	False	-	-	False	False	False
+far_100km 0.0001 open	False	-	-	False	False	False
+oblique5side -0.0001 built	False	0.001	0.001	False	False	False
+oblique5side -0.0001 open	False	0.001	0.001	False	False	False
+oblique5side -0.000045 built	False	1	0.01	False	False	True
+oblique5side -0.000045 open	False	1	0.01	False	False	True
+oblique5side -0.00004 built	False	1	0.01	False	False	True
+oblique5side -0.00004 open	False	1	0.01	False	False	True
+oblique5side -0.00003 built	False	1	0.01	False	False	True
+oblique5side -0.00003 open	False	1	0.01	False	False	True
+oblique5side -0.00002 built	False	1	0.01	False	False	True
+oblique5side -0.00002 open	False	1	0.01	False	False	True
+oblique5side -0.00001 built	False	1	0.001	False	False	True
+oblique5side -0.00001 open	False	1	0.001	False	False	True
+oblique5side 0.00001 built	False	1	0.01	False	False	True
+oblique5side 0.00001 open	False	1	0.01	False	False	True
+oblique5side 0.00003 built	False	1	0.01	False	False	True
+oblique5side 0.00003 open	False	1	0.01	False	False	True
+oblique5side 0.000045 built	False	1	0.01	False	False	True
+oblique5side 0.000045 open	False	1	0.01	False	False	True
+oblique5side 0.0001 built	False	-	-	False	False	False
+oblique5side 0.0001 open	False	-	-	False	False	False
+oblique10side -0.0001 built	False	0.001	0.001	False	False	False
+oblique10side -0.0001 open	False	0.001	0.001	False	False	False
+oblique10side -0.000045 built	False	1	0.01	False	False	True
+oblique10side -0.000045 open	False	1	0.01	False	False	True
+oblique10side -0.00004 built	False	1	0.01	False	False	True
+oblique10side -0.00004 open	False	1	0.01	False	False	True
+oblique10side -0.00003 built	False	1	0.01	False	False	True
+oblique10side -0.00003 open	False	1	0.01	False	False	True
+oblique10side -0.00002 built	False	1	0.01	False	False	True
+oblique10side -0.00002 open	False	1	0.01	False	False	True
+oblique10side -0.00001 built	False	1	0.01	False	False	True
+oblique10side -0.00001 open	False	1	0.01	False	False	True
+oblique10side 0.00001 built	False	1	0.001	False	False	True
+oblique10side 0.00001 open	False	1	0.001	False	False	True
+oblique10side 0.00003 built	False	1	0.01	False	False	True
+oblique10side 0.00003 open	False	1	0.01	False	False	True
+oblique10side 0.000045 built	False	1	0.01	False	False	True
+oblique10side 0.000045 open	False	1	0.01	False	False	True
+oblique10side 0.0001 built	False	-	-	False	False	False
+oblique10side 0.0001 open	False	-	-	False	False	False
+oblique15side -0.0001 built	False	0.001	0.001	False	False	False
+oblique15side -0.0001 open	False	0.001	0.001	False	False	False
+oblique15side -0.000045 built	False	1	0.1	False	False	True
+oblique15side -0.000045 open	False	1	0.1	False	False	True
+oblique15side -0.00004 built	False	1	0.1	False	False	True
+oblique15side -0.00004 open	False	1	0.1	False	False	True
+oblique15side -0.00003 built	False	1	0.01	False	False	True
+oblique15side -0.00003 open	False	1	0.01	False	False	True
+oblique15side -0.00002 built	False	1	0.01	False	False	True
+oblique15side -0.00002 open	False	1	0.01	False	False	True
+oblique15side -0.00001 built	False	1	0.01	False	False	True
+oblique15side -0.00001 open	False	1	0.01	False	False	True
+oblique15side 0.00001 built	False	1	0.001	False	False	True
+oblique15side 0.00001 open	False	1	0.001	False	False	True
+oblique15side 0.00003 built	False	1	0.01	False	False	True
+oblique15side 0.00003 open	False	1	0.01	False	False	True
+oblique15side 0.000045 built	False	1	0.01	False	False	True
+oblique15side 0.000045 open	False	1	0.01	False	False	True
+oblique15side 0.0001 built	False	-	-	False	False	False
+oblique15side 0.0001 open	False	-	-	False	False	False
+oblique20side -0.0001 built	False	0.001	0.001	False	False	False
+oblique20side -0.0001 open	False	0.001	0.001	False	False	False
+oblique20side -0.000045 built	False	1	0.1	False	False	True
+oblique20side -0.000045 open	False	1	0.1	False	False	True
+oblique20side -0.00004 built	False	1	0.1	False	False	True
+oblique20side -0.00004 open	False	1	0.1	False	False	True
+oblique20side -0.00003 built	False	1	0.1	False	False	True
+oblique20side -0.00003 open	False	1	0.1	False	False	True
+oblique20side -0.00002 built	False	1	0.01	False	False	True
+oblique20side -0.00002 open	False	1	0.01	False	False	True
+oblique20side -0.00001 built	False	1	0.01	False	False	True
+oblique20side -0.00001 open	False	1	0.01	False	False	True
+oblique20side 0.00001 built	False	1	0.01	False	False	True
+oblique20side 0.00001 open	False	1	0.01	False	False	True
+oblique20side 0.00003 built	False	1	0.01	False	False	True
+oblique20side 0.00003 open	False	1	0.01	False	False	True
+oblique20side 0.000045 built	False	1	0.01	False	False	True
+oblique20side 0.000045 open	False	1	0.01	False	False	True
+oblique20side 0.0001 built	False	-	-	False	False	False
+oblique20side 0.0001 open	False	-	-	False	False	False
+oblique30side -0.0001 built	False	0.001	0.001	False	False	False
+oblique30side -0.0001 open	False	0.001	0.001	False	False	False
+oblique30side -0.000045 built	False	1	0.1	False	False	True
+oblique30side -0.000045 open	False	1	0.1	False	False	True
+oblique30side -0.00004 built	False	1	0.1	False	False	True
+oblique30side -0.00004 open	False	1	0.1	False	False	True
+oblique30side -0.00003 built	False	1	0.1	False	False	True
+oblique30side -0.00003 open	False	1	0.1	False	False	True
+oblique30side -0.00002 built	False	1	0.1	False	False	True
+oblique30side -0.00002 open	False	1	0.1	False	False	True
+oblique30side -0.00001 built	False	1	0.01	False	False	True
+oblique30side -0.00001 open	False	1	0.01	False	False	True
+oblique30side 0.00001 built	False	1	0.01	False	False	True
+oblique30side 0.00001 open	False	1	0.01	False	False	True
+oblique30side 0.00003 built	False	1	0.01	False	False	True
+oblique30side 0.00003 open	False	1	0.01	False	False	True
+oblique30side 0.000045 built	False	1	0.1	False	False	True
+oblique30side 0.000045 open	False	1	0.1	False	False	True
+oblique30side 0.0001 built	False	-	-	False	False	False
+oblique30side 0.0001 open	False	-	-	False	False	False
+arc6side -0.0001 built	False	0.001	0.001	False	False	False
+arc6side -0.0001 open	False	0.001	0.001	False	False	False
+arc6side -0.000045 built	False	1	0.01	False	False	True
+arc6side -0.000045 open	False	1	0.01	False	False	True
+arc6side -0.00003 built	False	1	0.01	False	False	True
+arc6side -0.00003 open	False	1	0.01	False	False	True
+arc6side -0.00001 built	False	1	0.01	False	False	True
+arc6side -0.00001 open	False	1	0.01	False	False	True
+arc6side 0.00001 built	False	1	0.001	False	False	True
+arc6side 0.00001 open	False	1	0.001	False	False	True
+arc6side 0.00003 built	False	1	0.01	False	False	True
+arc6side 0.00003 open	False	1	0.01	False	False	True
+arc6side 0.000045 built	False	1	0.01	False	False	True
+arc6side 0.000045 open	False	1	0.01	False	False	True
+arc6side 0.0001 built	False	-	-	False	False	False
+arc6side 0.0001 open	False	-	-	False	False	False
+arc20side -0.0001 built	False	0.001	0.001	False	False	False
+arc20side -0.0001 open	False	0.001	0.001	False	False	False
+arc20side -0.000045 built	False	1	0.1	False	False	True
+arc20side -0.000045 open	False	1	0.1	False	False	True
+arc20side -0.00003 built	False	1	0.1	False	False	True
+arc20side -0.00003 open	False	1	0.1	False	False	True
+arc20side -0.00001 built	False	1	0.01	False	False	True
+arc20side -0.00001 open	False	1	0.01	False	False	True
+arc20side 0.00001 built	False	1	0.01	False	False	True
+arc20side 0.00001 open	False	1	0.01	False	False	True
+arc20side 0.00003 built	False	1	0.1	False	False	True
+arc20side 0.00003 open	False	1	0.1	False	False	True
+arc20side 0.000045 built	False	1	0.1	False	False	True
+arc20side 0.000045 open	False	1	0.1	False	False	True
+arc20side 0.0001 built	False	-	-	False	False	False
+arc20side 0.0001 open	False	-	-	False	False	False
+scalehuge -0.0001 built	False	0.01	0.01	False	False	False
+scalehuge -0.0001 open	False	0.01	0.01	False	False	False
+scalehuge -0.000045 built	False	100000	1000	False	False	True
+scalehuge -0.000045 open	False	100000	1000	False	False	True
+scalehuge -0.00001 built	False	10000	1000	False	False	True
+scalehuge -0.00001 open	False	10000	1000	False	False	True
+scalehuge 0.00001 built	False	10000	1000	False	False	True
+scalehuge 0.00001 open	False	10000	1000	False	False	True
+scalehuge 0.000045 built	False	100000	1000	True	False	True
+scalehuge 0.000045 open	False	100000	1000	True	False	True
+scalehuge 0.0001 built	False	-	-	False	False	False
+scalehuge 0.0001 open	False	-	-	False	False	False
+scalefar150 -0.0001 built	False	100	100	False	False	False
+scalefar150 -0.0001 open	False	100	100	False	False	False
+scalefar150 -0.000045 built	False	100	100	False	False	False
+scalefar150 -0.000045 open	False	100	100	False	False	False
+scalefar150 -0.00001 built	False	100	100	False	False	False
+scalefar150 -0.00001 open	False	100	100	False	False	False
+scalefar150 0.00001 built	False	-	-	False	False	False
+scalefar150 0.00001 open	False	-	-	False	False	False
+scalefar150 0.000045 built	False	-	-	False	False	False
+scalefar150 0.000045 open	False	-	-	False	False	False
+scalefar150 0.0001 built	False	-	-	False	False	False
+scalefar150 0.0001 open	False	-	-	False	False	False
+scalelong -0.0001 built	False	0.001	0.001	False	False	False
+scalelong -0.0001 open	False	0.001	0.001	False	False	False
+scalelong -0.000045 built	False	100	0.1	False	False	True
+scalelong -0.000045 open	False	100	0.1	False	False	True
+scalelong -0.00001 built	False	100	0.01	False	False	True
+scalelong -0.00001 open	False	100	0.01	False	False	True
+scalelong 0.00001 built	False	100	0.01	False	False	True
+scalelong 0.00001 open	False	100	0.01	False	False	True
+scalelong 0.000045 built	False	100	0.1	False	False	True
+scalelong 0.000045 open	False	100	0.1	False	False	True
+scalelong 0.0001 built	False	-	-	False	False	False
+scalelong 0.0001 open	False	-	-	False	False	False
+scalelong -0.000049960937499982094 built	False	100	0.1	True	False	True
+scalelong -0.000049960937499982094 open	False	100	0.1	True	False	True
+meeting20 -0.001 built	False	0.001	0.001	False	False	False
+meeting20 -0.001 open	False	0.001	0.001	False	False	False
+meeting20 0.001 built	False	-	-	False	False	False
+meeting20 0.001 open	False	-	-	False	False	False
+meeting20 -0.0001 built	False	0.001	0.001	False	False	False
+meeting20 -0.0001 open	False	0.001	0.001	False	False	False
+meeting20 -0.000045 built	False	0.1	0.1	False	False	True
+meeting20 -0.000045 open	False	0.1	0.1	False	False	True
+meeting20 -0.00003 built	False	0.1	0.1	False	False	True
+meeting20 -0.00003 open	False	0.1	0.1	False	False	True
+meeting20 -0.00001 built	False	0.1	0.1	False	False	True
+meeting20 -0.00001 open	False	0.1	0.1	False	False	True
+meeting20 0 built	False	0.001	0.001	False	False	False
+meeting20 0 open	False	0.001	0.001	False	False	False
+meeting20 0.00001 built	False	-	-	False	False	False
+meeting20 0.00001 open	False	-	-	False	False	False
+meeting20 0.00003 built	False	-	-	False	False	False
+meeting20 0.00003 open	False	-	-	False	False	False
+meeting20 0.000045 built	False	-	-	False	False	False
+meeting20 0.000045 open	False	-	-	False	False	False
+meeting20 0.0001 built	False	-	-	False	False	False
+meeting20 0.0001 open	False	-	-	False	False	False
+meeting2 -0.001 built	False	0.001	0.001	False	False	False
+meeting2 -0.001 open	False	0.001	0.001	False	False	False
+meeting2 0.001 built	False	-	-	False	False	False
+meeting2 0.001 open	False	-	-	False	False	False
+meeting2 -0.0001 built	False	0.001	0.001	False	False	False
+meeting2 -0.0001 open	False	0.001	0.001	False	False	False
+meeting2 -0.000045 built	False	1000	1000	False	False	False
+meeting2 -0.000045 open	False	1000	1000	False	False	False
+meeting2 -0.00003 built	False	1000	1000	False	False	False
+meeting2 -0.00003 open	False	1000	1000	False	False	False
+meeting2 -0.00001 built	False	1000	1000	False	False	False
+meeting2 -0.00001 open	False	1000	1000	False	False	False
+meeting2 0 built	False	-	-	False	False	False
+meeting2 0 open	False	-	-	False	False	False
+meeting2 0.00001 built	False	-	-	False	False	False
+meeting2 0.00001 open	False	-	-	False	False	False
+meeting2 0.00003 built	False	-	-	False	False	False
+meeting2 0.00003 open	False	-	-	False	False	False
+meeting2 0.000045 built	False	-	-	False	False	False
+meeting2 0.000045 open	False	-	-	False	False	False
+meeting2 0.0001 built	False	-	-	False	False	False
+meeting2 0.0001 open	False	-	-	False	False	False
+bool_strip -0.001 built	False	0.001	0.001	False	False	False
+bool_strip -0.001 open	False	0.001	0.001	False	False	False
+dipfalse -0.001 built	False	0.001	0.001	False	False	False
+dipfalse -0.001 open	False	0.001	0.001	False	False	False
+diptrue -0.001 built	False	0.001	0.001	False	False	False
+diptrue -0.001 open	False	0.001	0.001	False	False	False
+bool_strip 0.001 built	False	-	-	False	False	False
+bool_strip 0.001 open	False	-	-	False	False	False
+dipfalse 0.001 built	False	-	-	False	False	False
+dipfalse 0.001 open	False	-	-	False	False	False
+diptrue 0.001 built	False	-	-	False	False	False
+diptrue 0.001 open	False	-	-	False	False	False
+bool_strip -0.0001 built	False	0.001	0.001	False	False	False
+bool_strip -0.0001 open	False	0.001	0.001	False	False	False
+dipfalse -0.0001 built	False	0.001	0.001	False	False	False
+dipfalse -0.0001 open	False	0.001	0.001	False	False	False
+diptrue -0.0001 built	False	0.001	0.001	False	False	False
+diptrue -0.0001 open	False	0.001	0.001	False	False	False
+bool_strip -0.000045 built	False	1	0.001	False	False	True
+bool_strip -0.000045 open	False	1	0.001	False	False	True
+dipfalse -0.000045 built	False	0.001	0.001	False	False	False
+dipfalse -0.000045 open	False	0.001	0.001	False	False	False
+diptrue -0.000045 built	False	0.001	0.001	False	False	False
+diptrue -0.000045 open	False	0.001	0.001	False	False	False
+bool_strip -0.00003 built	False	1	0.001	False	False	True
+bool_strip -0.00003 open	False	1	0.001	False	False	True
+dipfalse -0.00003 built	False	0.001	0.001	False	False	False
+dipfalse -0.00003 open	False	0.001	0.001	False	False	False
+diptrue -0.00003 built	False	0.001	0.001	False	False	False
+diptrue -0.00003 open	False	0.001	0.001	False	False	False
+bool_strip -0.00001 built	False	0.1	0.001	False	False	True
+bool_strip -0.00001 open	False	0.1	0.001	False	False	True
+dipfalse -0.00001 built	False	0.001	0.001	False	False	False
+dipfalse -0.00001 open	False	0.001	0.001	False	False	False
+diptrue -0.00001 built	False	0.001	0.001	False	False	False
+diptrue -0.00001 open	False	0.001	0.001	False	False	False
+bool_strip 0 built	False	0.001	0.001	False	False	False
+bool_strip 0 open	False	0.001	0.001	False	False	False
+dipfalse 0 built	False	1000	1000	False	False	False
+dipfalse 0 open	False	1000	1000	False	False	False
+diptrue 0 built	False	-	-	False	False	False
+diptrue 0 open	False	-	-	False	False	False
+bool_strip 0.00001 built	False	0.1	0.01	False	False	True
+bool_strip 0.00001 open	False	0.1	0.01	False	False	True
+dipfalse 0.00001 built	False	1000	1000	False	False	False
+dipfalse 0.00001 open	False	1000	1000	False	False	False
+diptrue 0.00001 built	False	-	-	False	False	False
+diptrue 0.00001 open	False	-	-	False	False	False
+bool_strip 0.00003 built	False	1	0.01	False	False	True
+bool_strip 0.00003 open	False	1	0.01	False	False	True
+dipfalse 0.00003 built	False	1000	1000	False	False	False
+dipfalse 0.00003 open	False	1000	1000	False	False	False
+diptrue 0.00003 built	False	-	-	False	False	False
+diptrue 0.00003 open	False	-	-	False	False	False
+bool_strip 0.000045 built	False	1	0.01	False	False	True
+bool_strip 0.000045 open	False	1	0.01	False	False	True
+dipfalse 0.000045 built	False	1000	1000	False	False	False
+dipfalse 0.000045 open	False	1000	1000	False	False	False
+diptrue 0.000045 built	False	-	-	False	False	False
+diptrue 0.000045 open	False	-	-	False	False	False
+bool_strip 0.0001 built	False	-	-	False	False	False
+bool_strip 0.0001 open	False	-	-	False	False	False
+dipfalse 0.0001 built	False	-	-	False	False	False
+dipfalse 0.0001 open	False	-	-	False	False	False
+diptrue 0.0001 built	False	-	-	False	False	False
+diptrue 0.0001 open	False	-	-	False	False	False
+rim -0.001 built	False	0.01	0.01	False	False	False
+rim -0.001 open	False	0.01	0.01	False	False	False
+rim 0.001 built	False	1000	1000	False	False	False
+rim 0.001 open	False	1000	1000	False	False	False
+rim -0.0001 built	False	0.01	0.01	False	False	False
+rim -0.0001 open	False	0.01	0.01	False	False	False
+rim -0.000045 built	True	1	1	False	False	True
+rim -0.000045 open	True	1	1	False	False	True
+rim -0.00003 built	True	1	1	False	False	True
+rim -0.00003 open	True	1	1	False	False	True
+rim -0.00001 built	True	0.1	0.1	False	False	True
+rim -0.00001 open	True	0.1	0.1	False	False	True
+rim 0 built	False	0.01	0.01	False	False	False
+rim 0 open	False	0.01	0.01	False	False	False
+rim 0.00001 built	False	1000	1000	False	False	False
+rim 0.00001 open	False	1000	1000	False	False	False
+rim 0.00003 built	False	1000	1000	False	False	False
+rim 0.00003 open	False	1000	1000	False	False	False
+rim 0.000045 built	False	1000	1000	False	False	False
+rim 0.000045 open	False	1000	1000	False	False	False
+rim 0.0001 built	False	1000	1000	False	False	False
+rim 0.0001 open	False	1000	1000	False	False	False
+rim -0.00005 built	False	0.01	0.01	False	False	False
+rim -0.00005 open	False	0.01	0.01	False	False	False
+rim 0.00005 built	False	1000	1000	False	False	False
+rim 0.00005 open	False	1000	1000	False	False	False
+mid_vnotch Xy -0.001 built	False	0.001	0.001	False	False	False
+mid_vnotch Xy -0.001 open	False	0.001	0.001	False	False	False
+mid_vnotch Xy 0.001 built	False	-	-	False	False	False
+mid_vnotch Xy 0.001 open	False	-	-	False	False	False
+mid_vnotch Xy -0.0001 built	False	0.001	0.001	False	False	False
+mid_vnotch Xy -0.0001 open	False	0.001	0.001	False	False	False
+mid_vnotch Xy -0.000045 built	True	1	0.1	False	False	True
+mid_vnotch Xy -0.000045 open	True	1	0.1	False	False	True
+mid_vnotch Xy -0.00003 built	True	1	0.01	False	False	True
+mid_vnotch Xy -0.00003 open	True	1	0.01	False	False	True
+mid_vnotch Xy -0.00001 built	True	0.1	0.01	False	False	True
+mid_vnotch Xy -0.00001 open	True	0.1	0.01	False	False	True
+mid_vnotch Xy 0 built	False	0.001	0.001	False	False	False
+mid_vnotch Xy 0 open	False	0.001	0.001	False	False	False
+mid_vnotch Xy 0.00001 built	True	0.1	0.01	False	False	True
+mid_vnotch Xy 0.00001 open	True	0.1	0.01	False	False	True
+mid_vnotch Xy 0.00003 built	True	1	0.01	False	False	True
+mid_vnotch Xy 0.00003 open	True	1	0.01	False	False	True
+mid_vnotch Xy 0.000045 built	True	1	0.1	False	False	True
+mid_vnotch Xy 0.000045 open	True	1	0.1	False	False	True
+mid_vnotch Xy 0.0001 built	False	-	-	False	False	False
+mid_vnotch Xy 0.0001 open	False	-	-	False	False	False
+mid_vnotch Xz -0.001 built	False	0.001	0.001	False	False	False
+mid_vnotch Xz -0.001 open	False	0.001	0.001	False	False	False
+mid_vnotch Xz 0.001 built	False	-	-	False	False	False
+mid_vnotch Xz 0.001 open	False	-	-	False	False	False
+mid_vnotch Xz -0.0001 built	False	0.001	0.001	False	False	False
+mid_vnotch Xz -0.0001 open	False	0.001	0.001	False	False	False
+mid_vnotch Xz -0.000045 built	True	1	0.001	False	False	True
+mid_vnotch Xz -0.000045 open	True	1	0.001	False	False	True
+mid_vnotch Xz -0.00003 built	True	1	0.001	False	False	True
+mid_vnotch Xz -0.00003 open	True	1	0.001	False	False	True
+mid_vnotch Xz -0.00001 built	True	0.1	0.001	False	False	True
+mid_vnotch Xz -0.00001 open	True	0.1	0.001	False	False	True
+mid_vnotch Xz 0 built	False	0.001	0.001	False	False	False
+mid_vnotch Xz 0 open	False	0.001	0.001	False	False	False
+mid_vnotch Xz 0.00001 built	True	0.1	0.001	False	False	True
+mid_vnotch Xz 0.00001 open	True	0.1	0.001	False	False	True
+mid_vnotch Xz 0.00003 built	True	1	0.001	False	False	True
+mid_vnotch Xz 0.00003 open	True	1	0.001	False	False	True
+mid_vnotch Xz 0.000045 built	True	1	0.001	False	False	True
+mid_vnotch Xz 0.000045 open	True	1	0.001	False	False	True
+mid_vnotch Xz 0.0001 built	False	-	-	False	False	False
+mid_vnotch Xz 0.0001 open	False	-	-	False	False	False
+mid_rect_notch Xy -0.001 built	False	0.001	0.001	False	False	False
+mid_rect_notch Xy -0.001 open	False	0.001	0.001	False	False	False
+mid_rect_notch Xy 0.001 built	False	-	-	False	False	False
+mid_rect_notch Xy 0.001 open	False	-	-	False	False	False
+mid_rect_notch Xy -0.0001 built	False	0.001	0.001	False	False	False
+mid_rect_notch Xy -0.0001 open	False	0.001	0.001	False	False	False
+mid_rect_notch Xy -0.000045 built	True	1	0.1	False	False	True
+mid_rect_notch Xy -0.000045 open	True	1	0.1	False	False	True
+mid_rect_notch Xy -0.00003 built	True	1	0.01	False	False	True
+mid_rect_notch Xy -0.00003 open	True	1	0.01	False	False	True
+mid_rect_notch Xy -0.00001 built	True	0.1	0.01	False	False	True
+mid_rect_notch Xy -0.00001 open	True	0.1	0.01	False	False	True
+mid_rect_notch Xy 0 built	False	0.001	0.001	False	False	False
+mid_rect_notch Xy 0 open	False	0.001	0.001	False	False	False
+mid_rect_notch Xy 0.00001 built	True	0.1	0.01	False	False	True
+mid_rect_notch Xy 0.00001 open	True	0.1	0.01	False	False	True
+mid_rect_notch Xy 0.00003 built	True	1	0.01	False	False	True
+mid_rect_notch Xy 0.00003 open	True	1	0.01	False	False	True
+mid_rect_notch Xy 0.000045 built	True	1	0.1	False	False	True
+mid_rect_notch Xy 0.000045 open	True	1	0.1	False	False	True
+mid_rect_notch Xy 0.0001 built	False	-	-	False	False	False
+mid_rect_notch Xy 0.0001 open	False	-	-	False	False	False
+mid_rect_notch Xz -0.001 built	False	0.001	0.001	False	False	False
+mid_rect_notch Xz -0.001 open	False	0.001	0.001	False	False	False
+mid_rect_notch Xz 0.001 built	False	-	-	False	False	False
+mid_rect_notch Xz 0.001 open	False	-	-	False	False	False
+mid_rect_notch Xz -0.0001 built	False	0.001	0.001	False	False	False
+mid_rect_notch Xz -0.0001 open	False	0.001	0.001	False	False	False
+mid_rect_notch Xz -0.000045 built	True	1	0.001	False	False	True
+mid_rect_notch Xz -0.000045 open	True	1	0.001	False	False	True
+mid_rect_notch Xz -0.00003 built	True	1	0.001	False	False	True
+mid_rect_notch Xz -0.00003 open	True	1	0.001	False	False	True
+mid_rect_notch Xz -0.00001 built	True	0.1	0.001	False	False	True
+mid_rect_notch Xz -0.00001 open	True	0.1	0.001	False	False	True
+mid_rect_notch Xz 0 built	False	0.001	0.001	False	False	False
+mid_rect_notch Xz 0 open	False	0.001	0.001	False	False	False
+mid_rect_notch Xz 0.00001 built	True	0.1	0.001	False	False	True
+mid_rect_notch Xz 0.00001 open	True	0.1	0.001	False	False	True
+mid_rect_notch Xz 0.00003 built	True	1	0.001	False	False	True
+mid_rect_notch Xz 0.00003 open	True	1	0.001	False	False	True
+mid_rect_notch Xz 0.000045 built	True	1	0.001	False	False	True
+mid_rect_notch Xz 0.000045 open	True	1	0.001	False	False	True
+mid_rect_notch Xz 0.0001 built	False	-	-	False	False	False
+mid_rect_notch Xz 0.0001 open	False	-	-	False	False	False
+taper Xy -0.001 built	False	0.001	0.001	False	False	False
+taper Xy -0.001 open	False	0.001	0.001	False	False	False
+taper Xy 0.001 built	False	1000	1000	False	False	False
+taper Xy 0.001 open	False	1000	1000	False	False	False
+taper Xy -0.0001 built	False	0.001	0.001	False	False	False
+taper Xy -0.0001 open	False	0.001	0.001	False	False	False
+taper Xy -0.000045 built	False	1	0.1	False	False	True
+taper Xy -0.000045 open	False	1	0.1	False	False	True
+taper Xy -0.00003 built	False	0.1	0.01	False	False	True
+taper Xy -0.00003 open	False	0.1	0.01	False	False	True
+taper Xy -0.00001 built	False	0.1	0.01	False	False	True
+taper Xy -0.00001 open	False	0.1	0.01	False	False	True
+taper Xy 0 built	False	0.001	0.001	False	False	False
+taper Xy 0 open	False	0.001	0.001	False	False	False
+taper Xy 0.00001 built	False	0.1	0.01	False	False	True
+taper Xy 0.00001 open	False	0.1	0.01	False	False	True
+taper Xy 0.00003 built	False	0.1	0.01	False	False	True
+taper Xy 0.00003 open	False	0.1	0.01	False	False	True
+taper Xy 0.000045 built	False	1	0.1	False	False	True
+taper Xy 0.000045 open	False	1	0.1	False	False	True
+taper Xy 0.0001 built	False	1000	1000	False	False	False
+taper Xy 0.0001 open	False	1000	1000	False	False	False
+taper Xz -0.001 built	False	0.001	0.001	False	False	False
+taper Xz -0.001 open	False	0.001	0.001	False	False	False
+taper Xz 0.001 built	False	1000	1000	False	False	False
+taper Xz 0.001 open	False	1000	1000	False	False	False
+taper Xz -0.0001 built	False	0.001	0.001	False	False	False
+taper Xz -0.0001 open	False	0.001	0.001	False	False	False
+taper Xz -0.000045 built	False	1	0.001	False	False	True
+taper Xz -0.000045 open	False	1	0.001	False	False	True
+taper Xz -0.00003 built	False	0.1	0.001	False	False	True
+taper Xz -0.00003 open	False	0.1	0.001	False	False	True
+taper Xz -0.00001 built	False	0.1	0.001	False	False	True
+taper Xz -0.00001 open	False	0.1	0.001	False	False	True
+taper Xz 0 built	False	0.001	0.001	False	False	False
+taper Xz 0 open	False	0.001	0.001	False	False	False
+taper Xz 0.00001 built	False	0.1	0.001	False	False	True
+taper Xz 0.00001 open	False	0.1	0.001	False	False	True
+taper Xz 0.00003 built	False	0.1	0.001	False	False	True
+taper Xz 0.00003 open	False	0.1	0.001	False	False	True
+taper Xz 0.000045 built	False	1	0.001	False	False	True
+taper Xz 0.000045 open	False	1	0.001	False	False	True
+taper Xz 0.0001 built	False	1000	1000	False	False	False
+taper Xz 0.0001 open	False	1000	1000	False	False	False
+placed Xy -0.001 built	False	0.001	0.001	False	False	False
+placed Xy -0.001 open	False	0.001	0.001	False	False	False
+placed Xy 0.001 built	False	-	-	False	False	False
+placed Xy 0.001 open	False	-	-	False	False	False
+placed Xy -0.0001 built	False	0.001	0.001	False	False	False
+placed Xy -0.0001 open	False	0.001	0.001	False	False	False
+placed Xy -0.000045 built	True	1	0.1	False	False	True
+placed Xy -0.000045 open	True	1	0.1	False	False	True
+placed Xy -0.00003 built	True	1	0.01	False	False	True
+placed Xy -0.00003 open	True	1	0.01	False	False	True
+placed Xy -0.00001 built	True	0.1	0.01	False	False	True
+placed Xy -0.00001 open	True	0.1	0.01	False	False	True
+placed Xy 0 built	False	0.001	0.001	False	False	False
+placed Xy 0 open	False	0.001	0.001	False	False	False
+placed Xy 0.00001 built	True	0.1	0.01	False	False	True
+placed Xy 0.00001 open	True	0.1	0.01	False	False	True
+placed Xy 0.00003 built	True	1	0.01	False	False	True
+placed Xy 0.00003 open	True	1	0.01	False	False	True
+placed Xy 0.000045 built	True	1	0.1	False	False	True
+placed Xy 0.000045 open	True	1	0.1	False	False	True
+placed Xy 0.0001 built	False	-	-	False	False	False
+placed Xy 0.0001 open	False	-	-	False	False	False
+placed Xz -0.001 built	False	0.001	0.001	False	False	False
+placed Xz -0.001 open	False	0.001	0.001	False	False	False
+placed Xz 0.001 built	False	-	-	False	False	False
+placed Xz 0.001 open	False	-	-	False	False	False
+placed Xz -0.0001 built	False	0.001	0.001	False	False	False
+placed Xz -0.0001 open	False	0.001	0.001	False	False	False
+placed Xz -0.000045 built	True	1	0.001	False	False	True
+placed Xz -0.000045 open	True	1	0.001	False	False	True
+placed Xz -0.00003 built	True	1	0.001	False	False	True
+placed Xz -0.00003 open	True	1	0.001	False	False	True
+placed Xz -0.00001 built	True	0.1	0.001	False	False	True
+placed Xz -0.00001 open	True	0.1	0.001	False	False	True
+placed Xz 0 built	False	0.001	0.001	False	False	False
+placed Xz 0 open	False	0.001	0.001	False	False	False
+placed Xz 0.00001 built	True	0.1	0.001	False	False	True
+placed Xz 0.00001 open	True	0.1	0.001	False	False	True
+placed Xz 0.00003 built	True	1	0.001	False	False	True
+placed Xz 0.00003 open	True	1	0.001	False	False	True
+placed Xz 0.000045 built	True	1	0.001	False	False	True
+placed Xz 0.000045 open	True	1	0.001	False	False	True
+placed Xz 0.0001 built	False	-	-	False	False	False
+placed Xz 0.0001 open	False	-	-	False	False	False
+slanted5 Xy -0.001 built	False	0.001	0.001	False	False	False
+slanted5 Xy -0.001 open	False	0.001	0.001	False	False	False
+slanted5 Xy 0.001 built	False	-	-	False	False	False
+slanted5 Xy 0.001 open	False	-	-	False	False	False
+slanted5 Xy -0.0001 built	False	0.001	0.001	False	False	False
+slanted5 Xy -0.0001 open	False	0.001	0.001	False	False	False
+slanted5 Xy -0.000045 built	True	1	0.01	False	False	True
+slanted5 Xy -0.000045 open	True	1	0.01	False	False	True
+slanted5 Xy -0.00003 built	True	0.1	0.01	False	False	True
+slanted5 Xy -0.00003 open	True	0.1	0.01	False	False	True
+slanted5 Xy -0.00001 built	True	0.1	0.001	False	False	True
+slanted5 Xy -0.00001 open	True	0.1	0.001	False	False	True
+slanted5 Xy 0 built	False	0.001	0.001	False	False	False
+slanted5 Xy 0 open	False	0.001	0.001	False	False	False
+slanted5 Xy 0.00001 built	True	1	0.01	False	False	True
+slanted5 Xy 0.00001 open	True	1	0.01	False	False	True
+slanted5 Xy 0.00003 built	False	1	0.001	False	False	False
+slanted5 Xy 0.00003 open	False	1	0.001	False	False	False
+slanted5 Xy 0.000045 built	False	10	0.001	False	False	False
+slanted5 Xy 0.000045 open	False	10	0.001	False	False	False
+slanted5 Xy 0.0001 built	False	-	-	False	False	False
+slanted5 Xy 0.0001 open	False	-	-	False	False	False
+slanted5 Xz -0.001 built	False	0.001	0.001	False	False	False
+slanted5 Xz -0.001 open	False	0.001	0.001	False	False	False
+slanted5 Xz 0.001 built	False	-	-	False	False	False
+slanted5 Xz 0.001 open	False	-	-	False	False	False
+slanted5 Xz -0.0001 built	False	0.001	0.001	False	False	False
+slanted5 Xz -0.0001 open	False	0.001	0.001	False	False	False
+slanted5 Xz -0.000045 built	True	1	0.001	False	False	True
+slanted5 Xz -0.000045 open	True	1	0.001	False	False	True
+slanted5 Xz -0.00003 built	True	0.1	0.001	False	False	True
+slanted5 Xz -0.00003 open	True	0.1	0.001	False	False	True
+slanted5 Xz -0.00001 built	True	0.1	0.001	False	False	True
+slanted5 Xz -0.00001 open	True	0.1	0.001	False	False	True
+slanted5 Xz 0 built	False	0.001	0.001	False	False	False
+slanted5 Xz 0 open	False	0.001	0.001	False	False	False
+slanted5 Xz 0.00001 built	True	1	0.001	False	False	True
+slanted5 Xz 0.00001 open	True	1	0.001	False	False	True
+slanted5 Xz 0.00003 built	True	1	0.001	False	False	True
+slanted5 Xz 0.00003 open	True	1	0.001	False	False	True
+slanted5 Xz 0.000045 built	True	10	0.001	False	False	True
+slanted5 Xz 0.000045 open	True	10	0.001	False	False	True
+slanted5 Xz 0.0001 built	False	-	-	False	False	False
+slanted5 Xz 0.0001 open	False	-	-	False	False	False
+slanted10 Xy -0.001 built	False	0.001	0.001	False	False	False
+slanted10 Xy -0.001 open	False	0.001	0.001	False	False	False
+slanted10 Xy 0.001 built	False	1000	1000	False	False	False
+slanted10 Xy 0.001 open	False	1000	1000	False	False	False
+slanted10 Xy -0.0001 built	False	0.001	0.001	False	False	False
+slanted10 Xy -0.0001 open	False	0.001	0.001	False	False	False
+slanted10 Xy -0.000045 built	True	1	0.01	False	False	True
+slanted10 Xy -0.000045 open	True	1	0.01	False	False	True
+slanted10 Xy -0.00003 built	True	0.1	0.01	False	False	True
+slanted10 Xy -0.00003 open	True	0.1	0.01	False	False	True
+slanted10 Xy -0.00001 built	True	1	0.01	False	False	True
+slanted10 Xy -0.00001 open	True	1	0.01	False	False	True
+slanted10 Xy 0 built	False	0.001	0.001	False	False	False
+slanted10 Xy 0 open	False	0.001	0.001	False	False	False
+slanted10 Xy 0.00001 built	False	1	0.001	False	False	False
+slanted10 Xy 0.00001 open	False	1	0.001	False	False	False
+slanted10 Xy 0.00003 built	False	1000	1000	False	False	False
+slanted10 Xy 0.00003 open	False	1000	1000	False	False	False
+slanted10 Xy 0.000045 built	True	1	0.01	False	False	True
+slanted10 Xy 0.000045 open	True	1	0.01	False	False	True
+slanted10 Xy 0.0001 built	False	1000	1000	False	False	False
+slanted10 Xy 0.0001 open	False	1000	1000	False	False	False
+slanted10 Xz -0.001 built	False	0.001	0.001	False	False	False
+slanted10 Xz -0.001 open	False	0.001	0.001	False	False	False
+slanted10 Xz 0.001 built	False	1000	1000	False	False	False
+slanted10 Xz 0.001 open	False	1000	1000	False	False	False
+slanted10 Xz -0.0001 built	False	0.001	0.001	False	False	False
+slanted10 Xz -0.0001 open	False	0.001	0.001	False	False	False
+slanted10 Xz -0.000045 built	True	1	0.001	False	False	True
+slanted10 Xz -0.000045 open	True	1	0.001	False	False	True
+slanted10 Xz -0.00003 built	True	0.1	0.001	False	False	True
+slanted10 Xz -0.00003 open	True	0.1	0.001	False	False	True
+slanted10 Xz -0.00001 built	True	1	0.01	False	False	True
+slanted10 Xz -0.00001 open	True	1	0.01	False	False	True
+slanted10 Xz 0 built	False	0.001	0.001	False	False	False
+slanted10 Xz 0 open	False	0.001	0.001	False	False	False
+slanted10 Xz 0.00001 built	False	1	0.001	False	False	False
+slanted10 Xz 0.00001 open	False	1	0.001	False	False	False
+slanted10 Xz 0.00003 built	False	1000	1000	False	False	False
+slanted10 Xz 0.00003 open	False	1000	1000	False	False	False
+slanted10 Xz 0.000045 built	True	1	0.001	False	False	True
+slanted10 Xz 0.000045 open	True	1	0.001	False	False	True
+slanted10 Xz 0.0001 built	False	1000	1000	False	False	False
+slanted10 Xz 0.0001 open	False	1000	1000	False	False	False
+slanted15 Xy -0.001 built	False	0.001	0.001	False	False	False
+slanted15 Xy -0.001 open	False	0.001	0.001	False	False	False
+slanted15 Xy 0.001 built	False	1000	1000	False	False	False
+slanted15 Xy 0.001 open	False	1000	1000	False	False	False
+slanted15 Xy -0.0001 built	False	0.001	0.001	False	False	False
+slanted15 Xy -0.0001 open	False	0.001	0.001	False	False	False
+slanted15 Xy -0.000045 built	True	1	0.1	False	False	True
+slanted15 Xy -0.000045 open	True	1	0.1	False	False	True
+slanted15 Xy -0.00003 built	True	1	0.01	False	False	True
+slanted15 Xy -0.00003 open	True	1	0.01	False	False	True
+slanted15 Xy -0.00001 built	False	1	0.01	False	False	True
+slanted15 Xy -0.00001 open	False	1	0.01	False	False	True
+slanted15 Xy 0 built	False	0.001	0.001	False	False	False
+slanted15 Xy 0 open	False	0.001	0.001	False	False	False
+slanted15 Xy 0.00001 built	False	1	0.01	False	False	True
+slanted15 Xy 0.00001 open	False	1	0.01	False	False	True
+slanted15 Xy 0.00003 built	True	1	0.01	False	False	True
+slanted15 Xy 0.00003 open	True	1	0.01	False	False	True
+slanted15 Xy 0.000045 built	False	1000	1000	False	False	False
+slanted15 Xy 0.000045 open	False	1000	1000	False	False	False
+slanted15 Xy 0.0001 built	False	1000	1000	False	False	False
+slanted15 Xy 0.0001 open	False	1000	1000	False	False	False
+slanted15 Xz -0.001 built	False	0.001	0.001	False	False	False
+slanted15 Xz -0.001 open	False	0.001	0.001	False	False	False
+slanted15 Xz 0.001 built	False	1000	1000	False	False	False
+slanted15 Xz 0.001 open	False	1000	1000	False	False	False
+slanted15 Xz -0.0001 built	False	0.001	0.001	False	False	False
+slanted15 Xz -0.0001 open	False	0.001	0.001	False	False	False
+slanted15 Xz -0.000045 built	True	1	0.001	False	False	True
+slanted15 Xz -0.000045 open	True	1	0.001	False	False	True
+slanted15 Xz -0.00003 built	True	1	0.001	False	False	True
+slanted15 Xz -0.00003 open	True	1	0.001	False	False	True
+slanted15 Xz -0.00001 built	False	1	0.001	False	False	True
+slanted15 Xz -0.00001 open	False	1	0.001	False	False	True
+slanted15 Xz 0 built	False	0.001	0.001	False	False	False
+slanted15 Xz 0 open	False	0.001	0.001	False	False	False
+slanted15 Xz 0.00001 built	False	1	0.001	False	False	True
+slanted15 Xz 0.00001 open	False	1	0.001	False	False	True
+slanted15 Xz 0.00003 built	True	1	0.001	False	False	True
+slanted15 Xz 0.00003 open	True	1	0.001	False	False	True
+slanted15 Xz 0.000045 built	False	1000	1000	False	False	False
+slanted15 Xz 0.000045 open	False	1000	1000	False	False	False
+slanted15 Xz 0.0001 built	False	1000	1000	False	False	False
+slanted15 Xz 0.0001 open	False	1000	1000	False	False	False
+slanted30 Xy -0.001 built	False	0.001	0.001	False	False	False
+slanted30 Xy -0.001 open	False	0.001	0.001	False	False	False
+slanted30 Xy 0.001 built	False	1000	1000	False	False	False
+slanted30 Xy 0.001 open	False	1000	1000	False	False	False
+slanted30 Xy -0.0001 built	False	0.001	0.001	False	False	False
+slanted30 Xy -0.0001 open	False	0.001	0.001	False	False	False
+slanted30 Xy -0.000045 built	True	1	0.1	False	False	True
+slanted30 Xy -0.000045 open	True	1	0.1	False	False	True
+slanted30 Xy -0.00003 built	True	1	0.01	False	False	True
+slanted30 Xy -0.00003 open	True	1	0.01	False	False	True
+slanted30 Xy -0.00001 built	False	0.1	0.01	False	False	True
+slanted30 Xy -0.00001 open	False	0.1	0.01	False	False	True
+slanted30 Xy 0 built	False	0.001	0.001	False	False	False
+slanted30 Xy 0 open	False	0.001	0.001	False	False	False
+slanted30 Xy 0.00001 built	False	0.1	0.01	False	False	True
+slanted30 Xy 0.00001 open	False	0.1	0.01	False	False	True
+slanted30 Xy 0.00003 built	False	1000	1000	False	False	False
+slanted30 Xy 0.00003 open	False	1000	1000	False	False	False
+slanted30 Xy 0.000045 built	False	1000	1000	False	False	False
+slanted30 Xy 0.000045 open	False	1000	1000	False	False	False
+slanted30 Xy 0.0001 built	False	1000	1000	False	False	False
+slanted30 Xy 0.0001 open	False	1000	1000	False	False	False
+slanted30 Xz -0.001 built	False	0.001	0.001	False	False	False
+slanted30 Xz -0.001 open	False	0.001	0.001	False	False	False
+slanted30 Xz 0.001 built	False	1000	1000	False	False	False
+slanted30 Xz 0.001 open	False	1000	1000	False	False	False
+slanted30 Xz -0.0001 built	False	0.001	0.001	False	False	False
+slanted30 Xz -0.0001 open	False	0.001	0.001	False	False	False
+slanted30 Xz -0.000045 built	True	1	0.01	False	False	True
+slanted30 Xz -0.000045 open	True	1	0.01	False	False	True
+slanted30 Xz -0.00003 built	True	1	0.01	False	False	True
+slanted30 Xz -0.00003 open	True	1	0.01	False	False	True
+slanted30 Xz -0.00001 built	False	0.1	0.001	False	False	True
+slanted30 Xz -0.00001 open	False	0.1	0.001	False	False	True
+slanted30 Xz 0 built	False	0.001	0.001	False	False	False
+slanted30 Xz 0 open	False	0.001	0.001	False	False	False
+slanted30 Xz 0.00001 built	False	0.1	0.001	False	False	True
+slanted30 Xz 0.00001 open	False	0.1	0.001	False	False	True
+slanted30 Xz 0.00003 built	False	1000	1000	False	False	False
+slanted30 Xz 0.00003 open	False	1000	1000	False	False	False
+slanted30 Xz 0.000045 built	False	1000	1000	False	False	False
+slanted30 Xz 0.000045 open	False	1000	1000	False	False	False
+slanted30 Xz 0.0001 built	False	1000	1000	False	False	False
+slanted30 Xz 0.0001 open	False	1000	1000	False	False	False
+slanted60 Xy -0.001 built	False	0.001	0.001	False	False	False
+slanted60 Xy -0.001 open	False	0.001	0.001	False	False	False
+slanted60 Xy 0.001 built	False	1000	1000	False	False	False
+slanted60 Xy 0.001 open	False	1000	1000	False	False	False
+slanted60 Xy -0.0001 built	False	0.001	0.001	False	False	False
+slanted60 Xy -0.0001 open	False	0.001	0.001	False	False	False
+slanted60 Xy -0.000045 built	True	1	0.1	False	False	True
+slanted60 Xy -0.000045 open	True	1	0.1	False	False	True
+slanted60 Xy -0.00003 built	False	1	0.01	False	False	True
+slanted60 Xy -0.00003 open	False	1	0.01	False	False	True
+slanted60 Xy -0.00001 built	False	0.1	0.01	False	False	True
+slanted60 Xy -0.00001 open	False	0.1	0.01	False	False	True
+slanted60 Xy 0 built	False	0.001	0.001	False	False	False
+slanted60 Xy 0 open	False	0.001	0.001	False	False	False
+slanted60 Xy 0.00001 built	False	0.1	0.01	False	False	True
+slanted60 Xy 0.00001 open	False	0.1	0.01	False	False	True
+slanted60 Xy 0.00003 built	False	1	0.01	False	False	True
+slanted60 Xy 0.00003 open	False	1	0.01	False	False	True
+slanted60 Xy 0.000045 built	False	1000	1000	False	False	False
+slanted60 Xy 0.000045 open	False	1000	1000	False	False	False
+slanted60 Xy 0.0001 built	False	1000	1000	False	False	False
+slanted60 Xy 0.0001 open	False	1000	1000	False	False	False
+slanted60 Xz -0.001 built	False	0.001	0.001	False	False	False
+slanted60 Xz -0.001 open	False	0.001	0.001	False	False	False
+slanted60 Xz 0.001 built	False	1000	1000	False	False	False
+slanted60 Xz 0.001 open	False	1000	1000	False	False	False
+slanted60 Xz -0.0001 built	False	0.001	0.001	False	False	False
+slanted60 Xz -0.0001 open	False	0.001	0.001	False	False	False
+slanted60 Xz -0.000045 built	True	1	0.001	False	False	True
+slanted60 Xz -0.000045 open	True	1	0.001	False	False	True
+slanted60 Xz -0.00003 built	False	1	0.001	False	False	True
+slanted60 Xz -0.00003 open	False	1	0.001	False	False	True
+slanted60 Xz -0.00001 built	False	0.1	0.001	False	False	True
+slanted60 Xz -0.00001 open	False	0.1	0.001	False	False	True
+slanted60 Xz 0 built	False	0.001	0.001	False	False	False
+slanted60 Xz 0 open	False	0.001	0.001	False	False	False
+slanted60 Xz 0.00001 built	False	0.1	0.001	False	False	True
+slanted60 Xz 0.00001 open	False	0.1	0.001	False	False	True
+slanted60 Xz 0.00003 built	False	1	0.001	False	False	True
+slanted60 Xz 0.00003 open	False	1	0.001	False	False	True
+slanted60 Xz 0.000045 built	False	1000	1000	False	False	False
+slanted60 Xz 0.000045 open	False	1000	1000	False	False	False
+slanted60 Xz 0.0001 built	False	1000	1000	False	False	False
+slanted60 Xz 0.0001 open	False	1000	1000	False	False	False
+notch0_30 Xy -0.001 built	False	0.001	0.001	False	False	False
+notch0_30 Xy -0.001 open	False	0.001	0.001	False	False	False
+notch0_30 Xy 0.001 built	False	1000	1000	False	False	False
+notch0_30 Xy 0.001 open	False	1000	1000	False	False	False
+notch0_30 Xy -0.0001 built	False	0.001	0.001	False	False	False
+notch0_30 Xy -0.0001 open	False	0.001	0.001	False	False	False
+notch0_30 Xy -0.000045 built	False	1	0.1	False	False	True
+notch0_30 Xy -0.000045 open	False	1	0.1	False	False	True
+notch0_30 Xy -0.00003 built	False	1	0.01	False	False	True
+notch0_30 Xy -0.00003 open	False	1	0.01	False	False	True
+notch0_30 Xy -0.00001 built	False	0.1	0.01	False	False	True
+notch0_30 Xy -0.00001 open	False	0.1	0.01	False	False	True
+notch0_30 Xy 0 built	False	0.001	0.001	False	False	False
+notch0_30 Xy 0 open	False	0.001	0.001	False	False	False
+notch0_30 Xy 0.00001 built	False	0.1	0.01	False	False	True
+notch0_30 Xy 0.00001 open	False	0.1	0.01	False	False	True
+notch0_30 Xy 0.00003 built	False	1	0.01	False	False	True
+notch0_30 Xy 0.00003 open	False	1	0.01	False	False	True
+notch0_30 Xy 0.000045 built	False	1	0.1	False	False	True
+notch0_30 Xy 0.000045 open	False	1	0.1	False	False	True
+notch0_30 Xy 0.0001 built	True	1	0.01	False	False	True
+notch0_30 Xy 0.0001 open	True	1	0.01	False	False	True
+notch0_30 Xz -0.001 built	False	0.001	0.001	False	False	False
+notch0_30 Xz -0.001 open	False	0.001	0.001	False	False	False
+notch0_30 Xz 0.001 built	False	1000	1000	False	False	False
+notch0_30 Xz 0.001 open	False	1000	1000	False	False	False
+notch0_30 Xz -0.0001 built	False	0.001	0.001	False	False	False
+notch0_30 Xz -0.0001 open	False	0.001	0.001	False	False	False
+notch0_30 Xz -0.000045 built	False	1	0.001	False	False	True
+notch0_30 Xz -0.000045 open	False	1	0.001	False	False	True
+notch0_30 Xz -0.00003 built	False	1	0.001	False	False	True
+notch0_30 Xz -0.00003 open	False	1	0.001	False	False	True
+notch0_30 Xz -0.00001 built	False	0.1	0.001	False	False	True
+notch0_30 Xz -0.00001 open	False	0.1	0.001	False	False	True
+notch0_30 Xz 0 built	False	0.001	0.001	False	False	False
+notch0_30 Xz 0 open	False	0.001	0.001	False	False	False
+notch0_30 Xz 0.00001 built	False	0.1	0.001	False	False	True
+notch0_30 Xz 0.00001 open	False	0.1	0.001	False	False	True
+notch0_30 Xz 0.00003 built	False	1	0.001	False	False	True
+notch0_30 Xz 0.00003 open	False	1	0.001	False	False	True
+notch0_30 Xz 0.000045 built	False	1	0.001	False	False	True
+notch0_30 Xz 0.000045 open	False	1	0.001	False	False	True
+notch0_30 Xz 0.0001 built	True	1	0.001	False	False	True
+notch0_30 Xz 0.0001 open	True	1	0.001	False	False	True
+notch0_60 Xy -0.001 built	False	0.001	0.001	False	False	False
+notch0_60 Xy -0.001 open	False	0.001	0.001	False	False	False
+notch0_60 Xy 0.001 built	False	1000	1000	False	False	False
+notch0_60 Xy 0.001 open	False	1000	1000	False	False	False
+notch0_60 Xy -0.0001 built	False	0.001	0.001	False	False	False
+notch0_60 Xy -0.0001 open	False	0.001	0.001	False	False	False
+notch0_60 Xy -0.000045 built	False	1	0.1	False	False	True
+notch0_60 Xy -0.000045 open	False	1	0.1	False	False	True
+notch0_60 Xy -0.00003 built	False	1	0.01	False	False	True
+notch0_60 Xy -0.00003 open	False	1	0.01	False	False	True
+notch0_60 Xy -0.00001 built	False	0.1	0.01	False	False	True
+notch0_60 Xy -0.00001 open	False	0.1	0.01	False	False	True
+notch0_60 Xy 0 built	False	0.001	0.001	False	False	False
+notch0_60 Xy 0 open	False	0.001	0.001	False	False	False
+notch0_60 Xy 0.00001 built	False	0.1	0.01	False	False	True
+notch0_60 Xy 0.00001 open	False	0.1	0.01	False	False	True
+notch0_60 Xy 0.00003 built	False	1	0.01	False	False	True
+notch0_60 Xy 0.00003 open	False	1	0.01	False	False	True
+notch0_60 Xy 0.000045 built	False	1	0.1	False	False	True
+notch0_60 Xy 0.000045 open	False	1	0.1	False	False	True
+notch0_60 Xy 0.0001 built	False	1000	1000	False	False	False
+notch0_60 Xy 0.0001 open	False	1000	1000	False	False	False
+notch0_60 Xz -0.001 built	False	0.001	0.001	False	False	False
+notch0_60 Xz -0.001 open	False	0.001	0.001	False	False	False
+notch0_60 Xz 0.001 built	False	1000	1000	False	False	False
+notch0_60 Xz 0.001 open	False	1000	1000	False	False	False
+notch0_60 Xz -0.0001 built	False	0.001	0.001	False	False	False
+notch0_60 Xz -0.0001 open	False	0.001	0.001	False	False	False
+notch0_60 Xz -0.000045 built	False	1	0.001	False	False	True
+notch0_60 Xz -0.000045 open	False	1	0.001	False	False	True
+notch0_60 Xz -0.00003 built	False	1	0.001	False	False	True
+notch0_60 Xz -0.00003 open	False	1	0.001	False	False	True
+notch0_60 Xz -0.00001 built	False	0.1	0.001	False	False	True
+notch0_60 Xz -0.00001 open	False	0.1	0.001	False	False	True
+notch0_60 Xz 0 built	False	0.001	0.001	False	False	False
+notch0_60 Xz 0 open	False	0.001	0.001	False	False	False
+notch0_60 Xz 0.00001 built	False	0.1	0.001	False	False	True
+notch0_60 Xz 0.00001 open	False	0.1	0.001	False	False	True
+notch0_60 Xz 0.00003 built	False	1	0.001	False	False	True
+notch0_60 Xz 0.00003 open	False	1	0.001	False	False	True
+notch0_60 Xz 0.000045 built	False	1	0.001	False	False	True
+notch0_60 Xz 0.000045 open	False	1	0.001	False	False	True
+notch0_60 Xz 0.0001 built	False	1000	1000	False	False	False
+notch0_60 Xz 0.0001 open	False	1000	1000	False	False	False
+notch0_90 Xy -0.001 built	False	0.001	0.001	False	False	False
+notch0_90 Xy -0.001 open	False	0.001	0.001	False	False	False
+notch0_90 Xy 0.001 built	False	1000	1000	False	False	False
+notch0_90 Xy 0.001 open	False	1000	1000	False	False	False
+notch0_90 Xy -0.0001 built	False	0.001	0.001	False	False	False
+notch0_90 Xy -0.0001 open	False	0.001	0.001	False	False	False
+notch0_90 Xy -0.000045 built	False	1	0.1	False	False	True
+notch0_90 Xy -0.000045 open	False	1	0.1	False	False	True
+notch0_90 Xy -0.00003 built	False	1	0.01	False	False	True
+notch0_90 Xy -0.00003 open	False	1	0.01	False	False	True
+notch0_90 Xy -0.00001 built	False	0.1	0.01	False	False	True
+notch0_90 Xy -0.00001 open	False	0.1	0.01	False	False	True
+notch0_90 Xy 0 built	False	0.001	0.001	False	False	False
+notch0_90 Xy 0 open	False	0.001	0.001	False	False	False
+notch0_90 Xy 0.00001 built	False	0.1	0.01	False	False	True
+notch0_90 Xy 0.00001 open	False	0.1	0.01	False	False	True
+notch0_90 Xy 0.00003 built	False	1	0.01	False	False	True
+notch0_90 Xy 0.00003 open	False	1	0.01	False	False	True
+notch0_90 Xy 0.000045 built	False	1	0.1	False	False	True
+notch0_90 Xy 0.000045 open	False	1	0.1	False	False	True
+notch0_90 Xy 0.0001 built	False	1000	1000	False	False	False
+notch0_90 Xy 0.0001 open	False	1000	1000	False	False	False
+notch0_90 Xz -0.001 built	False	0.001	0.001	False	False	False
+notch0_90 Xz -0.001 open	False	0.001	0.001	False	False	False
+notch0_90 Xz 0.001 built	False	1000	1000	False	False	False
+notch0_90 Xz 0.001 open	False	1000	1000	False	False	False
+notch0_90 Xz -0.0001 built	False	0.001	0.001	False	False	False
+notch0_90 Xz -0.0001 open	False	0.001	0.001	False	False	False
+notch0_90 Xz -0.000045 built	False	1	0.001	False	False	True
+notch0_90 Xz -0.000045 open	False	1	0.001	False	False	True
+notch0_90 Xz -0.00003 built	False	1	0.001	False	False	True
+notch0_90 Xz -0.00003 open	False	1	0.001	False	False	True
+notch0_90 Xz -0.00001 built	False	0.1	0.001	False	False	True
+notch0_90 Xz -0.00001 open	False	0.1	0.001	False	False	True
+notch0_90 Xz 0 built	False	0.001	0.001	False	False	False
+notch0_90 Xz 0 open	False	0.001	0.001	False	False	False
+notch0_90 Xz 0.00001 built	False	0.1	0.001	False	False	True
+notch0_90 Xz 0.00001 open	False	0.1	0.001	False	False	True
+notch0_90 Xz 0.00003 built	False	1	0.001	False	False	True
+notch0_90 Xz 0.00003 open	False	1	0.001	False	False	True
+notch0_90 Xz 0.000045 built	False	1	0.001	False	False	True
+notch0_90 Xz 0.000045 open	False	1	0.001	False	False	True
+notch0_90 Xz 0.0001 built	False	1000	1000	False	False	False
+notch0_90 Xz 0.0001 open	False	1000	1000	False	False	False
+notch0_120 Xy -0.001 built	False	0.001	0.001	False	False	False
+notch0_120 Xy -0.001 open	False	0.001	0.001	False	False	False
+notch0_120 Xy 0.001 built	False	1000	1000	False	False	False
+notch0_120 Xy 0.001 open	False	1000	1000	False	False	False
+notch0_120 Xy -0.0001 built	False	0.001	0.001	False	False	False
+notch0_120 Xy -0.0001 open	False	0.001	0.001	False	False	False
+notch0_120 Xy -0.000045 built	False	1	0.1	False	False	True
+notch0_120 Xy -0.000045 open	False	1	0.1	False	False	True
+notch0_120 Xy -0.00003 built	False	1	0.01	False	False	True
+notch0_120 Xy -0.00003 open	False	1	0.01	False	False	True
+notch0_120 Xy -0.00001 built	False	0.1	0.01	False	False	True
+notch0_120 Xy -0.00001 open	False	0.1	0.01	False	False	True
+notch0_120 Xy 0 built	False	0.001	0.001	False	False	False
+notch0_120 Xy 0 open	False	0.001	0.001	False	False	False
+notch0_120 Xy 0.00001 built	False	0.1	0.01	False	False	True
+notch0_120 Xy 0.00001 open	False	0.1	0.01	False	False	True
+notch0_120 Xy 0.00003 built	False	1	0.01	False	False	True
+notch0_120 Xy 0.00003 open	False	1	0.01	False	False	True
+notch0_120 Xy 0.000045 built	False	1	0.1	False	False	True
+notch0_120 Xy 0.000045 open	False	1	0.1	False	False	True
+notch0_120 Xy 0.0001 built	False	1000	1000	False	False	False
+notch0_120 Xy 0.0001 open	False	1000	1000	False	False	False
+notch0_120 Xz -0.001 built	False	0.001	0.001	False	False	False
+notch0_120 Xz -0.001 open	False	0.001	0.001	False	False	False
+notch0_120 Xz 0.001 built	False	1000	1000	False	False	False
+notch0_120 Xz 0.001 open	False	1000	1000	False	False	False
+notch0_120 Xz -0.0001 built	False	0.001	0.001	False	False	False
+notch0_120 Xz -0.0001 open	False	0.001	0.001	False	False	False
+notch0_120 Xz -0.000045 built	False	1	0.001	False	False	True
+notch0_120 Xz -0.000045 open	False	1	0.001	False	False	True
+notch0_120 Xz -0.00003 built	False	1	0.001	False	False	True
+notch0_120 Xz -0.00003 open	False	1	0.001	False	False	True
+notch0_120 Xz -0.00001 built	False	0.1	0.001	False	False	True
+notch0_120 Xz -0.00001 open	False	0.1	0.001	False	False	True
+notch0_120 Xz 0 built	False	0.001	0.001	False	False	False
+notch0_120 Xz 0 open	False	0.001	0.001	False	False	False
+notch0_120 Xz 0.00001 built	False	0.1	0.001	False	False	True
+notch0_120 Xz 0.00001 open	False	0.1	0.001	False	False	True
+notch0_120 Xz 0.00003 built	False	1	0.001	False	False	True
+notch0_120 Xz 0.00003 open	False	1	0.001	False	False	True
+notch0_120 Xz 0.000045 built	False	1	0.001	False	False	True
+notch0_120 Xz 0.000045 open	False	1	0.001	False	False	True
+notch0_120 Xz 0.0001 built	False	1000	1000	False	False	False
+notch0_120 Xz 0.0001 open	False	1000	1000	False	False	False
+notch0_150 Xy -0.001 built	False	0.001	0.001	False	False	False
+notch0_150 Xy -0.001 open	False	0.001	0.001	False	False	False
+notch0_150 Xy 0.001 built	False	1000	1000	False	False	False
+notch0_150 Xy 0.001 open	False	1000	1000	False	False	False
+notch0_150 Xy -0.0001 built	False	0.001	0.001	False	False	False
+notch0_150 Xy -0.0001 open	False	0.001	0.001	False	False	False
+notch0_150 Xy -0.000045 built	False	1	0.1	False	False	True
+notch0_150 Xy -0.000045 open	False	1	0.1	False	False	True
+notch0_150 Xy -0.00003 built	False	0.1	0.01	False	False	True
+notch0_150 Xy -0.00003 open	False	0.1	0.01	False	False	True
+notch0_150 Xy -0.00001 built	False	0.1	0.01	False	False	True
+notch0_150 Xy -0.00001 open	False	0.1	0.01	False	False	True
+notch0_150 Xy 0 built	False	0.001	0.001	False	False	False
+notch0_150 Xy 0 open	False	0.001	0.001	False	False	False
+notch0_150 Xy 0.00001 built	False	0.1	0.01	False	False	True
+notch0_150 Xy 0.00001 open	False	0.1	0.01	False	False	True
+notch0_150 Xy 0.00003 built	False	0.1	0.01	False	False	True
+notch0_150 Xy 0.00003 open	False	0.1	0.01	False	False	True
+notch0_150 Xy 0.000045 built	False	1	0.1	False	False	True
+notch0_150 Xy 0.000045 open	False	1	0.1	False	False	True
+notch0_150 Xy 0.0001 built	False	1000	1000	False	False	False
+notch0_150 Xy 0.0001 open	False	1000	1000	False	False	False
+notch0_150 Xz -0.001 built	False	0.001	0.001	False	False	False
+notch0_150 Xz -0.001 open	False	0.001	0.001	False	False	False
+notch0_150 Xz 0.001 built	False	1000	1000	False	False	False
+notch0_150 Xz 0.001 open	False	1000	1000	False	False	False
+notch0_150 Xz -0.0001 built	False	0.001	0.001	False	False	False
+notch0_150 Xz -0.0001 open	False	0.001	0.001	False	False	False
+notch0_150 Xz -0.000045 built	False	1	0.001	False	False	True
+notch0_150 Xz -0.000045 open	False	1	0.001	False	False	True
+notch0_150 Xz -0.00003 built	False	0.1	0.001	False	False	True
+notch0_150 Xz -0.00003 open	False	0.1	0.001	False	False	True
+notch0_150 Xz -0.00001 built	False	0.1	0.001	False	False	True
+notch0_150 Xz -0.00001 open	False	0.1	0.001	False	False	True
+notch0_150 Xz 0 built	False	0.001	0.001	False	False	False
+notch0_150 Xz 0 open	False	0.001	0.001	False	False	False
+notch0_150 Xz 0.00001 built	False	0.1	0.001	False	False	True
+notch0_150 Xz 0.00001 open	False	0.1	0.001	False	False	True
+notch0_150 Xz 0.00003 built	False	0.1	0.001	False	False	True
+notch0_150 Xz 0.00003 open	False	0.1	0.001	False	False	True
+notch0_150 Xz 0.000045 built	False	1	0.001	False	False	True
+notch0_150 Xz 0.000045 open	False	1	0.001	False	False	True
+notch0_150 Xz 0.0001 built	False	1000	1000	False	False	False
+notch0_150 Xz 0.0001 open	False	1000	1000	False	False	False
+notch0_0 Xy -0.001 built	False	0.001	0.001	False	False	False
+notch0_0 Xy -0.001 open	False	0.001	0.001	False	False	False
+notch0_0 Xy 0.001 built	False	-	-	False	False	False
+notch0_0 Xy 0.001 open	False	-	-	False	False	False
+notch0_0 Xy -0.0001 built	False	0.001	0.001	False	False	False
+notch0_0 Xy -0.0001 open	False	0.001	0.001	False	False	False
+notch0_0 Xy -0.000045 built	False	1	0.1	False	False	True
+notch0_0 Xy -0.000045 open	False	1	0.1	False	False	True
+notch0_0 Xy -0.00003 built	False	1	0.01	False	False	True
+notch0_0 Xy -0.00003 open	False	1	0.01	False	False	True
+notch0_0 Xy -0.00001 built	False	0.1	0.01	False	False	True
+notch0_0 Xy -0.00001 open	False	0.1	0.01	False	False	True
+notch0_0 Xy 0 built	False	0.001	0.001	False	False	False
+notch0_0 Xy 0 open	False	0.001	0.001	False	False	False
+notch0_0 Xy 0.00001 built	False	0.1	0.01	False	False	True
+notch0_0 Xy 0.00001 open	False	0.1	0.01	False	False	True
+notch0_0 Xy 0.00003 built	False	1	0.01	False	False	True
+notch0_0 Xy 0.00003 open	False	1	0.01	False	False	True
+notch0_0 Xy 0.000045 built	False	1	0.1	False	False	True
+notch0_0 Xy 0.000045 open	False	1	0.1	False	False	True
+notch0_0 Xy 0.0001 built	False	-	-	False	False	False
+notch0_0 Xy 0.0001 open	False	-	-	False	False	False
+notch0_0 Xz -0.001 built	False	0.001	0.001	False	False	False
+notch0_0 Xz -0.001 open	False	0.001	0.001	False	False	False
+notch0_0 Xz 0.001 built	False	-	-	False	False	False
+notch0_0 Xz 0.001 open	False	-	-	False	False	False
+notch0_0 Xz -0.0001 built	False	0.001	0.001	False	False	False
+notch0_0 Xz -0.0001 open	False	0.001	0.001	False	False	False
+notch0_0 Xz -0.000045 built	False	1	0.001	False	False	True
+notch0_0 Xz -0.000045 open	False	1	0.001	False	False	True
+notch0_0 Xz -0.00003 built	False	1	0.001	False	False	True
+notch0_0 Xz -0.00003 open	False	1	0.001	False	False	True
+notch0_0 Xz -0.00001 built	False	0.1	0.001	False	False	True
+notch0_0 Xz -0.00001 open	False	0.1	0.001	False	False	True
+notch0_0 Xz 0 built	False	0.001	0.001	False	False	False
+notch0_0 Xz 0 open	False	0.001	0.001	False	False	False
+notch0_0 Xz 0.00001 built	False	0.1	0.001	False	False	True
+notch0_0 Xz 0.00001 open	False	0.1	0.001	False	False	True
+notch0_0 Xz 0.00003 built	False	1	0.001	False	False	True
+notch0_0 Xz 0.00003 open	False	1	0.001	False	False	True
+notch0_0 Xz 0.000045 built	False	1	0.001	False	False	True
+notch0_0 Xz 0.000045 open	False	1	0.001	False	False	True
+notch0_0 Xz 0.0001 built	False	-	-	False	False	False
+notch0_0 Xz 0.0001 open	False	-	-	False	False	False
+notch7.5_30 Xy -0.001 built	False	0.001	0.001	False	False	False
+notch7.5_30 Xy -0.001 open	False	0.001	0.001	False	False	False
+notch7.5_30 Xy 0.001 built	False	1000	1000	False	False	False
+notch7.5_30 Xy 0.001 open	False	1000	1000	False	False	False
+notch7.5_30 Xy -0.0001 built	False	0.001	0.001	False	False	False
+notch7.5_30 Xy -0.0001 open	False	0.001	0.001	False	False	False
+notch7.5_30 Xy -0.000045 built	True	1	0.1	False	False	True
+notch7.5_30 Xy -0.000045 open	True	1	0.1	False	False	True
+notch7.5_30 Xy -0.00003 built	True	1	0.01	False	False	True
+notch7.5_30 Xy -0.00003 open	True	1	0.01	False	False	True
+notch7.5_30 Xy -0.00001 built	True	0.1	0.01	False	False	True
+notch7.5_30 Xy -0.00001 open	True	0.1	0.01	False	False	True
+notch7.5_30 Xy 0 built	False	0.001	0.001	False	False	False
+notch7.5_30 Xy 0 open	False	0.001	0.001	False	False	False
+notch7.5_30 Xy 0.00001 built	True	0.1	0.01	False	False	True
+notch7.5_30 Xy 0.00001 open	True	0.1	0.01	False	False	True
+notch7.5_30 Xy 0.00003 built	True	1	0.01	False	False	True
+notch7.5_30 Xy 0.00003 open	True	1	0.01	False	False	True
+notch7.5_30 Xy 0.000045 built	True	1	0.1	False	False	True
+notch7.5_30 Xy 0.000045 open	True	1	0.1	False	False	True
+notch7.5_30 Xy 0.0001 built	False	1000	1000	False	False	False
+notch7.5_30 Xy 0.0001 open	False	1000	1000	False	False	False
+notch7.5_30 Xz -0.001 built	False	0.001	0.001	False	False	False
+notch7.5_30 Xz -0.001 open	False	0.001	0.001	False	False	False
+notch7.5_30 Xz 0.001 built	False	1000	1000	False	False	False
+notch7.5_30 Xz 0.001 open	False	1000	1000	False	False	False
+notch7.5_30 Xz -0.0001 built	False	0.001	0.001	False	False	False
+notch7.5_30 Xz -0.0001 open	False	0.001	0.001	False	False	False
+notch7.5_30 Xz -0.000045 built	True	1	0.001	False	False	True
+notch7.5_30 Xz -0.000045 open	True	1	0.001	False	False	True
+notch7.5_30 Xz -0.00003 built	True	1	0.001	False	False	True
+notch7.5_30 Xz -0.00003 open	True	1	0.001	False	False	True
+notch7.5_30 Xz -0.00001 built	True	0.1	0.001	False	False	True
+notch7.5_30 Xz -0.00001 open	True	0.1	0.001	False	False	True
+notch7.5_30 Xz 0 built	False	0.001	0.001	False	False	False
+notch7.5_30 Xz 0 open	False	0.001	0.001	False	False	False
+notch7.5_30 Xz 0.00001 built	True	0.1	0.001	False	False	True
+notch7.5_30 Xz 0.00001 open	True	0.1	0.001	False	False	True
+notch7.5_30 Xz 0.00003 built	True	1	0.001	False	False	True
+notch7.5_30 Xz 0.00003 open	True	1	0.001	False	False	True
+notch7.5_30 Xz 0.000045 built	True	1	0.001	False	False	True
+notch7.5_30 Xz 0.000045 open	True	1	0.001	False	False	True
+notch7.5_30 Xz 0.0001 built	False	1000	1000	False	False	False
+notch7.5_30 Xz 0.0001 open	False	1000	1000	False	False	False
+notch7.5_60 Xy -0.001 built	False	0.001	0.001	False	False	False
+notch7.5_60 Xy -0.001 open	False	0.001	0.001	False	False	False
+notch7.5_60 Xy 0.001 built	False	1000	1000	False	False	False
+notch7.5_60 Xy 0.001 open	False	1000	1000	False	False	False
+notch7.5_60 Xy -0.0001 built	False	0.001	0.001	False	False	False
+notch7.5_60 Xy -0.0001 open	False	0.001	0.001	False	False	False
+notch7.5_60 Xy -0.000045 built	True	1	0.1	False	False	True
+notch7.5_60 Xy -0.000045 open	True	1	0.1	False	False	True
+notch7.5_60 Xy -0.00003 built	True	1	0.01	False	False	True
+notch7.5_60 Xy -0.00003 open	True	1	0.01	False	False	True
+notch7.5_60 Xy -0.00001 built	True	0.1	0.01	False	False	True
+notch7.5_60 Xy -0.00001 open	True	0.1	0.01	False	False	True
+notch7.5_60 Xy 0 built	False	0.001	0.001	False	False	False
+notch7.5_60 Xy 0 open	False	0.001	0.001	False	False	False
+notch7.5_60 Xy 0.00001 built	True	0.1	0.01	False	False	True
+notch7.5_60 Xy 0.00001 open	True	0.1	0.01	False	False	True
+notch7.5_60 Xy 0.00003 built	True	1	0.01	False	False	True
+notch7.5_60 Xy 0.00003 open	True	1	0.01	False	False	True
+notch7.5_60 Xy 0.000045 built	True	1	0.1	False	False	True
+notch7.5_60 Xy 0.000045 open	True	1	0.1	False	False	True
+notch7.5_60 Xy 0.0001 built	False	1000	1000	False	False	False
+notch7.5_60 Xy 0.0001 open	False	1000	1000	False	False	False
+notch7.5_60 Xz -0.001 built	False	0.001	0.001	False	False	False
+notch7.5_60 Xz -0.001 open	False	0.001	0.001	False	False	False
+notch7.5_60 Xz 0.001 built	False	1000	1000	False	False	False
+notch7.5_60 Xz 0.001 open	False	1000	1000	False	False	False
+notch7.5_60 Xz -0.0001 built	False	0.001	0.001	False	False	False
+notch7.5_60 Xz -0.0001 open	False	0.001	0.001	False	False	False
+notch7.5_60 Xz -0.000045 built	True	1	0.001	False	False	True
+notch7.5_60 Xz -0.000045 open	True	1	0.001	False	False	True
+notch7.5_60 Xz -0.00003 built	True	1	0.001	False	False	True
+notch7.5_60 Xz -0.00003 open	True	1	0.001	False	False	True
+notch7.5_60 Xz -0.00001 built	True	0.1	0.001	False	False	True
+notch7.5_60 Xz -0.00001 open	True	0.1	0.001	False	False	True
+notch7.5_60 Xz 0 built	False	0.001	0.001	False	False	False
+notch7.5_60 Xz 0 open	False	0.001	0.001	False	False	False
+notch7.5_60 Xz 0.00001 built	True	0.1	0.001	False	False	True
+notch7.5_60 Xz 0.00001 open	True	0.1	0.001	False	False	True
+notch7.5_60 Xz 0.00003 built	True	1	0.001	False	False	True
+notch7.5_60 Xz 0.00003 open	True	1	0.001	False	False	True
+notch7.5_60 Xz 0.000045 built	True	1	0.001	False	False	True
+notch7.5_60 Xz 0.000045 open	True	1	0.001	False	False	True
+notch7.5_60 Xz 0.0001 built	False	1000	1000	False	False	False
+notch7.5_60 Xz 0.0001 open	False	1000	1000	False	False	False
+notch7.5_90 Xy -0.001 built	False	0.001	0.001	False	False	False
+notch7.5_90 Xy -0.001 open	False	0.001	0.001	False	False	False
+notch7.5_90 Xy 0.001 built	False	1000	1000	False	False	False
+notch7.5_90 Xy 0.001 open	False	1000	1000	False	False	False
+notch7.5_90 Xy -0.0001 built	False	0.001	0.001	False	False	False
+notch7.5_90 Xy -0.0001 open	False	0.001	0.001	False	False	False
+notch7.5_90 Xy -0.000045 built	True	1	0.1	False	False	True
+notch7.5_90 Xy -0.000045 open	True	1	0.1	False	False	True
+notch7.5_90 Xy -0.00003 built	True	1	0.01	False	False	True
+notch7.5_90 Xy -0.00003 open	True	1	0.01	False	False	True
+notch7.5_90 Xy -0.00001 built	True	0.1	0.01	False	False	True
+notch7.5_90 Xy -0.00001 open	True	0.1	0.01	False	False	True
+notch7.5_90 Xy 0 built	False	0.001	0.001	False	False	False
+notch7.5_90 Xy 0 open	False	0.001	0.001	False	False	False
+notch7.5_90 Xy 0.00001 built	True	0.1	0.01	False	False	True
+notch7.5_90 Xy 0.00001 open	True	0.1	0.01	False	False	True
+notch7.5_90 Xy 0.00003 built	True	1	0.01	False	False	True
+notch7.5_90 Xy 0.00003 open	True	1	0.01	False	False	True
+notch7.5_90 Xy 0.000045 built	True	1	0.1	False	False	True
+notch7.5_90 Xy 0.000045 open	True	1	0.1	False	False	True
+notch7.5_90 Xy 0.0001 built	False	1000	1000	False	False	False
+notch7.5_90 Xy 0.0001 open	False	1000	1000	False	False	False
+notch7.5_90 Xz -0.001 built	False	0.001	0.001	False	False	False
+notch7.5_90 Xz -0.001 open	False	0.001	0.001	False	False	False
+notch7.5_90 Xz 0.001 built	False	1000	1000	False	False	False
+notch7.5_90 Xz 0.001 open	False	1000	1000	False	False	False
+notch7.5_90 Xz -0.0001 built	False	0.001	0.001	False	False	False
+notch7.5_90 Xz -0.0001 open	False	0.001	0.001	False	False	False
+notch7.5_90 Xz -0.000045 built	True	1	0.001	False	False	True
+notch7.5_90 Xz -0.000045 open	True	1	0.001	False	False	True
+notch7.5_90 Xz -0.00003 built	True	1	0.001	False	False	True
+notch7.5_90 Xz -0.00003 open	True	1	0.001	False	False	True
+notch7.5_90 Xz -0.00001 built	True	0.1	0.001	False	False	True
+notch7.5_90 Xz -0.00001 open	True	0.1	0.001	False	False	True
+notch7.5_90 Xz 0 built	False	0.001	0.001	False	False	False
+notch7.5_90 Xz 0 open	False	0.001	0.001	False	False	False
+notch7.5_90 Xz 0.00001 built	True	0.1	0.001	False	False	True
+notch7.5_90 Xz 0.00001 open	True	0.1	0.001	False	False	True
+notch7.5_90 Xz 0.00003 built	True	1	0.001	False	False	True
+notch7.5_90 Xz 0.00003 open	True	1	0.001	False	False	True
+notch7.5_90 Xz 0.000045 built	True	1	0.001	False	False	True
+notch7.5_90 Xz 0.000045 open	True	1	0.001	False	False	True
+notch7.5_90 Xz 0.0001 built	False	1000	1000	False	False	False
+notch7.5_90 Xz 0.0001 open	False	1000	1000	False	False	False
+notch7.5_120 Xy -0.001 built	False	0.001	0.001	False	False	False
+notch7.5_120 Xy -0.001 open	False	0.001	0.001	False	False	False
+notch7.5_120 Xy 0.001 built	False	1000	1000	False	False	False
+notch7.5_120 Xy 0.001 open	False	1000	1000	False	False	False
+notch7.5_120 Xy -0.0001 built	False	0.001	0.001	False	False	False
+notch7.5_120 Xy -0.0001 open	False	0.001	0.001	False	False	False
+notch7.5_120 Xy -0.000045 built	True	1	0.1	False	False	True
+notch7.5_120 Xy -0.000045 open	True	1	0.1	False	False	True
+notch7.5_120 Xy -0.00003 built	True	1	0.01	False	False	True
+notch7.5_120 Xy -0.00003 open	True	1	0.01	False	False	True
+notch7.5_120 Xy -0.00001 built	True	0.1	0.01	False	False	True
+notch7.5_120 Xy -0.00001 open	True	0.1	0.01	False	False	True
+notch7.5_120 Xy 0 built	False	0.001	0.001	False	False	False
+notch7.5_120 Xy 0 open	False	0.001	0.001	False	False	False
+notch7.5_120 Xy 0.00001 built	True	0.1	0.01	False	False	True
+notch7.5_120 Xy 0.00001 open	True	0.1	0.01	False	False	True
+notch7.5_120 Xy 0.00003 built	True	1	0.01	False	False	True
+notch7.5_120 Xy 0.00003 open	True	1	0.01	False	False	True
+notch7.5_120 Xy 0.000045 built	True	1	0.1	False	False	True
+notch7.5_120 Xy 0.000045 open	True	1	0.1	False	False	True
+notch7.5_120 Xy 0.0001 built	False	1000	1000	False	False	False
+notch7.5_120 Xy 0.0001 open	False	1000	1000	False	False	False
+notch7.5_120 Xz -0.001 built	False	0.001	0.001	False	False	False
+notch7.5_120 Xz -0.001 open	False	0.001	0.001	False	False	False
+notch7.5_120 Xz 0.001 built	False	1000	1000	False	False	False
+notch7.5_120 Xz 0.001 open	False	1000	1000	False	False	False
+notch7.5_120 Xz -0.0001 built	False	0.001	0.001	False	False	False
+notch7.5_120 Xz -0.0001 open	False	0.001	0.001	False	False	False
+notch7.5_120 Xz -0.000045 built	True	1	0.001	False	False	True
+notch7.5_120 Xz -0.000045 open	True	1	0.001	False	False	True
+notch7.5_120 Xz -0.00003 built	True	1	0.001	False	False	True
+notch7.5_120 Xz -0.00003 open	True	1	0.001	False	False	True
+notch7.5_120 Xz -0.00001 built	True	0.1	0.001	False	False	True
+notch7.5_120 Xz -0.00001 open	True	0.1	0.001	False	False	True
+notch7.5_120 Xz 0 built	False	0.001	0.001	False	False	False
+notch7.5_120 Xz 0 open	False	0.001	0.001	False	False	False
+notch7.5_120 Xz 0.00001 built	True	0.1	0.001	False	False	True
+notch7.5_120 Xz 0.00001 open	True	0.1	0.001	False	False	True
+notch7.5_120 Xz 0.00003 built	True	1	0.001	False	False	True
+notch7.5_120 Xz 0.00003 open	True	1	0.001	False	False	True
+notch7.5_120 Xz 0.000045 built	True	1	0.001	False	False	True
+notch7.5_120 Xz 0.000045 open	True	1	0.001	False	False	True
+notch7.5_120 Xz 0.0001 built	False	1000	1000	False	False	False
+notch7.5_120 Xz 0.0001 open	False	1000	1000	False	False	False
+notch7.5_150 Xy -0.001 built	False	0.001	0.001	False	False	False
+notch7.5_150 Xy -0.001 open	False	0.001	0.001	False	False	False
+notch7.5_150 Xy 0.001 built	False	1000	1000	False	False	False
+notch7.5_150 Xy 0.001 open	False	1000	1000	False	False	False
+notch7.5_150 Xy -0.0001 built	False	0.001	0.001	False	False	False
+notch7.5_150 Xy -0.0001 open	False	0.001	0.001	False	False	False
+notch7.5_150 Xy -0.000045 built	True	1	0.1	False	False	True
+notch7.5_150 Xy -0.000045 open	True	1	0.1	False	False	True
+notch7.5_150 Xy -0.00003 built	True	0.1	0.01	False	False	True
+notch7.5_150 Xy -0.00003 open	True	0.1	0.01	False	False	True
+notch7.5_150 Xy -0.00001 built	True	0.1	0.01	False	False	True
+notch7.5_150 Xy -0.00001 open	True	0.1	0.01	False	False	True
+notch7.5_150 Xy 0 built	False	0.001	0.001	False	False	False
+notch7.5_150 Xy 0 open	False	0.001	0.001	False	False	False
+notch7.5_150 Xy 0.00001 built	True	0.1	0.01	False	False	True
+notch7.5_150 Xy 0.00001 open	True	0.1	0.01	False	False	True
+notch7.5_150 Xy 0.00003 built	True	0.1	0.01	False	False	True
+notch7.5_150 Xy 0.00003 open	True	0.1	0.01	False	False	True
+notch7.5_150 Xy 0.000045 built	True	1	0.1	False	False	True
+notch7.5_150 Xy 0.000045 open	True	1	0.1	False	False	True
+notch7.5_150 Xy 0.0001 built	False	1000	1000	False	False	False
+notch7.5_150 Xy 0.0001 open	False	1000	1000	False	False	False
+notch7.5_150 Xz -0.001 built	False	0.001	0.001	False	False	False
+notch7.5_150 Xz -0.001 open	False	0.001	0.001	False	False	False
+notch7.5_150 Xz 0.001 built	False	1000	1000	False	False	False
+notch7.5_150 Xz 0.001 open	False	1000	1000	False	False	False
+notch7.5_150 Xz -0.0001 built	False	0.001	0.001	False	False	False
+notch7.5_150 Xz -0.0001 open	False	0.001	0.001	False	False	False
+notch7.5_150 Xz -0.000045 built	True	1	0.001	False	False	True
+notch7.5_150 Xz -0.000045 open	True	1	0.001	False	False	True
+notch7.5_150 Xz -0.00003 built	True	0.1	0.001	False	False	True
+notch7.5_150 Xz -0.00003 open	True	0.1	0.001	False	False	True
+notch7.5_150 Xz -0.00001 built	True	0.1	0.001	False	False	True
+notch7.5_150 Xz -0.00001 open	True	0.1	0.001	False	False	True
+notch7.5_150 Xz 0 built	False	0.001	0.001	False	False	False
+notch7.5_150 Xz 0 open	False	0.001	0.001	False	False	False
+notch7.5_150 Xz 0.00001 built	True	0.1	0.001	False	False	True
+notch7.5_150 Xz 0.00001 open	True	0.1	0.001	False	False	True
+notch7.5_150 Xz 0.00003 built	True	0.1	0.001	False	False	True
+notch7.5_150 Xz 0.00003 open	True	0.1	0.001	False	False	True
+notch7.5_150 Xz 0.000045 built	True	1	0.001	False	False	True
+notch7.5_150 Xz 0.000045 open	True	1	0.001	False	False	True
+notch7.5_150 Xz 0.0001 built	False	1000	1000	False	False	False
+notch7.5_150 Xz 0.0001 open	False	1000	1000	False	False	False
+notch7.5_0 Xy -0.001 built	False	0.001	0.001	False	False	False
+notch7.5_0 Xy -0.001 open	False	0.001	0.001	False	False	False
+notch7.5_0 Xy 0.001 built	False	-	-	False	False	False
+notch7.5_0 Xy 0.001 open	False	-	-	False	False	False
+notch7.5_0 Xy -0.0001 built	False	0.001	0.001	False	False	False
+notch7.5_0 Xy -0.0001 open	False	0.001	0.001	False	False	False
+notch7.5_0 Xy -0.000045 built	True	1	0.1	False	False	True
+notch7.5_0 Xy -0.000045 open	True	1	0.1	False	False	True
+notch7.5_0 Xy -0.00003 built	True	1	0.01	False	False	True
+notch7.5_0 Xy -0.00003 open	True	1	0.01	False	False	True
+notch7.5_0 Xy -0.00001 built	True	0.1	0.01	False	False	True
+notch7.5_0 Xy -0.00001 open	True	0.1	0.01	False	False	True
+notch7.5_0 Xy 0 built	False	0.001	0.001	False	False	False
+notch7.5_0 Xy 0 open	False	0.001	0.001	False	False	False
+notch7.5_0 Xy 0.00001 built	True	0.1	0.01	False	False	True
+notch7.5_0 Xy 0.00001 open	True	0.1	0.01	False	False	True
+notch7.5_0 Xy 0.00003 built	True	1	0.01	False	False	True
+notch7.5_0 Xy 0.00003 open	True	1	0.01	False	False	True
+notch7.5_0 Xy 0.000045 built	True	1	0.1	False	False	True
+notch7.5_0 Xy 0.000045 open	True	1	0.1	False	False	True
+notch7.5_0 Xy 0.0001 built	False	-	-	False	False	False
+notch7.5_0 Xy 0.0001 open	False	-	-	False	False	False
+notch7.5_0 Xz -0.001 built	False	0.001	0.001	False	False	False
+notch7.5_0 Xz -0.001 open	False	0.001	0.001	False	False	False
+notch7.5_0 Xz 0.001 built	False	-	-	False	False	False
+notch7.5_0 Xz 0.001 open	False	-	-	False	False	False
+notch7.5_0 Xz -0.0001 built	False	0.001	0.001	False	False	False
+notch7.5_0 Xz -0.0001 open	False	0.001	0.001	False	False	False
+notch7.5_0 Xz -0.000045 built	True	1	0.001	False	False	True
+notch7.5_0 Xz -0.000045 open	True	1	0.001	False	False	True
+notch7.5_0 Xz -0.00003 built	True	1	0.001	False	False	True
+notch7.5_0 Xz -0.00003 open	True	1	0.001	False	False	True
+notch7.5_0 Xz -0.00001 built	True	0.1	0.001	False	False	True
+notch7.5_0 Xz -0.00001 open	True	0.1	0.001	False	False	True
+notch7.5_0 Xz 0 built	False	0.001	0.001	False	False	False
+notch7.5_0 Xz 0 open	False	0.001	0.001	False	False	False
+notch7.5_0 Xz 0.00001 built	True	0.1	0.001	False	False	True
+notch7.5_0 Xz 0.00001 open	True	0.1	0.001	False	False	True
+notch7.5_0 Xz 0.00003 built	True	1	0.001	False	False	True
+notch7.5_0 Xz 0.00003 open	True	1	0.001	False	False	True
+notch7.5_0 Xz 0.000045 built	True	1	0.001	False	False	True
+notch7.5_0 Xz 0.000045 open	True	1	0.001	False	False	True
+notch7.5_0 Xz 0.0001 built	False	-	-	False	False	False
+notch7.5_0 Xz 0.0001 open	False	-	-	False	False	False
+notch15_30 Xy -0.001 built	False	0.001	0.001	False	False	False
+notch15_30 Xy -0.001 open	False	0.001	0.001	False	False	False
+notch15_30 Xy 0.001 built	False	-	-	False	False	False
+notch15_30 Xy 0.001 open	False	-	-	False	False	False
+notch15_30 Xy -0.0001 built	False	0.001	0.001	False	False	False
+notch15_30 Xy -0.0001 open	False	0.001	0.001	False	False	False
+notch15_30 Xy -0.000045 built	True	1	0.1	False	False	True
+notch15_30 Xy -0.000045 open	True	1	0.1	False	False	True
+notch15_30 Xy -0.00003 built	True	1	0.01	False	False	True
+notch15_30 Xy -0.00003 open	True	1	0.01	False	False	True
+notch15_30 Xy -0.00001 built	True	0.1	0.01	False	False	True
+notch15_30 Xy -0.00001 open	True	0.1	0.01	False	False	True
+notch15_30 Xy 0 built	False	0.001	0.001	False	False	False
+notch15_30 Xy 0 open	False	0.001	0.001	False	False	False
+notch15_30 Xy 0.00001 built	True	0.1	0.01	False	False	True
+notch15_30 Xy 0.00001 open	True	0.1	0.01	False	False	True
+notch15_30 Xy 0.00003 built	True	1	0.01	False	False	True
+notch15_30 Xy 0.00003 open	True	1	0.01	False	False	True
+notch15_30 Xy 0.000045 built	True	1	0.1	False	False	True
+notch15_30 Xy 0.000045 open	True	1	0.1	False	False	True
+notch15_30 Xy 0.0001 built	False	-	-	False	False	False
+notch15_30 Xy 0.0001 open	False	-	-	False	False	False
+notch15_30 Xz -0.001 built	False	0.001	0.001	False	False	False
+notch15_30 Xz -0.001 open	False	0.001	0.001	False	False	False
+notch15_30 Xz 0.001 built	False	-	-	False	False	False
+notch15_30 Xz 0.001 open	False	-	-	False	False	False
+notch15_30 Xz -0.0001 built	False	0.001	0.001	False	False	False
+notch15_30 Xz -0.0001 open	False	0.001	0.001	False	False	False
+notch15_30 Xz -0.000045 built	True	1	0.001	False	False	True
+notch15_30 Xz -0.000045 open	True	1	0.001	False	False	True
+notch15_30 Xz -0.00003 built	True	1	0.001	False	False	True
+notch15_30 Xz -0.00003 open	True	1	0.001	False	False	True
+notch15_30 Xz -0.00001 built	True	0.1	0.001	False	False	True
+notch15_30 Xz -0.00001 open	True	0.1	0.001	False	False	True
+notch15_30 Xz 0 built	False	0.001	0.001	False	False	False
+notch15_30 Xz 0 open	False	0.001	0.001	False	False	False
+notch15_30 Xz 0.00001 built	True	0.1	0.001	False	False	True
+notch15_30 Xz 0.00001 open	True	0.1	0.001	False	False	True
+notch15_30 Xz 0.00003 built	True	1	0.001	False	False	True
+notch15_30 Xz 0.00003 open	True	1	0.001	False	False	True
+notch15_30 Xz 0.000045 built	True	1	0.001	False	False	True
+notch15_30 Xz 0.000045 open	True	1	0.001	False	False	True
+notch15_30 Xz 0.0001 built	False	-	-	False	False	False
+notch15_30 Xz 0.0001 open	False	-	-	False	False	False
+notch15_60 Xy -0.001 built	False	0.001	0.001	False	False	False
+notch15_60 Xy -0.001 open	False	0.001	0.001	False	False	False
+notch15_60 Xy 0.001 built	False	-	-	False	False	False
+notch15_60 Xy 0.001 open	False	-	-	False	False	False
+notch15_60 Xy -0.0001 built	False	0.001	0.001	False	False	False
+notch15_60 Xy -0.0001 open	False	0.001	0.001	False	False	False
+notch15_60 Xy -0.000045 built	True	1	0.1	False	False	True
+notch15_60 Xy -0.000045 open	True	1	0.1	False	False	True
+notch15_60 Xy -0.00003 built	True	1	0.01	False	False	True
+notch15_60 Xy -0.00003 open	True	1	0.01	False	False	True
+notch15_60 Xy -0.00001 built	True	0.1	0.01	False	False	True
+notch15_60 Xy -0.00001 open	True	0.1	0.01	False	False	True
+notch15_60 Xy 0 built	False	0.001	0.001	False	False	False
+notch15_60 Xy 0 open	False	0.001	0.001	False	False	False
+notch15_60 Xy 0.00001 built	True	0.1	0.01	False	False	True
+notch15_60 Xy 0.00001 open	True	0.1	0.01	False	False	True
+notch15_60 Xy 0.00003 built	True	1	0.01	False	False	True
+notch15_60 Xy 0.00003 open	True	1	0.01	False	False	True
+notch15_60 Xy 0.000045 built	True	1	0.1	False	False	True
+notch15_60 Xy 0.000045 open	True	1	0.1	False	False	True
+notch15_60 Xy 0.0001 built	False	-	-	False	False	False
+notch15_60 Xy 0.0001 open	False	-	-	False	False	False
+notch15_60 Xz -0.001 built	False	0.001	0.001	False	False	False
+notch15_60 Xz -0.001 open	False	0.001	0.001	False	False	False
+notch15_60 Xz 0.001 built	False	-	-	False	False	False
+notch15_60 Xz 0.001 open	False	-	-	False	False	False
+notch15_60 Xz -0.0001 built	False	0.001	0.001	False	False	False
+notch15_60 Xz -0.0001 open	False	0.001	0.001	False	False	False
+notch15_60 Xz -0.000045 built	True	1	0.001	False	False	True
+notch15_60 Xz -0.000045 open	True	1	0.001	False	False	True
+notch15_60 Xz -0.00003 built	True	1	0.001	False	False	True
+notch15_60 Xz -0.00003 open	True	1	0.001	False	False	True
+notch15_60 Xz -0.00001 built	True	0.1	0.001	False	False	True
+notch15_60 Xz -0.00001 open	True	0.1	0.001	False	False	True
+notch15_60 Xz 0 built	False	0.001	0.001	False	False	False
+notch15_60 Xz 0 open	False	0.001	0.001	False	False	False
+notch15_60 Xz 0.00001 built	True	0.1	0.001	False	False	True
+notch15_60 Xz 0.00001 open	True	0.1	0.001	False	False	True
+notch15_60 Xz 0.00003 built	True	1	0.001	False	False	True
+notch15_60 Xz 0.00003 open	True	1	0.001	False	False	True
+notch15_60 Xz 0.000045 built	True	1	0.001	False	False	True
+notch15_60 Xz 0.000045 open	True	1	0.001	False	False	True
+notch15_60 Xz 0.0001 built	False	-	-	False	False	False
+notch15_60 Xz 0.0001 open	False	-	-	False	False	False
+notch15_90 Xy -0.001 built	False	0.001	0.001	False	False	False
+notch15_90 Xy -0.001 open	False	0.001	0.001	False	False	False
+notch15_90 Xy 0.001 built	False	-	-	False	False	False
+notch15_90 Xy 0.001 open	False	-	-	False	False	False
+notch15_90 Xy -0.0001 built	False	0.001	0.001	False	False	False
+notch15_90 Xy -0.0001 open	False	0.001	0.001	False	False	False
+notch15_90 Xy -0.000045 built	True	1	0.1	False	False	True
+notch15_90 Xy -0.000045 open	True	1	0.1	False	False	True
+notch15_90 Xy -0.00003 built	True	1	0.01	False	False	True
+notch15_90 Xy -0.00003 open	True	1	0.01	False	False	True
+notch15_90 Xy -0.00001 built	True	0.1	0.01	False	False	True
+notch15_90 Xy -0.00001 open	True	0.1	0.01	False	False	True
+notch15_90 Xy 0 built	False	0.001	0.001	False	False	False
+notch15_90 Xy 0 open	False	0.001	0.001	False	False	False
+notch15_90 Xy 0.00001 built	True	0.1	0.01	False	False	True
+notch15_90 Xy 0.00001 open	True	0.1	0.01	False	False	True
+notch15_90 Xy 0.00003 built	True	1	0.01	False	False	True
+notch15_90 Xy 0.00003 open	True	1	0.01	False	False	True
+notch15_90 Xy 0.000045 built	True	1	0.1	False	False	True
+notch15_90 Xy 0.000045 open	True	1	0.1	False	False	True
+notch15_90 Xy 0.0001 built	False	-	-	False	False	False
+notch15_90 Xy 0.0001 open	False	-	-	False	False	False
+notch15_90 Xz -0.001 built	False	0.001	0.001	False	False	False
+notch15_90 Xz -0.001 open	False	0.001	0.001	False	False	False
+notch15_90 Xz 0.001 built	False	-	-	False	False	False
+notch15_90 Xz 0.001 open	False	-	-	False	False	False
+notch15_90 Xz -0.0001 built	False	0.001	0.001	False	False	False
+notch15_90 Xz -0.0001 open	False	0.001	0.001	False	False	False
+notch15_90 Xz -0.000045 built	True	1	0.001	False	False	True
+notch15_90 Xz -0.000045 open	True	1	0.001	False	False	True
+notch15_90 Xz -0.00003 built	True	1	0.001	False	False	True
+notch15_90 Xz -0.00003 open	True	1	0.001	False	False	True
+notch15_90 Xz -0.00001 built	True	0.1	0.001	False	False	True
+notch15_90 Xz -0.00001 open	True	0.1	0.001	False	False	True
+notch15_90 Xz 0 built	False	0.001	0.001	False	False	False
+notch15_90 Xz 0 open	False	0.001	0.001	False	False	False
+notch15_90 Xz 0.00001 built	True	0.1	0.001	False	False	True
+notch15_90 Xz 0.00001 open	True	0.1	0.001	False	False	True
+notch15_90 Xz 0.00003 built	True	1	0.001	False	False	True
+notch15_90 Xz 0.00003 open	True	1	0.001	False	False	True
+notch15_90 Xz 0.000045 built	True	1	0.001	False	False	True
+notch15_90 Xz 0.000045 open	True	1	0.001	False	False	True
+notch15_90 Xz 0.0001 built	False	-	-	False	False	False
+notch15_90 Xz 0.0001 open	False	-	-	False	False	False
+notch15_120 Xy -0.001 built	False	0.001	0.001	False	False	False
+notch15_120 Xy -0.001 open	False	0.001	0.001	False	False	False
+notch15_120 Xy 0.001 built	False	-	-	False	False	False
+notch15_120 Xy 0.001 open	False	-	-	False	False	False
+notch15_120 Xy -0.0001 built	False	0.001	0.001	False	False	False
+notch15_120 Xy -0.0001 open	False	0.001	0.001	False	False	False
+notch15_120 Xy -0.000045 built	True	1	0.1	False	False	True
+notch15_120 Xy -0.000045 open	True	1	0.1	False	False	True
+notch15_120 Xy -0.00003 built	True	1	0.01	False	False	True
+notch15_120 Xy -0.00003 open	True	1	0.01	False	False	True
+notch15_120 Xy -0.00001 built	True	0.1	0.01	False	False	True
+notch15_120 Xy -0.00001 open	True	0.1	0.01	False	False	True
+notch15_120 Xy 0 built	False	0.001	0.001	False	False	False
+notch15_120 Xy 0 open	False	0.001	0.001	False	False	False
+notch15_120 Xy 0.00001 built	True	0.1	0.01	False	False	True
+notch15_120 Xy 0.00001 open	True	0.1	0.01	False	False	True
+notch15_120 Xy 0.00003 built	True	1	0.01	False	False	True
+notch15_120 Xy 0.00003 open	True	1	0.01	False	False	True
+notch15_120 Xy 0.000045 built	True	1	0.1	False	False	True
+notch15_120 Xy 0.000045 open	True	1	0.1	False	False	True
+notch15_120 Xy 0.0001 built	False	-	-	False	False	False
+notch15_120 Xy 0.0001 open	False	-	-	False	False	False
+notch15_120 Xz -0.001 built	False	0.001	0.001	False	False	False
+notch15_120 Xz -0.001 open	False	0.001	0.001	False	False	False
+notch15_120 Xz 0.001 built	False	-	-	False	False	False
+notch15_120 Xz 0.001 open	False	-	-	False	False	False
+notch15_120 Xz -0.0001 built	False	0.001	0.001	False	False	False
+notch15_120 Xz -0.0001 open	False	0.001	0.001	False	False	False
+notch15_120 Xz -0.000045 built	True	1	0.001	False	False	True
+notch15_120 Xz -0.000045 open	True	1	0.001	False	False	True
+notch15_120 Xz -0.00003 built	True	1	0.001	False	False	True
+notch15_120 Xz -0.00003 open	True	1	0.001	False	False	True
+notch15_120 Xz -0.00001 built	True	0.1	0.001	False	False	True
+notch15_120 Xz -0.00001 open	True	0.1	0.001	False	False	True
+notch15_120 Xz 0 built	False	0.001	0.001	False	False	False
+notch15_120 Xz 0 open	False	0.001	0.001	False	False	False
+notch15_120 Xz 0.00001 built	True	0.1	0.001	False	False	True
+notch15_120 Xz 0.00001 open	True	0.1	0.001	False	False	True
+notch15_120 Xz 0.00003 built	True	1	0.001	False	False	True
+notch15_120 Xz 0.00003 open	True	1	0.001	False	False	True
+notch15_120 Xz 0.000045 built	True	1	0.001	False	False	True
+notch15_120 Xz 0.000045 open	True	1	0.001	False	False	True
+notch15_120 Xz 0.0001 built	False	-	-	False	False	False
+notch15_120 Xz 0.0001 open	False	-	-	False	False	False
+notch15_150 Xy -0.001 built	False	0.001	0.001	False	False	False
+notch15_150 Xy -0.001 open	False	0.001	0.001	False	False	False
+notch15_150 Xy 0.001 built	False	-	-	False	False	False
+notch15_150 Xy 0.001 open	False	-	-	False	False	False
+notch15_150 Xy -0.0001 built	False	0.001	0.001	False	False	False
+notch15_150 Xy -0.0001 open	False	0.001	0.001	False	False	False
+notch15_150 Xy -0.000045 built	True	1	0.1	False	False	True
+notch15_150 Xy -0.000045 open	True	1	0.1	False	False	True
+notch15_150 Xy -0.00003 built	True	0.1	0.01	False	False	True
+notch15_150 Xy -0.00003 open	True	0.1	0.01	False	False	True
+notch15_150 Xy -0.00001 built	True	0.1	0.01	False	False	True
+notch15_150 Xy -0.00001 open	True	0.1	0.01	False	False	True
+notch15_150 Xy 0 built	False	0.001	0.001	False	False	False
+notch15_150 Xy 0 open	False	0.001	0.001	False	False	False
+notch15_150 Xy 0.00001 built	True	0.1	0.01	False	False	True
+notch15_150 Xy 0.00001 open	True	0.1	0.01	False	False	True
+notch15_150 Xy 0.00003 built	True	0.1	0.01	False	False	True
+notch15_150 Xy 0.00003 open	True	0.1	0.01	False	False	True
+notch15_150 Xy 0.000045 built	True	1	0.1	False	False	True
+notch15_150 Xy 0.000045 open	True	1	0.1	False	False	True
+notch15_150 Xy 0.0001 built	False	-	-	False	False	False
+notch15_150 Xy 0.0001 open	False	-	-	False	False	False
+notch15_150 Xz -0.001 built	False	0.001	0.001	False	False	False
+notch15_150 Xz -0.001 open	False	0.001	0.001	False	False	False
+notch15_150 Xz 0.001 built	False	-	-	False	False	False
+notch15_150 Xz 0.001 open	False	-	-	False	False	False
+notch15_150 Xz -0.0001 built	False	0.001	0.001	False	False	False
+notch15_150 Xz -0.0001 open	False	0.001	0.001	False	False	False
+notch15_150 Xz -0.000045 built	True	1	0.001	False	False	True
+notch15_150 Xz -0.000045 open	True	1	0.001	False	False	True
+notch15_150 Xz -0.00003 built	True	0.1	0.001	False	False	True
+notch15_150 Xz -0.00003 open	True	0.1	0.001	False	False	True
+notch15_150 Xz -0.00001 built	True	0.1	0.001	False	False	True
+notch15_150 Xz -0.00001 open	True	0.1	0.001	False	False	True
+notch15_150 Xz 0 built	False	0.001	0.001	False	False	False
+notch15_150 Xz 0 open	False	0.001	0.001	False	False	False
+notch15_150 Xz 0.00001 built	True	0.1	0.001	False	False	True
+notch15_150 Xz 0.00001 open	True	0.1	0.001	False	False	True
+notch15_150 Xz 0.00003 built	True	0.1	0.001	False	False	True
+notch15_150 Xz 0.00003 open	True	0.1	0.001	False	False	True
+notch15_150 Xz 0.000045 built	True	1	0.001	False	False	True
+notch15_150 Xz 0.000045 open	True	1	0.001	False	False	True
+notch15_150 Xz 0.0001 built	False	-	-	False	False	False
+notch15_150 Xz 0.0001 open	False	-	-	False	False	False
+notch15_0 Xy -0.001 built	False	0.001	0.001	False	False	False
+notch15_0 Xy -0.001 open	False	0.001	0.001	False	False	False
+notch15_0 Xy 0.001 built	False	-	-	False	False	False
+notch15_0 Xy 0.001 open	False	-	-	False	False	False
+notch15_0 Xy -0.0001 built	False	0.001	0.001	False	False	False
+notch15_0 Xy -0.0001 open	False	0.001	0.001	False	False	False
+notch15_0 Xy -0.000045 built	True	1	0.1	False	False	True
+notch15_0 Xy -0.000045 open	True	1	0.1	False	False	True
+notch15_0 Xy -0.00003 built	True	1	0.01	False	False	True
+notch15_0 Xy -0.00003 open	True	1	0.01	False	False	True
+notch15_0 Xy -0.00001 built	True	0.1	0.01	False	False	True
+notch15_0 Xy -0.00001 open	True	0.1	0.01	False	False	True
+notch15_0 Xy 0 built	False	0.001	0.001	False	False	False
+notch15_0 Xy 0 open	False	0.001	0.001	False	False	False
+notch15_0 Xy 0.00001 built	True	0.1	0.01	False	False	True
+notch15_0 Xy 0.00001 open	True	0.1	0.01	False	False	True
+notch15_0 Xy 0.00003 built	True	1	0.01	False	False	True
+notch15_0 Xy 0.00003 open	True	1	0.01	False	False	True
+notch15_0 Xy 0.000045 built	True	1	0.1	False	False	True
+notch15_0 Xy 0.000045 open	True	1	0.1	False	False	True
+notch15_0 Xy 0.0001 built	False	-	-	False	False	False
+notch15_0 Xy 0.0001 open	False	-	-	False	False	False
+notch15_0 Xz -0.001 built	False	0.001	0.001	False	False	False
+notch15_0 Xz -0.001 open	False	0.001	0.001	False	False	False
+notch15_0 Xz 0.001 built	False	-	-	False	False	False
+notch15_0 Xz 0.001 open	False	-	-	False	False	False
+notch15_0 Xz -0.0001 built	False	0.001	0.001	False	False	False
+notch15_0 Xz -0.0001 open	False	0.001	0.001	False	False	False
+notch15_0 Xz -0.000045 built	True	1	0.001	False	False	True
+notch15_0 Xz -0.000045 open	True	1	0.001	False	False	True
+notch15_0 Xz -0.00003 built	True	1	0.001	False	False	True
+notch15_0 Xz -0.00003 open	True	1	0.001	False	False	True
+notch15_0 Xz -0.00001 built	True	0.1	0.001	False	False	True
+notch15_0 Xz -0.00001 open	True	0.1	0.001	False	False	True
+notch15_0 Xz 0 built	False	0.001	0.001	False	False	False
+notch15_0 Xz 0 open	False	0.001	0.001	False	False	False
+notch15_0 Xz 0.00001 built	True	0.1	0.001	False	False	True
+notch15_0 Xz 0.00001 open	True	0.1	0.001	False	False	True
+notch15_0 Xz 0.00003 built	True	1	0.001	False	False	True
+notch15_0 Xz 0.00003 open	True	1	0.001	False	False	True
+notch15_0 Xz 0.000045 built	True	1	0.001	False	False	True
+notch15_0 Xz 0.000045 open	True	1	0.001	False	False	True
+notch15_0 Xz 0.0001 built	False	-	-	False	False	False
+notch15_0 Xz 0.0001 open	False	-	-	False	False	False
+notch30_30 Xy -0.001 built	False	0.001	0.001	False	False	False
+notch30_30 Xy -0.001 open	False	0.001	0.001	False	False	False
+notch30_30 Xy 0.001 built	False	1000	1000	False	False	False
+notch30_30 Xy 0.001 open	False	1000	1000	False	False	False
+notch30_30 Xy -0.0001 built	False	0.001	0.001	False	False	False
+notch30_30 Xy -0.0001 open	False	0.001	0.001	False	False	False
+notch30_30 Xy -0.000045 built	False	1	0.001	False	False	True
+notch30_30 Xy -0.000045 open	False	1	0.001	False	False	True
+notch30_30 Xy -0.00003 built	False	1	0.001	False	False	True
+notch30_30 Xy -0.00003 open	False	1	0.001	False	False	True
+notch30_30 Xy -0.00001 built	False	0.1	0.001	False	False	True
+notch30_30 Xy -0.00001 open	False	0.1	0.001	False	False	True
+notch30_30 Xy 0 built	False	0.001	0.001	False	False	False
+notch30_30 Xy 0 open	False	0.001	0.001	False	False	False
+notch30_30 Xy 0.00001 built	False	0.1	0.001	False	False	False
+notch30_30 Xy 0.00001 open	False	0.1	0.001	False	False	False
+notch30_30 Xy 0.00003 built	False	1	0.001	False	False	False
+notch30_30 Xy 0.00003 open	False	1	0.001	False	False	False
+notch30_30 Xy 0.000045 built	False	1	0.001	False	False	False
+notch30_30 Xy 0.000045 open	False	1	0.001	False	False	False
+notch30_30 Xy 0.0001 built	False	1000	1000	False	False	False
+notch30_30 Xy 0.0001 open	False	1000	1000	False	False	False
+notch30_30 Xz -0.001 built	False	0.001	0.001	False	False	False
+notch30_30 Xz -0.001 open	False	0.001	0.001	False	False	False
+notch30_30 Xz 0.001 built	False	1000	1000	False	False	False
+notch30_30 Xz 0.001 open	False	1000	1000	False	False	False
+notch30_30 Xz -0.0001 built	False	0.001	0.001	False	False	False
+notch30_30 Xz -0.0001 open	False	0.001	0.001	False	False	False
+notch30_30 Xz -0.000045 built	False	1	0.001	False	False	True
+notch30_30 Xz -0.000045 open	False	1	0.001	False	False	True
+notch30_30 Xz -0.00003 built	False	1	0.001	False	False	True
+notch30_30 Xz -0.00003 open	False	1	0.001	False	False	True
+notch30_30 Xz -0.00001 built	False	0.1	0.001	False	False	True
+notch30_30 Xz -0.00001 open	False	0.1	0.001	False	False	True
+notch30_30 Xz 0 built	False	0.001	0.001	False	False	False
+notch30_30 Xz 0 open	False	0.001	0.001	False	False	False
+notch30_30 Xz 0.00001 built	False	0.1	0.001	False	False	False
+notch30_30 Xz 0.00001 open	False	0.1	0.001	False	False	False
+notch30_30 Xz 0.00003 built	False	1	0.001	False	False	False
+notch30_30 Xz 0.00003 open	False	1	0.001	False	False	False
+notch30_30 Xz 0.000045 built	False	1	0.001	False	False	False
+notch30_30 Xz 0.000045 open	False	1	0.001	False	False	False
+notch30_30 Xz 0.0001 built	False	1000	1000	False	False	False
+notch30_30 Xz 0.0001 open	False	1000	1000	False	False	False
+notch30_60 Xy -0.001 built	False	0.001	0.001	False	False	False
+notch30_60 Xy -0.001 open	False	0.001	0.001	False	False	False
+notch30_60 Xy 0.001 built	False	1000	1000	False	False	False
+notch30_60 Xy 0.001 open	False	1000	1000	False	False	False
+notch30_60 Xy -0.0001 built	False	0.001	0.001	False	False	False
+notch30_60 Xy -0.0001 open	False	0.001	0.001	False	False	False
+notch30_60 Xy -0.000045 built	False	1	0.01	False	False	True
+notch30_60 Xy -0.000045 open	False	1	0.01	False	False	True
+notch30_60 Xy -0.00003 built	False	1	0.001	False	False	True
+notch30_60 Xy -0.00003 open	False	1	0.001	False	False	True
+notch30_60 Xy -0.00001 built	False	0.1	0.001	False	False	True
+notch30_60 Xy -0.00001 open	False	0.1	0.001	False	False	True
+notch30_60 Xy 0 built	False	0.001	0.001	False	False	False
+notch30_60 Xy 0 open	False	0.001	0.001	False	False	False
+notch30_60 Xy 0.00001 built	False	0.1	0.001	False	False	True
+notch30_60 Xy 0.00001 open	False	0.1	0.001	False	False	True
+notch30_60 Xy 0.00003 built	False	1	0.001	False	False	True
+notch30_60 Xy 0.00003 open	False	1	0.001	False	False	True
+notch30_60 Xy 0.000045 built	False	1	0.01	False	False	True
+notch30_60 Xy 0.000045 open	False	1	0.01	False	False	True
+notch30_60 Xy 0.0001 built	False	1000	1000	False	False	False
+notch30_60 Xy 0.0001 open	False	1000	1000	False	False	False
+notch30_60 Xz -0.001 built	False	0.001	0.001	False	False	False
+notch30_60 Xz -0.001 open	False	0.001	0.001	False	False	False
+notch30_60 Xz 0.001 built	False	1000	1000	False	False	False
+notch30_60 Xz 0.001 open	False	1000	1000	False	False	False
+notch30_60 Xz -0.0001 built	False	0.001	0.001	False	False	False
+notch30_60 Xz -0.0001 open	False	0.001	0.001	False	False	False
+notch30_60 Xz -0.000045 built	False	1	0.001	False	False	True
+notch30_60 Xz -0.000045 open	False	1	0.001	False	False	True
+notch30_60 Xz -0.00003 built	False	1	0.001	False	False	True
+notch30_60 Xz -0.00003 open	False	1	0.001	False	False	True
+notch30_60 Xz -0.00001 built	False	0.1	0.001	False	False	True
+notch30_60 Xz -0.00001 open	False	0.1	0.001	False	False	True
+notch30_60 Xz 0 built	False	0.001	0.001	False	False	False
+notch30_60 Xz 0 open	False	0.001	0.001	False	False	False
+notch30_60 Xz 0.00001 built	False	0.1	0.001	False	False	False
+notch30_60 Xz 0.00001 open	False	0.1	0.001	False	False	False
+notch30_60 Xz 0.00003 built	False	1	0.001	False	False	True
+notch30_60 Xz 0.00003 open	False	1	0.001	False	False	True
+notch30_60 Xz 0.000045 built	False	1	0.001	False	False	True
+notch30_60 Xz 0.000045 open	False	1	0.001	False	False	True
+notch30_60 Xz 0.0001 built	False	1000	1000	False	False	False
+notch30_60 Xz 0.0001 open	False	1000	1000	False	False	False
+notch30_90 Xy -0.001 built	False	0.001	0.001	False	False	False
+notch30_90 Xy -0.001 open	False	0.001	0.001	False	False	False
+notch30_90 Xy 0.001 built	False	1000	1000	False	False	False
+notch30_90 Xy 0.001 open	False	1000	1000	False	False	False
+notch30_90 Xy -0.0001 built	False	0.001	0.001	False	False	False
+notch30_90 Xy -0.0001 open	False	0.001	0.001	False	False	False
+notch30_90 Xy -0.000045 built	False	1	0.01	False	False	True
+notch30_90 Xy -0.000045 open	False	1	0.01	False	False	True
+notch30_90 Xy -0.00003 built	False	1	0.01	False	False	True
+notch30_90 Xy -0.00003 open	False	1	0.01	False	False	True
+notch30_90 Xy -0.00001 built	False	0.1	0.001	False	False	True
+notch30_90 Xy -0.00001 open	False	0.1	0.001	False	False	True
+notch30_90 Xy 0 built	False	0.001	0.001	False	False	False
+notch30_90 Xy 0 open	False	0.001	0.001	False	False	False
+notch30_90 Xy 0.00001 built	False	0.1	0.001	False	False	True
+notch30_90 Xy 0.00001 open	False	0.1	0.001	False	False	True
+notch30_90 Xy 0.00003 built	False	1	0.01	False	False	True
+notch30_90 Xy 0.00003 open	False	1	0.01	False	False	True
+notch30_90 Xy 0.000045 built	False	1	0.01	False	False	True
+notch30_90 Xy 0.000045 open	False	1	0.01	False	False	True
+notch30_90 Xy 0.0001 built	False	1000	1000	False	False	False
+notch30_90 Xy 0.0001 open	False	1000	1000	False	False	False
+notch30_90 Xz -0.001 built	False	0.001	0.001	False	False	False
+notch30_90 Xz -0.001 open	False	0.001	0.001	False	False	False
+notch30_90 Xz 0.001 built	False	1000	1000	False	False	False
+notch30_90 Xz 0.001 open	False	1000	1000	False	False	False
+notch30_90 Xz -0.0001 built	False	0.001	0.001	False	False	False
+notch30_90 Xz -0.0001 open	False	0.001	0.001	False	False	False
+notch30_90 Xz -0.000045 built	False	1	0.001	False	False	True
+notch30_90 Xz -0.000045 open	False	1	0.001	False	False	True
+notch30_90 Xz -0.00003 built	False	1	0.001	False	False	True
+notch30_90 Xz -0.00003 open	False	1	0.001	False	False	True
+notch30_90 Xz -0.00001 built	False	0.1	0.001	False	False	True
+notch30_90 Xz -0.00001 open	False	0.1	0.001	False	False	True
+notch30_90 Xz 0 built	False	0.001	0.001	False	False	False
+notch30_90 Xz 0 open	False	0.001	0.001	False	False	False
+notch30_90 Xz 0.00001 built	False	0.1	0.001	False	False	True
+notch30_90 Xz 0.00001 open	False	0.1	0.001	False	False	True
+notch30_90 Xz 0.00003 built	False	1	0.001	False	False	True
+notch30_90 Xz 0.00003 open	False	1	0.001	False	False	True
+notch30_90 Xz 0.000045 built	False	1	0.001	False	False	True
+notch30_90 Xz 0.000045 open	False	1	0.001	False	False	True
+notch30_90 Xz 0.0001 built	False	1000	1000	False	False	False
+notch30_90 Xz 0.0001 open	False	1000	1000	False	False	False
+notch30_120 Xy -0.001 built	False	0.001	0.001	False	False	False
+notch30_120 Xy -0.001 open	False	0.001	0.001	False	False	False
+notch30_120 Xy 0.001 built	False	1000	1000	False	False	False
+notch30_120 Xy 0.001 open	False	1000	1000	False	False	False
+notch30_120 Xy -0.0001 built	False	0.001	0.001	False	False	False
+notch30_120 Xy -0.0001 open	False	0.001	0.001	False	False	False
+notch30_120 Xy -0.000045 built	False	1	0.01	False	False	True
+notch30_120 Xy -0.000045 open	False	1	0.01	False	False	True
+notch30_120 Xy -0.00003 built	False	1	0.01	False	False	True
+notch30_120 Xy -0.00003 open	False	1	0.01	False	False	True
+notch30_120 Xy -0.00001 built	False	0.1	0.001	False	False	True
+notch30_120 Xy -0.00001 open	False	0.1	0.001	False	False	True
+notch30_120 Xy 0 built	False	0.001	0.001	False	False	False
+notch30_120 Xy 0 open	False	0.001	0.001	False	False	False
+notch30_120 Xy 0.00001 built	False	0.1	0.001	False	False	True
+notch30_120 Xy 0.00001 open	False	0.1	0.001	False	False	True
+notch30_120 Xy 0.00003 built	False	1	0.01	False	False	True
+notch30_120 Xy 0.00003 open	False	1	0.01	False	False	True
+notch30_120 Xy 0.000045 built	False	1	0.01	False	False	True
+notch30_120 Xy 0.000045 open	False	1	0.01	False	False	True
+notch30_120 Xy 0.0001 built	False	1000	1000	False	False	False
+notch30_120 Xy 0.0001 open	False	1000	1000	False	False	False
+notch30_120 Xz -0.001 built	False	0.001	0.001	False	False	False
+notch30_120 Xz -0.001 open	False	0.001	0.001	False	False	False
+notch30_120 Xz 0.001 built	False	1000	1000	False	False	False
+notch30_120 Xz 0.001 open	False	1000	1000	False	False	False
+notch30_120 Xz -0.0001 built	False	0.001	0.001	False	False	False
+notch30_120 Xz -0.0001 open	False	0.001	0.001	False	False	False
+notch30_120 Xz -0.000045 built	False	1	0.001	False	False	True
+notch30_120 Xz -0.000045 open	False	1	0.001	False	False	True
+notch30_120 Xz -0.00003 built	False	1	0.001	False	False	True
+notch30_120 Xz -0.00003 open	False	1	0.001	False	False	True
+notch30_120 Xz -0.00001 built	False	0.1	0.001	False	False	True
+notch30_120 Xz -0.00001 open	False	0.1	0.001	False	False	True
+notch30_120 Xz 0 built	False	0.001	0.001	False	False	False
+notch30_120 Xz 0 open	False	0.001	0.001	False	False	False
+notch30_120 Xz 0.00001 built	False	0.1	0.001	False	False	True
+notch30_120 Xz 0.00001 open	False	0.1	0.001	False	False	True
+notch30_120 Xz 0.00003 built	False	1	0.001	False	False	True
+notch30_120 Xz 0.00003 open	False	1	0.001	False	False	True
+notch30_120 Xz 0.000045 built	False	1	0.001	False	False	True
+notch30_120 Xz 0.000045 open	False	1	0.001	False	False	True
+notch30_120 Xz 0.0001 built	False	1000	1000	False	False	False
+notch30_120 Xz 0.0001 open	False	1000	1000	False	False	False
+notch30_150 Xy -0.001 built	False	0.001	0.001	False	False	False
+notch30_150 Xy -0.001 open	False	0.001	0.001	False	False	False
+notch30_150 Xy 0.001 built	False	1000	1000	False	False	False
+notch30_150 Xy 0.001 open	False	1000	1000	False	False	False
+notch30_150 Xy -0.0001 built	False	0.001	0.001	False	False	False
+notch30_150 Xy -0.0001 open	False	0.001	0.001	False	False	False
+notch30_150 Xy -0.000045 built	False	1	0.01	False	False	True
+notch30_150 Xy -0.000045 open	False	1	0.01	False	False	True
+notch30_150 Xy -0.00003 built	False	0.1	0.01	False	False	True
+notch30_150 Xy -0.00003 open	False	0.1	0.01	False	False	True
+notch30_150 Xy -0.00001 built	False	0.1	0.001	False	False	True
+notch30_150 Xy -0.00001 open	False	0.1	0.001	False	False	True
+notch30_150 Xy 0 built	False	0.001	0.001	False	False	False
+notch30_150 Xy 0 open	False	0.001	0.001	False	False	False
+notch30_150 Xy 0.00001 built	False	0.1	0.001	False	False	True
+notch30_150 Xy 0.00001 open	False	0.1	0.001	False	False	True
+notch30_150 Xy 0.00003 built	False	0.1	0.01	False	False	True
+notch30_150 Xy 0.00003 open	False	0.1	0.01	False	False	True
+notch30_150 Xy 0.000045 built	False	1	0.01	False	False	True
+notch30_150 Xy 0.000045 open	False	1	0.01	False	False	True
+notch30_150 Xy 0.0001 built	False	1000	1000	False	False	False
+notch30_150 Xy 0.0001 open	False	1000	1000	False	False	False
+notch30_150 Xz -0.001 built	False	0.001	0.001	False	False	False
+notch30_150 Xz -0.001 open	False	0.001	0.001	False	False	False
+notch30_150 Xz 0.001 built	False	1000	1000	False	False	False
+notch30_150 Xz 0.001 open	False	1000	1000	False	False	False
+notch30_150 Xz -0.0001 built	False	0.001	0.001	False	False	False
+notch30_150 Xz -0.0001 open	False	0.001	0.001	False	False	False
+notch30_150 Xz -0.000045 built	False	1	0.001	False	False	True
+notch30_150 Xz -0.000045 open	False	1	0.001	False	False	True
+notch30_150 Xz -0.00003 built	False	0.1	0.001	False	False	True
+notch30_150 Xz -0.00003 open	False	0.1	0.001	False	False	True
+notch30_150 Xz -0.00001 built	False	0.1	0.001	False	False	True
+notch30_150 Xz -0.00001 open	False	0.1	0.001	False	False	True
+notch30_150 Xz 0 built	False	0.001	0.001	False	False	False
+notch30_150 Xz 0 open	False	0.001	0.001	False	False	False
+notch30_150 Xz 0.00001 built	False	0.1	0.001	False	False	True
+notch30_150 Xz 0.00001 open	False	0.1	0.001	False	False	True
+notch30_150 Xz 0.00003 built	False	0.1	0.001	False	False	True
+notch30_150 Xz 0.00003 open	False	0.1	0.001	False	False	True
+notch30_150 Xz 0.000045 built	False	1	0.001	False	False	True
+notch30_150 Xz 0.000045 open	False	1	0.001	False	False	True
+notch30_150 Xz 0.0001 built	False	1000	1000	False	False	False
+notch30_150 Xz 0.0001 open	False	1000	1000	False	False	False
+notch30_0 Xy -0.001 built	False	0.001	0.001	False	False	False
+notch30_0 Xy -0.001 open	False	0.001	0.001	False	False	False
+notch30_0 Xy 0.001 built	False	-	-	False	False	False
+notch30_0 Xy 0.001 open	False	-	-	False	False	False
+notch30_0 Xy -0.0001 built	False	0.001	0.001	False	False	False
+notch30_0 Xy -0.0001 open	False	0.001	0.001	False	False	False
+notch30_0 Xy -0.000045 built	False	1	0.1	False	False	True
+notch30_0 Xy -0.000045 open	False	1	0.1	False	False	True
+notch30_0 Xy -0.00003 built	False	1	0.01	False	False	True
+notch30_0 Xy -0.00003 open	False	1	0.01	False	False	True
+notch30_0 Xy -0.00001 built	False	0.1	0.01	False	False	True
+notch30_0 Xy -0.00001 open	False	0.1	0.01	False	False	True
+notch30_0 Xy 0 built	False	0.001	0.001	False	False	False
+notch30_0 Xy 0 open	False	0.001	0.001	False	False	False
+notch30_0 Xy 0.00001 built	False	0.1	0.01	False	False	True
+notch30_0 Xy 0.00001 open	False	0.1	0.01	False	False	True
+notch30_0 Xy 0.00003 built	False	1	0.01	False	False	True
+notch30_0 Xy 0.00003 open	False	1	0.01	False	False	True
+notch30_0 Xy 0.000045 built	False	1	0.1	False	False	True
+notch30_0 Xy 0.000045 open	False	1	0.1	False	False	True
+notch30_0 Xy 0.0001 built	False	-	-	False	False	False
+notch30_0 Xy 0.0001 open	False	-	-	False	False	False
+notch30_0 Xz -0.001 built	False	0.001	0.001	False	False	False
+notch30_0 Xz -0.001 open	False	0.001	0.001	False	False	False
+notch30_0 Xz 0.001 built	False	-	-	False	False	False
+notch30_0 Xz 0.001 open	False	-	-	False	False	False
+notch30_0 Xz -0.0001 built	False	0.001	0.001	False	False	False
+notch30_0 Xz -0.0001 open	False	0.001	0.001	False	False	False
+notch30_0 Xz -0.000045 built	False	1	0.001	False	False	True
+notch30_0 Xz -0.000045 open	False	1	0.001	False	False	True
+notch30_0 Xz -0.00003 built	False	1	0.001	False	False	True
+notch30_0 Xz -0.00003 open	False	1	0.001	False	False	True
+notch30_0 Xz -0.00001 built	False	0.1	0.001	False	False	True
+notch30_0 Xz -0.00001 open	False	0.1	0.001	False	False	True
+notch30_0 Xz 0 built	False	0.001	0.001	False	False	False
+notch30_0 Xz 0 open	False	0.001	0.001	False	False	False
+notch30_0 Xz 0.00001 built	False	0.1	0.001	False	False	True
+notch30_0 Xz 0.00001 open	False	0.1	0.001	False	False	True
+notch30_0 Xz 0.00003 built	False	1	0.001	False	False	True
+notch30_0 Xz 0.00003 open	False	1	0.001	False	False	True
+notch30_0 Xz 0.000045 built	False	1	0.001	False	False	True
+notch30_0 Xz 0.000045 open	False	1	0.001	False	False	True
+notch30_0 Xz 0.0001 built	False	-	-	False	False	False
+notch30_0 Xz 0.0001 open	False	-	-	False	False	False
+90 0 200 20 1.5 1.499 new	-	-	-	-	-	False
+90 0 200 20 1.5 1.499 open	-	-	-	-	-	False
+90 0 200 20 1.5 1.4999 new	-	-	-	-	-	False
+90 0 200 20 1.5 1.4999 open	-	-	-	-	-	False
+90 0 200 20 1.5 1.49995 new	-	-	-	-	-	False
+90 0 200 20 1.5 1.49995 open	-	-	-	-	-	False
+90 0 200 20 1.5 1.4999500390625 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.4999500390625 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.499950078125 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.499950078125 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.4999501562499997 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.4999501562499997 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.4999503124999998 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.4999503124999998 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.4999506249999999 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.4999506249999999 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.49995125 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.49995125 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.4999525 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.4999525 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.499955 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.499955 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.4999599999999997 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.4999599999999997 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.4999699999999998 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.4999699999999998 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.49999 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.49999 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.49999 Fillet	-	-	-	-	-	True
+90 0 200 20 1.5 1.49999 Hole	-	-	-	-	-	True
+90 0 200 20 1.5 1.49999 Shell	-	-	-	-	-	True
+90 0 200 20 1.5 1.49999 Mirror	-	-	-	-	-	True
+90 0 200 20 1.5 1.49999 Linear	-	-	-	-	-	True
+90 0 200 20 1.5 1.49999 Circular	-	-	-	-	-	True
+90 0 200 20 1.5 1.49999 Place	-	-	-	-	-	True
+90 0 200 20 1.5 1.49999 Second	-	-	-	-	-	True
+90 0 200 20 1.5 1.49999 Union	-	-	-	-	-	True
+90 0 200 20 1.5 1.499999 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.499999 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.4999999 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.4999999 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.49999999 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.49999999 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.499999999 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.499999999 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.4999999999 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.4999999999 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.49999999999 new	-	-	-	-	-	False
+90 0 200 20 1.5 1.49999999999 open	-	-	-	-	-	False
+90 0 200 20 1.5 1.499999999990281 new	-	-	-	-	-	False
+90 0 200 20 1.5 1.499999999990281 open	-	-	-	-	-	False
+90 0 200 20 1.5 1.4999999999903515 new	-	-	-	-	-	False
+90 0 200 20 1.5 1.4999999999903515 open	-	-	-	-	-	False
+90 0 200 20 1.5 1.4999999999903602 new	-	-	-	-	-	False
+90 0 200 20 1.5 1.4999999999903602 open	-	-	-	-	-	False
+90 0 200 20 1.5 1.499999999990369 new	-	-	-	-	-	False
+90 0 200 20 1.5 1.499999999990369 open	-	-	-	-	-	False
+90 0 200 20 1.5 1.4999999999903868 new	-	-	-	-	-	False
+90 0 200 20 1.5 1.4999999999903868 open	-	-	-	-	-	False
+90 0 200 20 1.5 1.4999999999904219 new	-	-	-	-	-	False
+90 0 200 20 1.5 1.4999999999904219 open	-	-	-	-	-	False
+90 0 200 20 1.5 1.4999999999905624 new	-	-	-	-	-	False
+90 0 200 20 1.5 1.4999999999905624 open	-	-	-	-	-	False
+90 0 200 20 1.5 1.4999999999911249 new	-	-	-	-	-	False
+90 0 200 20 1.5 1.4999999999911249 open	-	-	-	-	-	False
+90 0 200 20 1.5 1.49999999999225 new	-	-	-	-	-	False
+90 0 200 20 1.5 1.49999999999225 open	-	-	-	-	-	False
+90 0 200 20 1.5 1.4999999999945 new	-	-	-	-	-	False
+90 0 200 20 1.5 1.4999999999945 open	-	-	-	-	-	False
+90 0 200 20 1.5 1.499999999999 new	-	-	-	-	-	False
+90 0 200 20 1.5 1.499999999999 open	-	-	-	-	-	False
+90 0 200 20 1.5 1.5 new	-	-	-	-	-	False
+90 0 200 20 1.5 1.5 open	-	-	-	-	-	False
+90 0 200 20 1.5 1.500000000001 new	-	-	-	-	-	False
+90 0 200 20 1.5 1.500000000001 open	-	-	-	-	-	False
+90 0 200 20 1.5 1.500000000002125 new	-	-	-	-	-	False
+90 0 200 20 1.5 1.500000000002125 open	-	-	-	-	-	False
+90 0 200 20 1.5 1.5000000000026876 new	-	-	-	-	-	False
+90 0 200 20 1.5 1.5000000000026876 open	-	-	-	-	-	False
+90 0 200 20 1.5 1.5000000000029687 new	-	-	-	-	-	False
+90 0 200 20 1.5 1.5000000000029687 open	-	-	-	-	-	False
+90 0 200 20 1.5 1.5000000000031095 new	-	-	-	-	-	False
+90 0 200 20 1.5 1.5000000000031095 open	-	-	-	-	-	False
+90 0 200 20 1.5 1.5000000000031797 new	-	-	-	-	-	False
+90 0 200 20 1.5 1.5000000000031797 open	-	-	-	-	-	False
+90 0 200 20 1.5 1.5000000000032148 new	-	-	-	-	-	False
+90 0 200 20 1.5 1.5000000000032148 open	-	-	-	-	-	False
+90 0 200 20 1.5 1.5000000000032236 new	-	-	-	-	-	False
+90 0 200 20 1.5 1.5000000000032236 open	-	-	-	-	-	False
+90 0 200 20 1.5 1.500000000003228 new	-	-	-	-	-	False
+90 0 200 20 1.5 1.500000000003228 open	-	-	-	-	-	False
+90 0 200 20 1.5 1.5000000000032303 new	-	-	-	-	-	False
+90 0 200 20 1.5 1.5000000000032303 open	-	-	-	-	-	False
+90 0 200 20 1.5 1.5000000000032325 new	-	-	-	-	-	False
+90 0 200 20 1.5 1.5000000000032325 open	-	-	-	-	-	False
+90 0 200 20 1.5 1.50000000000325 new	-	-	-	-	-	False
+90 0 200 20 1.5 1.50000000000325 open	-	-	-	-	-	False
+90 0 200 20 1.5 1.5000000000055 new	-	-	-	-	-	False
+90 0 200 20 1.5 1.5000000000055 open	-	-	-	-	-	False
+90 0 200 20 1.5 1.50000000001 new	-	-	-	-	-	False
+90 0 200 20 1.5 1.50000000001 open	-	-	-	-	-	False
+90 0 200 20 1.5 1.5000000001 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000000001 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.500000001 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.500000001 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.50000001 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.50000001 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000001 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000001 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.500001 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.500001 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.50001 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.50001 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000300000000002 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000300000000002 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000350000000002 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000350000000002 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000362500000004 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000362500000004 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000362695312504 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000362695312504 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000362890625003 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000362890625003 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000363281250004 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000363281250004 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000364062500005 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000364062500005 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000365625000005 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000365625000005 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000368750000004 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000368750000004 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000375000000004 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000375000000004 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000400000000003 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000400000000003 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.500045 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.500045 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000475 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000475 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.50004875 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.50004875 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000493750000001 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000493750000001 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000496875000002 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000496875000002 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000498437500003 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000498437500003 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.500049921875 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.500049921875 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000499609375 new	-	-	-	-	-	True
+90 0 200 20 1.5 1.5000499609375 open	-	-	-	-	-	True
+90 0 200 20 1.5 1.50005 new	-	-	-	-	-	False
+90 0 200 20 1.5 1.50005 open	-	-	-	-	-	False
+90 0 200 20 1.5 1.5001 new	-	-	-	-	-	False
+90 0 200 20 1.5 1.5001 open	-	-	-	-	-	False
+90 0 200 20 1.5 1.501 new	-	-	-	-	-	False
+90 0 200 20 1.5 1.501 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.499 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.499 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.4999 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.4999 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.49995 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.49995 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.4999500390625 new	-	-	-	-	-	True
+120 0 200 20 1.5 1.4999500390625 open	-	-	-	-	-	True
+120 0 200 20 1.5 1.499950078125 new	-	-	-	-	-	True
+120 0 200 20 1.5 1.499950078125 open	-	-	-	-	-	True
+120 0 200 20 1.5 1.4999501562499997 new	-	-	-	-	-	True
+120 0 200 20 1.5 1.4999501562499997 open	-	-	-	-	-	True
+120 0 200 20 1.5 1.4999503124999998 new	-	-	-	-	-	True
+120 0 200 20 1.5 1.4999503124999998 open	-	-	-	-	-	True
+120 0 200 20 1.5 1.4999506249999999 new	-	-	-	-	-	True
+120 0 200 20 1.5 1.4999506249999999 open	-	-	-	-	-	True
+120 0 200 20 1.5 1.49995125 new	-	-	-	-	-	True
+120 0 200 20 1.5 1.49995125 open	-	-	-	-	-	True
+120 0 200 20 1.5 1.4999525 new	-	-	-	-	-	True
+120 0 200 20 1.5 1.4999525 open	-	-	-	-	-	True
+120 0 200 20 1.5 1.499955 new	-	-	-	-	-	True
+120 0 200 20 1.5 1.499955 open	-	-	-	-	-	True
+120 0 200 20 1.5 1.4999599999999997 new	-	-	-	-	-	True
+120 0 200 20 1.5 1.4999599999999997 open	-	-	-	-	-	True
+120 0 200 20 1.5 1.4999699999999998 new	-	-	-	-	-	True
+120 0 200 20 1.5 1.4999699999999998 open	-	-	-	-	-	True
+120 0 200 20 1.5 1.49999 new	-	-	-	-	-	True
+120 0 200 20 1.5 1.49999 open	-	-	-	-	-	True
+120 0 200 20 1.5 1.49999 Fillet	-	-	-	-	-	True
+120 0 200 20 1.5 1.49999 Hole	-	-	-	-	-	True
+120 0 200 20 1.5 1.49999 Shell	-	-	-	-	-	True
+120 0 200 20 1.5 1.49999 Mirror	-	-	-	-	-	True
+120 0 200 20 1.5 1.49999 Linear	-	-	-	-	-	True
+120 0 200 20 1.5 1.49999 Circular	-	-	-	-	-	True
+120 0 200 20 1.5 1.49999 Place	-	-	-	-	-	True
+120 0 200 20 1.5 1.49999 Second	-	-	-	-	-	True
+120 0 200 20 1.5 1.49999 Union	-	-	-	-	-	True
+120 0 200 20 1.5 1.499999 new	-	-	-	-	-	True
+120 0 200 20 1.5 1.499999 open	-	-	-	-	-	True
+120 0 200 20 1.5 1.4999999 new	-	-	-	-	-	True
+120 0 200 20 1.5 1.4999999 open	-	-	-	-	-	True
+120 0 200 20 1.5 1.49999999 new	-	-	-	-	-	True
+120 0 200 20 1.5 1.49999999 open	-	-	-	-	-	True
+120 0 200 20 1.5 1.499999999 new	-	-	-	-	-	True
+120 0 200 20 1.5 1.499999999 open	-	-	-	-	-	True
+120 0 200 20 1.5 1.4999999999 new	-	-	-	-	-	True
+120 0 200 20 1.5 1.4999999999 open	-	-	-	-	-	True
+120 0 200 20 1.5 1.49999999999 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.49999999999 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.4999999999911249 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.4999999999911249 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.4999999999914062 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.4999999999914062 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.4999999999915468 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.4999999999915468 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.4999999999915512 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.4999999999915512 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.4999999999915556 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.4999999999915556 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.4999999999915643 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.4999999999915643 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.4999999999915818 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.4999999999915818 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.4999999999916172 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.4999999999916172 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.4999999999916875 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.4999999999916875 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.49999999999225 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.49999999999225 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.4999999999945 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.4999999999945 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.499999999999 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.499999999999 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.5 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.5 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.500000000001 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.500000000001 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.50000000000325 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.50000000000325 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000000000035314 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000000000035314 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000000000035403 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000000000035403 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000000000035447 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000000000035447 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.500000000003547 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.500000000003547 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.500000000003549 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.500000000003549 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000000000035665 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000000000035665 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000000000036016 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000000000036016 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.500000000003672 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.500000000003672 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000000000038125 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000000000038125 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000000000043752 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000000000043752 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000000000055 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000000000055 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.50000000001 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.50000000001 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000000001 new	-	-	-	-	-	True
+120 0 200 20 1.5 1.5000000001 open	-	-	-	-	-	True
+120 0 200 20 1.5 1.500000001 new	-	-	-	-	-	True
+120 0 200 20 1.5 1.500000001 open	-	-	-	-	-	True
+120 0 200 20 1.5 1.50000001 new	-	-	-	-	-	True
+120 0 200 20 1.5 1.50000001 open	-	-	-	-	-	True
+120 0 200 20 1.5 1.5000001 new	-	-	-	-	-	True
+120 0 200 20 1.5 1.5000001 open	-	-	-	-	-	True
+120 0 200 20 1.5 1.500000325 new	-	-	-	-	-	True
+120 0 200 20 1.5 1.500000325 open	-	-	-	-	-	True
+120 0 200 20 1.5 1.50000038125 new	-	-	-	-	-	True
+120 0 200 20 1.5 1.50000038125 open	-	-	-	-	-	True
+120 0 200 20 1.5 1.5000004093750001 new	-	-	-	-	-	True
+120 0 200 20 1.5 1.5000004093750001 open	-	-	-	-	-	True
+120 0 200 20 1.5 1.5000004128906252 new	-	-	-	-	-	True
+120 0 200 20 1.5 1.5000004128906252 open	-	-	-	-	-	True
+120 0 200 20 1.5 1.5000004146484378 new	-	-	-	-	-	True
+120 0 200 20 1.5 1.5000004146484378 open	-	-	-	-	-	True
+120 0 200 20 1.5 1.5000004148681643 new	-	-	-	-	-	True
+120 0 200 20 1.5 1.5000004148681643 open	-	-	-	-	-	True
+120 0 200 20 1.5 1.500000415087891 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.500000415087891 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.500000415527344 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.500000415527344 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000004164062501 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000004164062501 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000004234375002 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000004234375002 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000004375 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000004375 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.50000055 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.50000055 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.500001 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.500001 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.50001 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.50001 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000300000000002 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000300000000002 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000400000000003 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000400000000003 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.500045 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.500045 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000475 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000475 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.50004875 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.50004875 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000493750000001 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000493750000001 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000496875000002 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000496875000002 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000498437500003 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000498437500003 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.500049921875 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.500049921875 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000499609375 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.5000499609375 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.50005 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.50005 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.5001 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.5001 open	-	-	-	-	-	False
+120 0 200 20 1.5 1.501 new	-	-	-	-	-	False
+120 0 200 20 1.5 1.501 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.499 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.499 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.4999 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.4999 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.499925 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.499925 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.4999375 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.4999375 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.49994375 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.49994375 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.499946875 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.499946875 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.4999484375 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.4999484375 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.4999492187499999 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.4999492187499999 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.4999496093749998 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.4999496093749998 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.4999498046874997 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.4999498046874997 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.49994990234375 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.49994990234375 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.499949951171875 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.499949951171875 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.49995 new	-	-	-	-	-	True
+150 0 200 20 1.5 1.49995 open	-	-	-	-	-	True
+150 0 200 20 1.5 1.49999 new	-	-	-	-	-	True
+150 0 200 20 1.5 1.49999 open	-	-	-	-	-	True
+150 0 200 20 1.5 1.49999 Fillet	-	-	-	-	-	True
+150 0 200 20 1.5 1.49999 Hole	-	-	-	-	-	True
+150 0 200 20 1.5 1.49999 Shell	-	-	-	-	-	True
+150 0 200 20 1.5 1.49999 Mirror	-	-	-	-	-	True
+150 0 200 20 1.5 1.49999 Linear	-	-	-	-	-	True
+150 0 200 20 1.5 1.49999 Circular	-	-	-	-	-	True
+150 0 200 20 1.5 1.49999 Place	-	-	-	-	-	True
+150 0 200 20 1.5 1.49999 Second	-	-	-	-	-	True
+150 0 200 20 1.5 1.49999 Union	-	-	-	-	-	True
+150 0 200 20 1.5 1.499999 new	-	-	-	-	-	True
+150 0 200 20 1.5 1.499999 open	-	-	-	-	-	True
+150 0 200 20 1.5 1.4999999 new	-	-	-	-	-	True
+150 0 200 20 1.5 1.4999999 open	-	-	-	-	-	True
+150 0 200 20 1.5 1.49999999 new	-	-	-	-	-	True
+150 0 200 20 1.5 1.49999999 open	-	-	-	-	-	True
+150 0 200 20 1.5 1.499999999 new	-	-	-	-	-	True
+150 0 200 20 1.5 1.499999999 open	-	-	-	-	-	True
+150 0 200 20 1.5 1.4999999999 new	-	-	-	-	-	True
+150 0 200 20 1.5 1.4999999999 open	-	-	-	-	-	True
+150 0 200 20 1.5 1.49999999999 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.49999999999 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.49999999999225 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.49999999999225 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.4999999999928124 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.4999999999928124 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.4999999999930937 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.4999999999930937 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.4999999999931113 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.4999999999931113 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.4999999999931202 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.4999999999931202 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.4999999999931246 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.4999999999931246 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.499999999993129 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.499999999993129 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.4999999999931641 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.4999999999931641 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.4999999999932343 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.4999999999932343 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.499999999993375 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.499999999993375 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.4999999999945 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.4999999999945 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.499999999999 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.499999999999 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.5 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.5 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.500000000001 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.500000000001 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000000000055 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000000000055 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.50000000000775 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.50000000000775 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000000000077853 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000000000077853 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000000000077898 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000000000077898 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000000000077942 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000000000077942 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000000000078029 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000000000078029 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000000000078204 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000000000078204 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000000000078906 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000000000078906 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000000000080314 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000000000080314 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000000000083125 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000000000083125 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000000000088751 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000000000088751 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.50000000001 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.50000000001 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000000001 new	-	-	-	-	-	True
+150 0 200 20 1.5 1.5000000001 open	-	-	-	-	-	True
+150 0 200 20 1.5 1.500000001 new	-	-	-	-	-	True
+150 0 200 20 1.5 1.500000001 open	-	-	-	-	-	True
+150 0 200 20 1.5 1.50000001 new	-	-	-	-	-	True
+150 0 200 20 1.5 1.50000001 open	-	-	-	-	-	True
+150 0 200 20 1.5 1.5000001 new	-	-	-	-	-	True
+150 0 200 20 1.5 1.5000001 open	-	-	-	-	-	True
+150 0 200 20 1.5 1.5000002125 new	-	-	-	-	-	True
+150 0 200 20 1.5 1.5000002125 open	-	-	-	-	-	True
+150 0 200 20 1.5 1.500000240625 new	-	-	-	-	-	True
+150 0 200 20 1.5 1.500000240625 open	-	-	-	-	-	True
+150 0 200 20 1.5 1.500000244140625 new	-	-	-	-	-	True
+150 0 200 20 1.5 1.500000244140625 open	-	-	-	-	-	True
+150 0 200 20 1.5 1.5000002458984376 new	-	-	-	-	-	True
+150 0 200 20 1.5 1.5000002458984376 open	-	-	-	-	-	True
+150 0 200 20 1.5 1.500000246118164 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.500000246118164 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000002463378908 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000002463378908 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.500000246777344 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.500000246777344 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.50000024765625 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.50000024765625 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000002546875 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000002546875 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.50000026875 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.50000026875 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.500000325 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.500000325 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.50000055 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.50000055 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.500001 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.500001 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.50001 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.50001 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.50005 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.50005 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.500050048828125 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.500050048828125 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.50005009765625 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.50005009765625 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000501953125003 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000501953125003 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000503906250002 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000503906250002 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000507812500001 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000507812500001 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000515625 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000515625 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.500053125 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.500053125 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.50005625 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.50005625 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000625 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.5000625 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.500075 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.500075 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.5001 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.5001 open	-	-	-	-	-	False
+150 0 200 20 1.5 1.501 new	-	-	-	-	-	False
+150 0 200 20 1.5 1.501 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.499 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.499 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.4999 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.4999 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.499925 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.499925 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.4999375 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.4999375 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.49994375 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.49994375 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.499946875 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.499946875 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.4999484375 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.4999484375 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.4999492187499999 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.4999492187499999 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.4999496093749998 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.4999496093749998 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.4999498046874997 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.4999498046874997 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.49994990234375 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.49994990234375 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.499949951171875 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.499949951171875 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.4999500390625 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.4999500390625 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.499950078125 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.499950078125 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.4999501562499997 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.4999501562499997 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.4999503124999998 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.4999503124999998 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.4999506249999999 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.4999506249999999 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.49995125 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.49995125 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.4999525 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.4999525 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.499955 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.499955 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.4999599999999997 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.4999599999999997 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.4999699999999998 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.4999699999999998 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.49999 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.49999 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.49999 Fillet	-	-	-	-	-	True
+90 1 200 20 1.5 1.49999 Hole	-	-	-	-	-	True
+90 1 200 20 1.5 1.49999 Shell	-	-	-	-	-	False
+90 1 200 20 1.5 1.49999 Mirror	-	-	-	-	-	True
+90 1 200 20 1.5 1.49999 Linear	-	-	-	-	-	True
+90 1 200 20 1.5 1.49999 Circular	-	-	-	-	-	True
+90 1 200 20 1.5 1.49999 Place	-	-	-	-	-	True
+90 1 200 20 1.5 1.49999 Second	-	-	-	-	-	True
+90 1 200 20 1.5 1.49999 Union	-	-	-	-	-	True
+90 1 200 20 1.5 1.499999 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.499999 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.4999999 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.4999999 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.499999945 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.499999945 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.4999999675 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.4999999675 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.49999997875 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.49999997875 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.499999984375 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.499999984375 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.49999998578125 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.49999998578125 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.499999986484375 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.499999986484375 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.4999999868359375 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.4999999868359375 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.4999999869238283 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.4999999869238283 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.4999999869348146 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.4999999869348146 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.499999986945801 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.499999986945801 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.4999999869677736 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.4999999869677736 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.4999999870117189 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.4999999870117189 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.4999999871875 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.4999999871875 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.49999999 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.49999999 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.499999999 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.499999999 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.4999999999 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.4999999999 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.49999999999 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.49999999999 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.499999999999 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.499999999999 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.5 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.5 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.500000000001 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.500000000001 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.50000000001 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.50000000001 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.5000000001 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.5000000001 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.500000001 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.500000001 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.50000001 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.50000001 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.5000000325 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.5000000325 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.5000000353125 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.5000000353125 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.5000000356640626 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.5000000356640626 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.5000000356860355 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000000356860355 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.500000035708008 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.500000035708008 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000000357519534 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000000357519534 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.500000035839844 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.500000035839844 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000000360156251 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000000360156251 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.50000003671875 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.50000003671875 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.500000038125 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.500000038125 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.50000004375 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.50000004375 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.500000055 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.500000055 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000001 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000001 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.500001 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.500001 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000054999999999 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000054999999999 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.500006625 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.500006625 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000071875 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000071875 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.50000746875 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.50000746875 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000076093749999 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000076093749999 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000076269531248 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000076269531248 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000076357421874 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000076357421874 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000076401367186 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000076401367186 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000076445312498 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000076445312498 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000076796875 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000076796875 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.50000775 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.50000775 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.50001 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.50001 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000300000000002 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000300000000002 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000400000000003 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000400000000003 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.500045 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.500045 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000475 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000475 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.50004875 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.50004875 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000493750000001 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000493750000001 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000496875000002 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000496875000002 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000498437500003 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000498437500003 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.500049921875 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.500049921875 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000499609375 new	-	-	-	-	-	True
+90 1 200 20 1.5 1.5000499609375 open	-	-	-	-	-	True
+90 1 200 20 1.5 1.49995 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.49995 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.50005 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.50005 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.5001 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.5001 open	-	-	-	-	-	False
+90 1 200 20 1.5 1.501 new	-	-	-	-	-	False
+90 1 200 20 1.5 1.501 open	-	-	-	-	-	False
+90 0 20 20 1.5 1.499 new	-	-	-	-	-	False
+90 0 20 20 1.5 1.499 open	-	-	-	-	-	False
+90 0 20 20 1.5 1.4999 new	-	-	-	-	-	False
+90 0 20 20 1.5 1.4999 open	-	-	-	-	-	False
+90 0 20 20 1.5 1.499925 new	-	-	-	-	-	False
+90 0 20 20 1.5 1.499925 open	-	-	-	-	-	False
+90 0 20 20 1.5 1.4999375 new	-	-	-	-	-	False
+90 0 20 20 1.5 1.4999375 open	-	-	-	-	-	False
+90 0 20 20 1.5 1.49994375 new	-	-	-	-	-	False
+90 0 20 20 1.5 1.49994375 open	-	-	-	-	-	False
+90 0 20 20 1.5 1.499946875 new	-	-	-	-	-	False
+90 0 20 20 1.5 1.499946875 open	-	-	-	-	-	False
+90 0 20 20 1.5 1.4999484375 new	-	-	-	-	-	False
+90 0 20 20 1.5 1.4999484375 open	-	-	-	-	-	False
+90 0 20 20 1.5 1.4999492187499999 new	-	-	-	-	-	False
+90 0 20 20 1.5 1.4999492187499999 open	-	-	-	-	-	False
+90 0 20 20 1.5 1.4999496093749998 new	-	-	-	-	-	False
+90 0 20 20 1.5 1.4999496093749998 open	-	-	-	-	-	False
+90 0 20 20 1.5 1.4999498046874997 new	-	-	-	-	-	False
+90 0 20 20 1.5 1.4999498046874997 open	-	-	-	-	-	False
+90 0 20 20 1.5 1.49994990234375 new	-	-	-	-	-	False
+90 0 20 20 1.5 1.49994990234375 open	-	-	-	-	-	False
+90 0 20 20 1.5 1.499949951171875 new	-	-	-	-	-	False
+90 0 20 20 1.5 1.499949951171875 open	-	-	-	-	-	False
+90 0 20 20 1.5 1.49995 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.49995 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.4999500390625 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.4999500390625 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.499950078125 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.499950078125 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.4999501562499997 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.4999501562499997 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.4999503124999998 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.4999503124999998 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.4999506249999999 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.4999506249999999 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.49995125 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.49995125 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.4999525 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.4999525 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.499955 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.499955 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.4999599999999997 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.4999599999999997 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.4999699999999998 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.4999699999999998 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.49999 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.49999 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.49999 Fillet	-	-	-	-	-	True
+90 0 20 20 1.5 1.49999 Hole	-	-	-	-	-	True
+90 0 20 20 1.5 1.49999 Shell	-	-	-	-	-	True
+90 0 20 20 1.5 1.49999 Mirror	-	-	-	-	-	True
+90 0 20 20 1.5 1.49999 Linear	-	-	-	-	-	True
+90 0 20 20 1.5 1.49999 Circular	-	-	-	-	-	True
+90 0 20 20 1.5 1.49999 Place	-	-	-	-	-	True
+90 0 20 20 1.5 1.49999 Second	-	-	-	-	-	True
+90 0 20 20 1.5 1.49999 Union	-	-	-	-	-	True
+90 0 20 20 1.5 1.499999 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.499999 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.4999999 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.4999999 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.49999999 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.49999999 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.499999999 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.499999999 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.4999999999 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.4999999999 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.49999999999 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.49999999999 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.499999999990281 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.499999999990281 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.4999999999904219 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.4999999999904219 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.499999999990457 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.499999999990457 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.4999999999904658 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.4999999999904658 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.4999999999904745 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.4999999999904745 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.499999999990492 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.499999999990492 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.4999999999905624 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.4999999999905624 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.4999999999911249 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.4999999999911249 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.49999999999225 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.49999999999225 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.4999999999945 new	-	-	-	-	-	False
+90 0 20 20 1.5 1.4999999999945 open	-	-	-	-	-	False
+90 0 20 20 1.5 1.499999999999 new	-	-	-	-	-	False
+90 0 20 20 1.5 1.499999999999 open	-	-	-	-	-	False
+90 0 20 20 1.5 1.5 new	-	-	-	-	-	False
+90 0 20 20 1.5 1.5 open	-	-	-	-	-	False
+90 0 20 20 1.5 1.500000000001 new	-	-	-	-	-	False
+90 0 20 20 1.5 1.500000000001 open	-	-	-	-	-	False
+90 0 20 20 1.5 1.500000000002125 new	-	-	-	-	-	False
+90 0 20 20 1.5 1.500000000002125 open	-	-	-	-	-	False
+90 0 20 20 1.5 1.5000000000026876 new	-	-	-	-	-	False
+90 0 20 20 1.5 1.5000000000026876 open	-	-	-	-	-	False
+90 0 20 20 1.5 1.5000000000029687 new	-	-	-	-	-	False
+90 0 20 20 1.5 1.5000000000029687 open	-	-	-	-	-	False
+90 0 20 20 1.5 1.5000000000031095 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000000000031095 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000000000031446 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000000000031446 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000000000031621 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000000000031621 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000000000031641 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000000000031641 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000000000031664 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000000000031664 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000000000031708 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000000000031708 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000000000031797 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000000000031797 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.50000000000325 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.50000000000325 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000000000055 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000000000055 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.50000000001 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.50000000001 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000000001 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000000001 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.500000001 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.500000001 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.50000001 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.50000001 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000001 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000001 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.500001 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.500001 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.50001 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.50001 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000300000000002 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000300000000002 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000350000000002 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000350000000002 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000362500000004 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000362500000004 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000362695312504 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000362695312504 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000362890625003 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000362890625003 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000363281250004 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000363281250004 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000364062500005 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000364062500005 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000365625000005 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000365625000005 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000368750000004 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000368750000004 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000375000000004 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000375000000004 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000400000000003 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000400000000003 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.500045 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.500045 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000475 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000475 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.50004875 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.50004875 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000493750000001 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000493750000001 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000496875000002 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000496875000002 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000498437500003 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000498437500003 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.500049921875 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.500049921875 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000499609375 new	-	-	-	-	-	True
+90 0 20 20 1.5 1.5000499609375 open	-	-	-	-	-	True
+90 0 20 20 1.5 1.50005 new	-	-	-	-	-	False
+90 0 20 20 1.5 1.50005 open	-	-	-	-	-	False
+90 0 20 20 1.5 1.5001 new	-	-	-	-	-	False
+90 0 20 20 1.5 1.5001 open	-	-	-	-	-	False
+90 0 20 20 1.5 1.501 new	-	-	-	-	-	False
+90 0 20 20 1.5 1.501 open	-	-	-	-	-	False
+90 0 2000 20 1.5 1.499 new	-	-	-	-	-	False
+90 0 2000 20 1.5 1.499 open	-	-	-	-	-	False
+90 0 2000 20 1.5 1.4999 new	-	-	-	-	-	False
+90 0 2000 20 1.5 1.4999 open	-	-	-	-	-	False
+90 0 2000 20 1.5 1.49995 new	-	-	-	-	-	False
+90 0 2000 20 1.5 1.49995 open	-	-	-	-	-	False
+90 0 2000 20 1.5 1.4999500390625 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.4999500390625 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.499950078125 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.499950078125 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.4999501562499997 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.4999501562499997 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.4999503124999998 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.4999503124999998 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.4999506249999999 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.4999506249999999 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.49995125 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.49995125 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.4999525 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.4999525 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.499955 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.499955 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.4999599999999997 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.4999599999999997 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.4999699999999998 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.4999699999999998 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.49999 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.49999 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.49999 Fillet	-	-	-	-	-	True
+90 0 2000 20 1.5 1.49999 Hole	-	-	-	-	-	True
+90 0 2000 20 1.5 1.49999 Shell	-	-	-	-	-	True
+90 0 2000 20 1.5 1.49999 Mirror	-	-	-	-	-	True
+90 0 2000 20 1.5 1.49999 Linear	-	-	-	-	-	True
+90 0 2000 20 1.5 1.49999 Circular	-	-	-	-	-	True
+90 0 2000 20 1.5 1.49999 Place	-	-	-	-	-	True
+90 0 2000 20 1.5 1.49999 Second	-	-	-	-	-	True
+90 0 2000 20 1.5 1.49999 Union	-	-	-	-	-	True
+90 0 2000 20 1.5 1.499999 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.499999 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.4999999 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.4999999 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.49999999 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.49999999 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.499999999 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.499999999 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.4999999999 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.4999999999 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.49999999999 new	-	-	-	-	-	False
+90 0 2000 20 1.5 1.49999999999 open	-	-	-	-	-	False
+90 0 2000 20 1.5 1.4999999999900702 new	-	-	-	-	-	False
+90 0 2000 20 1.5 1.4999999999900702 open	-	-	-	-	-	False
+90 0 2000 20 1.5 1.4999999999900877 new	-	-	-	-	-	False
+90 0 2000 20 1.5 1.4999999999900877 open	-	-	-	-	-	False
+90 0 2000 20 1.5 1.4999999999900964 new	-	-	-	-	-	False
+90 0 2000 20 1.5 1.4999999999900964 open	-	-	-	-	-	False
+90 0 2000 20 1.5 1.4999999999901052 new	-	-	-	-	-	False
+90 0 2000 20 1.5 1.4999999999901052 open	-	-	-	-	-	False
+90 0 2000 20 1.5 1.4999999999901406 new	-	-	-	-	-	False
+90 0 2000 20 1.5 1.4999999999901406 open	-	-	-	-	-	False
+90 0 2000 20 1.5 1.499999999990281 new	-	-	-	-	-	False
+90 0 2000 20 1.5 1.499999999990281 open	-	-	-	-	-	False
+90 0 2000 20 1.5 1.4999999999905624 new	-	-	-	-	-	False
+90 0 2000 20 1.5 1.4999999999905624 open	-	-	-	-	-	False
+90 0 2000 20 1.5 1.4999999999911249 new	-	-	-	-	-	False
+90 0 2000 20 1.5 1.4999999999911249 open	-	-	-	-	-	False
+90 0 2000 20 1.5 1.49999999999225 new	-	-	-	-	-	False
+90 0 2000 20 1.5 1.49999999999225 open	-	-	-	-	-	False
+90 0 2000 20 1.5 1.4999999999945 new	-	-	-	-	-	False
+90 0 2000 20 1.5 1.4999999999945 open	-	-	-	-	-	False
+90 0 2000 20 1.5 1.499999999999 new	-	-	-	-	-	False
+90 0 2000 20 1.5 1.499999999999 open	-	-	-	-	-	False
+90 0 2000 20 1.5 1.5 new	-	-	-	-	-	False
+90 0 2000 20 1.5 1.5 open	-	-	-	-	-	False
+90 0 2000 20 1.5 1.500000000001 new	-	-	-	-	-	False
+90 0 2000 20 1.5 1.500000000001 open	-	-	-	-	-	False
+90 0 2000 20 1.5 1.50000000000325 new	-	-	-	-	-	False
+90 0 2000 20 1.5 1.50000000000325 open	-	-	-	-	-	False
+90 0 2000 20 1.5 1.5000000000032854 new	-	-	-	-	-	False
+90 0 2000 20 1.5 1.5000000000032854 open	-	-	-	-	-	False
+90 0 2000 20 1.5 1.500000000003303 new	-	-	-	-	-	False
+90 0 2000 20 1.5 1.500000000003303 open	-	-	-	-	-	False
+90 0 2000 20 1.5 1.500000000003305 new	-	-	-	-	-	False
+90 0 2000 20 1.5 1.500000000003305 open	-	-	-	-	-	False
+90 0 2000 20 1.5 1.5000000000033071 new	-	-	-	-	-	False
+90 0 2000 20 1.5 1.5000000000033071 open	-	-	-	-	-	False
+90 0 2000 20 1.5 1.5000000000033116 new	-	-	-	-	-	False
+90 0 2000 20 1.5 1.5000000000033116 open	-	-	-	-	-	False
+90 0 2000 20 1.5 1.5000000000033205 new	-	-	-	-	-	False
+90 0 2000 20 1.5 1.5000000000033205 open	-	-	-	-	-	False
+90 0 2000 20 1.5 1.5000000000033906 new	-	-	-	-	-	False
+90 0 2000 20 1.5 1.5000000000033906 open	-	-	-	-	-	False
+90 0 2000 20 1.5 1.5000000000035314 new	-	-	-	-	-	False
+90 0 2000 20 1.5 1.5000000000035314 open	-	-	-	-	-	False
+90 0 2000 20 1.5 1.5000000000038125 new	-	-	-	-	-	False
+90 0 2000 20 1.5 1.5000000000038125 open	-	-	-	-	-	False
+90 0 2000 20 1.5 1.5000000000043752 new	-	-	-	-	-	False
+90 0 2000 20 1.5 1.5000000000043752 open	-	-	-	-	-	False
+90 0 2000 20 1.5 1.5000000000055 new	-	-	-	-	-	False
+90 0 2000 20 1.5 1.5000000000055 open	-	-	-	-	-	False
+90 0 2000 20 1.5 1.50000000001 new	-	-	-	-	-	False
+90 0 2000 20 1.5 1.50000000001 open	-	-	-	-	-	False
+90 0 2000 20 1.5 1.5000000001 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000000001 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.500000001 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.500000001 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.50000001 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.50000001 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000001 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000001 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.500001 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.500001 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.50001 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.50001 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000300000000002 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000300000000002 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000350000000002 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000350000000002 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000362500000004 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000362500000004 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000362695312504 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000362695312504 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000362890625003 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000362890625003 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000363281250004 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000363281250004 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000364062500005 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000364062500005 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000365625000005 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000365625000005 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000368750000004 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000368750000004 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000375000000004 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000375000000004 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000400000000003 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000400000000003 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.500045 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.500045 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000475 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000475 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.50004875 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.50004875 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000493750000001 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000493750000001 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000496875000002 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000496875000002 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000498437500003 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000498437500003 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.500049921875 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.500049921875 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000499609375 new	-	-	-	-	-	True
+90 0 2000 20 1.5 1.5000499609375 open	-	-	-	-	-	True
+90 0 2000 20 1.5 1.50005 new	-	-	-	-	-	False
+90 0 2000 20 1.5 1.50005 open	-	-	-	-	-	False
+90 0 2000 20 1.5 1.5001 new	-	-	-	-	-	False
+90 0 2000 20 1.5 1.5001 open	-	-	-	-	-	False
+90 0 2000 20 1.5 1.501 new	-	-	-	-	-	False
+90 0 2000 20 1.5 1.501 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.499 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.499 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.4999 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.4999 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.49995 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.49995 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.4999500390625 new	-	-	-	-	-	True
+90 0 200 2000 1.5 1.4999500390625 open	-	-	-	-	-	True
+90 0 200 2000 1.5 1.499950078125 new	-	-	-	-	-	True
+90 0 200 2000 1.5 1.499950078125 open	-	-	-	-	-	True
+90 0 200 2000 1.5 1.4999501562499997 new	-	-	-	-	-	True
+90 0 200 2000 1.5 1.4999501562499997 open	-	-	-	-	-	True
+90 0 200 2000 1.5 1.4999503124999998 new	-	-	-	-	-	True
+90 0 200 2000 1.5 1.4999503124999998 open	-	-	-	-	-	True
+90 0 200 2000 1.5 1.4999506249999999 new	-	-	-	-	-	True
+90 0 200 2000 1.5 1.4999506249999999 open	-	-	-	-	-	True
+90 0 200 2000 1.5 1.49995125 new	-	-	-	-	-	True
+90 0 200 2000 1.5 1.49995125 open	-	-	-	-	-	True
+90 0 200 2000 1.5 1.4999525 new	-	-	-	-	-	True
+90 0 200 2000 1.5 1.4999525 open	-	-	-	-	-	True
+90 0 200 2000 1.5 1.499955 new	-	-	-	-	-	True
+90 0 200 2000 1.5 1.499955 open	-	-	-	-	-	True
+90 0 200 2000 1.5 1.4999599999999997 new	-	-	-	-	-	True
+90 0 200 2000 1.5 1.4999599999999997 open	-	-	-	-	-	True
+90 0 200 2000 1.5 1.4999699999999998 new	-	-	-	-	-	True
+90 0 200 2000 1.5 1.4999699999999998 open	-	-	-	-	-	True
+90 0 200 2000 1.5 1.49999 new	-	-	-	-	-	True
+90 0 200 2000 1.5 1.49999 open	-	-	-	-	-	True
+90 0 200 2000 1.5 1.49999 Fillet	-	-	-	-	-	True
+90 0 200 2000 1.5 1.49999 Hole	-	-	-	-	-	True
+90 0 200 2000 1.5 1.49999 Shell	-	-	-	-	-	True
+90 0 200 2000 1.5 1.49999 Mirror	-	-	-	-	-	True
+90 0 200 2000 1.5 1.49999 Linear	-	-	-	-	-	True
+90 0 200 2000 1.5 1.49999 Circular	-	-	-	-	-	True
+90 0 200 2000 1.5 1.49999 Place	-	-	-	-	-	True
+90 0 200 2000 1.5 1.49999 Second	-	-	-	-	-	True
+90 0 200 2000 1.5 1.49999 Union	-	-	-	-	-	True
+90 0 200 2000 1.5 1.499999 new	-	-	-	-	-	True
+90 0 200 2000 1.5 1.499999 open	-	-	-	-	-	True
+90 0 200 2000 1.5 1.4999999 new	-	-	-	-	-	True
+90 0 200 2000 1.5 1.4999999 open	-	-	-	-	-	True
+90 0 200 2000 1.5 1.49999999 new	-	-	-	-	-	True
+90 0 200 2000 1.5 1.49999999 open	-	-	-	-	-	True
+90 0 200 2000 1.5 1.4999999945 new	-	-	-	-	-	True
+90 0 200 2000 1.5 1.4999999945 open	-	-	-	-	-	True
+90 0 200 2000 1.5 1.499999995625 new	-	-	-	-	-	True
+90 0 200 2000 1.5 1.499999995625 open	-	-	-	-	-	True
+90 0 200 2000 1.5 1.4999999961875 new	-	-	-	-	-	True
+90 0 200 2000 1.5 1.4999999961875 open	-	-	-	-	-	True
+90 0 200 2000 1.5 1.49999999646875 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.49999999646875 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.4999999966093749 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.4999999966093749 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.4999999966796875 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.4999999966796875 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.4999999966972657 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.4999999966972657 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.4999999967016602 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.4999999967016602 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.4999999967038575 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.4999999967038575 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.4999999967060549 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.4999999967060549 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.4999999967148439 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.4999999967148439 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.49999999675 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.49999999675 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.499999999 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.499999999 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.4999999999 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.4999999999 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.49999999999 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.49999999999 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.499999999999 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.499999999999 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.5 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.5 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.500000000001 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.500000000001 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.50000000001 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.50000000001 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.5000000001 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.5000000001 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.5000000002125 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.5000000002125 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.5000000002406249 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.5000000002406249 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.5000000002476561 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.5000000002476561 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.5000000002494138 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.5000000002494138 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.5000000002496336 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.5000000002496336 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.5000000002498532 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.5000000002498532 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.5000000002502927 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.5000000002502927 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.5000000002511718 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.5000000002511718 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.5000000002546874 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.5000000002546874 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.50000000026875 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.50000000026875 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.500000000325 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.500000000325 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.50000000055 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.50000000055 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.500000001 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.500000001 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.50000001 new	-	-	-	-	-	True
+90 0 200 2000 1.5 1.50000001 open	-	-	-	-	-	True
+90 0 200 2000 1.5 1.5000001 new	-	-	-	-	-	True
+90 0 200 2000 1.5 1.5000001 open	-	-	-	-	-	True
+90 0 200 2000 1.5 1.500001 new	-	-	-	-	-	True
+90 0 200 2000 1.5 1.500001 open	-	-	-	-	-	True
+90 0 200 2000 1.5 1.50001 new	-	-	-	-	-	True
+90 0 200 2000 1.5 1.50001 open	-	-	-	-	-	True
+90 0 200 2000 1.5 1.5000300000000002 new	-	-	-	-	-	True
+90 0 200 2000 1.5 1.5000300000000002 open	-	-	-	-	-	True
+90 0 200 2000 1.5 1.5000400000000003 new	-	-	-	-	-	True
+90 0 200 2000 1.5 1.5000400000000003 open	-	-	-	-	-	True
+90 0 200 2000 1.5 1.500045 new	-	-	-	-	-	True
+90 0 200 2000 1.5 1.500045 open	-	-	-	-	-	True
+90 0 200 2000 1.5 1.5000475 new	-	-	-	-	-	True
+90 0 200 2000 1.5 1.5000475 open	-	-	-	-	-	True
+90 0 200 2000 1.5 1.50004875 new	-	-	-	-	-	True
+90 0 200 2000 1.5 1.50004875 open	-	-	-	-	-	True
+90 0 200 2000 1.5 1.5000493750000001 new	-	-	-	-	-	True
+90 0 200 2000 1.5 1.5000493750000001 open	-	-	-	-	-	True
+90 0 200 2000 1.5 1.5000496875000002 new	-	-	-	-	-	True
+90 0 200 2000 1.5 1.5000496875000002 open	-	-	-	-	-	True
+90 0 200 2000 1.5 1.5000498437500003 new	-	-	-	-	-	True
+90 0 200 2000 1.5 1.5000498437500003 open	-	-	-	-	-	True
+90 0 200 2000 1.5 1.500049921875 new	-	-	-	-	-	True
+90 0 200 2000 1.5 1.500049921875 open	-	-	-	-	-	True
+90 0 200 2000 1.5 1.5000499609375 new	-	-	-	-	-	True
+90 0 200 2000 1.5 1.5000499609375 open	-	-	-	-	-	True
+90 0 200 2000 1.5 1.50005 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.50005 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.5001 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.5001 open	-	-	-	-	-	False
+90 0 200 2000 1.5 1.501 new	-	-	-	-	-	False
+90 0 200 2000 1.5 1.501 open	-	-	-	-	-	False
+90 0 200 20 3 2.999 new	-	-	-	-	-	False
+90 0 200 20 3 2.999 open	-	-	-	-	-	False
+90 0 200 20 3 2.9999 new	-	-	-	-	-	False
+90 0 200 20 3 2.9999 open	-	-	-	-	-	False
+90 0 200 20 3 2.999925 new	-	-	-	-	-	False
+90 0 200 20 3 2.999925 open	-	-	-	-	-	False
+90 0 200 20 3 2.9999375 new	-	-	-	-	-	False
+90 0 200 20 3 2.9999375 open	-	-	-	-	-	False
+90 0 200 20 3 2.99994375 new	-	-	-	-	-	False
+90 0 200 20 3 2.99994375 open	-	-	-	-	-	False
+90 0 200 20 3 2.999946875 new	-	-	-	-	-	False
+90 0 200 20 3 2.999946875 open	-	-	-	-	-	False
+90 0 200 20 3 2.9999484375 new	-	-	-	-	-	False
+90 0 200 20 3 2.9999484375 open	-	-	-	-	-	False
+90 0 200 20 3 2.9999492187500003 new	-	-	-	-	-	False
+90 0 200 20 3 2.9999492187500003 open	-	-	-	-	-	False
+90 0 200 20 3 2.999949609375 new	-	-	-	-	-	False
+90 0 200 20 3 2.999949609375 open	-	-	-	-	-	False
+90 0 200 20 3 2.9999498046875 new	-	-	-	-	-	False
+90 0 200 20 3 2.9999498046875 open	-	-	-	-	-	False
+90 0 200 20 3 2.99994990234375 new	-	-	-	-	-	False
+90 0 200 20 3 2.99994990234375 open	-	-	-	-	-	False
+90 0 200 20 3 2.999949951171875 new	-	-	-	-	-	False
+90 0 200 20 3 2.999949951171875 open	-	-	-	-	-	False
+90 0 200 20 3 2.99995 new	-	-	-	-	-	True
+90 0 200 20 3 2.99995 open	-	-	-	-	-	True
+90 0 200 20 3 2.99999 new	-	-	-	-	-	True
+90 0 200 20 3 2.99999 open	-	-	-	-	-	True
+90 0 200 20 3 2.99999 Fillet	-	-	-	-	-	True
+90 0 200 20 3 2.99999 Hole	-	-	-	-	-	True
+90 0 200 20 3 2.99999 Shell	-	-	-	-	-	True
+90 0 200 20 3 2.99999 Mirror	-	-	-	-	-	True
+90 0 200 20 3 2.99999 Linear	-	-	-	-	-	True
+90 0 200 20 3 2.99999 Circular	-	-	-	-	-	True
+90 0 200 20 3 2.99999 Place	-	-	-	-	-	True
+90 0 200 20 3 2.99999 Second	-	-	-	-	-	True
+90 0 200 20 3 2.99999 Union	-	-	-	-	-	True
+90 0 200 20 3 2.999999 new	-	-	-	-	-	True
+90 0 200 20 3 2.999999 open	-	-	-	-	-	True
+90 0 200 20 3 2.9999999 new	-	-	-	-	-	True
+90 0 200 20 3 2.9999999 open	-	-	-	-	-	True
+90 0 200 20 3 2.99999999 new	-	-	-	-	-	True
+90 0 200 20 3 2.99999999 open	-	-	-	-	-	True
+90 0 200 20 3 2.999999999 new	-	-	-	-	-	True
+90 0 200 20 3 2.999999999 open	-	-	-	-	-	True
+90 0 200 20 3 2.9999999999 new	-	-	-	-	-	True
+90 0 200 20 3 2.9999999999 open	-	-	-	-	-	True
+90 0 200 20 3 2.99999999999 new	-	-	-	-	-	False
+90 0 200 20 3 2.99999999999 open	-	-	-	-	-	False
+90 0 200 20 3 2.9999999999945 new	-	-	-	-	-	False
+90 0 200 20 3 2.9999999999945 open	-	-	-	-	-	False
+90 0 200 20 3 2.99999999999675 new	-	-	-	-	-	False
+90 0 200 20 3 2.99999999999675 open	-	-	-	-	-	False
+90 0 200 20 3 2.9999999999973124 new	-	-	-	-	-	False
+90 0 200 20 3 2.9999999999973124 open	-	-	-	-	-	False
+90 0 200 20 3 2.999999999997453 new	-	-	-	-	-	False
+90 0 200 20 3 2.999999999997453 open	-	-	-	-	-	False
+90 0 200 20 3 2.9999999999975238 new	-	-	-	-	-	False
+90 0 200 20 3 2.9999999999975238 open	-	-	-	-	-	False
+90 0 200 20 3 2.9999999999975415 new	-	-	-	-	-	False
+90 0 200 20 3 2.9999999999975415 open	-	-	-	-	-	False
+90 0 200 20 3 2.9999999999975504 new	-	-	-	-	-	False
+90 0 200 20 3 2.9999999999975504 open	-	-	-	-	-	False
+90 0 200 20 3 2.999999999997555 new	-	-	-	-	-	False
+90 0 200 20 3 2.999999999997555 open	-	-	-	-	-	False
+90 0 200 20 3 2.9999999999975566 new	-	-	-	-	-	False
+90 0 200 20 3 2.9999999999975566 open	-	-	-	-	-	False
+90 0 200 20 3 2.999999999997559 new	-	-	-	-	-	False
+90 0 200 20 3 2.999999999997559 open	-	-	-	-	-	False
+90 0 200 20 3 2.999999999997594 new	-	-	-	-	-	False
+90 0 200 20 3 2.999999999997594 open	-	-	-	-	-	False
+90 0 200 20 3 2.999999999997875 new	-	-	-	-	-	False
+90 0 200 20 3 2.999999999997875 open	-	-	-	-	-	False
+90 0 200 20 3 2.999999999999 new	-	-	-	-	-	False
+90 0 200 20 3 2.999999999999 open	-	-	-	-	-	False
+90 0 200 20 3 3 new	-	-	-	-	-	False
+90 0 200 20 3 3 open	-	-	-	-	-	False
+90 0 200 20 3 3.000000000001 new	-	-	-	-	-	False
+90 0 200 20 3 3.000000000001 open	-	-	-	-	-	False
+90 0 200 20 3 3.000000000002125 new	-	-	-	-	-	False
+90 0 200 20 3 3.000000000002125 open	-	-	-	-	-	False
+90 0 200 20 3 3.000000000002406 new	-	-	-	-	-	False
+90 0 200 20 3 3.000000000002406 open	-	-	-	-	-	False
+90 0 200 20 3 3.0000000000024083 new	-	-	-	-	-	False
+90 0 200 20 3 3.0000000000024083 open	-	-	-	-	-	False
+90 0 200 20 3 3.0000000000024105 new	-	-	-	-	-	False
+90 0 200 20 3 3.0000000000024105 open	-	-	-	-	-	False
+90 0 200 20 3 3.000000000002415 new	-	-	-	-	-	False
+90 0 200 20 3 3.000000000002415 open	-	-	-	-	-	False
+90 0 200 20 3 3.000000000002424 new	-	-	-	-	-	False
+90 0 200 20 3 3.000000000002424 open	-	-	-	-	-	False
+90 0 200 20 3 3.000000000002441 new	-	-	-	-	-	False
+90 0 200 20 3 3.000000000002441 open	-	-	-	-	-	False
+90 0 200 20 3 3.0000000000024762 new	-	-	-	-	-	False
+90 0 200 20 3 3.0000000000024762 open	-	-	-	-	-	False
+90 0 200 20 3 3.000000000002547 new	-	-	-	-	-	False
+90 0 200 20 3 3.000000000002547 open	-	-	-	-	-	False
+90 0 200 20 3 3.0000000000026876 new	-	-	-	-	-	False
+90 0 200 20 3 3.0000000000026876 open	-	-	-	-	-	False
+90 0 200 20 3 3.00000000000325 new	-	-	-	-	-	False
+90 0 200 20 3 3.00000000000325 open	-	-	-	-	-	False
+90 0 200 20 3 3.0000000000055 new	-	-	-	-	-	False
+90 0 200 20 3 3.0000000000055 open	-	-	-	-	-	False
+90 0 200 20 3 3.00000000001 new	-	-	-	-	-	True
+90 0 200 20 3 3.00000000001 open	-	-	-	-	-	True
+90 0 200 20 3 3.0000000001 new	-	-	-	-	-	True
+90 0 200 20 3 3.0000000001 open	-	-	-	-	-	True
+90 0 200 20 3 3.000000001 new	-	-	-	-	-	True
+90 0 200 20 3 3.000000001 open	-	-	-	-	-	True
+90 0 200 20 3 3.00000001 new	-	-	-	-	-	True
+90 0 200 20 3 3.00000001 open	-	-	-	-	-	True
+90 0 200 20 3 3.0000001 new	-	-	-	-	-	True
+90 0 200 20 3 3.0000001 open	-	-	-	-	-	True
+90 0 200 20 3 3.000001 new	-	-	-	-	-	True
+90 0 200 20 3 3.000001 open	-	-	-	-	-	True
+90 0 200 20 3 3.0000055000000003 new	-	-	-	-	-	True
+90 0 200 20 3 3.0000055000000003 open	-	-	-	-	-	True
+90 0 200 20 3 3.000006625 new	-	-	-	-	-	True
+90 0 200 20 3 3.000006625 open	-	-	-	-	-	True
+90 0 200 20 3 3.0000071875 new	-	-	-	-	-	True
+90 0 200 20 3 3.0000071875 open	-	-	-	-	-	True
+90 0 200 20 3 3.00000746875 new	-	-	-	-	-	True
+90 0 200 20 3 3.00000746875 open	-	-	-	-	-	True
+90 0 200 20 3 3.000007609375 new	-	-	-	-	-	True
+90 0 200 20 3 3.000007609375 open	-	-	-	-	-	True
+90 0 200 20 3 3.000007626953125 new	-	-	-	-	-	True
+90 0 200 20 3 3.000007626953125 open	-	-	-	-	-	True
+90 0 200 20 3 3.0000076357421874 new	-	-	-	-	-	True
+90 0 200 20 3 3.0000076357421874 open	-	-	-	-	-	True
+90 0 200 20 3 3.000007640136719 new	-	-	-	-	-	True
+90 0 200 20 3 3.000007640136719 open	-	-	-	-	-	True
+90 0 200 20 3 3.00000764453125 new	-	-	-	-	-	True
+90 0 200 20 3 3.00000764453125 open	-	-	-	-	-	True
+90 0 200 20 3 3.0000076796875 new	-	-	-	-	-	True
+90 0 200 20 3 3.0000076796875 open	-	-	-	-	-	True
+90 0 200 20 3 3.00000775 new	-	-	-	-	-	True
+90 0 200 20 3 3.00000775 open	-	-	-	-	-	True
+90 0 200 20 3 3.00001 new	-	-	-	-	-	True
+90 0 200 20 3 3.00001 open	-	-	-	-	-	True
+90 0 200 20 3 3.00005 new	-	-	-	-	-	True
+90 0 200 20 3 3.00005 open	-	-	-	-	-	True
+90 0 200 20 3 3.000050048828125 new	-	-	-	-	-	False
+90 0 200 20 3 3.000050048828125 open	-	-	-	-	-	False
+90 0 200 20 3 3.00005009765625 new	-	-	-	-	-	False
+90 0 200 20 3 3.00005009765625 open	-	-	-	-	-	False
+90 0 200 20 3 3.0000501953125 new	-	-	-	-	-	False
+90 0 200 20 3 3.0000501953125 open	-	-	-	-	-	False
+90 0 200 20 3 3.000050390625 new	-	-	-	-	-	False
+90 0 200 20 3 3.000050390625 open	-	-	-	-	-	False
+90 0 200 20 3 3.0000507812499997 new	-	-	-	-	-	False
+90 0 200 20 3 3.0000507812499997 open	-	-	-	-	-	False
+90 0 200 20 3 3.0000515625 new	-	-	-	-	-	False
+90 0 200 20 3 3.0000515625 open	-	-	-	-	-	False
+90 0 200 20 3 3.000053125 new	-	-	-	-	-	False
+90 0 200 20 3 3.000053125 open	-	-	-	-	-	False
+90 0 200 20 3 3.00005625 new	-	-	-	-	-	False
+90 0 200 20 3 3.00005625 open	-	-	-	-	-	False
+90 0 200 20 3 3.0000625 new	-	-	-	-	-	False
+90 0 200 20 3 3.0000625 open	-	-	-	-	-	False
+90 0 200 20 3 3.000075 new	-	-	-	-	-	False
+90 0 200 20 3 3.000075 open	-	-	-	-	-	False
+90 0 200 20 3 3.0001 new	-	-	-	-	-	False
+90 0 200 20 3 3.0001 open	-	-	-	-	-	False
+90 0 200 20 3 3.001 new	-	-	-	-	-	False
+90 0 200 20 3 3.001 open	-	-	-	-	-	False
+60 0 200 20 1.5 1.50001 new	-	-	-	-	-	True
+60 0 200 20 1.5 1.50001 open	-	-	-	-	-	True
+60 1 200 20 1.5 1.50001 new	-	-	-	-	-	True
+60 1 200 20 1.5 1.50001 open	-	-	-	-	-	True
+100 0 200 20 1.5 1.50001 new	-	-	-	-	-	False
+100 0 200 20 1.5 1.50001 open	-	-	-	-	-	False
+100 1 200 20 1.5 1.50001 new	-	-	-	-	-	False
+100 1 200 20 1.5 1.50001 open	-	-	-	-	-	False
+100 0 200 20 1.5 1.49995 new	-	-	-	-	-	True
+100 0 200 20 1.5 1.49995 open	-	-	-	-	-	True
+100 1 200 20 1.5 1.49995 new	-	-	-	-	-	True
+100 1 200 20 1.5 1.49995 open	-	-	-	-	-	True

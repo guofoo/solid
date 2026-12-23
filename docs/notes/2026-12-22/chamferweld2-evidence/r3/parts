@@ -1,0 +1,4 @@
+set -e
+bash "$W/run" "$1-build" cargo build --release --offline -p solid-model --example weld_probe
+ulimit -t 1800
+bash "$W/run" "$1-parts" /usr/bin/time -p target/release/examples/weld_probe parts

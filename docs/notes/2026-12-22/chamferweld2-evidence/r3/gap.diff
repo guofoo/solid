@@ -1,0 +1,13 @@
+diff --git a/vendor/csg_brep_model/src/ops/weld.rs b/vendor/csg_brep_model/src/ops/weld.rs
+index 7e116b4a..71bc206f 100644
+--- a/vendor/csg_brep_model/src/ops/weld.rs
++++ b/vendor/csg_brep_model/src/ops/weld.rs
+@@ -72,7 +72,7 @@ fn separation(k: &Kernel, body: &Body, corners: &HashSet<VertexId>, mut distance
+             let Some(curve) = edge::curve(body, id)? else { continue };
+             let p = body.vertex(v)?.point;
+             let Ok(q) = curve.evaluate_point(k, t) else { continue };
+-            let shift = p.distance(q);
++            let shift = (p.y - q.y).abs();
+             let rounding = 128. * f64::EPSILON * p.length().max(1.);
+             if shift > distance + rounding {
+                 distance = shift + rounding;

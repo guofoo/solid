@@ -1,0 +1,20 @@
+from pathlib import Path
+p=Path('vendor/csg_brep_model/src/ops.rs')
+s=p.read_text()
+i=s.index('    let weld = weld::measure')
+s=s[:i]+'''    {
+        use makepad_csg_brep::topology::{brep::p1,edge};
+        for e in p1::edges(b,None)? {
+            let Some(c)=edge::curve(b,e)? else {continue};
+            let iv=b.edge(e)?.interval;
+            let (a,z)=edge::start_end_vertices(b,e)?;
+            for (v,t) in [(a,iv.min()),(z,iv.max())]{
+                let Some(v)=v else{continue};
+                let p=b.vertex(v)?.point;
+                let q=c.evaluate_point(k,t)?;
+                if p.distance(q)>1e-10{eprintln!("GAP {} {:?} {:?}",p.distance(q),[p.x,p.y,p.z],[q.x,q.y,q.z]);}
+            }
+        }
+    }
+'''+s[i:]
+p.write_text(s)

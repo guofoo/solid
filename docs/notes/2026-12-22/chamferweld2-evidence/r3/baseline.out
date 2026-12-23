@@ -1,0 +1,15 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/crates/model)
+error: unexpected closing delimiter: `}`
+   --> crates/model/tests/chamfer_weld/contact.rs:198:1
+    |
+141 | fn curved(table:&mut Table){
+    |                            - this delimiter might not be properly closed...
+...
+197 |  }
+    |  - ...as it matches this but it has different indentation
+198 | }
+    | ^ unexpected closing delimiter
+
+error: could not compile `solid-model` (test "chamfer_weld") due to 1 previous error

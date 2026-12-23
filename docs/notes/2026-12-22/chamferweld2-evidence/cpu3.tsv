@@ -1,0 +1,5 @@
+tree	scope	calls	total_thread_cpu_s	median_us
+c607aee4	chamfer	196	18.235646383	34805.4375
+c607aee4	weld	193	0.000622663	2.916
+4e9ff9d7	chamfer	196	18.484050751	37184.6665
+4e9ff9d7	weld	193	0.004198176	18.417

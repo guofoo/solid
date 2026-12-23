@@ -1,0 +1,25 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/vendor/csg_brep_model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.20s
+     Running unittests src/lib.rs (target/release/build/makepad-csg-brep-model/c7a2a8346f875b34/out/makepad_csg_brep_model-c7a2a8346f875b34)
+
+running 1 test
+
+thread '<unnamed>' (339669792) panicked at vendor/csg_brep_model/src/ops/weld.rs:225:9:
+angle, gap, slide, measured: [(15.0, 3e-5, 0.00011591109915468821, 3.0000000219156508e-5), (15.0, 4.5e-5, 0.00017386664873203232, 4.500000021903273e-5)]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread '<unnamed>' (339669792) panicked at vendor/csg_brep_model/src/ops/weld.rs:230:80:
+called `Result::unwrap()` on an `Err` value: Internal("angle, gap, slide, measured: [(15.0, 3e-5, 0.00011591109915468821, 3.0000000219156508e-5), (15.0, 4.5e-5, 0.00017386664873203232, 4.500000021903273e-5)]")
+
+thread 'ops::weld::the_move_along_the_trim' (339669791) panicked at vendor/csg_brep_model/src/ops/weld.rs:233:10:
+called `Result::unwrap()` on an `Err` value: Any { .. }
+test ops::weld::the_move_along_the_trim ... FAILED
+
+failures:
+
+failures:
+    ops::weld::the_move_along_the_trim
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 37 filtered out; finished in 0.06s
+
+error: test failed, to rerun pass `-p makepad-csg-brep-model --lib`
