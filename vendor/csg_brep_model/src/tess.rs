@@ -1744,7 +1744,7 @@ pub(crate) fn measure_chamfer_rails(
     snap: &ChamferSnapshot,
     size: f64,
     gap_stop_tol: f64,
-) -> Result<Vec<TargetRailStats>, BrepError> {
+) -> Result<(Vec<TargetRailStats>, HashSet<usize>), BrepError> {
     let mut results: Vec<TargetRailStats> = vec![TargetRailStats::default(); snap.targets.len()];
 
     // Classify every post-blend face geometrically against the pre-blend faces.
@@ -2010,7 +2010,7 @@ pub(crate) fn measure_chamfer_rails(
         measure_comp_edges(&comps[ci], adj, &mut results)?;
     }
 
-    Ok(results)
+    Ok((results, surviving_old))
 }
 
 /// A face's surface kind, and its outward normal when it is flat.

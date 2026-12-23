@@ -17,14 +17,14 @@ pub(super) fn build(
     stock: &TriMesh,
     t: f64,
     open: &[Pick],
-    allow_shut: bool,
+    covered: &mut bool,
     stop: &dyn Fn() -> bool,
 ) -> Option<TriMesh> {
     let bounds = stock.bounding_box();
     let center = (bounds.min + bounds.max) * 0.5;
     // Work around the centre. Allow for slivers from the edge finish and
     // roundoff at very large coordinates, always small beside the wall.
-    let eps = (bounds.size().length() * 2e-14).max(2e-6).min(t * 0.01);
+    let eps = (bounds.size().length() * 2e-14).max(super::PLANE_TOLERANCE).min(t * 0.01);
     let mut planes = Vec::<Plane>::new();
     let mut ranked: Vec<_> = (0..stock.triangle_count()).collect();
     ranked.sort_by(|&a, &b| stock.triangle_area(b).total_cmp(&stock.triangle_area(a)));
@@ -81,9 +81,7 @@ pub(super) fn build(
                 .collect::<Vec<_>>();
             if face.len() < 3 {
                 // A bevel may vanish, but a picked cap must have an opening.
-                if plane.open && !allow_shut {
-                    return None;
-                }
+                *covered |= inside && plane.open;
                 continue;
             }
             order(&mut face, plane.n);

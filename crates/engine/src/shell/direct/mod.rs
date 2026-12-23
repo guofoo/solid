@@ -7,6 +7,8 @@ use makepad_csg_math::{dvec3, Vec3d};
 mod cells;
 mod convex;
 
+pub(super) const PLANE_TOLERANCE: f64 = 2e-6;
+
 type Pick = (usize, FacePick);
 
 pub(super) fn build(
@@ -14,8 +16,28 @@ pub(super) fn build(
     t: f64,
     open: &[Pick],
     stop: &dyn Fn() -> bool,
-) -> Option<TriMesh> {
-    convex::build(stock, t, open, false, stop).or_else(|| cells::build(stock, t, open, stop))
+) -> Result<Option<TriMesh>, crate::BuildError> {
+    // None means unsupported. Once a builder has found air but proved it
+    // unreachable, erosion must not turn that answer into a sealed success.
+    let mut covered = false;
+    let body = convex::build(stock, t, open, &mut covered, stop);
+    let body = if covered || body.is_some() {
+        body
+    } else {
+        cells::build(stock, t, open, &mut covered, stop)
+    };
+    if covered {
+        // The inset can lose a cap before triangulation finishes.
+        // Neither an interrupted nor a failed pairing proves coverage.
+        if stop() {
+            return Err(crate::BuildError::cancelled());
+        }
+        if !body.as_ref().is_some_and(super::closed) {
+            return Err(crate::BuildError::new(super::NOT_CLOSED));
+        }
+        return Err(super::aperture::covered());
+    }
+    Ok(body)
 }
 
 pub(super) fn on_cap(m: &TriMesh, i: usize, pick: FacePick, eps: f64) -> bool {
@@ -52,18 +74,22 @@ pub(super) fn reference(
     open: &[Pick],
     stop: &dyn Fn() -> bool,
 ) -> Option<TriMesh> {
-    convex::build(stock, t, open, true, stop)
+    convex::build(stock, t, open, &mut false, stop)
 }
 
-/// Whether a wall of `t` stands where it is asked to, to a hundredth of itself, at the
-/// stock's place: the route builds nothing it cannot place (round 3 of `shellwalls1`).
-pub(super) fn resolved(stock: &TriMesh, t: f64) -> bool {
+// Use the same distance for placement, fallback planes and opening clearance.
+pub(super) fn rounding(stock: &TriMesh) -> f64 {
     let bounds = stock.bounding_box();
     let reach = [bounds.min, bounds.max]
         .iter()
         .flat_map(|p| [p.x, p.y, p.z])
         .fold(0., |a: f64, c| a.max(c.abs()));
-    t > 1e2 * crate::finish_spread::rounding(reach, bounds.size().length())
+    crate::finish_spread::rounding(reach, bounds.size().length())
+}
+
+/// The flat builder must place a wall to a hundredth of its thickness.
+pub(super) fn resolved(rounding: f64, t: f64) -> bool {
+    t > 1e2 * rounding
 }
 
 pub(super) fn single_caps(stock: &TriMesh, open: &[Pick]) -> bool {

@@ -107,6 +107,8 @@ pub struct DisplayProperties {
     pub non_plane_flat_trim_gaps: HashMap<(u32, u32), Option<f64>>,
     /// Count of chamfer targets whose rails could not be fully measured on this recipe (N-511 (d3)).
     pub chamfer_unmeasured: usize,
+    /// Sweeps of corners welded by chamfers in this body (N-694).
+    pub chamfer_weld: ops::ChamferWeld,
 }
 
 // A swept circular arc can be stored as a rational extrusion surface. Use
@@ -619,6 +621,7 @@ struct Kept {
     /// Its faces' names in the body's face order, once something asked ([`Worker::names_of`]).
     names: Option<Arc<Vec<Names>>>,
     chamfer_unmeasured: usize,
+    chamfer_weld: ops::ChamferWeld,
 }
 
 struct Worker {
@@ -642,6 +645,7 @@ struct Worker {
     note: Option<StepNote>,
     /// Unmeasured chamfer target count recorded by the step being built.
     chamfer_unmeasured: usize,
+    chamfer_weld: ops::ChamferWeld,
 }
 
 /// The body's entity for each of a copy's: `copy` and `body` list them in the same order.
@@ -700,6 +704,7 @@ fn whole_round(k: &Kernel, body: &mut Body, original: &Body, op: &BrepOp) -> Res
         non_plane_flat_faces: HashSet::new(),
         non_plane_flat_trim_gaps: HashMap::new(),
         chamfer_unmeasured: 0,
+        chamfer_weld: Default::default(),
     }))
 }
 
@@ -775,7 +780,7 @@ fn seed(key: &Key) -> u64 {
 
 impl Worker {
     fn new(shared: Arc<Shared>) -> Worker {
-        Worker { shared, failing: None, kernel: ops::new_kernel(), serial: 0, bodies: HashMap::new(), body_count: 0, meshes: HashMap::new(), clock: 0, input_names: None, taken: Vec::new(), note: None, chamfer_unmeasured: 0 }
+        Worker { shared, failing: None, kernel: ops::new_kernel(), serial: 0, bodies: HashMap::new(), body_count: 0, meshes: HashMap::new(), clock: 0, input_names: None, taken: Vec::new(), note: None, chamfer_unmeasured: 0, chamfer_weld: Default::default() }
     }
 
     fn serve(&mut self, job: &Job) -> Served {
@@ -874,6 +879,7 @@ impl Worker {
             self.taken.clear();
             self.note = None;
             self.chamfer_unmeasured = 0;
+            self.chamfer_weld = Default::default();
             let mut checked = None;
             let stage = crate::cost::stage(step_stage(&step.op));
             let body = self.step(step, &mut checked)?;
@@ -889,14 +895,24 @@ impl Worker {
             let mut inherited_unmeasured = 0usize;
             let mut seen_inputs = HashSet::new();
             for key in &step.inputs {
-                if seen_inputs.insert(*key) {
-                    if let Some(prev) = self.bodies.get(key) {
+                if let Some(prev) = self.bodies.get(key) {
+                    if seen_inputs.insert(*key) {
                         inherited_unmeasured += prev.chamfer_unmeasured;
                     }
+                    // Count occurrences, even when copies share the same cached source.
+                    // Patterns arrive as placed operands of a Boolean. A kept mirror
+                    // makes its second operand inside this step.
+                    let mut weld = prev.chamfer_weld;
+                    match step.op {
+                        BrepOp::Mirror { keep: true, .. } => weld.add_copy(),
+                        BrepOp::Place { scale, .. } => weld.scale(scale),
+                        _ => {}
+                    }
+                    self.chamfer_weld.include(weld);
                 }
             }
             let chamfer_unmeasured = inherited_unmeasured + self.chamfer_unmeasured;
-            self.bodies.insert(step.key, Kept { body, checked, volume_centre: None, used: self.clock, measure: None, entities: None, names: None, chamfer_unmeasured });
+            self.bodies.insert(step.key, Kept { body, checked, volume_centre: None, used: self.clock, measure: None, entities: None, names: None, chamfer_unmeasured, chamfer_weld: self.chamfer_weld });
             self.shared.held().insert(step.key, Held { taken: std::mem::take(&mut self.taken), measure: None });
         }
         // A tool reading the entities reads the faces' names too: built while every step's body
@@ -999,10 +1015,12 @@ impl Worker {
                 });
                 if generator.is_some_and(|s| matches!(s.op, BrepOp::Shell { .. })) {
                     if let Some(p) = ops::shell_round::display(k, copy, &kept.body)? {
-                        return Ok(Answer::Display(p));
+                        return Ok(Answer::Display(DisplayProperties { chamfer_weld: kept.chamfer_weld, ..p }));
                     }
                 }
-                if let Some(p) = whole_round(k, copy, &kept.body, &last.op)? { return Ok(Answer::Display(p)); }
+                if let Some(p) = whole_round(k, copy, &kept.body, &last.op)? {
+                    return Ok(Answer::Display(DisplayProperties { chamfer_weld: kept.chamfer_weld, ..p }));
+                }
                 let (volume, centre) = match kept.volume_centre { Some(vc) => vc, None => query::volume_centre(k, copy).map_err(|e| e.classify(DiagnosticKind::Volume))? };
                 makepad_csg_brep::limits::probe();
                 let bounds = match kept.checked { Some(c) => c.bounds, None => query::bounds(k, copy)? };
@@ -1068,6 +1086,7 @@ impl Worker {
                     non_plane_flat_faces,
                     non_plane_flat_trim_gaps,
                     chamfer_unmeasured: kept.chamfer_unmeasured,
+                    chamfer_weld: kept.chamfer_weld,
                 })
             }
             Want::Mesh(chord) => {
@@ -1407,7 +1426,7 @@ impl Worker {
             BrepOp::Chamfer { size, edges } => {
                 let mut b = first(self)?;
                 let picked = select_edges(&self.kernel, &mut b, edges, self.input_names.as_deref().map(|n| &n[..]), &mut self.taken)?;
-                self.chamfer_unmeasured = ops::chamfer_measured(&mut self.kernel, &mut b, &picked, *size)?;
+                (self.chamfer_unmeasured, self.chamfer_weld) = ops::chamfer_with_weld(&mut self.kernel, &mut b, &picked, *size)?;
                 Ok(b)
             }
             BrepOp::BevelVertex { .. } => {
