@@ -1538,3 +1538,122 @@ mod chamfer_verdict_tests {
         assert!((out_end.stats.as_ref().unwrap().max_d - 2.0).abs() < 1e-9);
     }
 }
+
+/// The Shell's route (decision N-702) and its two attempts.
+#[cfg(test)]
+mod shell_route_tests {
+    use super::*;
+    use makepad_csg_cad::{Seg, Shape};
+
+    const NECK: [[f64; 2]; 12] = [[0., 0.], [20., 0.], [20., 9.], [30., 9.], [30., 0.], [50., 0.], [50., 20.], [30., 20.], [30., 11.], [20., 11.], [20., 20.], [0., 20.]];
+    const L: [[f64; 2]; 6] = [[0., 0.], [20., 0.], [20., 20.], [40., 20.], [40., 40.], [0., 40.]];
+
+    fn prism(k: &mut Kernel, outline: &[[f64; 2]], z: f64, height: f64) -> Body {
+        let shape = Shape::Path { start: outline[0], segs: outline[1..].iter().copied().map(Seg::Line).collect() };
+        let frame = Frame { origin: [0., 0., z], u: [1., 0., 0.], v: [0., 1., 0.] };
+        extrude(k, &Sketch::new(vec![shape]), &frame, [0., 0., 1.], height).unwrap()
+    }
+
+    /// The outline extruded 10, with a Hole of 2 through it at `hole`, and its top face.
+    fn stock(k: &mut Kernel, outline: &[[f64; 2]], hole_at: Option<[f64; 2]>) -> (Body, FaceId) {
+        let mut b = prism(k, outline, 0., 10.);
+        if let Some([x, y]) = hole_at {
+            b = hole(k, b, HoleKind::Simple, 2., None, &[[x, y, 10.]], [0., 0., -1.]).unwrap();
+        }
+        let top = crate::query::faces(k, &mut b).unwrap().into_iter()
+            .find(|f| f.normal.is_some_and(|n| n[2] > 0.999999) && (f.centroid[2] - 10.).abs() < 1e-6)
+            .unwrap().id;
+        (b, top)
+    }
+
+    fn route(outline: &[[f64; 2]], hole_at: Option<[f64; 2]>) -> ShellRoute {
+        let mut k = new_kernel();
+        let (b, _) = stock(&mut k, outline, hole_at);
+        let mut source = copy_body(&mut k, &b, 1).unwrap();
+        shell_route(&k, &b, &mut source).unwrap()
+    }
+
+    fn on_a_big_stack(f: impl FnOnce() + Send + 'static) {
+        std::thread::Builder::new().stack_size(crate::stack_size()).spawn(f).unwrap().join().unwrap();
+    }
+
+    /// Flat stock with an inside corner is mitred alone, as before; a Hole anywhere makes it
+    /// mitred first; a curved face beside the inside corner (a round post standing on a plate)
+    /// or no inside corner at all (a plate with a Hole) keeps the rolling offset.
+    #[test]
+    fn the_scan_names_each_route() {
+        on_a_big_stack(|| {
+            assert_eq!(route(&L, None), ShellRoute::Mitred);
+            assert_eq!(route(&NECK, None), ShellRoute::Mitred);
+            assert_eq!(route(&L, Some([10., 10.])), ShellRoute::MitredFirst);
+            assert_eq!(route(&NECK, Some([7., 7.])), ShellRoute::MitredFirst);
+            assert_eq!(route(&[[0., 0.], [20., 0.], [20., 20.], [0., 20.]], Some([10., 10.])), ShellRoute::Rolling);
+            let mut k = new_kernel();
+            let plate = prism(&mut k, &[[0., 0.], [20., 0.], [20., 20.], [0., 20.]], 0., 10.);
+            let frame = Frame { origin: [0., 0., 9.], u: [1., 0., 0.], v: [0., 1., 0.] };
+            let post = extrude(&mut k, &Sketch::new(vec![Shape::Circle { center: [10., 10.], r: 5.05 }]), &frame, [0., 0., 1.], 9.).unwrap();
+            let both = boolean(&mut k, BoolMode::Union, plate, post).unwrap();
+            let mut source = copy_body(&mut k, &both, 1).unwrap();
+            assert_eq!(shell_route(&k, &both, &mut source).unwrap(), ShellRoute::Rolling);
+        });
+    }
+
+    /// Where the mitred offset is refused (the drilled neck: a wall of 2 closes the neck), the
+    /// Shell's answer is the rolling offset's on a kernel that never tried the mitre: the same
+    /// volume to the last bit, the same faces, and the kernel's random draws where they would
+    /// be. So is a refusal (the same neck at a wall of 4.9, top and bottom open), word for word.
+    #[test]
+    fn a_refused_mitre_leaves_nothing_for_the_rolling_offset() {
+        on_a_big_stack(|| {
+            for (t, both_open) in [(2., false), (4.9, true)] {
+                let (mut a, mut b) = (new_kernel(), new_kernel());
+                let (stock_a, top_a) = stock(&mut a, &NECK, Some([7., 7.]));
+                let (stock_b, top_b) = stock(&mut b, &NECK, Some([7., 7.]));
+                let open = |s: &Body, k: &mut Kernel, top: FaceId| {
+                    let mut faces = vec![top];
+                    if both_open {
+                        let mut s = s.clone();
+                        faces.push(crate::query::faces(k, &mut s).unwrap().into_iter()
+                            .find(|f| f.normal.is_some_and(|n| n[2] < -0.999999)).unwrap().id);
+                    }
+                    faces
+                };
+                let (open_a, open_b) = (open(&stock_a, &mut a, top_a), open(&stock_b, &mut b, top_b));
+                // the mitred offset alone is refused or fails a check
+                let mut twin = twin_kernel(&a);
+                let mut copy = copy_body(&mut twin, &stock_a, 1).unwrap();
+                assert!(shell_offset(&mut twin, &stock_a, &mut copy, t, &open_a, true).is_err(), "t {t}");
+                drop(twin);
+                let answer = shell(&mut a, &stock_a, t, &open_a);
+                // `main`'s path: the same copy and scan, and the rolling offset at once
+                let mut source = copy_body(&mut b, &stock_b, 1).unwrap();
+                assert_eq!(shell_route(&b, &stock_b, &mut source).unwrap(), ShellRoute::MitredFirst);
+                let rolled = shell_offset(&mut b, &stock_b, &mut source, t, &open_b, false);
+                match (answer, rolled) {
+                    (Ok(mut x), Ok(mut y)) => {
+                        let (vx, vy) = (shell_round::volume(&mut a, &mut x).unwrap(), shell_round::volume(&mut b, &mut y).unwrap());
+                        assert_eq!(vx.to_bits(), vy.to_bits(), "t {t}: {vx} and {vy}");
+                        assert_eq!(makepad_csg_brep::topology::brep::p1::faces(&x, None).unwrap().len(), makepad_csg_brep::topology::brep::p1::faces(&y, None).unwrap().len());
+                    }
+                    (Err(x), Err(y)) => assert_eq!(x.to_string(), y.to_string(), "t {t}"),
+                    (x, y) => panic!("t {t}: the Shell gave {:?}, the rolling offset {:?}", x.map(|_| ()), y.map(|_| ())),
+                }
+                assert_eq!(a.rng, b.rng, "t {t}: the kernel's draws");
+            }
+        });
+    }
+
+    /// Where the mitred offset passes, its body is the answer: the L with a far Hole, a 2 mm
+    /// wall open at the top, is sharp at the corner (5026.779 mm³ by hand; rolled, 5019.911).
+    #[test]
+    fn a_mitre_that_passes_is_the_answer() {
+        on_a_big_stack(|| {
+            let mut k = new_kernel();
+            let (b, top) = stock(&mut k, &L, Some([10., 10.]));
+            let mut out = shell(&mut k, &b, 2., &[top]).unwrap();
+            let v = shell_round::volume(&mut k, &mut out).unwrap();
+            let sharp = 10. * (1200. - std::f64::consts::PI) - 8. * (1200. - 320. + 16. - 9. * std::f64::consts::PI);
+            assert!((v - sharp).abs() < 5e-4, "{v}, the sharp figure {sharp}");
+        });
+    }
+}
