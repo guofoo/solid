@@ -1,0 +1,25 @@
+candidate	stock_exact	pre_run_edges	pre_run_mm	tool	size	outcome	own_run_reported	shown_V	err_V	reason_or_error
+1a_trap4_C2	true	1	0.500	Chamfer	2.0	TRIANGLES	(link2)	311.333	3.667	The exact body was not taken (The exact kernel reports that the 2 mm chamfer cannot end at (-0.250, 0.000, 3.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+1b_trap4_F2	true	1	0.500	Fillet	2.0	TRIANGLES	none	313.805	1.211	The exact kernel reports that the 2 mm fillet cannot end at (-0.250, 0.000, 3.000), where the selected edge ends.
+2a_box_vR1_top_F2	true	3	79.571	Fillet	2.0	REFUSED	-	-	-	The exact kernel reports that the 2 mm fillet does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+2b_box_vR1_top_C2	true	3	79.571	Chamfer	2.0	REFUSED	-	-	-	The exact kernel reports that the 2 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+3a_box_4vR1_top_F2	true	8	158.283	Fillet	2.0	REFUSED	-	-	-	The exact kernel reports that the 2 mm fillet does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+4a_slot_r3_F2.5	true	4	98.850	Fillet	2.5	EXACT	yes	2554.866	0.000	None
+5a_lug_F2.5	true	7	141.115	Fillet	2.5	TRIANGLES	none	17410.623	315.875	The exact kernel reports that the 2.5 mm fillet does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+5b_lug_C2.5	true	7	141.115	Chamfer	2.5	REFUSED	-	-	-	The exact kernel reports that the 2.5 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+6a_flared_arcR2_F2.5	true	3	23.142	Fillet	2.5	TRIANGLES	none	2265.584	26.920	The exact kernel reports that the 2.5 mm fillet does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+7a_box_step_F2	true	1	40.000	Fillet	2.0	EXACT	yes	27965.664	0.000	None
+8a_cyl_flat_x-10_C4	true	1	40.000	Chamfer	4.0	TRIANGLES	(link2)	9560.106	271.441	The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.
+8b_cyl_flat_x-10_F4	true	1	40.000	Fillet	4.0	TRIANGLES	none	9387.573	464.665	the exact finish could not be verified. Try a smaller size
+10a_L_innerR2_F2.5	true	3	39.142	Fillet	2.5	EXACT	yes	4954.908	0.000	None
+11a_plate_r8_F5	true	8	226.265	Fillet	5.0	EXACT	yes	23984.219	0.000	None
+tilted_15deg_y15_vR8_F2	true	3	77.894	Fillet	2.0	TRIANGLES	none	23283.489	343.876	The exact kernel reports that the 2 mm fillet does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+tilted_15deg_y15_vR8_C1	true	3	77.894	Chamfer	1.0	TRIANGLES	3 edges (77.894)	23263.275	40.745	The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.
+tilted_15deg_y16_vR8_F2	true	3	74.030	Fillet	2.0	TRIANGLES	none	24877.058	426.548	The exact kernel reports that the 2 mm fillet runs into a neighbouring face it cannot trim against (often too large for the material beside the edge: try a smaller size) (Fillet Merge Failure: Result Is Not A Closed Manifold Solid).
+tilted_15deg_y16_vR8_C1	true	3	74.030	Chamfer	1.0	TRIANGLES	3 edges (74.030)	24774.367	41.020	The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.
+flared0.4_arcR5_F2	true	3	23.254	Fillet	2.0	TRIANGLES	none	2524.991	33.020	The exact kernel reports that the 2 mm fillet runs into a neighbouring face it cannot trim against (often too large for the material beside the edge: try a smaller size) (Fillet Merge Failure: Result Is Not A Closed Manifold Solid).
+flared0.4_arcR5_C1	true	3	23.254	Chamfer	1.0	TRIANGLES	3 edges (23.254)	2515.015	12.377	The exact body was not taken (The exact kernel reports that chamfer: the result is not a closed solid), so the Chamfer is cut at its size in triangles on the exact body before it.
+bend2deg_F2	true	2	40.000	Fillet	2.0	TRIANGLES	none	-	-	The exact kernel reports that the 2 mm fillet runs into a neighbouring face it cannot trim against (often too large for the material beside the edge: try a smaller size) (Fillet Merge Failure: Result Is Not A Closed Manifold Solid).
+bend2deg_C1	true	2	40.000	Chamfer	1.0	TRIANGLES	2 edges (40.000)	-	-	The exact kernel reports that an exact chamfer could not keep the requested size along both faces.
+box_vR8_cyl_top_F2	true	3	78.250	Fillet	2.0	EXACT	3 edges (78.250)	24797.267	0.145	None
+box_vR8_cyl_top_C1	true	3	78.250	Chamfer	1.0	TRIANGLES	3 edges (78.250)	24885.578	66.798	The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.

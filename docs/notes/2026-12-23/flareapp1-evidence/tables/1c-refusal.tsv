@@ -1,0 +1,13 @@
+experiment	line_disabled	part	route	status	raw_V	shown_V	err_V	sentence_or_reason
+batch_clean	none	fillet_2	normal	ERR	-	-	-	The exact kernel reports that the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet.
+batch_clean	none	fillet_2	mesh_only	ERR	-	-	-	The triangle model could not verify the 2 mm fillet.
+batch_clean	none	chamfer_1	normal	ERR	-	-	-	The exact kernel reports that the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet.
+batch_clean	none	chamfer_1	mesh_only	ERR	-	-	-	The triangle model could not verify the 1 mm chamfer.
+trace_refusal_out	crates/engine/src/finish.rs:743	fillet_2	normal	OK	27095.477969	27100.302003	46.952804	The exact kernel reports that the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet.
+trace_refusal_out	crates/engine/src/finish.rs:743	fillet_2	mesh_only	OK	27095.477969	27100.302003	46.952804	None
+trace_refusal_out	crates/engine/src/finish.rs:743	chamfer_1	normal	OK	27119.698514	27124.723168	22.937311	The exact kernel reports that the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet.
+trace_refusal_out	crates/engine/src/finish.rs:743	chamfer_1	mesh_only	OK	27119.698514	27124.723168	22.937311	None
+rail_complete_out	crates/engine/src/finish.rs:517	fillet_2	normal	ERR	-	-	-	The exact kernel reports that the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet.
+rail_complete_out	crates/engine/src/finish.rs:517	fillet_2	mesh_only	ERR	-	-	-	The triangle model could not verify the 2 mm fillet.
+rail_complete_out	crates/engine/src/finish.rs:517	chamfer_1	normal	ERR	-	-	-	The exact kernel reports that the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet.
+rail_complete_out	crates/engine/src/finish.rs:517	chamfer_1	mesh_only	ERR	-	-	-	The triangle model could not verify the 1 mm chamfer.

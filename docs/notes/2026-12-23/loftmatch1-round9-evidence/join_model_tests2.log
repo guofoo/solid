@@ -1,0 +1,111 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyB/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.38s
+     Running tests/chamfer_flare/main.rs (target/release/build/solid-model/448f374c64055967/out/chamfer_flare-448f374c64055967)
+
+running 7 tests
+test flat_cut_on_a_cylinder ... ok
+test four_point_trapezoid ... ok
+test loft::pair_and_trio_cut_the_whole_run_on_both_routes ... ok
+test named_plate_with_hole_first ... ok
+test acute_cylinder_rounds ... ok
+test chamfer_grid ... ok
+test fillet_grid ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.51s
+
+     Running tests/chamfer_runs.rs (target/release/build/solid-model/f310c76a71262764/out/chamfer_runs-f310c76a71262764)
+
+running 19 tests
+test a_chamfer_on_a_stock_mirrored_out_and_back_pays_for_its_mirrors_in_each_link ... ok
+test a_mirror_and_a_pattern_of_a_chamfered_body_show_twice_its_figure ... ok
+test a_chamfer_through_each_link_sent_out_and_brought_back_is_written_within_its_step ... ok
+test leaning_loft_runs_near_the_size_that_fits_far_out_build_wherever_main_builds ... ok
+test leaning_loft_runs_round_a_fillet_are_cut_whole_at_size ... ok
+test leaning_loft_runs_near_the_size_that_fits_are_cut_whole ... ok
+test loft_runs_round_a_fillet_are_cut_whole_at_size ... ok
+test properties_say_how_far_a_chamfer_built_about_runs_on ... ok
+test loft_runs_near_the_size_that_fits_far_out_build_wherever_main_builds ... ok
+test loft_runs_near_the_size_that_fits_are_cut_whole ... ok
+test square_runs_stay_exact_at_size ... ok
+test steep_loft_runs_near_the_size_that_fits_far_out_build_wherever_main_builds ... ok
+test steep_loft_runs_are_cut_whole_and_held_at_size ... ok
+test a_drafted_circles_rim_near_the_size_that_fits_builds_wherever_it_stands ... ok
+test the_hand_figure_on_square_walls_is_elementary ... ok
+test tapered_loft_runs_near_the_size_that_fits_are_cut_whole ... ok
+test tapered_loft_runs_near_the_size_that_fits_far_out_build_wherever_main_builds ... ok
+test the_reviewers_rows_and_a_hole_after ... ok
+test tapered_loft_runs_round_a_fillet_are_cut_whole_at_size ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 44.53s
+
+     Running tests/chamferend.rs (target/release/build/solid-model/fd70ed470169a142/out/chamferend-fd70ed470169a142)
+
+running 2 tests
+test one_millimetre_at_the_conical_loft ... ok
+test finishes_up_to_a_wall has been running for over 60 seconds
+test finishes_up_to_a_wall ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 69.53s
+
+     Running tests/loft_declines.rs (target/release/build/solid-model/d1e9d09ffc1b3ad2/out/loft_declines-d1e9d09ffc1b3ad2)
+
+running 3 tests
+test a_stack_that_misses_its_volume_is_not_kept ... ok
+test the_reviewers_lofts_that_reached_the_erosion_are_right_or_refused_truly has been running for over 60 seconds
+test the_reviewers_notched_lofts_are_within_their_doubt_or_refused_truly has been running for over 60 seconds
+test the_reviewers_lofts_that_reached_the_erosion_are_right_or_refused_truly ... ok
+test the_reviewers_notched_lofts_are_within_their_doubt_or_refused_truly ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 145.02s
+
+     Running tests/loft_shells.rs (target/release/build/solid-model/28de359d87a1031f/out/loft_shells-28de359d87a1031f)
+
+running 13 tests
+test a_shell_on_a_square_turned_a_millionth_of_a_degree_is_within_its_doubt ... ok
+test every_large_shell_on_a_loft_of_ls_is_refused_or_right ... ok
+test every_large_shell_on_the_loft_with_an_extra_point_is_refused_or_right ... ok
+test every_large_shell_on_a_narrowing_deepening_loft_is_refused_or_right ... ok
+test every_large_shell_on_a_loft_in_and_out_is_refused_or_right ... ok
+test every_shell_on_a_loft_of_ls_writes_its_figure_within_its_step ... ok
+test every_large_shell_on_the_reviewers_loft_is_refused_or_right ... ok
+test every_shell_on_a_loft_in_and_out_writes_its_hand_figure ... ok
+test every_shell_on_the_loft_with_an_extra_point_writes_its_hand_figure ... ok
+test hand_is_the_reviewers ... ok
+test every_shell_on_a_narrowing_deepening_loft_writes_its_hand_figure ... ok
+test every_shell_on_the_reviewers_loft_writes_its_hand_figure ... ok
+test a_large_shell_on_a_square_turned_a_millionth_of_a_degree_is_refused_or_right has been running for over 60 seconds
+test a_large_shell_on_a_square_turned_a_millionth_of_a_degree_is_refused_or_right ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 61.80s
+
+     Running tests/loftcopies.rs (target/release/build/solid-model/80252ac39124420e/out/loftcopies-80252ac39124420e)
+
+running 3 tests
+test every_name_given_to_a_face_or_an_edge_of_a_lofts_copies_is_read_back_equal ... ok
+test copy_of_loft_keeps_the_finished_corner_on_reopen ... ok
+test every_reference_to_a_lofts_copy_reopens_where_it_was_saved ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.01s
+
+     Running tests/shell_flush/main.rs (target/release/build/solid-model/80ba33217dd88588/out/shell_flush-80ba33217dd88588)
+
+running 2 tests
+test a_step_at_a_slope ... ok
+test different_histories_and_related_corners ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.52s
+
+     Running tests/shell_mitres/main.rs (target/release/build/solid-model/7c6e92a884c3d5b9/out/shell_mitres-7c6e92a884c3d5b9)
+
+running 5 tests
+test outward ... ok
+test inward ... ok
+test reviewed_corners ... ok
+test square_stock_keeps_a_filled_rib ... ok
+test loft_and_wedge ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 34.95s
+
+real 409.66
+user 751.67
+sys 22.35

@@ -1,0 +1,12 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runE/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.75s
+     Running tests/check_parts_main.rs (target/release/build/solid-model/0257e01173c09372/out/check_parts_main-0257e01173c09372)
+
+running 1 test
+main opened /Users/edwardtan/git/solid-new/.worktrees/new/agyD/app/src/finish/reach_parts/flared-arc.solid: root=2 exact=true V=2526.350
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot end at (-0.250, 0.000, 3.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+main opened /Users/edwardtan/git/solid-new/.worktrees/new/agyD/app/src/refresh/tests/bar_answers/triangle-fillet.solid: root=3 exact=false V=314.569
+test check_new_parts_open_on_main ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+

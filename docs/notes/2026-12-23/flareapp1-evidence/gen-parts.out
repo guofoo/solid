@@ -1,0 +1,23 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyD/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.51s
+     Running tests/gen_parts.rs (target/release/build/solid-model/ec019350638397eb/out/gen_parts-ec019350638397eb)
+
+running 1 test
+test generate_and_verify_parts ... [solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot end at (-0.250, 0.000, 3.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+triangle-fillet: id=3 name="Fillet 1" exact=false flat_faces=5 curved_faces=1 V=313.797 reason=Some("The exact kernel reports that the 2 mm fillet cannot end at (-0.250, 0.000, 3.000), where the selected edge ends.")
+tilted y=14: y_front=-1.711746 stock_exact=true run=(3 edges, 77.917816 mm, lens=[31.99999999999999, 33.12883777312266, 12.788977825942876])
+  F2: Ok((true, Some(FinishRun { owner: 5, picked: 1, edges: 3, length: 77.91781559906553 }), None))
+  C1: Ok((false, Some(FinishRun { owner: 5, picked: 1, edges: 3, length: 77.91781559906553 }), Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")))
+  F2_every: Ok(true) | C1_every: Ok(false)
+tilted y=14.5: y_front=-1.211746 stock_exact=true run=(3 edges, 77.917816 mm, lens=[31.99999999999999, 33.12883777312266, 12.788977825942876])
+  F2: Ok((true, Some(FinishRun { owner: 5, picked: 1, edges: 3, length: 77.91781559906553 }), None))
+  C1: Ok((false, Some(FinishRun { owner: 5, picked: 1, edges: 3, length: 77.91781559906553 }), Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")))
+  F2_every: Ok(true) | C1_every: Ok(false)
+tilted y=15: y_front=-0.711746 stock_exact=true run=(3 edges, 77.893775 mm, lens=[31.99999999999999, 33.10479763913967, 12.788977825942876])
+  F2: Ok((false, None, Some("The exact kernel reports that the 2 mm fillet does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).")))
+  C1: Ok((false, Some(FinishRun { owner: 5, picked: 1, edges: 3, length: 77.89377546508254 }), Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")))
+  F2_every: Err("The face of Box 1 is 0.023221 mm wide beside this edge. Two 2 mm fillets need 2.263305 mm.") | C1_every: Err("The face of Box 1 is 0.023221 mm wide beside this edge. Two 1 mm chamfers need 2 mm.")
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.76s
+

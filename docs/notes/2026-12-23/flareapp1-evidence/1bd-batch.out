@@ -1,0 +1,72 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyD/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.64s
+     Running tests/probe_1bd.rs (target/release/build/solid-model/f907c54c499f9f0d/out/probe_1bd-f907c54c499f9f0d)
+
+running 2 tests
+test probe_1b_branch_part ... === 1b: STOCK (Union 1) ===
+stock_normal | OK | exact=true | reason=None | raw_V=27141.592654 | raw_A=7428.318531 | shown_V=(val=27141.592654 err=0.000002 step=0.001 written=27141.592654) | shown_A=(val=7428.318531 err=0.000007 step=0.001 written=7428.318531) | runs=[]
+stock_mesh_only | OK | exact=false | reason=None | raw_V=27137.606739 | raw_A=7428.119178 | shown_V=(val=27141.502864 err=0.312189 step=1 written=27142.000000) | shown_A=(val=7428.816315 err=2.333785 step=10 written=7430.000000) | runs=[]
+Hand exact stock V = 27141.592654; stock_exact.V = 27141.592654; stock_tri.V = 27137.606739; facet_loss = 3.985915
+Half-edge straight cut hand V (exact stock): Fillet2=27115.840433 (rem=25.752220), Chamfer1=27126.592654 (rem=15.000000)
+Half-edge straight cut hand V (tri stock):   Fillet2=27111.854519, Chamfer1=27122.606739
+Full-60mm straight cut hand V (tri stock):   Fillet2=27086.102298, Chamfer1=27107.606739
+
+=== 1b: FILLET 2 mm at (-15, 5, 20) ===
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+fillet2_normal | ERR | msg="The exact kernel reports that the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet."
+fillet2_mesh_only | ERR | msg="The triangle model could not verify the 2 mm fillet."
+
+=== 1b: CHAMFER 1 mm at (-15, 5, 20) ===
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+chamfer1_normal | ERR | msg="The exact kernel reports that the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet."
+chamfer1_mesh_only | ERR | msg="The triangle model could not verify the 1 mm chamfer."
+ok
+test probe_1d_n340_search ... === 1d: Searching for exact-refused + triangle-built parts ===
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 2 mm chamfer cannot end at (-0.250, 0.000, 3.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+1d | 1a_trap4_C2                        | stock_exact=true | pre_run=(1 edges, 0.500 mm) | TRIANGLES | runs=[] | V=311.333 (±3.667) | reason=Some("The exact body was not taken (The exact kernel reports that the 2 mm chamfer cannot end at (-0.250, 0.000, 3.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.")
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot end at (-0.250, 0.000, 3.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+1d | 1b_trap4_F2                        | stock_exact=true | pre_run=(1 edges, 0.500 mm) | TRIANGLES | runs=[] | V=313.805 (±1.211) | reason=Some("The exact kernel reports that the 2 mm fillet cannot end at (-0.250, 0.000, 3.000), where the selected edge ends.")
+1d | 2a_box_vR1_top_F2                  | stock_exact=true | pre_run=(3 edges, 79.571 mm) | REFUSED   | msg="The exact kernel reports that the 2 mm fillet does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge)."
+1d | 2b_box_vR1_top_C2                  | stock_exact=true | pre_run=(3 edges, 79.571 mm) | REFUSED   | msg="The exact kernel reports that the 2 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge)."
+1d | 2c_box_vR1_top_F3                  | stock_exact=true | pre_run=(3 edges, 79.571 mm) | REFUSED   | msg="The exact kernel reports that the 3 mm fillet does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge)."
+1d | 2d_box_vR1_top_C3                  | stock_exact=true | pre_run=(3 edges, 79.571 mm) | REFUSED   | msg="The exact kernel reports that the 3 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge)."
+1d | 3a_box_4vR1_top_F2                 | stock_exact=true | pre_run=(8 edges, 158.283 mm) | REFUSED   | msg="The exact kernel reports that the 2 mm fillet does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge)."
+1d | 3b_box_4vR1_top_C2                 | stock_exact=true | pre_run=(8 edges, 158.283 mm) | REFUSED   | msg="The exact kernel reports that the 2 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge)."
+1d | 3c_box_4vR1_top_F3                 | stock_exact=true | pre_run=(8 edges, 158.283 mm) | REFUSED   | msg="The exact kernel reports that the 3 mm fillet does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge)."
+1d | 3d_box_4vR1_top_C3                 | stock_exact=true | pre_run=(8 edges, 158.283 mm) | REFUSED   | msg="The exact kernel reports that the 3 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge)."
+1d | 4a_slot_r3_F2.5                    | stock_exact=true | pre_run=(4 edges, 98.850 mm) | EXACT     | runs=[] | V=2554.866 (±0.000) | reason=None
+1d | 4b_slot_r3_F3.5                    | stock_exact=true | pre_run=(4 edges, 98.850 mm) | REFUSED   | msg="The face is 6 mm wide beside this edge. Two 3.5 mm fillets need 7 mm."
+1d | 4c_slot_r3_C2.5                    | stock_exact=true | pre_run=(4 edges, 98.850 mm) | EXACT     | runs=[] | V=2390.201 (±0.000) | reason=None
+1d | 4d_slot_r3_C3.5                    | stock_exact=true | pre_run=(4 edges, 98.850 mm) | REFUSED   | msg="The face is 6 mm wide beside this edge. Two 3.5 mm chamfers need 7 mm."
+1d | 5a_lug_F2.5                        | stock_exact=true | pre_run=(7 edges, 141.115 mm) | TRIANGLES | runs=[] | V=17410.623 (±315.875) | reason=Some("The exact kernel reports that the 2.5 mm fillet does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).")
+1d | 5b_lug_C2.5                        | stock_exact=true | pre_run=(7 edges, 141.115 mm) | REFUSED   | msg="The exact kernel reports that the 2.5 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge)."
+1d | 5c_lug_F3                          | stock_exact=true | pre_run=(7 edges, 141.115 mm) | REFUSED   | msg="The exact kernel reports that the 3 mm fillet does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge)."
+1d | 5d_lug_C3                          | stock_exact=true | pre_run=(7 edges, 141.115 mm) | REFUSED   | msg="The exact kernel reports that the 3 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge)."
+1d | 6a_flared_arcR2_F2.5               | stock_exact=true | pre_run=(3 edges, 23.142 mm) | TRIANGLES | runs=[] | V=2265.584 (±26.920) | reason=Some("The exact kernel reports that the 2.5 mm fillet does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).")
+1d | 6b_flared_arcR2_C2.5               | stock_exact=true | pre_run=(3 edges, 23.142 mm) | REFUSED   | msg="The exact kernel reports that the 2.5 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge)."
+1d | 6c_flared_arcR2_F3                 | stock_exact=true | pre_run=(3 edges, 23.142 mm) | REFUSED   | msg="The exact kernel reports that the 3 mm fillet does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge)."
+1d | 6d_flared_arcR2_C3                 | stock_exact=true | pre_run=(3 edges, 23.142 mm) | REFUSED   | msg="The exact kernel reports that the 3 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge)."
+1d | 7a_box_step_F2                     | stock_exact=true | pre_run=(1 edges, 40.000 mm) | EXACT     | runs=[] | V=27965.664 (±0.000) | reason=None
+1d | 7b_box_step_C1                     | stock_exact=true | pre_run=(1 edges, 40.000 mm) | EXACT     | runs=[] | V=27980.000 (±0.000) | reason=None
+1d | 7c_box_step_F4                     | stock_exact=true | pre_run=(1 edges, 40.000 mm) | EXACT     | runs=[] | V=27862.655 (±0.000) | reason=None
+1d | 7d_box_step_C4                     | stock_exact=true | pre_run=(1 edges, 40.000 mm) | EXACT     | runs=[] | V=27680.000 (±0.000) | reason=None
+1d | 8a_cyl_flat_x-10_C4                | stock_exact=true | pre_run=(1 edges, 40.000 mm) | TRIANGLES | runs=[] | V=9560.106 (±271.441) | reason=Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+1d | 8b_cyl_flat_x-10_F4                | stock_exact=true | pre_run=(1 edges, 40.000 mm) | TRIANGLES | runs=[] | V=9387.573 (±464.665) | reason=Some("the exact finish could not be verified. Try a smaller size")
+1d | 9a_cyl_clear5_F2                   | stock_exact=true | pre_run=(0 edges, -0.000 mm) | REFUSED   | msg="The edge is no longer at the stored point. Pick it again."
+1d | 9a_cyl_clear5_C1                   | stock_exact=true | pre_run=(0 edges, -0.000 mm) | REFUSED   | msg="The edge is no longer at the stored point. Pick it again."
+1d | 9b_cyl_clear2_F2                   | stock_exact=true | pre_run=(0 edges, -0.000 mm) | REFUSED   | msg="The edge is no longer at the stored point. Pick it again."
+1d | 9b_cyl_clear2_C1                   | stock_exact=true | pre_run=(0 edges, -0.000 mm) | REFUSED   | msg="The edge is no longer at the stored point. Pick it again."
+1d | 9c_cyl_clear1_F2                   | stock_exact=true | pre_run=(0 edges, -0.000 mm) | REFUSED   | msg="The edge is no longer at the stored point. Pick it again."
+1d | 9c_cyl_clear1_C1                   | stock_exact=true | pre_run=(0 edges, -0.000 mm) | REFUSED   | msg="The edge is no longer at the stored point. Pick it again."
+1d | 10a_L_innerR2_F2.5                 | stock_exact=true | pre_run=(3 edges, 39.142 mm) | EXACT     | runs=[] | V=4954.908 (±0.000) | reason=None
+1d | 10b_L_innerR2_C2.5                 | stock_exact=true | pre_run=(3 edges, 39.142 mm) | EXACT     | runs=[] | V=4882.176 (±0.000) | reason=None
+1d | 10c_L_innerR2_F3                   | stock_exact=true | pre_run=(3 edges, 39.142 mm) | EXACT     | runs=[] | V=4930.952 (±0.000) | reason=None
+1d | 10d_L_innerR2_C3                   | stock_exact=true | pre_run=(3 edges, 39.142 mm) | EXACT     | runs=[] | V=4825.378 (±0.000) | reason=None
+1d | 11a_plate_r8_F5                    | stock_exact=true | pre_run=(8 edges, 226.265 mm) | EXACT     | runs=[] | V=23984.219 (±0.000) | reason=None
+1d | 11b_plate_r8_C5                    | stock_exact=true | pre_run=(8 edges, 226.265 mm) | EXACT     | runs=[] | V=22463.077 (±0.000) | reason=None
+1d | 11c_plate_r8_F7                    | stock_exact=true | pre_run=(8 edges, 226.265 mm) | EXACT     | runs=[] | V=22884.510 (±0.000) | reason=None
+1d | 11d_plate_r8_C7                    | stock_exact=true | pre_run=(8 edges, 226.265 mm) | EXACT     | runs=[] | V=19976.180 (±0.000) | reason=None
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.41s
+

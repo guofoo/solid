@@ -1,0 +1,530 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyB/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 10.55s
+     Running tests/chamfer_flare/main.rs (target/release/build/solid-model/448f374c64055967/out/chamfer_flare-448f374c64055967)
+
+running 7 tests
+test flat_cut_on_a_cylinder ... ok
+test four_point_trapezoid ... ok
+test loft::pair_and_trio_cut_the_whole_run_on_both_routes ... ok
+test named_plate_with_hole_first ... ok
+test acute_cylinder_rounds ... ok
+test chamfer_grid ... ok
+test fillet_grid ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.21s
+
+     Running tests/chamfer_runs.rs (target/release/build/solid-model/f310c76a71262764/out/chamfer_runs-f310c76a71262764)
+
+running 19 tests
+test a_chamfer_on_a_stock_mirrored_out_and_back_pays_for_its_mirrors_in_each_link ... ok
+test a_mirror_and_a_pattern_of_a_chamfered_body_show_twice_its_figure ... ok
+test a_chamfer_through_each_link_sent_out_and_brought_back_is_written_within_its_step ... ok
+test leaning_loft_runs_near_the_size_that_fits_far_out_build_wherever_main_builds ... ok
+test leaning_loft_runs_round_a_fillet_are_cut_whole_at_size ... ok
+test leaning_loft_runs_near_the_size_that_fits_are_cut_whole ... ok
+test loft_runs_round_a_fillet_are_cut_whole_at_size ... ok
+test loft_runs_near_the_size_that_fits_far_out_build_wherever_main_builds ... ok
+test properties_say_how_far_a_chamfer_built_about_runs_on ... ok
+test loft_runs_near_the_size_that_fits_are_cut_whole ... ok
+test square_runs_stay_exact_at_size ... ok
+test steep_loft_runs_near_the_size_that_fits_far_out_build_wherever_main_builds ... FAILED
+test steep_loft_runs_are_cut_whole_and_held_at_size ... FAILED
+test tapered_loft_runs_near_the_size_that_fits_are_cut_whole ... ok
+test the_hand_figure_on_square_walls_is_elementary ... ok
+test a_drafted_circles_rim_near_the_size_that_fits_builds_wherever_it_stands ... ok
+test tapered_loft_runs_near_the_size_that_fits_far_out_build_wherever_main_builds ... ok
+test the_reviewers_rows_and_a_hole_after ... ok
+test tapered_loft_runs_round_a_fillet_are_cut_whole_at_size ... ok
+
+failures:
+
+---- steep_loft_runs_near_the_size_that_fits_far_out_build_wherever_main_builds stdout ----
+BEGIN Steep.Bottom picks=arc size=1.95 p237 after=Nothing
+ROW Steep.Bottom picks=arc size=1.95 p237 after=Nothing | exact=false uncut=[(0, 7), (0, 434), (0, 7)] shown=36779.194165+-168.722073 volume=36778.633774 truth=36748.764780 hand=99.566185 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=arc size=1.95 p237 after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=arc size=1.97 p237 after=Nothing
+ROW Steep.Bottom picks=arc size=1.97 p237 after=Nothing | exact=false uncut=[(0, 7), (0, 430), (0, 7)] shown=36777.772196+-172.172020 volume=36777.212683 truth=36746.727403 hand=101.603562 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=arc size=1.97 p237 after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=arc size=1.99 p237 after=Nothing
+ROW Steep.Bottom picks=arc size=1.99 p237 after=Nothing | exact=false uncut=[(0, 7), (0, 425), (0, 7)] shown=36776.340706+-175.651142 volume=36775.776943 truth=36744.669711 hand=103.661254 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=arc size=1.99 p237 after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=arc size=1.999 p237 after=Nothing
+ROW Steep.Bottom picks=arc size=1.999 p237 after=Nothing | exact=false uncut=[(0, 7), (0, 424), (0, 7)] shown=36775.685811+-177.237542 volume=36775.126334 truth=36743.737124 hand=104.593841 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=arc size=1.999 p237 after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=lateral+arc+bottomX size=1.95 p237 after=Nothing
+ROW Steep.Bottom picks=lateral+arc+bottomX size=1.95 p237 after=Nothing | exact=false uncut=[(0, 7), (0, 434), (0, 7)] shown=36779.194165+-168.722073 volume=36778.633774 truth=36748.764780 hand=99.566185 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=lateral+arc+bottomX size=1.95 p237 after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=lateral+arc+bottomX size=1.97 p237 after=Nothing
+ROW Steep.Bottom picks=lateral+arc+bottomX size=1.97 p237 after=Nothing | exact=false uncut=[(0, 7), (0, 430), (0, 7)] shown=36777.772196+-172.172020 volume=36777.212683 truth=36746.727403 hand=101.603562 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=lateral+arc+bottomX size=1.97 p237 after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=lateral+arc+bottomX size=1.99 p237 after=Nothing
+ROW Steep.Bottom picks=lateral+arc+bottomX size=1.99 p237 after=Nothing | exact=false uncut=[(0, 7), (0, 425), (0, 7)] shown=36776.340706+-175.651142 volume=36775.776943 truth=36744.669711 hand=103.661254 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=lateral+arc+bottomX size=1.99 p237 after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=lateral+arc+bottomX size=1.999 p237 after=Nothing
+ROW Steep.Bottom picks=lateral+arc+bottomX size=1.999 p237 after=Nothing | exact=false uncut=[(0, 7), (0, 424), (0, 7)] shown=36775.685811+-177.237542 volume=36775.126334 truth=36743.737124 hand=104.593841 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=lateral+arc+bottomX size=1.999 p237 after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=arc size=1.95 p1e3 after=Nothing
+ROW Steep.Bottom picks=arc size=1.95 p1e3 after=Nothing | exact=false uncut=[(0, 7), (0, 434), (0, 7)] shown=36779.194165+-168.722073 volume=36778.633774 truth=36748.764780 hand=99.566185 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=arc size=1.95 p1e3 after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=arc size=1.97 p1e3 after=Nothing
+ROW Steep.Bottom picks=arc size=1.97 p1e3 after=Nothing | exact=false uncut=[(0, 7), (0, 430), (0, 7)] shown=36777.772196+-172.172020 volume=36777.212683 truth=36746.727403 hand=101.603562 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=arc size=1.97 p1e3 after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=arc size=1.99 p1e3 after=Nothing
+ROW Steep.Bottom picks=arc size=1.99 p1e3 after=Nothing | exact=false uncut=[(0, 7), (0, 425), (0, 7)] shown=36744.631364+-108.814089 volume=36744.575305 truth=36744.669711 hand=103.661254 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Bottom picks=arc size=1.99 p1e3 after=Nothing | Some(Plain)
+BEGIN Steep.Bottom picks=arc size=1.999 p1e3 after=Nothing
+ROW Steep.Bottom picks=arc size=1.999 p1e3 after=Nothing | exact=false uncut=[(0, 7), (0, 424), (0, 7)] shown=36775.685811+-177.237542 volume=36775.126334 truth=36743.737124 hand=104.593841 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=arc size=1.999 p1e3 after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=lateral+arc+bottomX size=1.95 p1e3 after=Nothing
+ROW Steep.Bottom picks=lateral+arc+bottomX size=1.95 p1e3 after=Nothing | exact=false uncut=[(0, 7), (0, 434), (0, 7)] shown=36779.194165+-168.722073 volume=36778.633774 truth=36748.764780 hand=99.566185 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=lateral+arc+bottomX size=1.95 p1e3 after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=lateral+arc+bottomX size=1.97 p1e3 after=Nothing
+ROW Steep.Bottom picks=lateral+arc+bottomX size=1.97 p1e3 after=Nothing | exact=false uncut=[(0, 7), (0, 430), (0, 7)] shown=36777.772196+-172.172020 volume=36777.212683 truth=36746.727403 hand=101.603562 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=lateral+arc+bottomX size=1.97 p1e3 after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=lateral+arc+bottomX size=1.99 p1e3 after=Nothing
+ROW Steep.Bottom picks=lateral+arc+bottomX size=1.99 p1e3 after=Nothing | exact=false uncut=[(0, 7), (0, 425), (0, 7)] shown=36744.631364+-108.814089 volume=36744.575305 truth=36744.669711 hand=103.661254 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Bottom picks=lateral+arc+bottomX size=1.99 p1e3 after=Nothing | Some(Plain)
+BEGIN Steep.Bottom picks=lateral+arc+bottomX size=1.999 p1e3 after=Nothing
+ROW Steep.Bottom picks=lateral+arc+bottomX size=1.999 p1e3 after=Nothing | exact=false uncut=[(0, 7), (0, 424), (0, 7)] shown=36775.685811+-177.237542 volume=36775.126334 truth=36743.737124 hand=104.593841 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=lateral+arc+bottomX size=1.999 p1e3 after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=arc size=1.95 p1e5 after=Nothing
+ROW Steep.Bottom picks=arc size=1.95 p1e5 after=Nothing | exact=false uncut=[(0, 7), (0, 433), (0, 7)] shown=36748.714452+-104.625409 volume=36748.673353 truth=36748.764780 hand=99.566185 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Bottom picks=arc size=1.95 p1e5 after=Nothing | Some(Plain)
+BEGIN Steep.Bottom picks=arc size=1.97 p1e5 after=Nothing
+ROW Steep.Bottom picks=arc size=1.97 p1e5 after=Nothing | exact=false uncut=[(0, 7), (0, 430), (0, 7)] shown=36746.687042+-106.553176 volume=36746.634501 truth=36746.727403 hand=101.603562 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Bottom picks=arc size=1.97 p1e5 after=Nothing | Some(Plain)
+BEGIN Steep.Bottom picks=arc size=1.99 p1e5 after=Nothing
+ROW Steep.Bottom picks=arc size=1.99 p1e5 after=Nothing | exact=false uncut=[(0, 7), (0, 425), (0, 7)] shown=36744.631365+-108.373422 volume=36744.575305 truth=36744.669711 hand=103.661254 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Bottom picks=arc size=1.99 p1e5 after=Nothing | Some(Plain)
+BEGIN Steep.Bottom picks=arc size=1.999 p1e5 after=Nothing
+ROW Steep.Bottom picks=arc size=1.999 p1e5 after=Nothing | exact=false uncut=[(0, 7), (0, 423), (0, 7)] shown=36743.700433+-110.214336 volume=36743.642031 truth=36743.737124 hand=104.593841 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Bottom picks=arc size=1.999 p1e5 after=Nothing | Some(Plain)
+BEGIN Steep.Bottom picks=lateral+arc+bottomX size=1.95 p1e5 after=Nothing
+ROW Steep.Bottom picks=lateral+arc+bottomX size=1.95 p1e5 after=Nothing | exact=false uncut=[(0, 7), (0, 433), (0, 7)] shown=36748.714452+-104.625409 volume=36748.673353 truth=36748.764780 hand=99.566185 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Bottom picks=lateral+arc+bottomX size=1.95 p1e5 after=Nothing | Some(Plain)
+BEGIN Steep.Bottom picks=lateral+arc+bottomX size=1.97 p1e5 after=Nothing
+ROW Steep.Bottom picks=lateral+arc+bottomX size=1.97 p1e5 after=Nothing | exact=false uncut=[(0, 7), (0, 430), (0, 7)] shown=36746.687042+-106.553176 volume=36746.634501 truth=36746.727403 hand=101.603562 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Bottom picks=lateral+arc+bottomX size=1.97 p1e5 after=Nothing | Some(Plain)
+BEGIN Steep.Bottom picks=lateral+arc+bottomX size=1.99 p1e5 after=Nothing
+ROW Steep.Bottom picks=lateral+arc+bottomX size=1.99 p1e5 after=Nothing | exact=false uncut=[(0, 7), (0, 425), (0, 7)] shown=36744.631365+-108.373422 volume=36744.575305 truth=36744.669711 hand=103.661254 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Bottom picks=lateral+arc+bottomX size=1.99 p1e5 after=Nothing | Some(Plain)
+BEGIN Steep.Bottom picks=lateral+arc+bottomX size=1.999 p1e5 after=Nothing
+ROW Steep.Bottom picks=lateral+arc+bottomX size=1.999 p1e5 after=Nothing | exact=false uncut=[(0, 7), (0, 423), (0, 7)] shown=36743.700433+-110.214336 volume=36743.642031 truth=36743.737124 hand=104.593841 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Bottom picks=lateral+arc+bottomX size=1.999 p1e5 after=Nothing | Some(Plain)
+BEGIN Steep.Lateral picks=arc size=1.95 p237 after=Nothing
+ROW Steep.Lateral picks=arc size=1.95 p237 after=Nothing | exact=false uncut=[(0, 7), (0, 510), (0, 7)] shown=36807.166992+-68.823586 volume=36805.716808 truth=36785.195769 hand=40.416463 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=arc size=1.95 p237 after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=arc size=1.97 p237 after=Nothing
+ROW Steep.Lateral picks=arc size=1.97 p237 after=Nothing | exact=false uncut=[(0, 7), (0, 506), (0, 7)] shown=36806.803240+-70.159362 volume=36805.356031 truth=36784.362546 hand=41.249686 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=arc size=1.97 p237 after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=arc size=1.99 p237 after=Nothing
+ROW Steep.Lateral picks=arc size=1.99 p237 after=Nothing | exact=false uncut=[(0, 7), (0, 502), (0, 7)] shown=36806.437180+-71.514040 volume=36804.987812 truth=36783.520824 hand=42.091408 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=arc size=1.99 p237 after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=arc size=1.999 p237 after=Nothing
+ROW Steep.Lateral picks=arc size=1.999 p237 after=Nothing | exact=false uncut=[(0, 7), (0, 500), (0, 7)] shown=36900.257174+-187.822156 volume=36782.884176 truth=36783.139276 hand=42.472956 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Lateral picks=arc size=1.999 p237 after=Nothing | Some(Plain)
+BEGIN Steep.Lateral picks=bottomX+arc+bottomZ size=1.95 p237 after=Nothing
+ROW Steep.Lateral picks=bottomX+arc+bottomZ size=1.95 p237 after=Nothing | exact=false uncut=[(0, 7), (0, 510), (0, 7)] shown=36807.166992+-68.823586 volume=36805.716808 truth=36785.195769 hand=40.416463 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=bottomX+arc+bottomZ size=1.95 p237 after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=bottomX+arc+bottomZ size=1.97 p237 after=Nothing
+ROW Steep.Lateral picks=bottomX+arc+bottomZ size=1.97 p237 after=Nothing | exact=false uncut=[(0, 7), (0, 506), (0, 7)] shown=36806.803240+-70.159362 volume=36805.356031 truth=36784.362546 hand=41.249686 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=bottomX+arc+bottomZ size=1.97 p237 after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=bottomX+arc+bottomZ size=1.99 p237 after=Nothing
+ROW Steep.Lateral picks=bottomX+arc+bottomZ size=1.99 p237 after=Nothing | exact=false uncut=[(0, 7), (0, 502), (0, 7)] shown=36806.437180+-71.514040 volume=36804.987812 truth=36783.520824 hand=42.091408 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=bottomX+arc+bottomZ size=1.99 p237 after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=bottomX+arc+bottomZ size=1.999 p237 after=Nothing
+ROW Steep.Lateral picks=bottomX+arc+bottomZ size=1.999 p237 after=Nothing | exact=false uncut=[(0, 7), (0, 500), (0, 7)] shown=36900.257174+-187.822156 volume=36782.884176 truth=36783.139276 hand=42.472956 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Lateral picks=bottomX+arc+bottomZ size=1.999 p237 after=Nothing | Some(Plain)
+BEGIN Steep.Lateral picks=arc size=1.95 p1e3 after=Nothing
+ROW Steep.Lateral picks=arc size=1.95 p1e3 after=Nothing | exact=false uncut=[(0, 7), (0, 510), (0, 7)] shown=36806.864878+-68.823644 volume=36805.716745 truth=36785.195769 hand=40.416463 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=arc size=1.95 p1e3 after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=arc size=1.97 p1e3 after=Nothing
+ROW Steep.Lateral picks=arc size=1.97 p1e3 after=Nothing | exact=false uncut=[(0, 7), (0, 506), (0, 7)] shown=36889.250340+-174.360397 volume=36784.111639 truth=36784.362546 hand=41.249686 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Lateral picks=arc size=1.97 p1e3 after=Nothing | Some(Plain)
+BEGIN Steep.Lateral picks=arc size=1.99 p1e3 after=Nothing
+ROW Steep.Lateral picks=arc size=1.99 p1e3 after=Nothing | exact=false uncut=[(0, 7), (0, 502), (0, 7)] shown=36900.151719+-186.950991 volume=36783.267031 truth=36783.520824 hand=42.091408 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Lateral picks=arc size=1.99 p1e3 after=Nothing | Some(Plain)
+BEGIN Steep.Lateral picks=arc size=1.999 p1e3 after=Nothing
+ROW Steep.Lateral picks=arc size=1.999 p1e3 after=Nothing | exact=false uncut=[(0, 7), (0, 500), (0, 7)] shown=36899.735761+-187.306863 volume=36782.884176 truth=36783.139276 hand=42.472956 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Lateral picks=arc size=1.999 p1e3 after=Nothing | Some(Plain)
+BEGIN Steep.Lateral picks=bottomX+arc+bottomZ size=1.95 p1e3 after=Nothing
+ROW Steep.Lateral picks=bottomX+arc+bottomZ size=1.95 p1e3 after=Nothing | exact=false uncut=[(0, 7), (0, 510), (0, 7)] shown=36806.864878+-68.823644 volume=36805.716745 truth=36785.195769 hand=40.416463 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=bottomX+arc+bottomZ size=1.95 p1e3 after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=bottomX+arc+bottomZ size=1.97 p1e3 after=Nothing
+ROW Steep.Lateral picks=bottomX+arc+bottomZ size=1.97 p1e3 after=Nothing | exact=false uncut=[(0, 7), (0, 506), (0, 7)] shown=36889.250340+-174.360397 volume=36784.111639 truth=36784.362546 hand=41.249686 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Lateral picks=bottomX+arc+bottomZ size=1.97 p1e3 after=Nothing | Some(Plain)
+BEGIN Steep.Lateral picks=bottomX+arc+bottomZ size=1.99 p1e3 after=Nothing
+ROW Steep.Lateral picks=bottomX+arc+bottomZ size=1.99 p1e3 after=Nothing | exact=false uncut=[(0, 7), (0, 502), (0, 7)] shown=36900.151719+-186.950991 volume=36783.267031 truth=36783.520824 hand=42.091408 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Lateral picks=bottomX+arc+bottomZ size=1.99 p1e3 after=Nothing | Some(Plain)
+BEGIN Steep.Lateral picks=bottomX+arc+bottomZ size=1.999 p1e3 after=Nothing
+ROW Steep.Lateral picks=bottomX+arc+bottomZ size=1.999 p1e3 after=Nothing | exact=false uncut=[(0, 7), (0, 500), (0, 7)] shown=36899.735761+-187.306863 volume=36782.884176 truth=36783.139276 hand=42.472956 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Lateral picks=bottomX+arc+bottomZ size=1.999 p1e3 after=Nothing | Some(Plain)
+BEGIN Steep.Lateral picks=arc size=1.95 p1e5 after=Nothing
+ROW Steep.Lateral picks=arc size=1.95 p1e5 after=Nothing | exact=false uncut=[(0, 7), (0, 512), (0, 7)] shown=36882.684977+-182.626209 volume=36784.947717 truth=36785.195769 hand=40.416463 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Lateral picks=arc size=1.95 p1e5 after=Nothing | Some(Plain)
+BEGIN Steep.Lateral picks=arc size=1.97 p1e5 after=Nothing
+ROW Steep.Lateral picks=arc size=1.97 p1e5 after=Nothing | exact=false uncut=[(0, 7), (0, 510), (0, 7)] shown=-37307513.166139+-37344578.034194 volume=36784.111639 truth=36784.362546 hand=41.249686 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Lateral picks=arc size=1.97 p1e5 after=Nothing | Some(Plain)
+BEGIN Steep.Lateral picks=arc size=1.99 p1e5 after=Nothing
+ROW Steep.Lateral picks=arc size=1.99 p1e5 after=Nothing | exact=false uncut=[(0, 7), (0, 506), (0, 7)] shown=36900.310665+-187.841329 volume=36783.267031 truth=36783.520824 hand=42.091408 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Lateral picks=arc size=1.99 p1e5 after=Nothing | Some(Plain)
+BEGIN Steep.Lateral picks=arc size=1.999 p1e5 after=Nothing
+ROW Steep.Lateral picks=arc size=1.999 p1e5 after=Nothing | exact=false uncut=[(0, 7), (0, 506), (0, 7)] shown=36909.276817+-197.876821 volume=36782.884176 truth=36783.139276 hand=42.472956 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Lateral picks=arc size=1.999 p1e5 after=Nothing | Some(Plain)
+BEGIN Steep.Lateral picks=bottomX+arc+bottomZ size=1.95 p1e5 after=Nothing
+ROW Steep.Lateral picks=bottomX+arc+bottomZ size=1.95 p1e5 after=Nothing | exact=false uncut=[(0, 7), (0, 512), (0, 7)] shown=36882.684977+-182.626209 volume=36784.947717 truth=36785.195769 hand=40.416463 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Lateral picks=bottomX+arc+bottomZ size=1.95 p1e5 after=Nothing | Some(Plain)
+BEGIN Steep.Lateral picks=bottomX+arc+bottomZ size=1.97 p1e5 after=Nothing
+ROW Steep.Lateral picks=bottomX+arc+bottomZ size=1.97 p1e5 after=Nothing | exact=false uncut=[(0, 7), (0, 510), (0, 7)] shown=-37307513.166139+-37344578.034194 volume=36784.111639 truth=36784.362546 hand=41.249686 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Lateral picks=bottomX+arc+bottomZ size=1.97 p1e5 after=Nothing | Some(Plain)
+BEGIN Steep.Lateral picks=bottomX+arc+bottomZ size=1.99 p1e5 after=Nothing
+ROW Steep.Lateral picks=bottomX+arc+bottomZ size=1.99 p1e5 after=Nothing | exact=false uncut=[(0, 7), (0, 506), (0, 7)] shown=36900.310665+-187.841329 volume=36783.267031 truth=36783.520824 hand=42.091408 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Lateral picks=bottomX+arc+bottomZ size=1.99 p1e5 after=Nothing | Some(Plain)
+BEGIN Steep.Lateral picks=bottomX+arc+bottomZ size=1.999 p1e5 after=Nothing
+ROW Steep.Lateral picks=bottomX+arc+bottomZ size=1.999 p1e5 after=Nothing | exact=false uncut=[(0, 7), (0, 506), (0, 7)] shown=36909.276817+-197.876821 volume=36782.884176 truth=36783.139276 hand=42.472956 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Lateral picks=bottomX+arc+bottomZ size=1.999 p1e5 after=Nothing | Some(Plain)
+
+thread 'steep_loft_runs_near_the_size_that_fits_far_out_build_wherever_main_builds' (345070975) panicked at crates/model/tests/chamfer_runs.rs:778:5:
+26 bad rows
+Steep.Bottom picks=arc size=1.99 p1e3 after=Nothing: the run as built is None, not the three edges from 1 picks
+Steep.Bottom picks=lateral+arc+bottomX size=1.99 p1e3 after=Nothing: the run as built is None, not the three edges from 3 picks
+Steep.Bottom picks=arc size=1.95 p1e5 after=Nothing: the run as built is None, not the three edges from 1 picks
+Steep.Bottom picks=arc size=1.97 p1e5 after=Nothing: the run as built is None, not the three edges from 1 picks
+Steep.Bottom picks=arc size=1.99 p1e5 after=Nothing: the run as built is None, not the three edges from 1 picks
+Steep.Bottom picks=arc size=1.999 p1e5 after=Nothing: the run as built is None, not the three edges from 1 picks
+Steep.Bottom picks=lateral+arc+bottomX size=1.95 p1e5 after=Nothing: the run as built is None, not the three edges from 3 picks
+Steep.Bottom picks=lateral+arc+bottomX size=1.97 p1e5 after=Nothing: the run as built is None, not the three edges from 3 picks
+Steep.Bottom picks=lateral+arc+bottomX size=1.99 p1e5 after=Nothing: the run as built is None, not the three edges from 3 picks
+Steep.Bottom picks=lateral+arc+bottomX size=1.999 p1e5 after=Nothing: the run as built is None, not the three edges from 3 picks
+Steep.Lateral picks=arc size=1.999 p237 after=Nothing: the run as built is None, not the three edges from 1 picks
+Steep.Lateral picks=bottomX+arc+bottomZ size=1.999 p237 after=Nothing: the run as built is None, not the three edges from 3 picks
+Steep.Lateral picks=arc size=1.97 p1e3 after=Nothing: the run as built is None, not the three edges from 1 picks
+Steep.Lateral picks=arc size=1.99 p1e3 after=Nothing: the run as built is None, not the three edges from 1 picks
+Steep.Lateral picks=arc size=1.999 p1e3 after=Nothing: the run as built is None, not the three edges from 1 picks
+Steep.Lateral picks=bottomX+arc+bottomZ size=1.97 p1e3 after=Nothing: the run as built is None, not the three edges from 3 picks
+Steep.Lateral picks=bottomX+arc+bottomZ size=1.99 p1e3 after=Nothing: the run as built is None, not the three edges from 3 picks
+Steep.Lateral picks=bottomX+arc+bottomZ size=1.999 p1e3 after=Nothing: the run as built is None, not the three edges from 3 picks
+Steep.Lateral picks=arc size=1.95 p1e5 after=Nothing: the run as built is None, not the three edges from 1 picks
+Steep.Lateral picks=arc size=1.97 p1e5 after=Nothing: the run as built is None, not the three edges from 1 picks
+Steep.Lateral picks=arc size=1.99 p1e5 after=Nothing: the run as built is None, not the three edges from 1 picks
+Steep.Lateral picks=arc size=1.999 p1e5 after=Nothing: the run as built is None, not the three edges from 1 picks
+Steep.Lateral picks=bottomX+arc+bottomZ size=1.95 p1e5 after=Nothing: the run as built is None, not the three edges from 3 picks
+Steep.Lateral picks=bottomX+arc+bottomZ size=1.97 p1e5 after=Nothing: the run as built is None, not the three edges from 3 picks
+Steep.Lateral picks=bottomX+arc+bottomZ size=1.99 p1e5 after=Nothing: the run as built is None, not the three edges from 3 picks
+Steep.Lateral picks=bottomX+arc+bottomZ size=1.999 p1e5 after=Nothing: the run as built is None, not the three edges from 3 picks
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- steep_loft_runs_are_cut_whole_and_held_at_size stdout ----
+BEGIN Steep.Bottom picks=lateral size=1 origin after=Nothing
+ROW Steep.Bottom picks=lateral size=1 origin after=Nothing | exact=false uncut=[(0, 7), (0, 642), (0, 7)] shown=36821.999884+-26.805296 volume=36821.522975 truth=36821.957095 hand=26.373870 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Bottom picks=lateral size=1 origin after=Nothing | Some(AtSize)
+BEGIN Steep.Bottom picks=lateral size=1.8 origin after=Nothing
+ROW Steep.Bottom picks=lateral size=1.8 origin after=Nothing | exact=false uncut=[(0, 7), (0, 467), (0, 7)] shown=36789.410877+-143.942970 volume=36788.843678 truth=36763.396577 hand=84.934388 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=lateral size=1.8 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=arc size=1 origin after=Nothing
+ROW Steep.Bottom picks=arc size=1 origin after=Nothing | exact=false uncut=[(0, 7), (0, 642), (0, 7)] shown=36821.999884+-26.805296 volume=36821.522975 truth=36821.957095 hand=26.373870 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Bottom picks=arc size=1 origin after=Nothing | Some(AtSize)
+BEGIN Steep.Bottom picks=arc size=1.8 origin after=Nothing
+ROW Steep.Bottom picks=arc size=1.8 origin after=Nothing | exact=false uncut=[(0, 7), (0, 467), (0, 7)] shown=36789.410877+-143.942970 volume=36788.843678 truth=36763.396577 hand=84.934388 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=arc size=1.8 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=bottomX size=1 origin after=Nothing
+ROW Steep.Bottom picks=bottomX size=1 origin after=Nothing | exact=false uncut=[(0, 7), (0, 642), (0, 7)] shown=36821.999884+-26.805296 volume=36821.522975 truth=36821.957095 hand=26.373870 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Bottom picks=bottomX size=1 origin after=Nothing | Some(AtSize)
+BEGIN Steep.Bottom picks=bottomX size=1.8 origin after=Nothing
+ROW Steep.Bottom picks=bottomX size=1.8 origin after=Nothing | exact=false uncut=[(0, 7), (0, 467), (0, 7)] shown=36789.410877+-143.942970 volume=36788.843678 truth=36763.396577 hand=84.934388 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=bottomX size=1.8 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=lateral+arc+bottomX size=1 origin after=Nothing
+ROW Steep.Bottom picks=lateral+arc+bottomX size=1 origin after=Nothing | exact=false uncut=[(0, 7), (0, 642), (0, 7)] shown=36821.999884+-26.805296 volume=36821.522975 truth=36821.957095 hand=26.373870 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Bottom picks=lateral+arc+bottomX size=1 origin after=Nothing | Some(AtSize)
+BEGIN Steep.Bottom picks=lateral+arc+bottomX size=1.8 origin after=Nothing
+ROW Steep.Bottom picks=lateral+arc+bottomX size=1.8 origin after=Nothing | exact=false uncut=[(0, 7), (0, 467), (0, 7)] shown=36789.410877+-143.942970 volume=36788.843678 truth=36763.396577 hand=84.934388 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=lateral+arc+bottomX size=1.8 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=lateral size=1 turned after=Nothing
+ROW Steep.Bottom picks=lateral size=1 turned after=Nothing | exact=false uncut=[(0, 7), (0, 642), (0, 7)] shown=1865.144407+-1.358709 volume=1865.119952 truth=1865.142592 hand=26.373870 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Bottom picks=lateral size=1 turned after=Nothing | Some(AtSize)
+BEGIN Steep.Bottom picks=lateral size=1.8 turned after=Nothing
+ROW Steep.Bottom picks=lateral size=1.8 turned after=Nothing | exact=false uncut=[(0, 7), (0, 467), (0, 7)] shown=1863.495595+-7.295554 volume=1863.462438 truth=1862.176326 hand=84.934388 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=lateral size=1.8 turned after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=arc size=1 turned after=Nothing
+ROW Steep.Bottom picks=arc size=1 turned after=Nothing | exact=false uncut=[(0, 7), (0, 642), (0, 7)] shown=1865.144407+-1.358709 volume=1865.119952 truth=1865.142592 hand=26.373870 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Bottom picks=arc size=1 turned after=Nothing | Some(AtSize)
+BEGIN Steep.Bottom picks=arc size=1.8 turned after=Nothing
+ROW Steep.Bottom picks=arc size=1.8 turned after=Nothing | exact=false uncut=[(0, 7), (0, 467), (0, 7)] shown=1863.495595+-7.295554 volume=1863.462438 truth=1862.176326 hand=84.934388 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=arc size=1.8 turned after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=bottomX size=1 turned after=Nothing
+ROW Steep.Bottom picks=bottomX size=1 turned after=Nothing | exact=false uncut=[(0, 7), (0, 642), (0, 7)] shown=1865.144407+-1.358709 volume=1865.119952 truth=1865.142592 hand=26.373870 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Bottom picks=bottomX size=1 turned after=Nothing | Some(AtSize)
+BEGIN Steep.Bottom picks=bottomX size=1.8 turned after=Nothing
+ROW Steep.Bottom picks=bottomX size=1.8 turned after=Nothing | exact=false uncut=[(0, 7), (0, 467), (0, 7)] shown=1863.495595+-7.295554 volume=1863.462438 truth=1862.176326 hand=84.934388 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=bottomX size=1.8 turned after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=lateral+arc+bottomX size=1 turned after=Nothing
+ROW Steep.Bottom picks=lateral+arc+bottomX size=1 turned after=Nothing | exact=false uncut=[(0, 7), (0, 642), (0, 7)] shown=1865.144407+-1.358709 volume=1865.119952 truth=1865.142592 hand=26.373870 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Bottom picks=lateral+arc+bottomX size=1 turned after=Nothing | Some(AtSize)
+BEGIN Steep.Bottom picks=lateral+arc+bottomX size=1.8 turned after=Nothing
+ROW Steep.Bottom picks=lateral+arc+bottomX size=1.8 turned after=Nothing | exact=false uncut=[(0, 7), (0, 467), (0, 7)] shown=1863.495595+-7.295554 volume=1863.462438 truth=1862.176326 hand=84.934388 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=lateral+arc+bottomX size=1.8 turned after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=bottomX size=1 origin after=Nothing
+ROW Steep.Lateral picks=bottomX size=1 origin after=Nothing | exact=false uncut=[(0, 7), (0, 680), (0, 7)] shown=36813.702027+-12.010517 volume=36812.614624 truth=36814.982277 hand=10.629955 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Lateral picks=bottomX size=1 origin after=Nothing | Some(AtSize)
+BEGIN Steep.Lateral picks=bottomX size=1.8 origin after=Nothing
+ROW Steep.Lateral picks=bottomX size=1.8 origin after=Nothing | exact=false uncut=[(0, 7), (0, 536), (0, 7)] shown=36808.449901+-59.518776 volume=36808.312181 truth=36791.174005 hand=34.438227 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=bottomX size=1.8 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=arc size=1 origin after=Nothing
+ROW Steep.Lateral picks=arc size=1 origin after=Nothing | exact=false uncut=[(0, 7), (0, 680), (0, 7)] shown=36813.702027+-12.010517 volume=36812.614624 truth=36814.982277 hand=10.629955 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Lateral picks=arc size=1 origin after=Nothing | Some(AtSize)
+BEGIN Steep.Lateral picks=arc size=1.8 origin after=Nothing
+ROW Steep.Lateral picks=arc size=1.8 origin after=Nothing | exact=false uncut=[(0, 7), (0, 536), (0, 7)] shown=36808.449901+-59.518776 volume=36808.312181 truth=36791.174005 hand=34.438227 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=arc size=1.8 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=bottomZ size=1 origin after=Nothing
+ROW Steep.Lateral picks=bottomZ size=1 origin after=Nothing | exact=false uncut=[(0, 7), (0, 680), (0, 7)] shown=36813.702027+-12.010517 volume=36812.614624 truth=36814.982277 hand=10.629955 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Lateral picks=bottomZ size=1 origin after=Nothing | Some(AtSize)
+BEGIN Steep.Lateral picks=bottomZ size=1.8 origin after=Nothing
+ROW Steep.Lateral picks=bottomZ size=1.8 origin after=Nothing | exact=false uncut=[(0, 7), (0, 536), (0, 7)] shown=36808.449901+-59.518776 volume=36808.312181 truth=36791.174005 hand=34.438227 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=bottomZ size=1.8 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=bottomX+arc+bottomZ size=1 origin after=Nothing
+ROW Steep.Lateral picks=bottomX+arc+bottomZ size=1 origin after=Nothing | exact=false uncut=[(0, 7), (0, 680), (0, 7)] shown=36813.702027+-12.010517 volume=36812.614624 truth=36814.982277 hand=10.629955 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Lateral picks=bottomX+arc+bottomZ size=1 origin after=Nothing | Some(AtSize)
+BEGIN Steep.Lateral picks=bottomX+arc+bottomZ size=1.8 origin after=Nothing
+ROW Steep.Lateral picks=bottomX+arc+bottomZ size=1.8 origin after=Nothing | exact=false uncut=[(0, 7), (0, 536), (0, 7)] shown=36808.449901+-59.518776 volume=36808.312181 truth=36791.174005 hand=34.438227 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=bottomX+arc+bottomZ size=1.8 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=bottomX size=1 turned after=Nothing
+ROW Steep.Lateral picks=bottomX size=1 turned after=Nothing | exact=false uncut=[(0, 7), (0, 680), (0, 7)] shown=1864.786227+-0.711567 volume=1864.634064 truth=1864.789300 hand=10.629955 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Lateral picks=bottomX size=1 turned after=Nothing | Some(AtSize)
+BEGIN Steep.Lateral picks=bottomX size=1.8 turned after=Nothing
+ROW Steep.Lateral picks=bottomX size=1.8 turned after=Nothing | exact=false uncut=[(0, 7), (0, 536), (0, 7)] shown=1864.549703+-2.991553 volume=1864.417401 truth=1863.583339 hand=34.438227 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=bottomX size=1.8 turned after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=arc size=1 turned after=Nothing
+ROW Steep.Lateral picks=arc size=1 turned after=Nothing | exact=false uncut=[(0, 7), (0, 680), (0, 7)] shown=1864.786227+-0.711567 volume=1864.634064 truth=1864.789300 hand=10.629955 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Lateral picks=arc size=1 turned after=Nothing | Some(AtSize)
+BEGIN Steep.Lateral picks=arc size=1.8 turned after=Nothing
+ROW Steep.Lateral picks=arc size=1.8 turned after=Nothing | exact=false uncut=[(0, 7), (0, 536), (0, 7)] shown=1864.549703+-2.991553 volume=1864.417401 truth=1863.583339 hand=34.438227 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=arc size=1.8 turned after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=bottomZ size=1 turned after=Nothing
+ROW Steep.Lateral picks=bottomZ size=1 turned after=Nothing | exact=false uncut=[(0, 7), (0, 680), (0, 7)] shown=1864.786227+-0.711567 volume=1864.634064 truth=1864.789300 hand=10.629955 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Lateral picks=bottomZ size=1 turned after=Nothing | Some(AtSize)
+BEGIN Steep.Lateral picks=bottomZ size=1.8 turned after=Nothing
+ROW Steep.Lateral picks=bottomZ size=1.8 turned after=Nothing | exact=false uncut=[(0, 7), (0, 536), (0, 7)] shown=1864.549703+-2.991553 volume=1864.417401 truth=1863.583339 hand=34.438227 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=bottomZ size=1.8 turned after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=bottomX+arc+bottomZ size=1 turned after=Nothing
+ROW Steep.Lateral picks=bottomX+arc+bottomZ size=1 turned after=Nothing | exact=false uncut=[(0, 7), (0, 680), (0, 7)] shown=1864.786227+-0.711567 volume=1864.634064 truth=1864.789300 hand=10.629955 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Lateral picks=bottomX+arc+bottomZ size=1 turned after=Nothing | Some(AtSize)
+BEGIN Steep.Lateral picks=bottomX+arc+bottomZ size=1.8 turned after=Nothing
+ROW Steep.Lateral picks=bottomX+arc+bottomZ size=1.8 turned after=Nothing | exact=false uncut=[(0, 7), (0, 536), (0, 7)] shown=1864.549703+-2.991553 volume=1864.417401 truth=1863.583339 hand=34.438227 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=bottomX+arc+bottomZ size=1.8 turned after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=arc size=1.95 turned after=Nothing
+ROW Steep.Bottom picks=arc size=1.95 turned after=Nothing | exact=false uncut=[(0, 7), (0, 434), (0, 7)] shown=1862.978304+-8.550027 volume=1862.945610 truth=1861.435182 hand=99.566185 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=arc size=1.95 turned after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=arc size=1.97 turned after=Nothing
+ROW Steep.Bottom picks=arc size=1.97 turned after=Nothing | exact=false uncut=[(0, 7), (0, 430), (0, 7)] shown=1862.906258+-8.724864 volume=1862.873608 truth=1861.331983 hand=101.603562 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=arc size=1.97 turned after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=arc size=1.99 turned after=Nothing
+ROW Steep.Bottom picks=arc size=1.99 turned after=Nothing | exact=false uncut=[(0, 7), (0, 425), (0, 7)] shown=1862.831687+-8.901271 volume=1862.800907 truth=1861.227755 hand=103.661254 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=arc size=1.99 turned after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=arc size=1.999 turned after=Nothing
+ROW Steep.Bottom picks=arc size=1.999 turned after=Nothing | exact=false uncut=[(0, 7), (0, 424), (0, 7)] shown=1862.801512+-8.982201 volume=1862.767957 truth=1861.180516 hand=104.593841 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=arc size=1.999 turned after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=lateral+arc+bottomX size=1.95 turned after=Nothing
+ROW Steep.Bottom picks=lateral+arc+bottomX size=1.95 turned after=Nothing | exact=false uncut=[(0, 7), (0, 434), (0, 7)] shown=1862.978304+-8.550027 volume=1862.945610 truth=1861.435182 hand=99.566185 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=lateral+arc+bottomX size=1.95 turned after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=lateral+arc+bottomX size=1.97 turned after=Nothing
+ROW Steep.Bottom picks=lateral+arc+bottomX size=1.97 turned after=Nothing | exact=false uncut=[(0, 7), (0, 430), (0, 7)] shown=1862.906258+-8.724864 volume=1862.873608 truth=1861.331983 hand=101.603562 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=lateral+arc+bottomX size=1.97 turned after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=lateral+arc+bottomX size=1.99 turned after=Nothing
+ROW Steep.Bottom picks=lateral+arc+bottomX size=1.99 turned after=Nothing | exact=false uncut=[(0, 7), (0, 425), (0, 7)] shown=1862.831687+-8.901271 volume=1862.800907 truth=1861.227755 hand=103.661254 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=lateral+arc+bottomX size=1.99 turned after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=lateral+arc+bottomX size=1.999 turned after=Nothing
+ROW Steep.Bottom picks=lateral+arc+bottomX size=1.999 turned after=Nothing | exact=false uncut=[(0, 7), (0, 424), (0, 7)] shown=1862.801512+-8.982201 volume=1862.767957 truth=1861.180516 hand=104.593841 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=lateral+arc+bottomX size=1.999 turned after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=arc size=1.95 origin after=Nothing
+ROW Steep.Bottom picks=arc size=1.95 origin after=Nothing | exact=false uncut=[(0, 7), (0, 434), (0, 7)] shown=36779.194165+-168.722073 volume=36778.633774 truth=36748.764780 hand=99.566185 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=arc size=1.95 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=arc size=1.97 origin after=Nothing
+ROW Steep.Bottom picks=arc size=1.97 origin after=Nothing | exact=false uncut=[(0, 7), (0, 430), (0, 7)] shown=36777.772196+-172.172020 volume=36777.212683 truth=36746.727403 hand=101.603562 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=arc size=1.97 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=arc size=1.99 origin after=Nothing
+ROW Steep.Bottom picks=arc size=1.99 origin after=Nothing | exact=false uncut=[(0, 7), (0, 425), (0, 7)] shown=36776.340706+-175.651142 volume=36775.776943 truth=36744.669711 hand=103.661254 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=arc size=1.99 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=arc size=1.999 origin after=Nothing
+ROW Steep.Bottom picks=arc size=1.999 origin after=Nothing | exact=false uncut=[(0, 7), (0, 424), (0, 7)] shown=36775.685811+-177.237542 volume=36775.126334 truth=36743.737124 hand=104.593841 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=arc size=1.999 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=lateral+arc+bottomX size=1.95 origin after=Nothing
+ROW Steep.Bottom picks=lateral+arc+bottomX size=1.95 origin after=Nothing | exact=false uncut=[(0, 7), (0, 434), (0, 7)] shown=36779.194165+-168.722073 volume=36778.633774 truth=36748.764780 hand=99.566185 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=lateral+arc+bottomX size=1.95 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=lateral+arc+bottomX size=1.97 origin after=Nothing
+ROW Steep.Bottom picks=lateral+arc+bottomX size=1.97 origin after=Nothing | exact=false uncut=[(0, 7), (0, 430), (0, 7)] shown=36777.772196+-172.172020 volume=36777.212683 truth=36746.727403 hand=101.603562 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=lateral+arc+bottomX size=1.97 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=lateral+arc+bottomX size=1.99 origin after=Nothing
+ROW Steep.Bottom picks=lateral+arc+bottomX size=1.99 origin after=Nothing | exact=false uncut=[(0, 7), (0, 425), (0, 7)] shown=36776.340706+-175.651142 volume=36775.776943 truth=36744.669711 hand=103.661254 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=lateral+arc+bottomX size=1.99 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=lateral+arc+bottomX size=1.999 origin after=Nothing
+ROW Steep.Bottom picks=lateral+arc+bottomX size=1.999 origin after=Nothing | exact=false uncut=[(0, 7), (0, 424), (0, 7)] shown=36775.685811+-177.237542 volume=36775.126334 truth=36743.737124 hand=104.593841 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=lateral+arc+bottomX size=1.999 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=arc size=1.95 away after=Nothing
+ROW Steep.Bottom picks=arc size=1.95 away after=Nothing | exact=false uncut=[(0, 7), (0, 434), (0, 7)] shown=447492.769998+-2051.079839 volume=447487.549774 truth=447122.221078 hand=99.566185 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=arc size=1.95 away after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=arc size=1.97 away after=Nothing
+ROW Steep.Bottom picks=arc size=1.97 away after=Nothing | exact=false uncut=[(0, 7), (0, 430), (0, 7)] shown=447475.468804+-2093.059380 volume=447470.255168 truth=447097.432314 hand=101.603562 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=arc size=1.97 away after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=arc size=1.99 away after=Nothing
+ROW Steep.Bottom picks=arc size=1.99 away after=Nothing | exact=false uncut=[(0, 7), (0, 425), (0, 7)] shown=447457.991730+-2135.459826 volume=447452.786499 truth=447072.396369 hand=103.661254 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=arc size=1.99 away after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=arc size=1.999 away after=Nothing
+ROW Steep.Bottom picks=arc size=1.999 away after=Nothing | exact=false uncut=[(0, 7), (0, 424), (0, 7)] shown=447060.614223+-1335.335717 volume=447059.892590 truth=447061.049582 hand=104.593841 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Bottom picks=arc size=1.999 away after=Nothing | Some(Plain)
+BEGIN Steep.Bottom picks=lateral+arc+bottomX size=1.95 away after=Nothing
+ROW Steep.Bottom picks=lateral+arc+bottomX size=1.95 away after=Nothing | exact=false uncut=[(0, 7), (0, 434), (0, 7)] shown=447492.769998+-2051.079839 volume=447487.549774 truth=447122.221078 hand=99.566185 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=lateral+arc+bottomX size=1.95 away after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=lateral+arc+bottomX size=1.97 away after=Nothing
+ROW Steep.Bottom picks=lateral+arc+bottomX size=1.97 away after=Nothing | exact=false uncut=[(0, 7), (0, 430), (0, 7)] shown=447475.468804+-2093.059380 volume=447470.255168 truth=447097.432314 hand=101.603562 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=lateral+arc+bottomX size=1.97 away after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=lateral+arc+bottomX size=1.99 away after=Nothing
+ROW Steep.Bottom picks=lateral+arc+bottomX size=1.99 away after=Nothing | exact=false uncut=[(0, 7), (0, 425), (0, 7)] shown=447457.991730+-2135.459826 volume=447452.786499 truth=447072.396369 hand=103.661254 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=lateral+arc+bottomX size=1.99 away after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=lateral+arc+bottomX size=1.999 away after=Nothing
+ROW Steep.Bottom picks=lateral+arc+bottomX size=1.999 away after=Nothing | exact=false uncut=[(0, 7), (0, 424), (0, 7)] shown=447060.614223+-1335.335717 volume=447059.892590 truth=447061.049582 hand=104.593841 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Bottom picks=lateral+arc+bottomX size=1.999 away after=Nothing | Some(Plain)
+BEGIN Steep.Bottom picks=arc size=1.95 origin after=Nothing
+ROW Steep.Bottom picks=arc size=1.95 origin after=Nothing | exact=false uncut=[(0, 7), (0, 434), (0, 7)] shown=36779069.997742+-168194.297426 volume=36779022.005831 truth=36748764.779963 hand=99.566185 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=arc size=1.95 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=arc size=1.97 origin after=Nothing
+ROW Steep.Bottom picks=arc size=1.97 origin after=Nothing | exact=false uncut=[(0, 7), (0, 430), (0, 7)] shown=36777648.293574+-171645.085711 volume=36777600.325260 truth=36746727.403137 hand=101.603562 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=arc size=1.97 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=arc size=1.99 origin after=Nothing
+ROW Steep.Bottom picks=arc size=1.99 origin after=Nothing | exact=false uncut=[(0, 7), (0, 425), (0, 7)] shown=36776212.243574+-175130.513375 volume=36776164.362960 truth=36744669.710620 hand=103.661254 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=arc size=1.99 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=arc size=1.999 origin after=Nothing
+ROW Steep.Bottom picks=arc size=1.999 origin after=Nothing | exact=false uncut=[(0, 7), (0, 424), (0, 7)] shown=36775561.384851+-176710.319727 volume=36775513.518928 truth=36743737.123543 hand=104.593841 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=arc size=1.999 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=lateral+arc+bottomX size=1.95 origin after=Nothing
+ROW Steep.Bottom picks=lateral+arc+bottomX size=1.95 origin after=Nothing | exact=false uncut=[(0, 7), (0, 434), (0, 7)] shown=36779069.997742+-168194.297426 volume=36779022.005831 truth=36748764.779963 hand=99.566185 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=lateral+arc+bottomX size=1.95 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=lateral+arc+bottomX size=1.97 origin after=Nothing
+ROW Steep.Bottom picks=lateral+arc+bottomX size=1.97 origin after=Nothing | exact=false uncut=[(0, 7), (0, 430), (0, 7)] shown=36777648.293574+-171645.085711 volume=36777600.325260 truth=36746727.403137 hand=101.603562 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=lateral+arc+bottomX size=1.97 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=lateral+arc+bottomX size=1.99 origin after=Nothing
+ROW Steep.Bottom picks=lateral+arc+bottomX size=1.99 origin after=Nothing | exact=false uncut=[(0, 7), (0, 425), (0, 7)] shown=36776212.243574+-175130.513375 volume=36776164.362960 truth=36744669.710620 hand=103.661254 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=lateral+arc+bottomX size=1.99 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Bottom picks=lateral+arc+bottomX size=1.999 origin after=Nothing
+ROW Steep.Bottom picks=lateral+arc+bottomX size=1.999 origin after=Nothing | exact=false uncut=[(0, 7), (0, 424), (0, 7)] shown=36775561.384851+-176710.319727 volume=36775513.518928 truth=36743737.123543 hand=104.593841 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Bottom picks=lateral+arc+bottomX size=1.999 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=arc size=1.95 turned after=Nothing
+ROW Steep.Lateral picks=arc size=1.95 turned after=Nothing | exact=false uncut=[(0, 7), (0, 510), (0, 7)] shown=1864.416834+-3.478057 volume=1864.286034 truth=1863.280524 hand=40.416463 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=arc size=1.95 turned after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=arc size=1.97 turned after=Nothing
+ROW Steep.Lateral picks=arc size=1.97 turned after=Nothing | exact=false uncut=[(0, 7), (0, 506), (0, 7)] shown=1864.490110+-3.591128 volume=1864.263960 truth=1863.238319 hand=41.249686 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=arc size=1.97 turned after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=arc size=1.99 turned after=Nothing
+ROW Steep.Lateral picks=arc size=1.99 turned after=Nothing | exact=false uncut=[(0, 7), (0, 502), (0, 7)] shown=1869.642560+-10.008804 volume=1863.182825 truth=1863.195683 hand=42.091408 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Lateral picks=arc size=1.99 turned after=Nothing | Some(Plain)
+BEGIN Steep.Lateral picks=arc size=1.999 turned after=Nothing
+ROW Steep.Lateral picks=arc size=1.999 turned after=Nothing | exact=false uncut=[(0, 7), (0, 500), (0, 7)] shown=1864.465815+-3.693498 volume=1864.236954 truth=1863.176356 hand=42.472956 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=arc size=1.999 turned after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=bottomX+arc+bottomZ size=1.95 turned after=Nothing
+ROW Steep.Lateral picks=bottomX+arc+bottomZ size=1.95 turned after=Nothing | exact=false uncut=[(0, 7), (0, 510), (0, 7)] shown=1864.416834+-3.478057 volume=1864.286034 truth=1863.280524 hand=40.416463 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=bottomX+arc+bottomZ size=1.95 turned after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=bottomX+arc+bottomZ size=1.97 turned after=Nothing
+ROW Steep.Lateral picks=bottomX+arc+bottomZ size=1.97 turned after=Nothing | exact=false uncut=[(0, 7), (0, 506), (0, 7)] shown=1864.490110+-3.591128 volume=1864.263960 truth=1863.238319 hand=41.249686 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=bottomX+arc+bottomZ size=1.97 turned after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=bottomX+arc+bottomZ size=1.99 turned after=Nothing
+ROW Steep.Lateral picks=bottomX+arc+bottomZ size=1.99 turned after=Nothing | exact=false uncut=[(0, 7), (0, 502), (0, 7)] shown=1869.642560+-10.008804 volume=1863.182825 truth=1863.195683 hand=42.091408 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Lateral picks=bottomX+arc+bottomZ size=1.99 turned after=Nothing | Some(Plain)
+BEGIN Steep.Lateral picks=bottomX+arc+bottomZ size=1.999 turned after=Nothing
+ROW Steep.Lateral picks=bottomX+arc+bottomZ size=1.999 turned after=Nothing | exact=false uncut=[(0, 7), (0, 500), (0, 7)] shown=1864.465815+-3.693498 volume=1864.236954 truth=1863.176356 hand=42.472956 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=bottomX+arc+bottomZ size=1.999 turned after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=arc size=1.95 origin after=Nothing
+ROW Steep.Lateral picks=arc size=1.95 origin after=Nothing | exact=false uncut=[(0, 7), (0, 510), (0, 7)] shown=36805.565699+-68.823613 volume=36805.716775 truth=36785.195769 hand=40.416463 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=arc size=1.95 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=arc size=1.97 origin after=Nothing
+ROW Steep.Lateral picks=arc size=1.97 origin after=Nothing | exact=false uncut=[(0, 7), (0, 506), (0, 7)] shown=36805.055771+-70.159387 volume=36805.355999 truth=36784.362546 hand=41.249686 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=arc size=1.97 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=arc size=1.99 origin after=Nothing
+ROW Steep.Lateral picks=arc size=1.99 origin after=Nothing | exact=false uncut=[(0, 7), (0, 502), (0, 7)] shown=36806.135136+-71.514063 volume=36804.987782 truth=36783.520824 hand=42.091408 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=arc size=1.99 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=arc size=1.999 origin after=Nothing
+ROW Steep.Lateral picks=arc size=1.999 origin after=Nothing | exact=false uncut=[(0, 7), (0, 500), (0, 7)] shown=36804.527354+-72.123406 volume=36804.822378 truth=36783.139276 hand=42.472956 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=arc size=1.999 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=bottomX+arc+bottomZ size=1.95 origin after=Nothing
+ROW Steep.Lateral picks=bottomX+arc+bottomZ size=1.95 origin after=Nothing | exact=false uncut=[(0, 7), (0, 510), (0, 7)] shown=36805.565699+-68.823613 volume=36805.716775 truth=36785.195769 hand=40.416463 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=bottomX+arc+bottomZ size=1.95 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=bottomX+arc+bottomZ size=1.97 origin after=Nothing
+ROW Steep.Lateral picks=bottomX+arc+bottomZ size=1.97 origin after=Nothing | exact=false uncut=[(0, 7), (0, 506), (0, 7)] shown=36805.055771+-70.159387 volume=36805.355999 truth=36784.362546 hand=41.249686 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=bottomX+arc+bottomZ size=1.97 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=bottomX+arc+bottomZ size=1.99 origin after=Nothing
+ROW Steep.Lateral picks=bottomX+arc+bottomZ size=1.99 origin after=Nothing | exact=false uncut=[(0, 7), (0, 502), (0, 7)] shown=36806.135136+-71.514063 volume=36804.987782 truth=36783.520824 hand=42.091408 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=bottomX+arc+bottomZ size=1.99 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=bottomX+arc+bottomZ size=1.999 origin after=Nothing
+ROW Steep.Lateral picks=bottomX+arc+bottomZ size=1.999 origin after=Nothing | exact=false uncut=[(0, 7), (0, 500), (0, 7)] shown=36804.527354+-72.123406 volume=36804.822378 truth=36783.139276 hand=42.472956 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=bottomX+arc+bottomZ size=1.999 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=arc size=1.95 away after=Nothing
+ROW Steep.Lateral picks=arc size=1.95 away after=Nothing | exact=false uncut=[(0, 7), (0, 510), (0, 7)] shown=447845.938451+-797.580816 volume=447836.257355 truth=447565.476920 hand=40.416463 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=arc size=1.95 away after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=arc size=1.97 away after=Nothing
+ROW Steep.Lateral picks=arc size=1.97 away after=Nothing | exact=false uncut=[(0, 7), (0, 506), (0, 7)] shown=448825.068469+-2115.002532 volume=447552.286308 truth=447555.339101 hand=41.249686 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Lateral picks=arc size=1.97 away after=Nothing | Some(Plain)
+BEGIN Steep.Lateral picks=arc size=1.99 away after=Nothing
+ROW Steep.Lateral picks=arc size=1.99 away after=Nothing | exact=false uncut=[(0, 7), (0, 502), (0, 7)] shown=448957.686199+-2268.173054 volume=447542.009970 truth=447545.097867 hand=42.091408 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Lateral picks=arc size=1.99 away after=Nothing | Some(Plain)
+BEGIN Steep.Lateral picks=arc size=1.999 away after=Nothing
+ROW Steep.Lateral picks=arc size=1.999 away after=Nothing | exact=false uncut=[(0, 7), (0, 500), (0, 7)] shown=448952.653372+-2272.456505 volume=447537.351771 truth=447540.455573 hand=42.472956 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Lateral picks=arc size=1.999 away after=Nothing | Some(Plain)
+BEGIN Steep.Lateral picks=bottomX+arc+bottomZ size=1.95 away after=Nothing
+ROW Steep.Lateral picks=bottomX+arc+bottomZ size=1.95 away after=Nothing | exact=false uncut=[(0, 7), (0, 510), (0, 7)] shown=447845.938451+-797.580816 volume=447836.257355 truth=447565.476920 hand=40.416463 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=bottomX+arc+bottomZ size=1.95 away after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=bottomX+arc+bottomZ size=1.97 away after=Nothing
+ROW Steep.Lateral picks=bottomX+arc+bottomZ size=1.97 away after=Nothing | exact=false uncut=[(0, 7), (0, 506), (0, 7)] shown=448825.068469+-2115.002532 volume=447552.286308 truth=447555.339101 hand=41.249686 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Lateral picks=bottomX+arc+bottomZ size=1.97 away after=Nothing | Some(Plain)
+BEGIN Steep.Lateral picks=bottomX+arc+bottomZ size=1.99 away after=Nothing
+ROW Steep.Lateral picks=bottomX+arc+bottomZ size=1.99 away after=Nothing | exact=false uncut=[(0, 7), (0, 502), (0, 7)] shown=448957.686199+-2268.173054 volume=447542.009970 truth=447545.097867 hand=42.091408 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Lateral picks=bottomX+arc+bottomZ size=1.99 away after=Nothing | Some(Plain)
+BEGIN Steep.Lateral picks=bottomX+arc+bottomZ size=1.999 away after=Nothing
+ROW Steep.Lateral picks=bottomX+arc+bottomZ size=1.999 away after=Nothing | exact=false uncut=[(0, 7), (0, 500), (0, 7)] shown=448952.653372+-2272.456505 volume=447537.351771 truth=447540.455573 hand=42.472956 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Steep.Lateral picks=bottomX+arc+bottomZ size=1.999 away after=Nothing | Some(Plain)
+BEGIN Steep.Lateral picks=arc size=1.95 origin after=Nothing
+ROW Steep.Lateral picks=arc size=1.95 origin after=Nothing | exact=false uncut=[(0, 7), (0, 510), (0, 7)] shown=36808168.695589+-64838.447244 volume=36807926.118859 truth=36785195.811056 hand=40.416463 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=arc size=1.95 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=arc size=1.97 origin after=Nothing
+ROW Steep.Lateral picks=arc size=1.97 origin after=Nothing | exact=false uncut=[(0, 7), (0, 506), (0, 7)] shown=36807809.174055+-66184.654418 volume=36807560.028440 truth=36784362.588532 hand=41.249686 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=arc size=1.97 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=arc size=1.99 origin after=Nothing
+ROW Steep.Lateral picks=arc size=1.99 origin after=Nothing | exact=false uncut=[(0, 7), (0, 502), (0, 7)] shown=36807443.463576+-67542.937330 volume=36807189.622489 truth=36783520.866331 hand=42.091408 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=arc size=1.99 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=arc size=1.999 origin after=Nothing
+ROW Steep.Lateral picks=arc size=1.999 origin after=Nothing | exact=false uncut=[(0, 7), (0, 500), (0, 7)] shown=36807268.184490+-68139.509867 volume=36807033.498153 truth=36783139.318334 hand=42.472956 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=arc size=1.999 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=bottomX+arc+bottomZ size=1.95 origin after=Nothing
+ROW Steep.Lateral picks=bottomX+arc+bottomZ size=1.95 origin after=Nothing | exact=false uncut=[(0, 7), (0, 510), (0, 7)] shown=36808168.695589+-64838.447244 volume=36807926.118859 truth=36785195.811056 hand=40.416463 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=bottomX+arc+bottomZ size=1.95 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=bottomX+arc+bottomZ size=1.97 origin after=Nothing
+ROW Steep.Lateral picks=bottomX+arc+bottomZ size=1.97 origin after=Nothing | exact=false uncut=[(0, 7), (0, 506), (0, 7)] shown=36807809.174055+-66184.654418 volume=36807560.028440 truth=36784362.588532 hand=41.249686 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=bottomX+arc+bottomZ size=1.97 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=bottomX+arc+bottomZ size=1.99 origin after=Nothing
+ROW Steep.Lateral picks=bottomX+arc+bottomZ size=1.99 origin after=Nothing | exact=false uncut=[(0, 7), (0, 502), (0, 7)] shown=36807443.463576+-67542.937330 volume=36807189.622489 truth=36783520.866331 hand=42.091408 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=bottomX+arc+bottomZ size=1.99 origin after=Nothing | Some(AsBefore)
+BEGIN Steep.Lateral picks=bottomX+arc+bottomZ size=1.999 origin after=Nothing
+ROW Steep.Lateral picks=bottomX+arc+bottomZ size=1.999 origin after=Nothing | exact=false uncut=[(0, 7), (0, 500), (0, 7)] shown=36807268.184490+-68139.509867 volume=36807033.498153 truth=36783139.318334 hand=42.472956 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Steep.Lateral picks=bottomX+arc+bottomZ size=1.999 origin after=Nothing | Some(AsBefore)
+
+thread 'steep_loft_runs_are_cut_whole_and_held_at_size' (345070669) panicked at crates/model/tests/chamfer_runs.rs:521:5:
+10 bad rows
+Steep.Bottom picks=arc size=1.999 away after=Nothing: the run as built is None, not the three edges from 1 picks
+Steep.Bottom picks=lateral+arc+bottomX size=1.999 away after=Nothing: the run as built is None, not the three edges from 3 picks
+Steep.Lateral picks=arc size=1.99 turned after=Nothing: the run as built is None, not the three edges from 1 picks
+Steep.Lateral picks=bottomX+arc+bottomZ size=1.99 turned after=Nothing: the run as built is None, not the three edges from 3 picks
+Steep.Lateral picks=arc size=1.97 away after=Nothing: the run as built is None, not the three edges from 1 picks
+Steep.Lateral picks=arc size=1.99 away after=Nothing: the run as built is None, not the three edges from 1 picks
+Steep.Lateral picks=arc size=1.999 away after=Nothing: the run as built is None, not the three edges from 1 picks
+Steep.Lateral picks=bottomX+arc+bottomZ size=1.97 away after=Nothing: the run as built is None, not the three edges from 3 picks
+Steep.Lateral picks=bottomX+arc+bottomZ size=1.99 away after=Nothing: the run as built is None, not the three edges from 3 picks
+Steep.Lateral picks=bottomX+arc+bottomZ size=1.999 away after=Nothing: the run as built is None, not the three edges from 3 picks
+
+
+failures:
+    steep_loft_runs_are_cut_whole_and_held_at_size
+    steep_loft_runs_near_the_size_that_fits_far_out_build_wherever_main_builds
+
+test result: FAILED. 17 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 45.80s
+
+error: test failed, to rerun pass `-p solid-model --test chamfer_runs`
+real 69.80
+user 246.68
+sys 8.79

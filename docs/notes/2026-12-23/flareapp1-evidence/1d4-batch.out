@@ -1,0 +1,28 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyD/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.75s
+     Running tests/probe_1d4.rs (target/release/build/solid-model/6d38b0eaae9505a7/out/probe_1d4-6d38b0eaae9505a7)
+
+running 1 test
+test probe_1d4_tagged_more ... 1d4 | tilted_15deg_vR8           | stock_exact=true | pick_len=32.000 pre_run=(3 edges, 74.030 mm)
+      Fillet (2) | exact=false | own_run=None | V=24877.058 (±426.548) | reason=Some("The exact kernel reports that the 2 mm fillet runs into a neighbouring face it cannot trim against (often too large for the material beside the edge: try a smaller size) (Fillet Merge Failure: Result Is Not A Closed Manifold Solid).")
+      Chamfer(1) | exact=false | own_run=Some(FinishRun { owner: 5, picked: 1, edges: 3, length: 74.03007215992623 }) | V=24774.367 (±41.020) | reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+1d4 | tilted_25deg_vR8           | stock_exact=true | pick_len=32.000 pre_run=(3 edges, 70.375 mm)
+      Fillet (2) | exact=true | own_run=Some(FinishRun { owner: 5, picked: 1, edges: 3, length: 70.375366980305 }) | V=23029.231 (±0.198) | reason=None
+      Chamfer(1) | exact=false | own_run=Some(FinishRun { owner: 5, picked: 1, edges: 3, length: 70.375366980305 }) | V=23028.958 (±39.262) | reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+1d4 | tilted_35deg_vR8           | stock_exact=true | pick_len=-1.000 pre_run=(0 edges, -0.000 mm)
+      Fillet (2) | ERR | "The edge is no longer at the stored point. Pick it again."
+      Chamfer(1) | ERR | "The edge is no longer at the stored point. Pick it again."
+1d4 | box_vR8_cyl_top            | stock_exact=true | pick_len=32.000 pre_run=(3 edges, 78.250 mm)
+      Fillet (2) | exact=true | own_run=Some(FinishRun { owner: 5, picked: 1, edges: 3, length: 78.24982686147345 }) | V=24797.267 (±0.145) | reason=None
+      Chamfer(1) | exact=false | own_run=Some(FinishRun { owner: 5, picked: 1, edges: 3, length: 78.24982686147345 }) | V=24885.578 (±66.798) | reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+1d4 | box_vR8_skew_cyl_top       | stock_exact=true | pick_len=32.000 pre_run=(2 edges, 35.209 mm)
+      Fillet (2) | ERR | "The face of Box 1 is 0.635083 mm wide beside this edge. A 2 mm fillet needs 2 mm."
+      Chamfer(1) | ERR | "The face of Box 1 is 0.635083 mm wide beside this edge. A 1 mm chamfer needs 1 mm."
+1d4 | flared0.4_arcR5 Fillet (2) | exact=false | own_run=None | reason=Some("The exact kernel reports that the 2 mm fillet runs into a neighbouring face it cannot trim against (often too large for the material beside the edge: try a smaller size) (Fillet Merge Failure: Result Is Not A Closed Manifold Solid).")
+1d4 | flared0.4_arcR5 Chamfer(1) | exact=false | own_run=Some(FinishRun { owner: 99, picked: 1, edges: 3, length: 23.25398163604895 }) | reason=Some("The exact body was not taken (The exact kernel reports that chamfer: the result is not a closed solid), so the Chamfer is cut at its size in triangles on the exact body before it.")
+1d4 | bend2deg (pre=2 edges) Fillet (2) | exact=false | own_run=None | reason=Some("The exact kernel reports that the 2 mm fillet runs into a neighbouring face it cannot trim against (often too large for the material beside the edge: try a smaller size) (Fillet Merge Failure: Result Is Not A Closed Manifold Solid).")
+1d4 | bend2deg (pre=2 edges) Chamfer(1) | exact=false | own_run=Some(FinishRun { owner: 99, picked: 1, edges: 2, length: 40.0 }) | reason=Some("The exact kernel reports that an exact chamfer could not keep the requested size along both faces.")
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.05s
+

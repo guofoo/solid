@@ -1,0 +1,48 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyD/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyD/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.83s
+     Running tests/probe_1d2.rs (target/release/build/solid-model/fc6764d13be4cf5a/out/probe_1d2-fc6764d13be4cf5a)
+
+running 1 test
+test probe_1d2_candidates ... 1d2 | 1_flared0.4_arcR5              | stock_exact=true | pick_len=0.400 | pre_run=(3 edges, 23.254 mm)
+      Fillet (2) -> TRIANGLES | runs=[] | V=2524.991 (±33.020) | reason=Some("The exact kernel reports that the 2 mm fillet runs into a neighbouring face it cannot trim against (often too large for the material beside the edge: try a smaller size) (Fillet Merge Failure: Result Is Not A Closed Manifold Solid).")
+      Chamfer(1) -> TRIANGLES | runs=[] | V=2515.015 (±12.377) | reason=Some("The exact body was not taken (The exact kernel reports that chamfer: the result is not a closed solid), so the Chamfer is cut at its size in triangles on the exact body before it.")
+1d2 | 2_flared0.4_arcR8              | stock_exact=true | pick_len=0.400 | pre_run=(3 edges, 29.966 mm)
+      Fillet (2) -> TRIANGLES | runs=[] | V=3965.433 (±47.606) | reason=Some("The exact kernel reports that the 2 mm fillet runs into a neighbouring face it cannot trim against (often too large for the material beside the edge: try a smaller size) (Fillet Merge Failure: Result Is Not A Closed Manifold Solid).")
+      Chamfer(1) -> TRIANGLES | runs=[] | V=3948.023 (±17.262) | reason=Some("The exact body was not taken (The exact kernel reports that chamfer: the result is not a closed solid), so the Chamfer is cut at its size in triangles on the exact body before it.")
+1d2 | 3_flared60_0.5_arcR8           | stock_exact=true | pick_len=0.500 | pre_run=(3 edges, 30.066 mm)
+      Fillet (2) -> TRIANGLES | runs=[] | V=5454.520 (±47.843) | reason=Some("The exact kernel reports that the 2 mm fillet runs into a neighbouring face it cannot trim against (often too large for the material beside the edge: try a smaller size) (Fillet Merge Failure: Result Is Not A Closed Manifold Solid).")
+      Chamfer(1) -> TRIANGLES | runs=[] | V=5437.031 (±17.371) | reason=Some("The exact body was not taken (The exact kernel reports that chamfer: the result is not a closed solid), so the Chamfer is cut at its size in triangles on the exact body before it.")
+1d2 | 4_tilted_top_vR8               | stock_exact=true | pick_len=32.000 | pre_run=(3 edges, 77.894 mm)
+      Fillet (2) -> TRIANGLES | runs=[] | V=23283.489 (±68.041) | reason=Some("The exact kernel reports that the 2 mm fillet does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).")
+      Chamfer(1) -> TRIANGLES | runs=[] | V=23263.275 (±40.745) | reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+1d2 | 5_slotR8_cyl_top               | stock_exact=true | pick_len=40.000 | pre_run=(4 edges, 130.393 mm)
+      Fillet (2) -> EXACT     | runs=[] | V=10156.135 (±0.162) | reason=None
+      Chamfer(1) -> TRIANGLES | runs=[] | V=10243.264 (±85.428) | reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+1d2 | 6_boxR8_cyl_top                | stock_exact=true | pick_len=-1.000 | pre_run=(0 edges, -0.000 mm)
+      Fillet (2) -> REFUSED   | msg="The edge is no longer at the stored point. Pick it again."
+      Chamfer(1) -> REFUSED   | msg="The edge is no longer at the stored point. Pick it again."
+1d2 | 7_trap0.4_h4                   | stock_exact=true | pick_len=0.400 | pre_run=(1 edges, 0.400 mm)
+      Fillet (2) -> TRIANGLES | runs=[] | V=414.888 (±1.121) | reason=Some("The exact kernel reports that the 2 mm fillet runs into a neighbouring face it cannot trim against (often too large for the material beside the edge: try a smaller size) (Fillet Merge Failure: Result Is Not A Closed Manifold Solid).")
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot end at (-0.200, 0.000, 4.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+      Chamfer(1) -> TRIANGLES | runs=[] | V=415.467 (±0.533) | reason=Some("The exact body was not taken (The exact kernel reports that the 1 mm chamfer cannot end at (-0.200, 0.000, 4.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.")
+1d2 | 8_flared0.4_hole               | stock_exact=true | pick_len=0.400 | pre_run=(1 edges, 0.400 mm)
+      Fillet (2) -> TRIANGLES | runs=[] | V=5992.126 (±1.276) | reason=Some("The exact kernel reports that the 2 mm fillet runs into a neighbouring face it cannot trim against (often too large for the material beside the edge: try a smaller size) (Fillet Merge Failure: Result Is Not A Closed Manifold Solid).")
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot end at (-0.200, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+      Chamfer(1) -> TRIANGLES | runs=[] | V=5991.512 (±4.493) | reason=Some("The exact body was not taken (The exact kernel reports that the 1 mm chamfer cannot end at (-0.200, 0.000, 12.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.")
+1d2 | 9_slotR8_hole_at21             | stock_exact=true | pick_len=40.000 | pre_run=(4 edges, 130.265 mm)
+      Fillet (2) -> EXACT     | runs=[] | V=16146.341 (±0.000) | reason=None
+      Chamfer(1) -> EXACT     | runs=[] | V=16191.666 (±0.000) | reason=None
+1d2 | 10_L_innerR1.5                 | stock_exact=true | pick_len=18.500 | pre_run=(3 edges, 39.356 mm)
+      Fillet (2) -> EXACT     | runs=[] | V=4970.443 (±0.000) | reason=None
+      Chamfer(1) -> EXACT     | runs=[] | V=4984.889 (±0.000) | reason=None
+1d2 | 11_box_vR1.5                   | stock_exact=true | pick_len=38.500 | pre_run=(3 edges, 79.356 mm)
+      Fillet (2) -> REFUSED   | msg="The exact kernel reports that the 2 mm fillet does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge)."
+      Chamfer(1) -> EXACT     | runs=[] | V=15955.755 (±0.000) | reason=None
+1d2 | 12_cyl_flat_x-10               | stock_exact=true | pick_len=40.000 | pre_run=(1 edges, 40.000 mm)
+      Fillet (2) -> EXACT     | runs=[] | V=9679.445 (±0.000) | reason=None
+      Chamfer(1) -> TRIANGLES | runs=[] | V=9808.305 (±26.619) | reason=Some("The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.")
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.01s
+

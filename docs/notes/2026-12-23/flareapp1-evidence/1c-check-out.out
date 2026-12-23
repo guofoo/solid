@@ -1,0 +1,27 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyD/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyD/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.63s
+     Running tests/probe_1bd.rs (target/release/build/solid-model/f907c54c499f9f0d/out/probe_1bd-f907c54c499f9f0d)
+
+running 1 test
+test probe_1b_branch_part ... === 1b: STOCK (Union 1) ===
+stock_normal | OK | exact=true | reason=None | raw_V=27141.592654 | raw_A=7428.318531 | shown_V=(val=27141.592654 err=0.000002 step=0.001 written=27141.592654) | shown_A=(val=7428.318531 err=0.000007 step=0.001 written=7428.318531) | runs=[]
+stock_mesh_only | OK | exact=false | reason=None | raw_V=27137.606739 | raw_A=7428.119178 | shown_V=(val=27141.502864 err=0.312189 step=1 written=27142.000000) | shown_A=(val=7428.816315 err=2.333785 step=10 written=7430.000000) | runs=[]
+Hand exact stock V = 27141.592654; stock_exact.V = 27141.592654; stock_tri.V = 27137.606739; facet_loss = 3.985915
+Half-edge straight cut hand V (exact stock): Fillet2=27115.840433 (rem=25.752220), Chamfer1=27126.592654 (rem=15.000000)
+Half-edge straight cut hand V (tri stock):   Fillet2=27111.854519, Chamfer1=27122.606739
+Full-60mm straight cut hand V (tri stock):   Fillet2=27086.102298, Chamfer1=27107.606739
+
+=== 1b: FILLET 2 mm at (-15, 5, 20) ===
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+fillet2_normal | ERR | msg="The exact kernel reports that the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet."
+fillet2_mesh_only | ERR | msg="The triangle model could not verify the 2 mm fillet."
+
+=== 1b: CHAMFER 1 mm at (-15, 5, 20) ===
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+chamfer1_normal | ERR | msg="The exact kernel reports that the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet."
+chamfer1_mesh_only | ERR | msg="The triangle model could not verify the 1 mm chamfer."
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.13s
+

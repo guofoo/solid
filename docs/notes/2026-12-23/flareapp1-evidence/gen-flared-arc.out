@@ -1,0 +1,19 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyD/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.73s
+     Running tests/gen_flared_arc.rs (target/release/build/solid-model/2d6d2a11b0987398/out/gen_flared_arc-2d6d2a11b0987398)
+
+running 1 test
+test generate_flared_arc ... flared-arc: id=2 exact=true pick_len=0.400000 pre_run=(3 edges, 23.253982 mm, hand=23.253982) | seed_len=15.400000 seed_run=(1 edges, 15.400000 mm)
+  F2 pick        | OK  | exact=false | own_run=None | V=2509.036 | reason=Some("The exact kernel reports that the 2 mm fillet runs into a neighbouring face it cannot trim against (often too large for the material beside the edge: try a smaller size) (Fillet Merge Failure: Result Is Not A Closed Manifold Solid).")
+  F2 seed+pick   | OK  | exact=false | own_run=None | V=2496.457 | reason=Some("The exact kernel reports that the 2 mm fillet runs into a neighbouring face it cannot trim against (often too large for the material beside the edge: try a smaller size) (Fillet Merge Failure: Result Is Not A Closed Manifold Solid).")
+  F2 seed        | OK  | exact=true | own_run=Some(FinishRun { owner: 3, picked: 1, edges: 1, length: 15.399999999999999 }) | V=2513.130 | reason=None
+  F2 every       | ERR | "The face of Extrude 1 is 0.4 mm wide beside this edge. A 2 mm fillet needs 0.828427 mm."
+  C1 pick        | OK  | exact=false | own_run=Some(FinishRun { owner: 3, picked: 1, edges: 3, length: 23.25398163604895 }) | V=2514.024 | reason=Some("The exact body was not taken (The exact kernel reports that chamfer: the result is not a closed solid), so the Chamfer is cut at its size in triangles on the exact body before it.")
+  C1 seed+pick   | OK  | exact=false | own_run=Some(FinishRun { owner: 3, picked: 2, edges: 4, length: 38.653981636048954 }) | V=2506.657 | reason=Some("The exact body was not taken (The exact kernel reports that chamfer: the result is not a closed solid), so the Chamfer is cut at its size in triangles on the exact body before it.")
+  C1 seed        | OK  | exact=true | own_run=Some(FinishRun { owner: 3, picked: 1, edges: 1, length: 15.399999999999999 }) | V=2518.650 | reason=None
+  C1 every       | ERR | "The face of Extrude 1 is 0.4 mm wide beside this edge. A 1 mm chamfer needs 1 mm."
+WROTE app/src/finish/reach_parts/flared-arc.solid
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+

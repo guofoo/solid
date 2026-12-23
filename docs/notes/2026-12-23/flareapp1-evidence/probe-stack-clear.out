@@ -1,0 +1,40 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyD/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.61s
+     Running tests/probe_stack_and_clear.rs (target/release/build/solid-model/0806daca05968907/out/probe_stack_and_clear-0806daca05968907)
+
+running 1 test
+test probe_stack_edges_and_clear_foot ... === Union 1 edges in stack.solid.unchecked (16 edges) ===
+  edge[ 0] mid=( 30.00,  0.00, 20.00) len=10.000 run=(1 edges, 10.000 mm) desc="Box 1 edge (front / right)" | C1=OK(exact=true,runs=1) | F2=OK(exact=true,runs=1)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+  edge[ 1] mid=( 15.00,  5.00, 20.00) len=30.000 run=(4 edges, 122.832 mm) desc="Box 1 edge (front / top)" | C1=ERR(The exact kernel reports that the 1 mm c) | F2=ERR(The exact kernel reports that the 2 mm f)
+  edge[ 2] mid=(-30.00,  0.00,-20.00) len=10.000 run=(1 edges, 10.000 mm) desc="Box 1 edge (back / left)" | C1=OK(exact=true,runs=1) | F2=OK(exact=true,runs=1)
+  edge[ 3] mid=(-30.00,  0.00, 20.00) len=10.000 run=(1 edges, 10.000 mm) desc="Box 1 edge (front / left)" | C1=OK(exact=true,runs=1) | F2=OK(exact=true,runs=1)
+  edge[ 4] mid=( 30.00,  0.00,-20.00) len=10.000 run=(1 edges, 10.000 mm) desc="Box 1 edge (back / right)" | C1=OK(exact=true,runs=1) | F2=OK(exact=true,runs=1)
+  edge[ 5] mid=( 30.00,  5.00,  0.00) len=40.000 run=(1 edges, 40.000 mm) desc="Box 1 edge (right / top)" | C1=OK(exact=true,runs=1) | F2=OK(exact=true,runs=1)
+  edge[ 6] mid=(-30.00, -5.00,  0.00) len=40.000 run=(1 edges, 40.000 mm) desc="Box 1 edge (bottom / left)" | C1=OK(exact=true,runs=1) | F2=OK(exact=true,runs=1)
+  edge[ 7] mid=(  0.00, -5.00,-20.00) len=60.000 run=(1 edges, 60.000 mm) desc="Box 1 edge (back / bottom)" | C1=OK(exact=true,runs=1) | F2=OK(exact=true,runs=1)
+  edge[ 8] mid=( 30.00, -5.00,  0.00) len=40.000 run=(1 edges, 40.000 mm) desc="Box 1 edge (bottom / right)" | C1=OK(exact=true,runs=1) | F2=OK(exact=true,runs=1)
+  edge[ 9] mid=(  0.00, -5.00, 20.00) len=60.000 run=(1 edges, 60.000 mm) desc="Box 1 edge (bottom / front)" | C1=OK(exact=true,runs=1) | F2=OK(exact=true,runs=1)
+  edge[10] mid=(-30.00,  5.00,  0.00) len=40.000 run=(1 edges, 40.000 mm) desc="Box 1 edge (left / top)" | C1=OK(exact=true,runs=1) | F2=OK(exact=true,runs=1)
+  edge[11] mid=(  0.00,  5.00,-20.00) len=60.000 run=(1 edges, 60.000 mm) desc="Box 1 edge (back / top)" | C1=OK(exact=true,runs=1) | F2=OK(exact=true,runs=1)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+  edge[12] mid=(-15.00,  5.00, 20.00) len=30.000 run=(4 edges, 122.832 mm) desc="Box 1 edge (front / top)" | C1=ERR(The exact kernel reports that the 1 mm c) | F2=ERR(The exact kernel reports that the 2 mm f)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+  edge[13] mid=( -7.07,  5.00,  2.93) len=47.124 run=(4 edges, 122.832 mm) desc="edge at Box 1 top / Cylinder 1 wall" | C1=ERR(The exact kernel reports that the 1 mm c) | F2=ERR(The exact kernel reports that the 2 mm f)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+  edge[14] mid=(  7.07,  5.00, 17.07) len=15.708 run=(4 edges, 122.832 mm) desc="edge at Box 1 top / Cylinder 1 wall" | C1=ERR(The exact kernel reports that the 1 mm c) | F2=ERR(The exact kernel reports that the 2 mm f)
+  edge[15] mid=(-10.00, 15.00, 10.00) len=62.832 run=(1 edges, 62.832 mm) desc="Cylinder 1 edge (top / wall)" | C1=OK(exact=true,runs=1) | F2=OK(exact=true,runs=1)
+
+=== Clear-foot part (Cylinder at (0, 10, 5)) ===
+  clear_Fillet2_normal    | exact=true | V=27090.088213±0.000003 (hand=27090.088213, in=true) | A=7375.097275±0.000007 (hand=7375.097275, in=true)
+  clear_Fillet2_mesh_only | exact=false | V=27089.955753±52.034018 (hand=27090.088213, in=true) | A=7375.613147±244.196338 (hand=7375.097275, in=true)
+  clear_Chamfer1_normal    | exact=true | V=27111.592654±0.000002 (hand=27111.592654, in=true) | A=7392.171344±0.000007 (hand=7392.171344, in=true)
+  clear_Chamfer1_mesh_only | exact=false | V=27111.561163±30.237266 (hand=27111.592654, in=true) | A=7392.669129±123.319951 (hand=7392.171344, in=true)
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.31s
+

@@ -1,0 +1,198 @@
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:124:1
+    |
+124 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:124:1
+    |
+124 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused import: `show_number`
+ --> app/src/mass_properties.rs:2:35
+  |
+2 | use crate::{fields::measure_text, show_number, State};
+  |                                   ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `press_down` and `press_up` are never used
+   --> app/src/tests/focus_held/win.rs:128:19
+    |
+ 20 | impl Win {
+    | -------- methods in this implementation
+...
+128 |     pub(super) fn press_down(&mut self, abs: DVec2) {
+    |                   ^^^^^^^^^^
+...
+133 |     pub(super) fn press_up(&mut self, abs: DVec2) {
+    |                   ^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 5 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.13s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 140 tests
+test dimensions::ask_ends::wait::press::input::senders::held_digit_across_answer ... ok
+test dimensions::ask_ends::wait::press::input::senders::replies ... ok
+test edit_gate::tests::the_table_holds_every_input ... ok
+test dimensions::ask_ends::wait::press::input::senders::held ... ok
+test editor_entry::tests::endings::every_end_as_shown ... ok
+test editor_entry::tests::transition::support_replies_keep_the_tool_ending ... ok
+test refresh::tests::approx1::routes_come_from_the_code_s_list ... ok
+test refresh::tests::field_numbers::intent::operations::text_input_operations_stay_in_the_table ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::exits::law_u_a_a_refusal_keeps_no_other_fields_history ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::exits::law_u_e_a_closed_form_takes_its_refused_draft_with_it ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_b_an_apply_with_nothing_to_change ... ok
+test editor_entry::tests::endings::every_end_with_every_bar_reply ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_g_a_refused_entry ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_e_refused_entries_keep_their_visit ... ok
+test dimensions::ask_ends::wait::press::input::senders::saves ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::a_later_press_cannot_refuse_an_earlier_departure ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::ended_records ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_g_inside_one_visit ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_departures ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_first_point ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_drawing ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_g_across_visits ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_open_forms ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_forms ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_other_pick_commands ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_picks ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_row ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_save ... ok
+test dimensions::ask_ends::wait::press::input::senders::field_exits has been running for over 60 seconds
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_support ... ok
+test dimensions::ask_ends::wait::press::input::senders::field_exits ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_input_kinds ... ok
+test refresh::tests::meanings::a_typed_value_belongs_to_the_chamfer_as_it_was ... ok
+test refresh::tests::meanings::a_typed_value_belongs_to_the_axis_dimension_as_it_was ... ok
+test refresh::tests::meanings::a_typed_value_belongs_to_the_extrude_as_it_was ... ok
+test refresh::tests::meanings::a_typed_value_belongs_to_the_fillet_as_it_was ... ok
+test refresh::tests::meanings::a_typed_value_belongs_to_the_extrude_cut_as_it_was ... ok
+test refresh::tests::meanings::a_typed_value_belongs_to_the_mirror_as_it_was ... ok
+test refresh::tests::meanings::a_typed_value_belongs_to_the_pattern_as_it_was ... ok
+test refresh::tests::meanings::a_typed_value_belongs_to_the_cylinder_hole_as_it_was ... ok
+test refresh::tests::meanings::a_typed_value_belongs_to_the_pattern_in_two_directions_as_it_was ... ok
+test refresh::tests::meanings::every_check_box_of_the_properties_panel_is_a_control_of_its_rows ... ok
+test refresh::tests::meanings::every_panel_of_the_table_is_run ... ok
+test refresh::tests::seed_off::table::the_table_holds_every_entry ... ok
+test refresh::tests::meanings::a_typed_value_belongs_to_the_revolve_as_it_was ... ok
+test sketch_tools::relations::close_tests::worker::exits::chain_commit_callers ... ok
+test refresh::tests::meanings::a_typed_value_is_kept_through_what_does_not_change_its_meaning ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::a_finish_waiting_for_its_answer_cannot_finish_a_replacement_draft ... ok
+test sketch_tools::relations::close_tests::worker::exits::arc63 ... ok
+test sketch_tools::relations::close_tests::worker::exits::equal63 ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::changed_document_keeps_the_open_chain_and_cancels_finish ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::keys::a_label_in_the_closed_editor_is_silent ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::keys::an_unbound_letter_is_silent ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::keys::linear_repeat_follows_its_suppression ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::keys::mirror_follows_its_suppression ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::keys::shortcuts_that_send_text ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::keys::size_starters_without_a_key ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::two_path_saves_consume_two_different_answers ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::values::hidden_choice ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::values::hidden_field ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::values::hidden_replace_text ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::values::hidden_set_value ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::values::names_are_whole ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::values::replaced_mesh ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::values::row_then_undo ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::values::typed_keys ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::values::typed_text ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::values::undo_twice ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::views::fit_owns_only_its_own_answer_and_only_at_the_still_pointer ... ok
+test refresh::tests::meanings::a_typed_value_belongs_to_the_sketch_hole_as_it_was has been running for over 60 seconds
+test sketch_tools::relations::close_tests::worker::exits::held_exits::at_the_work_bound ... ok
+test refresh::tests::meanings::a_typed_value_belongs_to_the_sketch_hole_as_it_was ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::views::held_views_in_the_editor ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::at_the_old_floor has been running for over 60 seconds
+test sketch_tools::relations::close_tests::worker::exits::twenty ... ok
+test tests::clocks::no_test_waits_on_a_literal_clock_outside_the_allowed_places ... ok
+test tests::clocks::the_classifier_finds_each_kind_of_literal_clock_and_passes_a_wait_for_the_gate ... ok
+test tests::demo_lines::only_demo_passed_prints_the_agreed_line_and_every_demo_ends_with_it ... ok
+test tests::demo_lines::the_classifier_finds_each_way_of_printing_a_pass ... ok
+test sketch_tools::relations::close_tests::worker::exits::outline63 ... ok
+test tests::new_features::a_mirror_of_a_hole_on_the_cover_makes_its_row ... ok
+test tests::new_features::a_cut_from_a_plane_above_the_cover_is_answered_in_words_or_makes_its_row ... ok
+test tests::new_features::new_hole_cut_and_mirror_rows_report_the_exact_build_before_the_first_reply ... ok
+test tests::new_features::the_panel_rebuild_button_recovers_after_the_exact_worker_fails_to_start ... ok
+test tests::new_features::the_panel_rebuild_button_recovers_after_the_exact_worker_stops ... ok
+test tests::new_features::the_panel_rebuild_button_restarts_the_build_without_editing_the_document ... ok
+test tests::seam::every_bounded_writer_has_a_digit_table ... ok
+test tests::seam::replace_reference_asks_the_document_which_part_a_face_belongs_to ... ok
+test tests::seam::the_guard_allows_locals_after_a_range_or_struct_update ... ok
+test tests::seam::the_guard_catches_a_name_read_in_each_way_code_would_write_it ... ok
+test tests::seam::the_guard_distinguishes_lookup_and_parsing_from_drawing_and_display_text ... ok
+test tests::seam::the_window_asks_the_engine_for_pick_meaning ... ok
+test tests::sources::a_field_takes_the_keys_in_one_place ... ok
+test tests::sources::a_reader_exemption_is_local_to_its_file ... ok
+test tests::sources::a_refusal_keeps_the_keys_in_its_field ... ok
+test tests::sources::comments_go_and_strings_stay ... ok
+test tests::sources::copy_words::only_the_one_match_makes_words_from_an_instance_number ... ok
+test tests::sources::copy_words::the_guard_catches_the_nine_spellings_of_review_be_in_each_crate ... ok
+test tests::sources::copy_words::the_guard_finds_a_number_after_copy_where_it_is_not_listed ... ok
+test tests::sources::every_caller_of_commit_fields_stops_on_refused ... ok
+test tests::sources::every_exit_of_a_field_outside_the_panel_answers_for_its_text ... ok
+test tests::sources::every_place_that_applies_a_fields_exit_is_the_door_behind_it_or_asks_it_first ... ok
+test tests::sources::every_reader_of_a_tap_count_is_known ... ok
+test tests::sources::every_text_field_is_published_or_in_the_door_list ... ok
+test tests::sources::one_place_hands_events_to_the_widgets ... ok
+test tests::sources::one_place_puts_a_field_in_the_panels_texts ... ok
+test tests::sources::one_place_says_why_a_sketch_support_was_refused ... ok
+test tests::sources::only_checked_entry_makes_an_editor ... ok
+test tests::sources::production_declarations_override_test_modules ... ok
+test tests::sources::selection_fields::access::attempts::a_new_public_mutable_accessor_in_the_module_is_refused - should panic ... ok
+test tests::sources::selection_fields::access::attempts::a_unit_result_cannot_copy_the_tools_rows_via_the_selection_writer - should panic ... ok
+test tests::sources::selection_fields::access::attempts::a_unit_result_cannot_write_the_tools_picks_into_the_selection - should panic ... ok
+test tests::sources::selection_fields::access::attempts::a_visit_cannot_expose_operands_to_destructuring - should panic ... ok
+test tests::sources::selection_fields::access::attempts::copying_a_visits_operands_past_inputs_is_refused - should panic ... ok
+test tests::sources::selection_fields::access::attempts::copying_the_persons_rows_past_inputs_is_refused - should panic ... ok
+test tests::sources::senders::every_dimension_sender_is_in_the_wait_table ... ok
+test tests::sources::senders::only_the_worker_start_sets_pending_ask ... ok
+test tests::sources::set_promote_loft_planes_stays_inside_its_locked_test_guard ... ok
+test tests::sources::the_ask_filter_precedes_the_solve_queue_and_never_enqueues_input ... ok
+test tests::sources::the_walk_reads_every_folder_of_tests ... ok
+test tests::sources::the_window_leaves_finger_state_to_makepad ... ok
+test tests::temp_places::a_child_process_never_removes_its_parents_folder ... ok
+test tests::temp_places::a_failing_test_still_removes_its_folder ... ok
+test tests::temp_places::a_name_left_by_an_earlier_run_is_passed_over_and_left_as_it_was ... ok
+test tests::temp_places::a_place_removes_only_the_folder_it_made ... ok
+test tests::temp_places::an_old_place_never_removes_the_folder_of_a_later_one ... ok
+test tests::temp_places::no_test_names_a_place_in_the_temporary_directory_itself ... ok
+test tests::temp_places::the_classifier_finds_each_form_of_a_temporary_place_and_passes_the_look_alikes ... ok
+test sketch_tools::relations::close_tests::worker::exits::ninety ... ok
+test tests::new_features::a_new_hole_on_the_vented_cover_makes_its_row_and_ends_exact ... ok
+test tests::toolbar_wrap::every_toolbar_button_is_whole_from_the_least_width_with_recent ... ok
+test tests::toolbar_wrap::every_toolbar_button_is_whole_from_the_least_width_with_the_recovery_offer ... ok
+test tests::window::a_double_click_edits_an_owned_sketch_and_backspace_removes_only_its_picked_outline ... ok
+test tests::window::alt_return_closes_the_outline_at_the_free_coordinates ... ok
+test tests::window::alt_return_in_the_size_field_completes_a_free_rectangle ... ok
+test tests::window::back_bottom_and_left_are_available_on_the_standard_view_toolbar ... ok
+test tests::window::the_section_strip_follows_both_sets_of_toolbar_rows ... ok
+test tests::toolbar_wrap::every_toolbar_button_is_whole_from_the_least_width_with_the_offer_and_recent ... ok
+test tests::toolbar_wrap::every_toolbar_button_is_whole_on_the_window_from_the_least_width ... ok
+test visit::tests::savehand::size_of_the_inventory ... ok
+test visit::tests::savehand::first_save_without_a_path ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::at_the_old_floor ... ok
+test visit::tests::savehand::save_with_work_in_hand has been running for over 60 seconds
+test visit::tests::savehand::save_with_work_in_hand ... ok
+
+test result: ok. 140 passed; 0 failed; 0 ignored; 0 measured; 1577 filtered out; finished in 353.60s
+

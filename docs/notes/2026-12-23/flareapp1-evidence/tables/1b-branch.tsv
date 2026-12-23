@@ -1,0 +1,13 @@
+tree	part	route	status	exact	raw_V	raw_A	shown_V	err_V	step_V	written_V	shown_A	err_A	step_A	written_A	sentence_or_reason
+main_c8f870f0	stock_union1	normal	OK	true	27141.592654	7428.318531	27141.592654	0.000002	0.001	27141.593	7428.318531	0.000007	0.001	7428.319	None
+main_c8f870f0	stock_union1	mesh_only	OK	false	27137.606739	7428.119178	27141.502864	0.312189	1	27142	7428.816315	2.333785	10	7430	None
+main_c8f870f0	fillet_2	normal	OK	false	27095.477969	7421.737418	27100.302003	46.952804	100	27100	7422.483054	127.812630	1000	7000	The exact kernel reports that the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet.
+main_c8f870f0	fillet_2	mesh_only	OK	false	27095.477969	7421.737418	27100.302003	46.952804	100	27100	7422.483054	127.812630	1000	7000	None
+main_c8f870f0	chamfer_1	normal	OK	false	27119.698514	7417.210843	27124.723168	22.937311	100	27100	7418.000888	68.231042	1000	7000	The exact kernel reports that the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet.
+main_c8f870f0	chamfer_1	mesh_only	OK	false	27119.698514	7417.210843	27124.723168	22.937311	100	27100	7418.000888	68.231042	1000	7000	None
+batch_125aaa39	stock_union1	normal	OK	true	27141.592654	7428.318531	27141.592654	0.000002	0.001	27141.593	7428.318531	0.000007	0.001	7428.319	None
+batch_125aaa39	stock_union1	mesh_only	OK	false	27137.606739	7428.119178	27141.502864	0.312189	1	27142	7428.816315	2.333785	10	7430	None
+batch_125aaa39	fillet_2	normal	ERR	-	-	-	-	-	-	-	-	-	-	-	The exact kernel reports that the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet.
+batch_125aaa39	fillet_2	mesh_only	ERR	-	-	-	-	-	-	-	-	-	-	-	The triangle model could not verify the 2 mm fillet.
+batch_125aaa39	chamfer_1	normal	ERR	-	-	-	-	-	-	-	-	-	-	-	The exact kernel reports that the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet.
+batch_125aaa39	chamfer_1	mesh_only	ERR	-	-	-	-	-	-	-	-	-	-	-	The triangle model could not verify the 1 mm chamfer.
