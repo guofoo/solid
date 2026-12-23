@@ -1,0 +1,867 @@
+variant	row	way	dist	route	exact	verdict	detail	budget
+Solid::Imported	Solid::Imported	Home	0	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Imported	Solid::Imported	Home	0	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Imported	Solid::Imported	WholeFar(STEP)	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Imported	Solid::Imported	WholeFar(STEP)	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Imported	Solid::Imported	OutAndBack(STEP)	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Imported	Solid::Imported	OutAndBack(STEP)	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Imported	Solid::Imported	WholeFar(Placed)	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Imported	Solid::Imported	WholeFar(Placed)	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Imported	Solid::Imported	OutAndBack(Placed)	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Imported	Solid::Imported	OutAndBack(Placed)	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Imported	Solid::Imported	WholeFar(Placed)	1e8	exact	false	WITHIN	v_step=0.1 a_step=0.001 c_step=0.001	fast
+Solid::Imported	Solid::Imported	WholeFar(Placed)	1e8	mesh	false	WITHIN	v_step=0.1 a_step=0.001 c_step=0.001	fast
+Solid::Imported	Solid::Imported	OutAndBack(Placed)	1e8	exact	true	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::Imported	Solid::Imported	OutAndBack(Placed)	1e8	mesh	false	WITHIN	v_step=0.1 a_step=0.001 c_step=0.001	fast
+Solid::Imported	Solid::Imported	WholeFar(Placed)	1e9	exact	false	WITHIN	v_step=1 a_step=0.01 c_step=0.001	fast
+Solid::Imported	Solid::Imported	WholeFar(Placed)	1e9	mesh	false	WITHIN	v_step=1 a_step=0.01 c_step=0.001	fast
+Solid::Imported	Solid::Imported	OutAndBack(Placed)	1e9	exact	true	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Imported	Solid::Imported	OutAndBack(Placed)	1e9	mesh	false	WITHIN	v_step=1 a_step=0.01 c_step=0.001	fast
+Solid::Imported	Solid::Imported	WholeFar(Placed)	3e9	exact	false	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::Imported	Solid::Imported	WholeFar(Placed)	3e9	mesh	false	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::Imported	Solid::Imported	OutAndBack(Placed)	3e9	exact	true	WITHIN	v_step=1 a_step=0.01 c_step=0.001	fast
+Solid::Imported	Solid::Imported	OutAndBack(Placed)	3e9	mesh	false	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::Imported	Solid::Imported	WholeFar(Placed)	1e10	exact	false	WITHIN	v_step=10 a_step=0.1 c_step=0.001	fast
+Solid::Imported	Solid::Imported	WholeFar(Placed)	1e10	mesh	false	WITHIN	v_step=10 a_step=0.1 c_step=0.001	fast
+Solid::Imported	Solid::Imported	OutAndBack(Placed)	1e10	exact	true	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::Imported	Solid::Imported	OutAndBack(Placed)	1e10	mesh	false	WITHIN	v_step=10 a_step=0.1 c_step=0.001	fast
+Solid::Embedded	Solid::Embedded	Home	0	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Embedded	Solid::Embedded	Home	0	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Embedded	Solid::Embedded	WholeFar(Placed)	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Embedded	Solid::Embedded	WholeFar(Placed)	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Embedded	Solid::Embedded	OutAndBack(Placed)	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Embedded	Solid::Embedded	OutAndBack(Placed)	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Embedded	Solid::Embedded	WholeFar(Placed)	1e8	exact	false	WITHIN	v_step=0.1 a_step=0.001 c_step=0.001	fast
+Solid::Embedded	Solid::Embedded	WholeFar(Placed)	1e8	mesh	false	WITHIN	v_step=0.1 a_step=0.001 c_step=0.001	fast
+Solid::Embedded	Solid::Embedded	OutAndBack(Placed)	1e8	exact	true	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::Embedded	Solid::Embedded	OutAndBack(Placed)	1e8	mesh	false	WITHIN	v_step=0.1 a_step=0.001 c_step=0.001	fast
+Solid::Embedded	Solid::Embedded	WholeFar(Placed)	1e9	exact	false	WITHIN	v_step=1 a_step=0.01 c_step=0.001	fast
+Solid::Embedded	Solid::Embedded	WholeFar(Placed)	1e9	mesh	false	WITHIN	v_step=1 a_step=0.01 c_step=0.001	fast
+Solid::Embedded	Solid::Embedded	OutAndBack(Placed)	1e9	exact	true	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Embedded	Solid::Embedded	OutAndBack(Placed)	1e9	mesh	false	WITHIN	v_step=1 a_step=0.01 c_step=0.001	fast
+Solid::Embedded	Solid::Embedded	WholeFar(Placed)	3e9	exact	false	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::Embedded	Solid::Embedded	WholeFar(Placed)	3e9	mesh	false	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::Embedded	Solid::Embedded	OutAndBack(Placed)	3e9	exact	true	WITHIN	v_step=1 a_step=0.01 c_step=0.001	fast
+Solid::Embedded	Solid::Embedded	OutAndBack(Placed)	3e9	mesh	false	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::Embedded	Solid::Embedded	WholeFar(Placed)	1e10	exact	false	WITHIN	v_step=10 a_step=0.1 c_step=0.001	fast
+Solid::Embedded	Solid::Embedded	WholeFar(Placed)	1e10	mesh	false	WITHIN	v_step=10 a_step=0.1 c_step=0.001	fast
+Solid::Embedded	Solid::Embedded	OutAndBack(Placed)	1e10	exact	true	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::Embedded	Solid::Embedded	OutAndBack(Placed)	1e10	mesh	false	WITHIN	v_step=10 a_step=0.1 c_step=0.001	fast
+Solid::ExtrudeUntil	Solid::ExtrudeUntil	WholeFar	0	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::ExtrudeUntil	Solid::ExtrudeUntil	WholeFar	0	mesh	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::ExtrudeUntil	Solid::ExtrudeUntil	WholeFar	1e6	exact	true	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::ExtrudeUntil	Solid::ExtrudeUntil	WholeFar	1e6	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.01	fast
+Solid::ExtrudeUntil	Solid::ExtrudeUntil	OutAndBack	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::ExtrudeUntil	Solid::ExtrudeUntil	OutAndBack	1e6	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.01	fast
+Solid::ExtrudeUntil	Solid::ExtrudeUntil	WholeFar	1e8	exact	false	WITHIN	v_step=100 a_step=100 c_step=0.01	fast
+Solid::ExtrudeUntil	Solid::ExtrudeUntil	WholeFar	1e8	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.01	fast
+Solid::ExtrudeUntil	Solid::ExtrudeUntil	OutAndBack	1e8	exact	true	WITHIN	v_step=0.01 a_step=0.01 c_step=0.001	fast
+Solid::ExtrudeUntil	Solid::ExtrudeUntil	OutAndBack	1e8	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.01	fast
+Solid::ExtrudeUntil	Solid::ExtrudeUntil	WholeFar	1e9	exact	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::ExtrudeUntil	Solid::ExtrudeUntil	WholeFar	1e9	mesh	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::ExtrudeUntil	Solid::ExtrudeUntil	OutAndBack	1e9	exact	true	WITHIN	v_step=0.1 a_step=0.1 c_step=0.001	fast
+Solid::ExtrudeUntil	Solid::ExtrudeUntil	OutAndBack	1e9	mesh	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::ExtrudeUntil	Solid::ExtrudeUntil	WholeFar	3e9	exact	false	WITHIN	v_step=100 a_step=10 c_step=0.01	fast
+Solid::ExtrudeUntil	Solid::ExtrudeUntil	WholeFar	3e9	mesh	false	WITHIN	v_step=100 a_step=10 c_step=0.01	fast
+Solid::ExtrudeUntil	Solid::ExtrudeUntil	OutAndBack	3e9	exact	true	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::ExtrudeUntil	Solid::ExtrudeUntil	OutAndBack	3e9	mesh	false	WITHIN	v_step=100 a_step=10 c_step=0.01	fast
+Solid::ExtrudeUntil	Solid::ExtrudeUntil	WholeFar	1e10	exact	false	OUTSIDE	V off 4.9 steps: written=5722350 hand=5722300.888157 step=10 raw=5722348.717660 err=4.027e0	fast
+Solid::ExtrudeUntil	Solid::ExtrudeUntil	WholeFar	1e10	mesh	false	OUTSIDE	V off 4.9 steps: written=5722350 hand=5722300.888157 step=10 raw=5722348.717660 err=4.027e0	fast
+Solid::ExtrudeUntil	Solid::ExtrudeUntil	OutAndBack	1e10	exact	true	WITHIN	v_step=1 a_step=1 c_step=0.001	fast
+Solid::ExtrudeUntil	Solid::ExtrudeUntil	OutAndBack	1e10	mesh	false	OUTSIDE	V off 4.9 steps: written=5722350 hand=5722300.888157 step=10 raw=5722348.717660 err=4.027e0	fast
+Solid::OnFace	Solid::OnFace	WholeFar	0	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::OnFace	Solid::OnFace	WholeFar	0	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::OnFace	Solid::OnFace	WholeFar	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::OnFace	Solid::OnFace	WholeFar	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::OnFace	Solid::OnFace	OutAndBack	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::OnFace	Solid::OnFace	OutAndBack	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::OnFace	Solid::OnFace	WholeFar	1e8	exact	false	REFUSED	Sketch 1: could not verify the top of Box 1.	fast
+Solid::OnFace	Solid::OnFace	WholeFar	1e8	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::OnFace	Solid::OnFace	OutAndBack	1e8	exact	false	REFUSED	Sketch 1: could not verify the top of Box 1.	fast
+Solid::OnFace	Solid::OnFace	OutAndBack	1e8	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::OnFace	Solid::OnFace	WholeFar	1e9	exact	false	REFUSED	Sketch 1: could not verify the top of Box 1.	fast
+Solid::OnFace	Solid::OnFace	WholeFar	1e9	mesh	false	WITHIN	v_step=0.01 a_step=0.01 c_step=0.001	fast
+Solid::OnFace	Solid::OnFace	OutAndBack	1e9	exact	false	REFUSED	Sketch 1: could not verify the top of Box 1.	fast
+Solid::OnFace	Solid::OnFace	OutAndBack	1e9	mesh	false	WITHIN	v_step=0.01 a_step=0.01 c_step=0.001	fast
+Solid::OnFace	Solid::OnFace	WholeFar	3e9	exact	false	REFUSED	Sketch 1: could not verify the top of Box 1.	fast
+Solid::OnFace	Solid::OnFace	WholeFar	3e9	mesh	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::OnFace	Solid::OnFace	OutAndBack	3e9	exact	false	REFUSED	Sketch 1: could not verify the top of Box 1.	fast
+Solid::OnFace	Solid::OnFace	OutAndBack	3e9	mesh	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::OnFace	Solid::OnFace	WholeFar	1e10	exact	false	REFUSED	Sketch 1: could not verify the top of Box 1.	fast
+Solid::OnFace	Solid::OnFace	WholeFar	1e10	mesh	false	WITHIN	v_step=0.1 a_step=0.1 c_step=0.001	fast
+Solid::OnFace	Solid::OnFace	OutAndBack	1e10	exact	false	REFUSED	Sketch 1: could not verify the top of Box 1.	fast
+Solid::OnFace	Solid::OnFace	OutAndBack	1e10	mesh	false	WITHIN	v_step=0.1 a_step=0.1 c_step=0.001	fast
+Solid::OnPlane	Solid::OnPlane	WholeFar	0	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::OnPlane	Solid::OnPlane	WholeFar	0	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::OnPlane	Solid::OnPlane	WholeFar	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::OnPlane	Solid::OnPlane	WholeFar	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::OnPlane	Solid::OnPlane	OutAndBack	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::OnPlane	Solid::OnPlane	OutAndBack	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::OnPlane	Solid::OnPlane	WholeFar	1e8	exact	false	WITHIN	v_step=0.1 a_step=0.001 c_step=0.001	fast
+Solid::OnPlane	Solid::OnPlane	WholeFar	1e8	mesh	false	WITHIN	v_step=0.1 a_step=0.001 c_step=0.001	fast
+Solid::OnPlane	Solid::OnPlane	OutAndBack	1e8	exact	true	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::OnPlane	Solid::OnPlane	OutAndBack	1e8	mesh	false	WITHIN	v_step=0.1 a_step=0.001 c_step=0.001	fast
+Solid::OnPlane	Solid::OnPlane	WholeFar	1e9	exact	false	WITHIN	v_step=1 a_step=0.01 c_step=0.001	fast
+Solid::OnPlane	Solid::OnPlane	WholeFar	1e9	mesh	false	WITHIN	v_step=1 a_step=0.01 c_step=0.001	fast
+Solid::OnPlane	Solid::OnPlane	OutAndBack	1e9	exact	true	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::OnPlane	Solid::OnPlane	OutAndBack	1e9	mesh	false	WITHIN	v_step=1 a_step=0.01 c_step=0.001	fast
+Solid::OnPlane	Solid::OnPlane	WholeFar	3e9	exact	false	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::OnPlane	Solid::OnPlane	WholeFar	3e9	mesh	false	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::OnPlane	Solid::OnPlane	OutAndBack	3e9	exact	true	WITHIN	v_step=1 a_step=0.01 c_step=0.001	fast
+Solid::OnPlane	Solid::OnPlane	OutAndBack	3e9	mesh	false	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::OnPlane	Solid::OnPlane	WholeFar	1e10	exact	false	WITHIN	v_step=10 a_step=0.1 c_step=0.001	fast
+Solid::OnPlane	Solid::OnPlane	WholeFar	1e10	mesh	false	WITHIN	v_step=10 a_step=0.1 c_step=0.001	fast
+Solid::OnPlane	Solid::OnPlane	OutAndBack	1e10	exact	true	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::OnPlane	Solid::OnPlane	OutAndBack	1e10	mesh	false	WITHIN	v_step=10 a_step=0.1 c_step=0.001	fast
+Solid::Tagged	Solid::Tagged	Home	0	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Tagged	Solid::Tagged	Home	0	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Tagged	Solid::Tagged	WholeFar(Placed)	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Tagged	Solid::Tagged	WholeFar(Placed)	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Tagged	Solid::Tagged	OutAndBack	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Tagged	Solid::Tagged	OutAndBack	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Tagged	Solid::Tagged	WholeFar(Placed)	1e8	exact	false	WITHIN	v_step=0.1 a_step=0.001 c_step=0.001	fast
+Solid::Tagged	Solid::Tagged	WholeFar(Placed)	1e8	mesh	false	WITHIN	v_step=0.1 a_step=0.001 c_step=0.001	fast
+Solid::Tagged	Solid::Tagged	OutAndBack	1e8	exact	true	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::Tagged	Solid::Tagged	OutAndBack	1e8	mesh	false	WITHIN	v_step=0.1 a_step=0.001 c_step=0.001	fast
+Solid::Tagged	Solid::Tagged	WholeFar(Placed)	1e9	exact	false	WITHIN	v_step=1 a_step=0.01 c_step=0.001	fast
+Solid::Tagged	Solid::Tagged	WholeFar(Placed)	1e9	mesh	false	WITHIN	v_step=1 a_step=0.01 c_step=0.001	fast
+Solid::Tagged	Solid::Tagged	OutAndBack	1e9	exact	true	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Tagged	Solid::Tagged	OutAndBack	1e9	mesh	false	WITHIN	v_step=1 a_step=0.01 c_step=0.001	fast
+Solid::Tagged	Solid::Tagged	WholeFar(Placed)	3e9	exact	false	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::Tagged	Solid::Tagged	WholeFar(Placed)	3e9	mesh	false	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::Tagged	Solid::Tagged	OutAndBack	3e9	exact	true	WITHIN	v_step=1 a_step=0.01 c_step=0.001	fast
+Solid::Tagged	Solid::Tagged	OutAndBack	3e9	mesh	false	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::Tagged	Solid::Tagged	WholeFar(Placed)	1e10	exact	false	WITHIN	v_step=10 a_step=0.1 c_step=0.001	fast
+Solid::Tagged	Solid::Tagged	WholeFar(Placed)	1e10	mesh	false	WITHIN	v_step=10 a_step=0.1 c_step=0.001	fast
+Solid::Tagged	Solid::Tagged	OutAndBack	1e10	exact	true	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::Tagged	Solid::Tagged	OutAndBack	1e10	mesh	false	WITHIN	v_step=10 a_step=0.1 c_step=0.001	fast
+Solid::Invalid	Solid::Invalid	Home	0	exact	false	REFUSED	probe invalid feature	fast
+Solid::Invalid	Solid::Invalid	Home	0	mesh	false	REFUSED	probe invalid feature	fast
+Solid::Box	Solid::Box	Home	0	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Box	Solid::Box	Home	0	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Box	Solid::Box	WholeFar(Placed)	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Box	Solid::Box	WholeFar(Placed)	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Box	Solid::Box	OutAndBack	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Box	Solid::Box	OutAndBack	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Box	Solid::Box	WholeFar(Placed)	1e8	exact	false	WITHIN	v_step=0.1 a_step=0.001 c_step=0.001	fast
+Solid::Box	Solid::Box	WholeFar(Placed)	1e8	mesh	false	WITHIN	v_step=0.1 a_step=0.001 c_step=0.001	fast
+Solid::Box	Solid::Box	OutAndBack	1e8	exact	true	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::Box	Solid::Box	OutAndBack	1e8	mesh	false	WITHIN	v_step=0.1 a_step=0.001 c_step=0.001	fast
+Solid::Box	Solid::Box	WholeFar(Placed)	1e9	exact	false	WITHIN	v_step=1 a_step=0.01 c_step=0.001	fast
+Solid::Box	Solid::Box	WholeFar(Placed)	1e9	mesh	false	WITHIN	v_step=1 a_step=0.01 c_step=0.001	fast
+Solid::Box	Solid::Box	OutAndBack	1e9	exact	true	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Box	Solid::Box	OutAndBack	1e9	mesh	false	WITHIN	v_step=1 a_step=0.01 c_step=0.001	fast
+Solid::Box	Solid::Box	WholeFar(Placed)	3e9	exact	false	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::Box	Solid::Box	WholeFar(Placed)	3e9	mesh	false	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::Box	Solid::Box	OutAndBack	3e9	exact	true	WITHIN	v_step=1 a_step=0.01 c_step=0.001	fast
+Solid::Box	Solid::Box	OutAndBack	3e9	mesh	false	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::Box	Solid::Box	WholeFar(Placed)	1e10	exact	false	WITHIN	v_step=10 a_step=0.1 c_step=0.001	fast
+Solid::Box	Solid::Box	WholeFar(Placed)	1e10	mesh	false	WITHIN	v_step=10 a_step=0.1 c_step=0.001	fast
+Solid::Box	Solid::Box	OutAndBack	1e10	exact	true	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::Box	Solid::Box	OutAndBack	1e10	mesh	false	WITHIN	v_step=10 a_step=0.1 c_step=0.001	fast
+Solid::Cylinder	Solid::Cylinder	Home	0	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Cylinder	Solid::Cylinder	Home	0	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Cylinder	Solid::Cylinder	WholeFar(Placed)	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Cylinder	Solid::Cylinder	WholeFar(Placed)	1e6	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Cylinder	Solid::Cylinder	OutAndBack	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Cylinder	Solid::Cylinder	OutAndBack	1e6	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Cylinder	Solid::Cylinder	WholeFar(Placed)	1e8	exact	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Cylinder	Solid::Cylinder	WholeFar(Placed)	1e8	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Cylinder	Solid::Cylinder	OutAndBack	1e8	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Cylinder	Solid::Cylinder	OutAndBack	1e8	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Cylinder	Solid::Cylinder	WholeFar(Placed)	1e9	exact	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Cylinder	Solid::Cylinder	WholeFar(Placed)	1e9	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Cylinder	Solid::Cylinder	OutAndBack	1e9	exact	true	WITHIN	v_step=0.01 a_step=0.01 c_step=0.001	fast
+Solid::Cylinder	Solid::Cylinder	OutAndBack	1e9	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Cylinder	Solid::Cylinder	WholeFar(Placed)	3e9	exact	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Cylinder	Solid::Cylinder	WholeFar(Placed)	3e9	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Cylinder	Solid::Cylinder	OutAndBack	3e9	exact	true	WITHIN	v_step=0.1 a_step=0.1 c_step=0.001	fast
+Solid::Cylinder	Solid::Cylinder	OutAndBack	3e9	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Cylinder	Solid::Cylinder	WholeFar(Placed)	1e10	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Cylinder	Solid::Cylinder	OutAndBack	1e10	exact	true	WITHIN	v_step=0.1 a_step=0.1 c_step=0.001	fast
+Solid::Cylinder	Solid::Cylinder	OutAndBack	1e10	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Sphere	Solid::Sphere	Home	0	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Sphere	Solid::Sphere	Home	0	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Sphere	Solid::Sphere	WholeFar(Placed)	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Sphere	Solid::Sphere	WholeFar(Placed)	1e6	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Sphere	Solid::Sphere	OutAndBack	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Sphere	Solid::Sphere	OutAndBack	1e6	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Sphere	Solid::Sphere	WholeFar(Placed)	1e8	exact	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Sphere	Solid::Sphere	WholeFar(Placed)	1e8	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Sphere	Solid::Sphere	OutAndBack	1e8	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Sphere	Solid::Sphere	OutAndBack	1e8	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Sphere	Solid::Sphere	WholeFar(Placed)	1e9	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Sphere	Solid::Sphere	OutAndBack	1e9	exact	true	WITHIN	v_step=0.01 a_step=0.01 c_step=0.001	fast
+Solid::Sphere	Solid::Sphere	OutAndBack	1e9	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Sphere	Solid::Sphere	WholeFar(Placed)	3e9	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Sphere	Solid::Sphere	OutAndBack	3e9	exact	true	WITHIN	v_step=0.01 a_step=0.1 c_step=0.001	fast
+Solid::Sphere	Solid::Sphere	OutAndBack	3e9	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Sphere	Solid::Sphere	WholeFar(Placed)	1e10	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Sphere	Solid::Sphere	OutAndBack	1e10	exact	true	WITHIN	v_step=0.1 a_step=0.1 c_step=0.001	fast
+Solid::Sphere	Solid::Sphere	OutAndBack	1e10	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Torus	Solid::Torus	Home	0	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Torus	Solid::Torus	Home	0	mesh	false	WITHIN	v_step=100 a_step=1000 c_step=1	fast
+Solid::Torus	Solid::Torus	WholeFar(Placed)	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Torus	Solid::Torus	WholeFar(Placed)	1e6	mesh	false	WITHIN	v_step=100 a_step=1000 c_step=1	fast
+Solid::Torus	Solid::Torus	OutAndBack	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Torus	Solid::Torus	OutAndBack	1e6	mesh	false	WITHIN	v_step=100 a_step=1000 c_step=1	fast
+Solid::Torus	Solid::Torus	WholeFar(Placed)	1e8	exact	false	WITHIN	v_step=100 a_step=1000 c_step=1	fast
+Solid::Torus	Solid::Torus	WholeFar(Placed)	1e8	mesh	false	WITHIN	v_step=100 a_step=1000 c_step=1	fast
+Solid::Torus	Solid::Torus	OutAndBack	1e8	exact	true	WITHIN	v_step=0.001 a_step=0.01 c_step=0.001	fast
+Solid::Torus	Solid::Torus	OutAndBack	1e8	mesh	false	WITHIN	v_step=100 a_step=1000 c_step=1	fast
+Solid::Torus	Solid::Torus	WholeFar(Placed)	1e9	exact	false	WITHIN	v_step=100 a_step=1000 c_step=1	fast
+Solid::Torus	Solid::Torus	WholeFar(Placed)	1e9	mesh	false	WITHIN	v_step=100 a_step=1000 c_step=1	fast
+Solid::Torus	Solid::Torus	OutAndBack	1e9	exact	true	WITHIN	v_step=0.01 a_step=0.1 c_step=0.001	fast
+Solid::Torus	Solid::Torus	OutAndBack	1e9	mesh	false	WITHIN	v_step=100 a_step=1000 c_step=1	fast
+Solid::Torus	Solid::Torus	WholeFar(Placed)	3e9	mesh	false	WITHIN	v_step=100 a_step=1000 c_step=1	fast
+Solid::Torus	Solid::Torus	OutAndBack	3e9	exact	true	WITHIN	v_step=0.01 a_step=0.1 c_step=0.001	fast
+Solid::Torus	Solid::Torus	OutAndBack	3e9	mesh	false	WITHIN	v_step=100 a_step=1000 c_step=1	fast
+Solid::Torus	Solid::Torus	WholeFar(Placed)	1e10	mesh	false	WITHIN	v_step=100 a_step=1000 c_step=1	fast
+Solid::Torus	Solid::Torus	OutAndBack	1e10	exact	true	WITHIN	v_step=0.1 a_step=1 c_step=0.001	fast
+Solid::Torus	Solid::Torus	OutAndBack	1e10	mesh	false	WITHIN	v_step=100 a_step=1000 c_step=1	fast
+Solid::Extrude	Solid::Extrude	WholeFar(Sketch)	0	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Extrude	Solid::Extrude	WholeFar(Sketch)	0	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Extrude	Solid::Extrude	WholeFar(Sketch)	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Extrude	Solid::Extrude	WholeFar(Sketch)	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Extrude	Solid::Extrude	OutAndBack(Sketch->Placed)	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Extrude	Solid::Extrude	OutAndBack(Sketch->Placed)	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Extrude	Solid::Extrude	WholeFar(Sketch)	9.99e7	exact	false	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::Extrude	Solid::Extrude	WholeFar(Sketch)	9.99e7	mesh	false	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::Extrude	Solid::Extrude	OutAndBack(Sketch->Placed)	9.99e7	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Extrude	Solid::Extrude	OutAndBack(Sketch->Placed)	9.99e7	mesh	false	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::Extrude	Solid::Extrude	WholeFar(Sketch)	1e8	exact	false	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::Extrude	Solid::Extrude	WholeFar(Sketch)	1e8	mesh	false	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::Extrude	Solid::Extrude	OutAndBack(Sketch->Placed)	1e8	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Extrude	Solid::Extrude	OutAndBack(Sketch->Placed)	1e8	mesh	false	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::Extrude	Solid::Extrude	WholeFar(Sketch)	1e9	exact	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Extrude	Solid::Extrude	WholeFar(Sketch)	1e9	mesh	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Extrude	Solid::Extrude	OutAndBack(Sketch->Placed)	1e9	exact	true	OUTSIDE	V off 1.0 steps: written=5762640.299 hand=5762640.300000 step=0.001 raw=5762640.298626 err=2.374e-8	fast
+Solid::Extrude	Solid::Extrude	OutAndBack(Sketch->Placed)	1e9	mesh	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Extrude	Solid::Extrude	WholeFar(Sketch)	3e9	exact	false	WITHIN	v_step=1 a_step=0.01 c_step=0.001	fast
+Solid::Extrude	Solid::Extrude	WholeFar(Sketch)	3e9	mesh	false	WITHIN	v_step=1 a_step=0.01 c_step=0.001	fast
+Solid::Extrude	Solid::Extrude	OutAndBack(Sketch->Placed)	3e9	exact	true	OUTSIDE	V off 5.0 steps: written=5762640.305 hand=5762640.300000 step=0.001 raw=5762640.305494 err=2.374e-8	fast
+Solid::Extrude	Solid::Extrude	OutAndBack(Sketch->Placed)	3e9	mesh	false	WITHIN	v_step=1 a_step=0.01 c_step=0.001	fast
+Solid::Extrude	Solid::Extrude	WholeFar(Sketch)	1e10	exact	false	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::Extrude	Solid::Extrude	WholeFar(Sketch)	1e10	mesh	false	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::Extrude	Solid::Extrude	OutAndBack(Sketch->Placed)	1e10	exact	true	OUTSIDE	V off 22.0 steps: written=5762640.278 hand=5762640.300000 step=0.001 raw=5762640.278023 err=2.374e-8	fast
+Solid::Extrude	Solid::Extrude	OutAndBack(Sketch->Placed)	1e10	mesh	false	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Circle)	WholeFar(Sketch)	0	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Circle)	WholeFar(Sketch)	0	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Circle)	WholeFar(Sketch)	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Circle)	WholeFar(Sketch)	1e6	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Circle)	OutAndBack	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Circle)	OutAndBack	1e6	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Circle)	WholeFar(Sketch)	1e8	exact	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Circle)	WholeFar(Sketch)	1e8	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Circle)	OutAndBack	1e8	exact	true	WITHIN	v_step=0.01 a_step=0.1 c_step=0.001	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Circle)	OutAndBack	1e8	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Circle)	WholeFar(Sketch)	1e9	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Circle)	OutAndBack	1e9	exact	true	WITHIN	v_step=0.1 a_step=1 c_step=0.001	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Circle)	OutAndBack	1e9	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Circle)	WholeFar(Sketch)	3e9	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Circle)	OutAndBack	3e9	exact	true	WITHIN	v_step=1 a_step=1 c_step=0.001	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Circle)	OutAndBack	3e9	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Circle)	WholeFar(Sketch)	1e10	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Circle)	OutAndBack	1e10	exact	true	WITHIN	v_step=1 a_step=10 c_step=0.01	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Circle)	OutAndBack	1e10	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Rect)	WholeFar(Sketch)	0	exact	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Rect)	WholeFar(Sketch)	0	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Rect)	WholeFar(Sketch)	1e6	exact	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Rect)	WholeFar(Sketch)	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Rect)	OutAndBack	1e6	exact	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Rect)	OutAndBack	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Rect)	WholeFar(Sketch)	9.99e7	exact	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Rect)	WholeFar(Sketch)	9.99e7	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Rect)	OutAndBack	9.99e7	exact	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Rect)	OutAndBack	9.99e7	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Rect)	WholeFar(Sketch)	1e9	exact	false	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Rect)	WholeFar(Sketch)	1e9	mesh	false	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Rect)	OutAndBack	1e9	exact	false	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Rect)	OutAndBack	1e9	mesh	false	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Rect)	WholeFar(Sketch)	3e9	exact	false	WITHIN	v_step=0.01 a_step=0.01 c_step=0.001	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Rect)	WholeFar(Sketch)	3e9	mesh	false	WITHIN	v_step=0.01 a_step=0.01 c_step=0.001	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Rect)	OutAndBack	3e9	exact	false	WITHIN	v_step=0.01 a_step=0.01 c_step=0.001	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Rect)	OutAndBack	3e9	mesh	false	WITHIN	v_step=0.01 a_step=0.01 c_step=0.001	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Rect)	WholeFar(Sketch)	1e10	exact	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Rect)	WholeFar(Sketch)	1e10	mesh	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Rect)	OutAndBack	1e10	exact	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::DraftedExtrude	Solid::DraftedExtrude(Rect)	OutAndBack	1e10	mesh	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Rib	Solid::Rib(DJ4)	WholeFar	0	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Rib	Solid::Rib(DJ4)	WholeFar	0	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Rib	Solid::Rib(DJ4)	WholeFar	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Rib	Solid::Rib(DJ4)	WholeFar	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Rib	Solid::Rib(DJ4)	OutAndBack(Mirror)	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Rib	Solid::Rib(DJ4)	OutAndBack(Mirror)	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Rib	Solid::Rib	FeatureFar(PathFrame)	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Rib	Solid::Rib	FeatureFar(PathFrame)	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Rib	Solid::Rib(DJ4)	WholeFar	1e8	exact	false	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::Rib	Solid::Rib(DJ4)	WholeFar	1e8	mesh	false	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::Rib	Solid::Rib(DJ4)	OutAndBack(Mirror)	1e8	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Rib	Solid::Rib(DJ4)	OutAndBack(Mirror)	1e8	mesh	false	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::Rib	Solid::Rib	FeatureFar(PathFrame)	1e8	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Rib	Solid::Rib	FeatureFar(PathFrame)	1e8	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Rib	Solid::Rib(DJ4)	WholeFar	1e9	exact	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Rib	Solid::Rib(DJ4)	WholeFar	1e9	mesh	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Rib	Solid::Rib(DJ4)	OutAndBack(Mirror)	1e9	exact	true	WITHIN	v_step=0.01 a_step=0.01 c_step=0.001	fast
+Solid::Rib	Solid::Rib(DJ4)	OutAndBack(Mirror)	1e9	mesh	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Rib	Solid::Rib	FeatureFar(PathFrame)	1e9	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Rib	Solid::Rib	FeatureFar(PathFrame)	1e9	mesh	false	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::Rib	Solid::Rib(DJ4)	WholeFar	3e9	exact	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Rib	Solid::Rib(DJ4)	WholeFar	3e9	mesh	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Rib	Solid::Rib(DJ4)	OutAndBack(Mirror)	3e9	exact	true	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Rib	Solid::Rib(DJ4)	OutAndBack(Mirror)	3e9	mesh	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Rib	Solid::Rib	FeatureFar(PathFrame)	3e9	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Rib	Solid::Rib	FeatureFar(PathFrame)	3e9	mesh	false	WITHIN	v_step=0.01 a_step=0.01 c_step=0.001	fast
+Solid::Rib	Solid::Rib(DJ4)	WholeFar	1e10	exact	false	WRONG_PART	feature lost/sealed rawV=44000.000 writtenV=44000.000 vs hand=56000.000 (delta=12000.000, step=1)	fast
+Solid::Rib	Solid::Rib(DJ4)	WholeFar	1e10	mesh	false	WRONG_PART	feature lost/sealed rawV=44000.000 writtenV=44000.000 vs hand=56000.000 (delta=12000.000, step=1)	fast
+Solid::Rib	Solid::Rib(DJ4)	OutAndBack(Mirror)	1e10	exact	true	WITHIN	v_step=0.1 a_step=0.1 c_step=0.001	fast
+Solid::Rib	Solid::Rib(DJ4)	OutAndBack(Mirror)	1e10	mesh	false	WRONG_PART	feature lost/sealed rawV=44000.000 writtenV=44000.000 vs hand=56000.000 (delta=12000.000, step=1)	fast
+Solid::Rib	Solid::Rib	FeatureFar(PathFrame)	1e10	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Rib	Solid::Rib	FeatureFar(PathFrame)	1e10	mesh	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep	WholeFar	0	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep	WholeFar	0	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep	WholeFar	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep	WholeFar	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep	OutAndBack	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep	OutAndBack	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep	WholeFar	1e8	exact	false	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep	WholeFar	1e8	mesh	false	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep	OutAndBack	1e8	exact	true	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep	OutAndBack	1e8	mesh	false	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep	WholeFar	1e9	exact	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep	WholeFar	1e9	mesh	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep	OutAndBack	1e9	exact	true	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep	OutAndBack	1e9	mesh	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep	WholeFar	3e9	exact	false	WITHIN	v_step=1 a_step=0.01 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep	WholeFar	3e9	mesh	false	WITHIN	v_step=1 a_step=0.01 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep	OutAndBack	3e9	exact	true	WITHIN	v_step=1 a_step=0.01 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep	OutAndBack	3e9	mesh	false	WITHIN	v_step=1 a_step=0.01 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep	WholeFar	1e10	exact	false	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep	WholeFar	1e10	mesh	false	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep	OutAndBack	1e10	exact	true	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep	OutAndBack	1e10	mesh	false	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep(DJ2-Tilted)	FeatureFar(Path)	0	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep(DJ2-Tilted)	FeatureFar(Path)	0	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep(DJ2-Tilted)	FeatureFar(Path)	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep(DJ2-Tilted)	FeatureFar(Path)	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep(DJ2-Tilted)	FeatureFar(Path)	1e8	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep(DJ2-Tilted)	FeatureFar(Path)	1e8	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep(DJ2-Tilted)	FeatureFar(Path)	1e9	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep(DJ2-Tilted)	FeatureFar(Path)	1e9	mesh	false	OUTSIDE	V off 3.0 steps: written=5759999.997 hand=5760000.000000 step=0.001 raw=5759999.997056 err=8.072e-5	fast
+Solid::Sweep	Solid::Sweep(DJ2-Tilted)	FeatureFar(Path)	3e9	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep(DJ2-Tilted)	FeatureFar(Path)	3e9	mesh	false	OUTSIDE	V off 3.0 steps: written=5759999.997 hand=5760000.000000 step=0.001 raw=5759999.997056 err=8.072e-5	fast
+Solid::Sweep	Solid::Sweep(DJ2-Tilted)	FeatureFar(Path)	1e10	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep(DJ2-Tilted)	FeatureFar(Path)	1e10	mesh	false	OUTSIDE	V off 3.0 steps: written=5759999.997 hand=5760000.000000 step=0.001 raw=5759999.997056 err=8.072e-5	fast
+Solid::Sweep	Solid::Sweep(DJ2-Tilted)	FeatureFar(Path)	5.5e12	exact	true	OUTSIDE	V off 18646.0 steps: written=5759981.354 hand=5760000.000000 step=0.001 raw=5759981.354111 err=1.008e-7	fast
+Solid::Sweep	Solid::Sweep(DJ2-Tilted)	FeatureFar(Path)	5.5e12	mesh	false	OUTSIDE	V off 37292.0 steps: written=5759962.708 hand=5760000.000000 step=0.001 raw=5759962.708282 err=8.072e-5	fast
+Solid::Sweep	Solid::Sweep(DJ2-Straight)	FeatureFar(Path)	0	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep(DJ2-Straight)	FeatureFar(Path)	0	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep(DJ2-Straight)	FeatureFar(Path)	1e8	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep(DJ2-Straight)	FeatureFar(Path)	1e8	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep(DJ2-Straight)	FeatureFar(Path)	1e9	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep(DJ2-Straight)	FeatureFar(Path)	1e9	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep(DJ2-Straight)	FeatureFar(Path)	1e10	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep(DJ2-Straight)	FeatureFar(Path)	1e10	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep(DJ2-Straight)	FeatureFar(Path)	4.5849e10	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep(DJ2-Straight)	FeatureFar(Path)	4.5849e10	mesh	false	WRONG_PART	negative/zero volume rawV=-5760000.000 vs hand=5760000.000	fast
+Solid::Sweep	Solid::Sweep(DJ2-Straight)	FeatureFar(Path)	5.5e12	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Sweep	Solid::Sweep(DJ2-Straight)	FeatureFar(Path)	5.5e12	mesh	false	WRONG_PART	negative/zero volume rawV=-5760000.000 vs hand=5760000.000	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	WholeFar	0	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	WholeFar	0	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	WholeFar	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	WholeFar	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	OutAndBack	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	OutAndBack	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	FeatureFar(Sec1)	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	FeatureFar(Sec1)	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	OutAndBack(Sketch->Placed)	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	OutAndBack(Sketch->Placed)	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	WholeFar	1e8	exact	false	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	WholeFar	1e8	mesh	false	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	OutAndBack	1e8	exact	true	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	OutAndBack	1e8	mesh	false	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	FeatureFar(Sec1)	1e8	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	FeatureFar(Sec1)	1e8	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	OutAndBack(Sketch->Placed)	1e8	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	OutAndBack(Sketch->Placed)	1e8	mesh	false	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	WholeFar	1e9	exact	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	WholeFar	1e9	mesh	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	OutAndBack	1e9	exact	true	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	OutAndBack	1e9	mesh	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	FeatureFar(Sec1)	1e9	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	FeatureFar(Sec1)	1e9	mesh	false	OUTSIDE	V off 1.4 steps: written=3361344.133 hand=3361344.134400 step=0.001 raw=3361344.133353 err=4.928e-5	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	OutAndBack(Sketch->Placed)	1e9	exact	true	OUTSIDE	V off 1.4 steps: written=3361344.133 hand=3361344.134400 step=0.001 raw=3361344.133379 err=7.836e-5	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	OutAndBack(Sketch->Placed)	1e9	mesh	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	WholeFar	3e9	exact	false	WITHIN	v_step=1 a_step=0.01 c_step=0.001	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	WholeFar	3e9	mesh	false	WITHIN	v_step=1 a_step=0.01 c_step=0.001	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	OutAndBack	3e9	exact	true	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	OutAndBack	3e9	mesh	false	WITHIN	v_step=1 a_step=0.01 c_step=0.001	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	FeatureFar(Sec1)	3e9	exact	true	OUTSIDE	V off 5.6 steps: written=3361344.14 hand=3361344.134400 step=0.001 raw=3361344.140138 err=1.568e-8	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	FeatureFar(Sec1)	3e9	mesh	false	OUTSIDE	V off 3.6 steps: written=3361344.138 hand=3361344.134400 step=0.001 raw=3361344.137745 err=4.928e-5	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	OutAndBack(Sketch->Placed)	3e9	exact	true	OUTSIDE	V off 4.6 steps: written=3361344.139 hand=3361344.134400 step=0.001 raw=3361344.139183 err=7.836e-5	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	OutAndBack(Sketch->Placed)	3e9	mesh	false	WITHIN	v_step=1 a_step=0.01 c_step=0.001	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	WholeFar	1e10	exact	false	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	WholeFar	1e10	mesh	false	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	OutAndBack	1e10	exact	true	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	OutAndBack	1e10	mesh	false	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	FeatureFar(Sec1)	1e10	exact	true	OUTSIDE	V off 9.4 steps: written=3361344.125 hand=3361344.134400 step=0.001 raw=3361344.124877 err=1.568e-8	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	FeatureFar(Sec1)	1e10	mesh	false	OUTSIDE	V off 23.4 steps: written=3361344.111 hand=3361344.134400 step=0.001 raw=3361344.110517 err=4.928e-5	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	OutAndBack(Sketch->Placed)	1e10	exact	true	OUTSIDE	V off 12.6 steps: written=3361344.147 hand=3361344.134400 step=0.001 raw=3361344.146665 err=7.836e-5	fast
+Solid::Loft	Solid::Loft(2sec-Frac)	OutAndBack(Sketch->Placed)	1e10	mesh	false	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::Loft	Solid::Loft(DJ3-3sec)	FeatureFar(Sec0)	0	exact	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Loft	Solid::Loft(DJ3-3sec)	FeatureFar(Sec0)	0	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Loft	Solid::Loft(DJ3-3sec)	FeatureFar(Sec0)	1e6	exact	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Loft	Solid::Loft(DJ3-3sec)	FeatureFar(Sec0)	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Loft	Solid::Loft(DJ3-3sec)	FeatureFar(Sec0)	1e8	exact	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Loft	Solid::Loft(DJ3-3sec)	FeatureFar(Sec0)	1e8	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Loft	Solid::Loft(DJ3-3sec)	FeatureFar(Sec0)	3.35e8	exact	false	OUTSIDE	V off 4.0 steps: written=9604400.496 hand=9604400.500000 step=0.001 raw=9604400.495803 err=1.010e-4	fast
+Solid::Loft	Solid::Loft(DJ3-3sec)	FeatureFar(Sec0)	3.35e8	mesh	false	OUTSIDE	V off 4.0 steps: written=9604400.496 hand=9604400.500000 step=0.001 raw=9604400.495803 err=1.010e-4	fast
+Solid::Loft	Solid::Loft(DJ3-3sec)	FeatureFar(Sec0)	1e9	exact	false	OUTSIDE	V off 4.0 steps: written=9604400.496 hand=9604400.500000 step=0.001 raw=9604400.495803 err=1.010e-4	fast
+Solid::Loft	Solid::Loft(DJ3-3sec)	FeatureFar(Sec0)	1e9	mesh	false	OUTSIDE	V off 4.0 steps: written=9604400.496 hand=9604400.500000 step=0.001 raw=9604400.495803 err=1.010e-4	fast
+Solid::Loft	Solid::Loft(DJ3-3sec)	FeatureFar(Sec0)	3e9	exact	false	OUTSIDE	V off 17.0 steps: written=9604400.517 hand=9604400.500000 step=0.001 raw=9604400.516788 err=1.010e-4	fast
+Solid::Loft	Solid::Loft(DJ3-3sec)	FeatureFar(Sec0)	3e9	mesh	false	OUTSIDE	V off 17.0 steps: written=9604400.517 hand=9604400.500000 step=0.001 raw=9604400.516788 err=1.010e-4	fast
+Solid::Loft	Solid::Loft(DJ3-3sec)	FeatureFar(Sec0)	1e10	exact	false	OUTSIDE	V off 67.0 steps: written=9604400.433 hand=9604400.500000 step=0.001 raw=9604400.432846 err=1.010e-4	fast
+Solid::Loft	Solid::Loft(DJ3-3sec)	FeatureFar(Sec0)	1e10	mesh	false	OUTSIDE	V off 67.0 steps: written=9604400.433 hand=9604400.500000 step=0.001 raw=9604400.432846 err=1.010e-4	fast
+Solid::Revolve	Solid::Revolve	WholeFar(SketchV)	0	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Revolve	Solid::Revolve	WholeFar(SketchV)	0	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Revolve	Solid::Revolve	WholeFar(SketchV)	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Revolve	Solid::Revolve	WholeFar(SketchV)	1e6	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Revolve	Solid::Revolve	OutAndBack	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Revolve	Solid::Revolve	OutAndBack	1e6	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Revolve	Solid::Revolve	WholeFar(SketchV)	9.99e7	exact	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Revolve	Solid::Revolve	WholeFar(SketchV)	9.99e7	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Revolve	Solid::Revolve	OutAndBack	9.99e7	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Revolve	Solid::Revolve	OutAndBack	9.99e7	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Revolve	Solid::Revolve	WholeFar(SketchV)	1e9	exact	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Revolve	Solid::Revolve	WholeFar(SketchV)	1e9	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Revolve	Solid::Revolve	OutAndBack	1e9	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Revolve	Solid::Revolve	OutAndBack	1e9	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Revolve	Solid::Revolve	WholeFar(SketchV)	3e9	exact	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Revolve	Solid::Revolve	WholeFar(SketchV)	3e9	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Revolve	Solid::Revolve	OutAndBack	3e9	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Revolve	Solid::Revolve	OutAndBack	3e9	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Revolve	Solid::Revolve	WholeFar(SketchV)	1e10	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Revolve	Solid::Revolve	OutAndBack	1e10	exact	true	OUTSIDE	V off 4.4 steps: written=395840.67 hand=395840.674352 step=0.001 raw=395840.670217 err=6.081e-5	fast
+Solid::Revolve	Solid::Revolve	OutAndBack	1e10	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::RevolveAbout	Solid::RevolveAbout	WholeFar	0	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::RevolveAbout	Solid::RevolveAbout	WholeFar	0	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::RevolveAbout	Solid::RevolveAbout	WholeFar	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::RevolveAbout	Solid::RevolveAbout	WholeFar	1e6	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::RevolveAbout	Solid::RevolveAbout	OutAndBack	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::RevolveAbout	Solid::RevolveAbout	OutAndBack	1e6	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::RevolveAbout	Solid::RevolveAbout	FeatureFar(AxisAnchor)	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::RevolveAbout	Solid::RevolveAbout	FeatureFar(AxisAnchor)	1e6	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::RevolveAbout	Solid::RevolveAbout	WholeFar	9.99e7	exact	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::RevolveAbout	Solid::RevolveAbout	WholeFar	9.99e7	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::RevolveAbout	Solid::RevolveAbout	OutAndBack	9.99e7	exact	true	WITHIN	v_step=0.001 a_step=0.01 c_step=0.001	fast
+Solid::RevolveAbout	Solid::RevolveAbout	OutAndBack	9.99e7	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::RevolveAbout	Solid::RevolveAbout	FeatureFar(AxisAnchor)	9.99e7	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::RevolveAbout	Solid::RevolveAbout	FeatureFar(AxisAnchor)	9.99e7	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::RevolveAbout	Solid::RevolveAbout	WholeFar	1e9	exact	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::RevolveAbout	Solid::RevolveAbout	WholeFar	1e9	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::RevolveAbout	Solid::RevolveAbout	OutAndBack	1e9	exact	true	WITHIN	v_step=0.01 a_step=0.1 c_step=0.001	fast
+Solid::RevolveAbout	Solid::RevolveAbout	OutAndBack	1e9	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::RevolveAbout	Solid::RevolveAbout	FeatureFar(AxisAnchor)	1e9	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::RevolveAbout	Solid::RevolveAbout	FeatureFar(AxisAnchor)	1e9	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::RevolveAbout	Solid::RevolveAbout	WholeFar	3e9	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::RevolveAbout	Solid::RevolveAbout	OutAndBack	3e9	exact	true	WITHIN	v_step=0.1 a_step=0.1 c_step=0.001	fast
+Solid::RevolveAbout	Solid::RevolveAbout	OutAndBack	3e9	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::RevolveAbout	Solid::RevolveAbout	FeatureFar(AxisAnchor)	3e9	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::RevolveAbout	Solid::RevolveAbout	FeatureFar(AxisAnchor)	3e9	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::RevolveAbout	Solid::RevolveAbout	WholeFar	1e10	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::RevolveAbout	Solid::RevolveAbout	OutAndBack	1e10	exact	true	WITHIN	v_step=0.1 a_step=1 c_step=0.001	fast
+Solid::RevolveAbout	Solid::RevolveAbout	OutAndBack	1e10	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::RevolveAbout	Solid::RevolveAbout	FeatureFar(AxisAnchor)	1e10	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::RevolveAbout	Solid::RevolveAbout	FeatureFar(AxisAnchor)	1e10	mesh	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::Placed	Solid::Placed	WholeFar(Rot45)	0	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Placed	Solid::Placed	WholeFar(Rot45)	0	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Placed	Solid::Placed	WholeFar(Rot45)	1e6	exact	true	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::Placed	Solid::Placed	WholeFar(Rot45)	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Placed	Solid::Placed	OutAndBack	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Placed	Solid::Placed	OutAndBack	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Placed	Solid::Placed	WholeFar(Rot45)	1e8	exact	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.01	fast
+Solid::Placed	Solid::Placed	WholeFar(Rot45)	1e8	mesh	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.01	fast
+Solid::Placed	Solid::Placed	OutAndBack	1e8	exact	true	WITHIN	v_step=0.1 a_step=0.01 c_step=0.01	fast
+Solid::Placed	Solid::Placed	OutAndBack	1e8	mesh	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.01	fast
+Solid::Placed	Solid::Placed	WholeFar(Rot45)	1e9	exact	false	WITHIN	v_step=1 a_step=0.1 c_step=0.1	fast
+Solid::Placed	Solid::Placed	WholeFar(Rot45)	1e9	mesh	false	WITHIN	v_step=1 a_step=0.1 c_step=0.1	fast
+Solid::Placed	Solid::Placed	OutAndBack	1e9	exact	true	WITHIN	v_step=1 a_step=0.1 c_step=0.1	fast
+Solid::Placed	Solid::Placed	OutAndBack	1e9	mesh	false	WITHIN	v_step=1 a_step=0.1 c_step=0.1	fast
+Solid::Placed	Solid::Placed	WholeFar(Rot45)	3e9	exact	false	WITHIN	v_step=1 a_step=0.1 c_step=0.1	fast
+Solid::Placed	Solid::Placed	WholeFar(Rot45)	3e9	mesh	false	WITHIN	v_step=1 a_step=0.1 c_step=0.1	fast
+Solid::Placed	Solid::Placed	OutAndBack	3e9	exact	true	WITHIN	v_step=10 a_step=0.1 c_step=0.1	fast
+Solid::Placed	Solid::Placed	OutAndBack	3e9	mesh	false	WITHIN	v_step=1 a_step=0.1 c_step=0.1	fast
+Solid::Placed	Solid::Placed	WholeFar(Rot45)	1e10	exact	false	WITHIN	v_step=10 a_step=1 c_step=1	fast
+Solid::Placed	Solid::Placed	WholeFar(Rot45)	1e10	mesh	false	WITHIN	v_step=10 a_step=1 c_step=1	fast
+Solid::Placed	Solid::Placed	OutAndBack	1e10	exact	true	WITHIN	v_step=10 a_step=1 c_step=1	fast
+Solid::Placed	Solid::Placed	OutAndBack	1e10	mesh	false	WITHIN	v_step=10 a_step=1 c_step=1	fast
+Solid::Pattern	Solid::Pattern	WholeFar	0	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Pattern	Solid::Pattern	WholeFar	0	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Pattern	Solid::Pattern	WholeFar	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Pattern	Solid::Pattern	WholeFar	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Pattern	Solid::Pattern	FeatureFar(CutFar)	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Pattern	Solid::Pattern	FeatureFar(CutFar)	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Pattern	Solid::Pattern	OutAndBack	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Pattern	Solid::Pattern	OutAndBack	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Pattern	Solid::Pattern	WholeFar	1e8	exact	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Pattern	Solid::Pattern	WholeFar	1e8	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Pattern	Solid::Pattern	FeatureFar(CutFar)	1e8	exact	true	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::Pattern	Solid::Pattern	FeatureFar(CutFar)	1e8	mesh	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.01	fast
+Solid::Pattern	Solid::Pattern	OutAndBack	1e8	exact	true	WITHIN	v_step=0.1 a_step=0.01 c_step=0.01	fast
+Solid::Pattern	Solid::Pattern	OutAndBack	1e8	mesh	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.01	fast
+Solid::Pattern	Solid::Pattern	WholeFar	1e9	exact	false	WITHIN	v_step=0.01 a_step=0.01 c_step=0.001	fast
+Solid::Pattern	Solid::Pattern	WholeFar	1e9	mesh	false	WITHIN	v_step=0.01 a_step=0.01 c_step=0.001	fast
+Solid::Pattern	Solid::Pattern	FeatureFar(CutFar)	1e9	exact	true	WITHIN	v_step=0.1 a_step=0.01 c_step=0.01	fast
+Solid::Pattern	Solid::Pattern	FeatureFar(CutFar)	1e9	mesh	false	WITHIN	v_step=1 a_step=0.1 c_step=0.1	fast
+Solid::Pattern	Solid::Pattern	OutAndBack	1e9	exact	true	WITHIN	v_step=1 a_step=0.1 c_step=0.1	fast
+Solid::Pattern	Solid::Pattern	OutAndBack	1e9	mesh	false	WITHIN	v_step=1 a_step=0.1 c_step=0.1	fast
+Solid::Pattern	Solid::Pattern	WholeFar	3e9	exact	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Pattern	Solid::Pattern	WholeFar	3e9	mesh	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Pattern	Solid::Pattern	FeatureFar(CutFar)	3e9	exact	true	WITHIN	v_step=1 a_step=0.1 c_step=0.1	fast
+Solid::Pattern	Solid::Pattern	FeatureFar(CutFar)	3e9	mesh	false	WITHIN	v_step=10 a_step=0.1 c_step=1	fast
+Solid::Pattern	Solid::Pattern	OutAndBack	3e9	exact	true	WITHIN	v_step=1 a_step=0.1 c_step=0.1	fast
+Solid::Pattern	Solid::Pattern	OutAndBack	3e9	mesh	false	WITHIN	v_step=10 a_step=0.1 c_step=0.1	fast
+Solid::Pattern	Solid::Pattern	WholeFar	1e10	exact	false	REFUSED	The approximate result of this join could not be trusted: it holds 20,000 mm3, where this stock and tool allow 7,998 to 16,002 mm3	fast
+Solid::Pattern	Solid::Pattern	WholeFar	1e10	mesh	false	REFUSED	The approximate result of this join could not be trusted: it holds 20,000 mm3, where this stock and tool allow 7,998 to 16,002 mm3	fast
+Solid::Pattern	Solid::Pattern	FeatureFar(CutFar)	1e10	exact	true	WITHIN	v_step=1 a_step=0.1 c_step=0.1	fast
+Solid::Pattern	Solid::Pattern	FeatureFar(CutFar)	1e10	mesh	false	WITHIN	v_step=10 a_step=1 c_step=1	fast
+Solid::Pattern	Solid::Pattern	OutAndBack	1e10	exact	true	WITHIN	v_step=10 a_step=1 c_step=1	fast
+Solid::Pattern	Solid::Pattern	OutAndBack	1e10	mesh	false	WITHIN	v_step=10 a_step=1 c_step=1	fast
+Solid::DeferredRepeat	Solid::DeferredRepeat	WholeFar	0	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::DeferredRepeat	Solid::DeferredRepeat	WholeFar	0	mesh	false	REFUSED	Checking the named face or edge.	fast
+Solid::DeferredRepeat	Solid::DeferredRepeat	WholeFar	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::DeferredRepeat	Solid::DeferredRepeat	WholeFar	1e6	mesh	false	REFUSED	Checking the named face or edge.	fast
+Solid::DeferredRepeat	Solid::DeferredRepeat	OutAndBack	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::DeferredRepeat	Solid::DeferredRepeat	OutAndBack	1e6	mesh	false	REFUSED	Checking the named face or edge.	fast
+Solid::DeferredRepeat	Solid::DeferredRepeat	FeatureFar(CutFar)	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::DeferredRepeat	Solid::DeferredRepeat	FeatureFar(CutFar)	1e6	mesh	false	REFUSED	Checking the named face or edge.	fast
+Solid::DeferredRepeat	Solid::DeferredRepeat	WholeFar	1e8	exact	false	REFUSED	Could not verify Box 1 edge (front / top) on the pattern input.	fast
+Solid::DeferredRepeat	Solid::DeferredRepeat	WholeFar	1e8	mesh	false	REFUSED	Checking the named face or edge.	fast
+Solid::DeferredRepeat	Solid::DeferredRepeat	OutAndBack	1e8	exact	false	REFUSED	Could not verify Box 1 edge (front / top) on the pattern input.	fast
+Solid::DeferredRepeat	Solid::DeferredRepeat	OutAndBack	1e8	mesh	false	REFUSED	Checking the named face or edge.	fast
+Solid::DeferredRepeat	Solid::DeferredRepeat	FeatureFar(CutFar)	1e8	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::DeferredRepeat	Solid::DeferredRepeat	FeatureFar(CutFar)	1e8	mesh	false	REFUSED	Checking the named face or edge.	fast
+Solid::DeferredRepeat	Solid::DeferredRepeat	WholeFar	1e9	exact	false	REFUSED	Could not verify Box 1 edge (front / top) on the pattern input.	fast
+Solid::DeferredRepeat	Solid::DeferredRepeat	WholeFar	1e9	mesh	false	REFUSED	Checking the named face or edge.	fast
+Solid::DeferredRepeat	Solid::DeferredRepeat	OutAndBack	1e9	exact	false	REFUSED	Could not verify Box 1 edge (front / top) on the pattern input.	fast
+Solid::DeferredRepeat	Solid::DeferredRepeat	OutAndBack	1e9	mesh	false	REFUSED	Checking the named face or edge.	fast
+Solid::DeferredRepeat	Solid::DeferredRepeat	FeatureFar(CutFar)	1e9	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::DeferredRepeat	Solid::DeferredRepeat	FeatureFar(CutFar)	1e9	mesh	false	REFUSED	Checking the named face or edge.	fast
+Solid::DeferredRepeat	Solid::DeferredRepeat	WholeFar	3e9	exact	false	REFUSED	Could not verify Box 1 edge (front / top) on the pattern input.	fast
+Solid::DeferredRepeat	Solid::DeferredRepeat	WholeFar	3e9	mesh	false	REFUSED	Checking the named face or edge.	fast
+Solid::DeferredRepeat	Solid::DeferredRepeat	OutAndBack	3e9	exact	false	REFUSED	Could not verify Box 1 edge (front / top) on the pattern input.	fast
+Solid::DeferredRepeat	Solid::DeferredRepeat	OutAndBack	3e9	mesh	false	REFUSED	Checking the named face or edge.	fast
+Solid::DeferredRepeat	Solid::DeferredRepeat	FeatureFar(CutFar)	3e9	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::DeferredRepeat	Solid::DeferredRepeat	FeatureFar(CutFar)	3e9	mesh	false	REFUSED	Checking the named face or edge.	fast
+Solid::DeferredRepeat	Solid::DeferredRepeat	WholeFar	1e10	exact	false	REFUSED	Could not verify Box 1 edge (front / top) on the pattern input.	fast
+Solid::DeferredRepeat	Solid::DeferredRepeat	WholeFar	1e10	mesh	false	REFUSED	Checking the named face or edge.	fast
+Solid::DeferredRepeat	Solid::DeferredRepeat	OutAndBack	1e10	exact	false	REFUSED	Could not verify Box 1 edge (front / top) on the pattern input.	fast
+Solid::DeferredRepeat	Solid::DeferredRepeat	OutAndBack	1e10	mesh	false	REFUSED	Checking the named face or edge.	fast
+Solid::DeferredRepeat	Solid::DeferredRepeat	FeatureFar(CutFar)	1e10	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::DeferredRepeat	Solid::DeferredRepeat	FeatureFar(CutFar)	1e10	mesh	false	REFUSED	Checking the named face or edge.	fast
+Solid::Fillet	Solid::Fillet	WholeFar	0	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Fillet	Solid::Fillet	WholeFar	0	mesh	false	WITHIN	v_step=100000 a_step=100000 c_step=10	fast
+Solid::Fillet	Solid::Fillet	WholeFar	1e6	exact	true	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::Fillet	Solid::Fillet	WholeFar	1e6	mesh	false	WITHIN	v_step=100000 a_step=100000 c_step=10	fast
+Solid::Fillet	Solid::Fillet	OutAndBack	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Fillet	Solid::Fillet	OutAndBack	1e6	mesh	false	WITHIN	v_step=100000 a_step=100000 c_step=10	fast
+Solid::Fillet	Solid::Fillet	WholeFar	1e8	exact	false	WITHIN	v_step=100000 a_step=100000 c_step=10	fast
+Solid::Fillet	Solid::Fillet	WholeFar	1e8	mesh	false	WITHIN	v_step=100000 a_step=100000 c_step=10	fast
+Solid::Fillet	Solid::Fillet	OutAndBack	1e8	exact	true	WITHIN	v_step=0.01 a_step=0.01 c_step=0.001	fast
+Solid::Fillet	Solid::Fillet	OutAndBack	1e8	mesh	false	WITHIN	v_step=100000 a_step=100000 c_step=10	fast
+Solid::Fillet	Solid::Fillet	WholeFar	1e9	exact	false	WITHIN	v_step=100000 a_step=100000 c_step=10	fast
+Solid::Fillet	Solid::Fillet	WholeFar	1e9	mesh	false	WITHIN	v_step=100000 a_step=100000 c_step=10	fast
+Solid::Fillet	Solid::Fillet	OutAndBack	1e9	exact	true	WITHIN	v_step=0.1 a_step=0.1 c_step=0.001	fast
+Solid::Fillet	Solid::Fillet	OutAndBack	1e9	mesh	false	WITHIN	v_step=100000 a_step=100000 c_step=10	fast
+Solid::Fillet	Solid::Fillet	WholeFar	3e9	exact	false	WITHIN	v_step=100000 a_step=100000 c_step=10	fast
+Solid::Fillet	Solid::Fillet	WholeFar	3e9	mesh	false	WITHIN	v_step=100000 a_step=100000 c_step=10	fast
+Solid::Fillet	Solid::Fillet	OutAndBack	3e9	exact	true	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::Fillet	Solid::Fillet	OutAndBack	3e9	mesh	false	WITHIN	v_step=100000 a_step=100000 c_step=10	fast
+Solid::Fillet	Solid::Fillet	WholeFar	1e10	exact	false	WITHIN	v_step=100000 a_step=100000 c_step=10	fast
+Solid::Fillet	Solid::Fillet	WholeFar	1e10	mesh	false	WITHIN	v_step=100000 a_step=100000 c_step=10	fast
+Solid::Fillet	Solid::Fillet	OutAndBack	1e10	exact	true	WITHIN	v_step=1 a_step=1 c_step=0.001	fast
+Solid::Fillet	Solid::Fillet	OutAndBack	1e10	mesh	false	WITHIN	v_step=100000 a_step=100000 c_step=10	fast
+Solid::Chamfer	Solid::Chamfer	WholeFar	0	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Chamfer	Solid::Chamfer	WholeFar	0	mesh	false	WITHIN	v_step=100000 a_step=100000 c_step=10	fast
+Solid::Chamfer	Solid::Chamfer	WholeFar	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Chamfer	Solid::Chamfer	WholeFar	1e6	mesh	false	WITHIN	v_step=100000 a_step=100000 c_step=10	fast
+Solid::Chamfer	Solid::Chamfer	OutAndBack	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Chamfer	Solid::Chamfer	OutAndBack	1e6	mesh	false	WITHIN	v_step=100000 a_step=100000 c_step=10	fast
+Solid::Chamfer	Solid::Chamfer	WholeFar	1e8	exact	false	WITHIN	v_step=100000 a_step=100000 c_step=10	fast
+Solid::Chamfer	Solid::Chamfer	WholeFar	1e8	mesh	false	WITHIN	v_step=100000 a_step=100000 c_step=10	fast
+Solid::Chamfer	Solid::Chamfer	OutAndBack	1e8	exact	true	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::Chamfer	Solid::Chamfer	OutAndBack	1e8	mesh	false	WITHIN	v_step=100000 a_step=100000 c_step=10	fast
+Solid::Chamfer	Solid::Chamfer	WholeFar	1e9	exact	false	WITHIN	v_step=100000 a_step=100000 c_step=10	fast
+Solid::Chamfer	Solid::Chamfer	WholeFar	1e9	mesh	false	WITHIN	v_step=100000 a_step=100000 c_step=10	fast
+Solid::Chamfer	Solid::Chamfer	OutAndBack	1e9	exact	true	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Chamfer	Solid::Chamfer	OutAndBack	1e9	mesh	false	WITHIN	v_step=100000 a_step=100000 c_step=10	fast
+Solid::Chamfer	Solid::Chamfer	WholeFar	3e9	exact	false	WITHIN	v_step=100000 a_step=100000 c_step=10	fast
+Solid::Chamfer	Solid::Chamfer	WholeFar	3e9	mesh	false	WITHIN	v_step=100000 a_step=100000 c_step=10	fast
+Solid::Chamfer	Solid::Chamfer	OutAndBack	3e9	exact	true	WITHIN	v_step=1 a_step=0.01 c_step=0.001	fast
+Solid::Chamfer	Solid::Chamfer	OutAndBack	3e9	mesh	false	WITHIN	v_step=100000 a_step=100000 c_step=10	fast
+Solid::Chamfer	Solid::Chamfer	WholeFar	1e10	exact	false	WITHIN	v_step=100000 a_step=100000 c_step=10	fast
+Solid::Chamfer	Solid::Chamfer	WholeFar	1e10	mesh	false	WITHIN	v_step=100000 a_step=100000 c_step=10	fast
+Solid::Chamfer	Solid::Chamfer	OutAndBack	1e10	exact	false	WITHIN	v_step=100000 a_step=100000 c_step=10	fast
+Solid::Chamfer	Solid::Chamfer	OutAndBack	1e10	mesh	false	WITHIN	v_step=100000 a_step=100000 c_step=10	fast
+Solid::Shell	Solid::Shell(Box0.05)	WholeFar	0	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Shell	Solid::Shell(Box0.05)	WholeFar	0	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Shell	Solid::Shell(DQ-BeveledL)	WholeFar(Position)	0	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Shell	Solid::Shell(DQ-BeveledL)	WholeFar(Position)	0	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Shell	Solid::Shell(CurvedTurn)	WholeFar	0	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Shell	Solid::Shell(CurvedTurn)	WholeFar	0	mesh	false	WITHIN	v_step=100 a_step=100 c_step=1	fast
+Solid::Shell	Solid::Shell(Box0.05)	WholeFar	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Shell	Solid::Shell(Box0.05)	WholeFar	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Shell	Solid::Shell(Box0.05)	OutAndBack	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Shell	Solid::Shell(Box0.05)	OutAndBack	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Shell	Solid::Shell(DQ-BeveledL)	WholeFar(Position)	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Shell	Solid::Shell(DQ-BeveledL)	WholeFar(Position)	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Shell	Solid::Shell(DQ-BeveledL)	OutAndBack	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Shell	Solid::Shell(DQ-BeveledL)	OutAndBack	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Shell	Solid::Shell(CurvedTurn)	WholeFar	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Shell	Solid::Shell(CurvedTurn)	WholeFar	1e6	mesh	false	WITHIN	v_step=100 a_step=100 c_step=1	fast
+Solid::Shell	Solid::Shell(Box0.05)	WholeFar	1e8	exact	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.01	fast
+Solid::Shell	Solid::Shell(Box0.05)	WholeFar	1e8	mesh	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.01	fast
+Solid::Shell	Solid::Shell(Box0.05)	OutAndBack	1e8	exact	true	WITHIN	v_step=0.1 a_step=0.01 c_step=0.01	fast
+Solid::Shell	Solid::Shell(Box0.05)	OutAndBack	1e8	mesh	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.01	fast
+Solid::Shell	Solid::Shell(DQ-BeveledL)	WholeFar(Position)	1e8	exact	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Shell	Solid::Shell(DQ-BeveledL)	WholeFar(Position)	1e8	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Shell	Solid::Shell(DQ-BeveledL)	OutAndBack	1e8	exact	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Shell	Solid::Shell(DQ-BeveledL)	OutAndBack	1e8	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Shell	Solid::Shell(CurvedTurn)	WholeFar	1e8	exact	false	WITHIN	v_step=100 a_step=100 c_step=1	fast
+Solid::Shell	Solid::Shell(CurvedTurn)	WholeFar	1e8	mesh	false	WITHIN	v_step=100 a_step=100 c_step=1	fast
+Solid::Shell	Solid::Shell(Box0.05)	WholeFar	1e9	exact	false	WITHIN	v_step=1 a_step=0.1 c_step=0.1	fast
+Solid::Shell	Solid::Shell(Box0.05)	WholeFar	1e9	mesh	false	WITHIN	v_step=1 a_step=0.1 c_step=0.1	fast
+Solid::Shell	Solid::Shell(Box0.05)	OutAndBack	1e9	exact	true	WITHIN	v_step=1 a_step=0.01 c_step=0.1	fast
+Solid::Shell	Solid::Shell(Box0.05)	OutAndBack	1e9	mesh	false	WITHIN	v_step=1 a_step=0.1 c_step=0.1	fast
+Solid::Shell	Solid::Shell(DQ-BeveledL)	WholeFar(Position)	1e9	exact	false	WITHIN	v_step=0.01 a_step=0.01 c_step=0.001	fast
+Solid::Shell	Solid::Shell(DQ-BeveledL)	WholeFar(Position)	1e9	mesh	false	WITHIN	v_step=0.01 a_step=0.01 c_step=0.001	fast
+Solid::Shell	Solid::Shell(DQ-BeveledL)	OutAndBack	1e9	exact	false	WITHIN	v_step=0.01 a_step=0.01 c_step=0.001	fast
+Solid::Shell	Solid::Shell(DQ-BeveledL)	OutAndBack	1e9	mesh	false	WITHIN	v_step=0.01 a_step=0.01 c_step=0.001	fast
+Solid::Shell	Solid::Shell(CurvedTurn)	WholeFar	1e9	exact	false	WITHIN	v_step=100 a_step=100 c_step=1	fast
+Solid::Shell	Solid::Shell(CurvedTurn)	WholeFar	1e9	mesh	false	WITHIN	v_step=100 a_step=100 c_step=1	fast
+Solid::Shell	Solid::Shell(Box0.05)	WholeFar	3e9	exact	false	WITHIN	v_step=10 a_step=0.1 c_step=1	fast
+Solid::Shell	Solid::Shell(Box0.05)	WholeFar	3e9	mesh	false	WITHIN	v_step=10 a_step=0.1 c_step=1	fast
+Solid::Shell	Solid::Shell(Box0.05)	OutAndBack	3e9	exact	false	WITHIN	v_step=10 a_step=0.1 c_step=1	fast
+Solid::Shell	Solid::Shell(Box0.05)	OutAndBack	3e9	mesh	false	WITHIN	v_step=10 a_step=0.1 c_step=1	fast
+Solid::Shell	Solid::Shell(DQ-BeveledL)	WholeFar(Position)	3e9	exact	false	REFUSED	The shell did not leave the requested walls and cavity. Try another thickness.	fast
+Solid::Shell	Solid::Shell(DQ-BeveledL)	WholeFar(Position)	3e9	mesh	false	REFUSED	The shell did not leave the requested walls and cavity. Try another thickness.	fast
+Solid::Shell	Solid::Shell(DQ-BeveledL)	OutAndBack	3e9	exact	false	REFUSED	The shell did not leave the requested walls and cavity. Try another thickness.	fast
+Solid::Shell	Solid::Shell(DQ-BeveledL)	OutAndBack	3e9	mesh	false	REFUSED	The shell did not leave the requested walls and cavity. Try another thickness.	fast
+Solid::Shell	Solid::Shell(CurvedTurn)	WholeFar	3e9	mesh	false	WITHIN	v_step=100 a_step=100 c_step=1	fast
+Solid::Shell	Solid::Shell(Box0.05)	WholeFar	1e10	exact	false	WITHIN	v_step=10 a_step=1 c_step=1	fast
+Solid::Shell	Solid::Shell(Box0.05)	WholeFar	1e10	mesh	false	WITHIN	v_step=10 a_step=1 c_step=1	fast
+Solid::Shell	Solid::Shell(Box0.05)	OutAndBack	1e10	exact	false	WITHIN	v_step=10 a_step=1 c_step=1	fast
+Solid::Shell	Solid::Shell(Box0.05)	OutAndBack	1e10	mesh	false	WITHIN	v_step=10 a_step=1 c_step=1	fast
+Solid::Shell	Solid::Shell(DQ-BeveledL)	WholeFar(Position)	1e10	exact	false	REFUSED	The shell did not leave the requested walls and cavity. Try another thickness.	fast
+Solid::Shell	Solid::Shell(DQ-BeveledL)	WholeFar(Position)	1e10	mesh	false	REFUSED	The shell did not leave the requested walls and cavity. Try another thickness.	fast
+Solid::Shell	Solid::Shell(DQ-BeveledL)	OutAndBack	1e10	exact	false	REFUSED	The shell did not leave the requested walls and cavity. Try another thickness.	fast
+Solid::Shell	Solid::Shell(DQ-BeveledL)	OutAndBack	1e10	mesh	false	REFUSED	The shell did not leave the requested walls and cavity. Try another thickness.	fast
+Solid::Shell	Solid::Shell(CurvedTurn)	WholeFar	1e10	mesh	false	WITHIN	v_step=100 a_step=100 c_step=1	fast
+Solid::Hole	Solid::Hole	WholeFar	0	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Hole	Solid::Hole	WholeFar	0	mesh	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::Hole	Solid::Hole	WholeFar	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Hole	Solid::Hole	WholeFar	1e6	mesh	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::Hole	Solid::Hole	OutAndBack	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Hole	Solid::Hole	OutAndBack	1e6	mesh	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::Hole	Solid::Hole	WholeFar	1e8	exact	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::Hole	Solid::Hole	WholeFar	1e8	mesh	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::Hole	Solid::Hole	OutAndBack	1e8	exact	true	WITHIN	v_step=0.01 a_step=0.01 c_step=0.001	fast
+Solid::Hole	Solid::Hole	OutAndBack	1e8	mesh	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::Hole	Solid::Hole	WholeFar	1e9	exact	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::Hole	Solid::Hole	WholeFar	1e9	mesh	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::Hole	Solid::Hole	OutAndBack	1e9	exact	true	WITHIN	v_step=0.1 a_step=0.1 c_step=0.001	fast
+Solid::Hole	Solid::Hole	OutAndBack	1e9	mesh	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::Hole	Solid::Hole	WholeFar	3e9	exact	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::Hole	Solid::Hole	WholeFar	3e9	mesh	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::Hole	Solid::Hole	OutAndBack	3e9	exact	true	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::Hole	Solid::Hole	OutAndBack	3e9	mesh	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::Hole	Solid::Hole	WholeFar	1e10	mesh	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::Hole	Solid::Hole	OutAndBack	1e10	mesh	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::Holes	Solid::Holes	WholeFar	0	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Holes	Solid::Holes	WholeFar	0	mesh	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::Holes	Solid::Holes	WholeFar	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Holes	Solid::Holes	WholeFar	1e6	mesh	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::Holes	Solid::Holes	OutAndBack	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Holes	Solid::Holes	OutAndBack	1e6	mesh	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::Holes	Solid::Holes	WholeFar	1e8	exact	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::Holes	Solid::Holes	WholeFar	1e8	mesh	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::Holes	Solid::Holes	OutAndBack	1e8	exact	true	WITHIN	v_step=0.01 a_step=0.01 c_step=0.001	fast
+Solid::Holes	Solid::Holes	OutAndBack	1e8	mesh	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::Holes	Solid::Holes	WholeFar	1e9	exact	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::Holes	Solid::Holes	WholeFar	1e9	mesh	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::Holes	Solid::Holes	OutAndBack	1e9	exact	true	WITHIN	v_step=0.1 a_step=0.1 c_step=0.001	fast
+Solid::Holes	Solid::Holes	OutAndBack	1e9	mesh	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::Holes	Solid::Holes	WholeFar	3e9	mesh	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::Holes	Solid::Holes	OutAndBack	3e9	mesh	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::Holes	Solid::Holes	WholeFar	1e10	mesh	false	OUTSIDE	V off 2.0 steps: written=5609400 hand=5609203.552628 step=100 raw=5609353.269852 err=4.339e1	fast
+Solid::Holes	Solid::Holes	OutAndBack	1e10	mesh	false	OUTSIDE	V off 2.0 steps: written=5609400 hand=5609203.552628 step=100 raw=5609353.269852 err=4.339e1	fast
+Solid::SketchHoles	Solid::SketchHoles	WholeFar	0	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::SketchHoles	Solid::SketchHoles	WholeFar	0	mesh	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::SketchHoles	Solid::SketchHoles	WholeFar	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::SketchHoles	Solid::SketchHoles	WholeFar	1e6	mesh	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::SketchHoles	Solid::SketchHoles	OutAndBack	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::SketchHoles	Solid::SketchHoles	OutAndBack	1e6	mesh	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::SketchHoles	Solid::SketchHoles	WholeFar	1e8	exact	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::SketchHoles	Solid::SketchHoles	WholeFar	1e8	mesh	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::SketchHoles	Solid::SketchHoles	OutAndBack	1e8	exact	true	WITHIN	v_step=0.01 a_step=0.01 c_step=0.001	fast
+Solid::SketchHoles	Solid::SketchHoles	OutAndBack	1e8	mesh	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::SketchHoles	Solid::SketchHoles	WholeFar	1e9	exact	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::SketchHoles	Solid::SketchHoles	WholeFar	1e9	mesh	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::SketchHoles	Solid::SketchHoles	OutAndBack	1e9	exact	true	WITHIN	v_step=0.1 a_step=0.1 c_step=0.001	fast
+Solid::SketchHoles	Solid::SketchHoles	OutAndBack	1e9	mesh	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::SketchHoles	Solid::SketchHoles	WholeFar	3e9	mesh	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::SketchHoles	Solid::SketchHoles	OutAndBack	3e9	mesh	false	WITHIN	v_step=1000 a_step=100 c_step=0.1	fast
+Solid::SketchHoles	Solid::SketchHoles	WholeFar	1e10	mesh	false	OUTSIDE	V off 2.0 steps: written=5609400 hand=5609203.552628 step=100 raw=5609353.269852 err=4.339e1	fast
+Solid::SketchHoles	Solid::SketchHoles	OutAndBack	1e10	mesh	false	OUTSIDE	V off 2.0 steps: written=5609400 hand=5609203.552628 step=100 raw=5609353.269852 err=4.339e1	fast
+Solid::RadialHole	Solid::RadialHole	WholeFar	0	exact	true	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::RadialHole	Solid::RadialHole	WholeFar	0	mesh	false	REFUSED	Hole 1: could not verify the wall of Cyl 1 on the exact input.	fast
+Solid::RadialHole	Solid::RadialHole	WholeFar	1e6	exact	false	WITHIN	v_step=100 a_step=100 c_step=0.1	fast
+Solid::RadialHole	Solid::RadialHole	WholeFar	1e6	mesh	false	REFUSED	Hole 1: could not verify the wall of Cyl 1 on the exact input.	fast
+Solid::RadialHole	Solid::RadialHole	OutAndBack	1e6	exact	true	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::RadialHole	Solid::RadialHole	OutAndBack	1e6	mesh	false	REFUSED	Hole 1: could not verify the wall of Cyl 1 on the exact input.	fast
+Solid::RadialHole	Solid::RadialHole	WholeFar	1e8	exact	false	REFUSED	Hole 1: could not verify the wall of Cyl 1 on the exact input.	fast
+Solid::RadialHole	Solid::RadialHole	WholeFar	1e8	mesh	false	REFUSED	Hole 1: could not verify the wall of Cyl 1 on the exact input.	fast
+Solid::RadialHole	Solid::RadialHole	OutAndBack	1e8	exact	false	REFUSED	Hole 1: could not verify the wall of Cyl 1 on the exact input.	fast
+Solid::RadialHole	Solid::RadialHole	OutAndBack	1e8	mesh	false	REFUSED	Hole 1: could not verify the wall of Cyl 1 on the exact input.	fast
+Solid::RadialHole	Solid::RadialHole	WholeFar	1e9	exact	false	REFUSED	Hole 1: could not verify the wall of Cyl 1 on the exact input.	fast
+Solid::RadialHole	Solid::RadialHole	WholeFar	1e9	mesh	false	REFUSED	Hole 1: could not verify the wall of Cyl 1 on the exact input.	fast
+Solid::RadialHole	Solid::RadialHole	OutAndBack	1e9	exact	false	REFUSED	Hole 1: could not verify the wall of Cyl 1 on the exact input.	fast
+Solid::RadialHole	Solid::RadialHole	OutAndBack	1e9	mesh	false	REFUSED	Hole 1: could not verify the wall of Cyl 1 on the exact input.	fast
+Solid::RadialHole	Solid::RadialHole	WholeFar	3e9	mesh	false	REFUSED	Hole 1: could not verify the wall of Cyl 1 on the exact input.	fast
+Solid::RadialHole	Solid::RadialHole	OutAndBack	3e9	mesh	false	REFUSED	Hole 1: could not verify the wall of Cyl 1 on the exact input.	fast
+Solid::RadialHole	Solid::RadialHole	WholeFar	1e10	mesh	false	REFUSED	Hole 1: could not verify the wall of Cyl 1 on the exact input.	fast
+Solid::RadialHole	Solid::RadialHole	OutAndBack	1e10	mesh	false	REFUSED	Hole 1: could not verify the wall of Cyl 1 on the exact input.	fast
+Solid::HoleToNext	Solid::HoleToNext	WholeFar	0	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::HoleToNext	Solid::HoleToNext	WholeFar	0	mesh	false	REFUSED	Checking the named face or edge.	fast
+Solid::HoleToNext	Solid::HoleToNext	WholeFar	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::HoleToNext	Solid::HoleToNext	WholeFar	1e6	mesh	false	REFUSED	Checking the named face or edge.	fast
+Solid::HoleToNext	Solid::HoleToNext	OutAndBack	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::HoleToNext	Solid::HoleToNext	OutAndBack	1e6	mesh	false	REFUSED	Checking the named face or edge.	fast
+Solid::HoleToNext	Solid::HoleToNext	WholeFar	1e8	exact	false	REFUSED	Hole: Up to Next needs an exact body.	fast
+Solid::HoleToNext	Solid::HoleToNext	WholeFar	1e8	mesh	false	REFUSED	Checking the named face or edge.	fast
+Solid::HoleToNext	Solid::HoleToNext	OutAndBack	1e8	exact	false	REFUSED	Hole: Up to Next needs an exact body.	fast
+Solid::HoleToNext	Solid::HoleToNext	OutAndBack	1e8	mesh	false	REFUSED	Checking the named face or edge.	fast
+Solid::HoleToNext	Solid::HoleToNext	WholeFar	1e9	exact	false	REFUSED	Hole: Up to Next needs an exact body.	fast
+Solid::HoleToNext	Solid::HoleToNext	WholeFar	1e9	mesh	false	REFUSED	Checking the named face or edge.	fast
+Solid::HoleToNext	Solid::HoleToNext	OutAndBack	1e9	exact	false	REFUSED	Hole: Up to Next needs an exact body.	fast
+Solid::HoleToNext	Solid::HoleToNext	OutAndBack	1e9	mesh	false	REFUSED	Checking the named face or edge.	fast
+Solid::HoleToNext	Solid::HoleToNext	WholeFar	3e9	exact	false	REFUSED	Hole: Up to Next needs an exact body.	fast
+Solid::HoleToNext	Solid::HoleToNext	WholeFar	3e9	mesh	false	REFUSED	Checking the named face or edge.	fast
+Solid::HoleToNext	Solid::HoleToNext	OutAndBack	3e9	exact	false	REFUSED	Hole: Up to Next needs an exact body.	fast
+Solid::HoleToNext	Solid::HoleToNext	OutAndBack	3e9	mesh	false	REFUSED	Checking the named face or edge.	fast
+Solid::HoleToNext	Solid::HoleToNext	WholeFar	1e10	exact	false	REFUSED	Hole: Up to Next needs an exact body.	fast
+Solid::HoleToNext	Solid::HoleToNext	WholeFar	1e10	mesh	false	REFUSED	Checking the named face or edge.	fast
+Solid::HoleToNext	Solid::HoleToNext	OutAndBack	1e10	exact	false	REFUSED	Hole: Up to Next needs an exact body.	fast
+Solid::HoleToNext	Solid::HoleToNext	OutAndBack	1e10	mesh	false	REFUSED	Checking the named face or edge.	fast
+Solid::Mirror	Solid::Mirror	Home	0	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Mirror	Solid::Mirror	Home	0	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Mirror	Solid::Mirror	WholeFar(Keep)	1e6	exact	true	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::Mirror	Solid::Mirror	WholeFar(Keep)	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Mirror	Solid::Mirror	FeatureFar(KeepCut)	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Mirror	Solid::Mirror	FeatureFar(KeepCut)	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Mirror	Solid::Mirror	OutAndBack	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Mirror	Solid::Mirror	OutAndBack	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Mirror	Solid::Mirror	WholeFar(Keep)	1e8	exact	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Mirror	Solid::Mirror	WholeFar(Keep)	1e8	mesh	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Mirror	Solid::Mirror	FeatureFar(KeepCut)	1e8	exact	true	WITHIN	v_step=0.1 a_step=0.01 c_step=0.01	fast
+Solid::Mirror	Solid::Mirror	FeatureFar(KeepCut)	1e8	mesh	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.01	fast
+Solid::Mirror	Solid::Mirror	OutAndBack	1e8	exact	true	WITHIN	v_step=0.1 a_step=0.01 c_step=0.01	fast
+Solid::Mirror	Solid::Mirror	OutAndBack	1e8	mesh	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.01	fast
+Solid::Mirror	Solid::Mirror	WholeFar(Keep)	1e9	exact	false	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::Mirror	Solid::Mirror	WholeFar(Keep)	1e9	mesh	false	WITHIN	v_step=1 a_step=0.1 c_step=0.001	fast
+Solid::Mirror	Solid::Mirror	FeatureFar(KeepCut)	1e9	exact	true	WITHIN	v_step=1 a_step=0.01 c_step=0.1	fast
+Solid::Mirror	Solid::Mirror	FeatureFar(KeepCut)	1e9	mesh	false	WITHIN	v_step=1 a_step=0.1 c_step=0.1	fast
+Solid::Mirror	Solid::Mirror	OutAndBack	1e9	exact	true	WITHIN	v_step=1 a_step=0.1 c_step=0.1	fast
+Solid::Mirror	Solid::Mirror	OutAndBack	1e9	mesh	false	WITHIN	v_step=1 a_step=0.1 c_step=0.1	fast
+Solid::Mirror	Solid::Mirror	WholeFar(Keep)	3e9	exact	false	WITHIN	v_step=10 a_step=0.1 c_step=0.001	fast
+Solid::Mirror	Solid::Mirror	WholeFar(Keep)	3e9	mesh	false	WITHIN	v_step=10 a_step=0.1 c_step=0.001	fast
+Solid::Mirror	Solid::Mirror	FeatureFar(KeepCut)	3e9	exact	true	WITHIN	v_step=1 a_step=0.1 c_step=0.1	fast
+Solid::Mirror	Solid::Mirror	FeatureFar(KeepCut)	3e9	mesh	false	WITHIN	v_step=10 a_step=0.1 c_step=1	fast
+Solid::Mirror	Solid::Mirror	OutAndBack	3e9	exact	true	WITHIN	v_step=10 a_step=0.1 c_step=1	fast
+Solid::Mirror	Solid::Mirror	OutAndBack	3e9	mesh	false	WITHIN	v_step=1 a_step=0.1 c_step=0.1	fast
+Solid::Mirror	Solid::Mirror	WholeFar(Keep)	1e10	exact	false	WITHIN	v_step=10 a_step=1 c_step=0.001	fast
+Solid::Mirror	Solid::Mirror	WholeFar(Keep)	1e10	mesh	false	WITHIN	v_step=10 a_step=1 c_step=0.001	fast
+Solid::Mirror	Solid::Mirror	FeatureFar(KeepCut)	1e10	exact	true	WITHIN	v_step=10 a_step=0.1 c_step=1	fast
+Solid::Mirror	Solid::Mirror	FeatureFar(KeepCut)	1e10	mesh	false	WITHIN	v_step=10 a_step=1 c_step=1	fast
+Solid::Mirror	Solid::Mirror	OutAndBack	1e10	exact	true	WITHIN	v_step=10 a_step=1 c_step=1	fast
+Solid::Mirror	Solid::Mirror	OutAndBack	1e10	mesh	false	WITHIN	v_step=10 a_step=1 c_step=1	fast
+Solid::Boolean	Solid::Boolean	WholeFar(Union)	0	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Boolean	Solid::Boolean	WholeFar(Union)	0	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Boolean	Solid::Boolean	WholeFar(Union)	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Boolean	Solid::Boolean	WholeFar(Union)	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Boolean	Solid::Boolean	OutAndBack	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Boolean	Solid::Boolean	OutAndBack	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Boolean	Solid::Boolean	WholeFar(Union)	1e8	exact	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Boolean	Solid::Boolean	WholeFar(Union)	1e8	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Boolean	Solid::Boolean	OutAndBack	1e8	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Boolean	Solid::Boolean	OutAndBack	1e8	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Boolean	Solid::Boolean	WholeFar(Union)	1e9	exact	false	WITHIN	v_step=0.01 a_step=0.01 c_step=0.001	fast
+Solid::Boolean	Solid::Boolean	WholeFar(Union)	1e9	mesh	false	WITHIN	v_step=0.01 a_step=0.01 c_step=0.001	fast
+Solid::Boolean	Solid::Boolean	OutAndBack	1e9	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Boolean	Solid::Boolean	OutAndBack	1e9	mesh	false	WITHIN	v_step=0.01 a_step=0.01 c_step=0.001	fast
+Solid::Boolean	Solid::Boolean	WholeFar(Union)	3e9	exact	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Boolean	Solid::Boolean	WholeFar(Union)	3e9	mesh	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Boolean	Solid::Boolean	OutAndBack	3e9	exact	true	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::Boolean	Solid::Boolean	OutAndBack	3e9	mesh	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.001	fast
+Solid::Boolean	Solid::Boolean	WholeFar(Union)	1e10	exact	false	WITHIN	v_step=0.1 a_step=0.1 c_step=0.001	fast
+Solid::Boolean	Solid::Boolean	WholeFar(Union)	1e10	mesh	false	WITHIN	v_step=0.1 a_step=0.1 c_step=0.001	fast
+Solid::Boolean	Solid::Boolean	OutAndBack	1e10	exact	true	WITHIN	v_step=0.01 a_step=0.01 c_step=0.001	fast
+Solid::Boolean	Solid::Boolean	OutAndBack	1e10	mesh	false	WITHIN	v_step=0.1 a_step=0.1 c_step=0.001	fast
+Solid::Boolean	Solid::Boolean(DJ1-CubeFirst)	FeatureFar(Tool)	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Boolean	Solid::Boolean(DJ1-CubeFirst)	FeatureFar(Tool)	1e6	mesh	false	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::Boolean	Solid::Boolean(DJ1-ShellFirst)	FeatureFar(Tool)	1e6	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Boolean	Solid::Boolean(DJ1-ShellFirst)	FeatureFar(Tool)	1e6	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Boolean	Solid::Boolean(DJ1-CubeFirst)	FeatureFar(Tool)	1e8	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Boolean	Solid::Boolean(DJ1-CubeFirst)	FeatureFar(Tool)	1e8	mesh	false	WITHIN	v_step=1 a_step=0.1 c_step=0.1	fast
+Solid::Boolean	Solid::Boolean(DJ1-ShellFirst)	FeatureFar(Tool)	1e8	exact	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Boolean	Solid::Boolean(DJ1-ShellFirst)	FeatureFar(Tool)	1e8	mesh	false	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Boolean	Solid::Boolean(DJ1-CubeFirst)	FeatureFar(Tool)	1e9	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Boolean	Solid::Boolean(DJ1-CubeFirst)	FeatureFar(Tool)	1e9	mesh	false	WITHIN	v_step=10 a_step=1 c_step=1	fast
+Solid::Boolean	Solid::Boolean(DJ1-ShellFirst)	FeatureFar(Tool)	1e9	exact	true	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+Solid::Boolean	Solid::Boolean(DJ1-ShellFirst)	FeatureFar(Tool)	1e9	mesh	false	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+Solid::Boolean	Solid::Boolean(DJ1-CubeFirst)	FeatureFar(Tool)	2e9	exact	true	OUTSIDE	V off 5.0 steps: written=7677.595 hand=7677.600000 step=0.001 raw=7677.595425 err=3.844e-8	fast
+Solid::Boolean	Solid::Boolean(DJ1-CubeFirst)	FeatureFar(Tool)	2e9	mesh	false	WITHIN	v_step=10 a_step=1 c_step=1	fast
+Solid::Boolean	Solid::Boolean(DJ1-ShellFirst)	FeatureFar(Tool)	2e9	exact	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.01	fast
+Solid::Boolean	Solid::Boolean(DJ1-ShellFirst)	FeatureFar(Tool)	2e9	mesh	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.01	fast
+Solid::Boolean	Solid::Boolean(DJ1-CubeFirst)	FeatureFar(Tool)	2.5e9	exact	true	OUTSIDE	V off 5.0 steps: written=7677.595 hand=7677.600000 step=0.001 raw=7677.595425 err=3.844e-8	fast
+Solid::Boolean	Solid::Boolean(DJ1-CubeFirst)	FeatureFar(Tool)	2.5e9	mesh	false	WITHIN	v_step=10 a_step=1 c_step=1	fast
+Solid::Boolean	Solid::Boolean(DJ1-ShellFirst)	FeatureFar(Tool)	2.5e9	exact	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.01	fast
+Solid::Boolean	Solid::Boolean(DJ1-ShellFirst)	FeatureFar(Tool)	2.5e9	mesh	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.01	fast
+Solid::Boolean	Solid::Boolean(DJ1-CubeFirst)	FeatureFar(Tool)	3e9	exact	false	WITHIN	v_step=10 a_step=1 c_step=1	fast
+Solid::Boolean	Solid::Boolean(DJ1-CubeFirst)	FeatureFar(Tool)	3e9	mesh	false	WITHIN	v_step=10 a_step=1 c_step=1	fast
+Solid::Boolean	Solid::Boolean(DJ1-ShellFirst)	FeatureFar(Tool)	3e9	exact	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.01	fast
+Solid::Boolean	Solid::Boolean(DJ1-ShellFirst)	FeatureFar(Tool)	3e9	mesh	false	WITHIN	v_step=0.1 a_step=0.01 c_step=0.01	fast
+Solid::Boolean	Solid::Boolean(DJ1-CubeFirst)	FeatureFar(Tool)	1e10	exact	false	WITHIN	v_step=100 a_step=10 c_step=10	fast
+Solid::Boolean	Solid::Boolean(DJ1-CubeFirst)	FeatureFar(Tool)	1e10	mesh	false	WITHIN	v_step=100 a_step=10 c_step=10	fast
+Solid::Boolean	Solid::Boolean(DJ1-ShellFirst)	FeatureFar(Tool)	1e10	exact	false	WITHIN	v_step=1 a_step=0.1 c_step=0.1	fast
+Solid::Boolean	Solid::Boolean(DJ1-ShellFirst)	FeatureFar(Tool)	1e10	mesh	false	WITHIN	v_step=1 a_step=0.1 c_step=0.1	fast
+Solid::Boolean	Solid::Boolean(DJ6-SpanWall005)	FeatureFar(SpanOrigin)	1e8	exact	false	WRONG_PART	feature lost/sealed rawV=8000.000 writtenV=8000.000 vs hand=8020.000 (delta=20.000, step=0.001)	fast
+Solid::Boolean	Solid::Boolean(DJ6-SpanWall005)	FeatureFar(SpanOrigin)	1e8	mesh	false	WRONG_PART	feature lost/sealed rawV=8000.000 writtenV=8000.000 vs hand=8020.000 (delta=20.000, step=0.001)	fast
+Solid::Cylinder	Solid::Cylinder	WholeFar(Placed)	1e10	exact	false	WITHIN	cpu=19.9ms v_step=100 a_step=100 c_step=0.1	expensive
+Solid::DraftedExtrude	Solid::DraftedExtrude(Circle)	WholeFar(Sketch)	1e10	exact	false	WITHIN	cpu=26.1ms v_step=100 a_step=100 c_step=0.1	expensive
+Solid::DraftedExtrude	Solid::DraftedExtrude(Circle)	WholeFar(Sketch)	1e9	exact	false	WITHIN	cpu=6.4ms v_step=100 a_step=100 c_step=0.1	expensive
+Solid::DraftedExtrude	Solid::DraftedExtrude(Circle)	WholeFar(Sketch)	3e9	exact	false	WITHIN	cpu=28.5ms v_step=100 a_step=100 c_step=0.1	expensive
+Solid::Holes	Solid::Holes	OutAndBack	1e10	exact	true	WITHIN	cpu=18.9ms v_step=1 a_step=1 c_step=0.001	expensive
+Solid::Holes	Solid::Holes	OutAndBack	3e9	exact	true	WITHIN	cpu=3.4ms v_step=1 a_step=1 c_step=0.001	expensive
+Solid::Holes	Solid::Holes	WholeFar	1e10	exact	false	OUTSIDE	cpu=44.2ms V off 2.0 steps: written=5609400 hand=5609203.552628 step=100 raw=5609353.269852 err=4.339e1	expensive
+Solid::Holes	Solid::Holes	WholeFar	3e9	exact	false	WITHIN	cpu=10.8ms v_step=1000 a_step=100 c_step=0.1	expensive
+Solid::Hole	Solid::Hole	OutAndBack	1e10	exact	true	WITHIN	cpu=14.8ms v_step=1 a_step=1 c_step=0.001	expensive
+Solid::Hole	Solid::Hole	WholeFar	1e10	exact	false	WITHIN	cpu=25.2ms v_step=1000 a_step=100 c_step=0.1	expensive
+Solid::RadialHole	Solid::RadialHole	OutAndBack	1e10	exact	false	REFUSED	cpu=36.6ms Hole 1: could not verify the wall of Cyl 1 on the exact input.	expensive
+Solid::RadialHole	Solid::RadialHole	OutAndBack	3e9	exact	false	REFUSED	cpu=5.7ms Hole 1: could not verify the wall of Cyl 1 on the exact input.	expensive
+Solid::RadialHole	Solid::RadialHole	WholeFar	1e10	exact	false	REFUSED	cpu=56.7ms Hole 1: could not verify the wall of Cyl 1 on the exact input.	expensive
+Solid::RadialHole	Solid::RadialHole	WholeFar	3e9	exact	false	REFUSED	cpu=6.1ms Hole 1: could not verify the wall of Cyl 1 on the exact input.	expensive
+Solid::RevolveAbout	Solid::RevolveAbout	WholeFar	1e10	exact	false	WITHIN	cpu=79.8ms v_step=100 a_step=100 c_step=0.1	expensive
+Solid::RevolveAbout	Solid::RevolveAbout	WholeFar	3e9	exact	false	WITHIN	cpu=13.5ms v_step=100 a_step=100 c_step=0.1	expensive
+Solid::Revolve	Solid::Revolve	WholeFar(SketchV)	1e10	exact	false	WITHIN	cpu=11.4ms v_step=100 a_step=100 c_step=0.1	expensive
+Solid::Shell	Solid::Shell(CurvedTurn)	WholeFar	1e10	exact	false	WITHIN	cpu=160.1ms v_step=100 a_step=100 c_step=1	expensive
+Solid::Shell	Solid::Shell(CurvedTurn)	WholeFar	3e9	exact	false	WITHIN	cpu=22.0ms v_step=100 a_step=100 c_step=1	expensive
+Solid::SketchHoles	Solid::SketchHoles	OutAndBack	1e10	exact	true	WITHIN	cpu=21.1ms v_step=1 a_step=1 c_step=0.001	expensive
+Solid::SketchHoles	Solid::SketchHoles	OutAndBack	3e9	exact	true	WITHIN	cpu=4.4ms v_step=1 a_step=1 c_step=0.001	expensive
+Solid::SketchHoles	Solid::SketchHoles	WholeFar	1e10	exact	false	OUTSIDE	cpu=38.1ms V off 2.0 steps: written=5609400 hand=5609203.552628 step=100 raw=5609353.269852 err=4.339e1	expensive
+Solid::SketchHoles	Solid::SketchHoles	WholeFar	3e9	exact	false	WITHIN	cpu=12.8ms v_step=1000 a_step=100 c_step=0.1	expensive
+Solid::Sphere	Solid::Sphere	WholeFar(Placed)	1e10	exact	false	WITHIN	cpu=176.6ms v_step=100 a_step=100 c_step=0.1	expensive
+Solid::Sphere	Solid::Sphere	WholeFar(Placed)	1e9	exact	false	WITHIN	cpu=55.7ms v_step=100 a_step=100 c_step=0.1	expensive
+Solid::Sphere	Solid::Sphere	WholeFar(Placed)	3e9	exact	false	WITHIN	cpu=132.3ms v_step=100 a_step=100 c_step=0.1	expensive
+Solid::Torus	Solid::Torus	WholeFar(Placed)	1e10	exact	false	WITHIN	cpu=200.2ms v_step=100 a_step=1000 c_step=1	expensive
+Solid::Torus	Solid::Torus	WholeFar(Placed)	3e9	exact	false	WITHIN	cpu=61.9ms v_step=100 a_step=1000 c_step=1	expensive

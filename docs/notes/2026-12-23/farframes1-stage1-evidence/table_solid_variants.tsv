@@ -1,0 +1,32 @@
+variant	own_place	why_no_own_place	app_command	cells	exact_summary	mesh_summary
+Solid::Imported	STEP B-rep world coordinates	-	Import STEP (via Embedded)	26	W=13,O=0,WP=0,R=0	W=13,O=0,WP=0,R=0
+Solid::Embedded	embedded STEP bytes world coordinates	-	Import STEP (saved .solid document)	22	W=11,O=0,WP=0,R=0	W=11,O=0,WP=0,R=0
+Solid::ExtrudeUntil	stock and tool frames	-	Extrude Boss/Cut with Through All / Up to Next / Up to Face	22	W=10,O=1,WP=0,R=0	W=9,O=2,WP=0,R=0
+Solid::OnFace	resolved face frame on support stock	-	Sketch on face / Reference Plane on face / Mirror on face	22	W=3,O=0,WP=0,R=8	W=11,O=0,WP=0,R=0
+Solid::OnPlane	ProjectionFrame (Fixed SketchFrame or Reference OnFace)	-	Sketch on reference plane / Sketch with projected part edges	22	W=11,O=0,WP=0,R=0	W=11,O=0,WP=0,R=0
+Solid::Tagged	-	transparent provenance wrapper; carries no coordinates of its own (measured wrapping Placed)	Every document item (Document::tagged_solid_of provenance wrapper)	22	W=11,O=0,WP=0,R=0	W=11,O=0,WP=0,R=0
+Solid::Invalid	-	carries only an error message string; always refuses on both routes	Invalid/incomplete document item (empty sketch, lost face, bad rib)	2	W=0,O=0,WP=0,R=1	W=0,O=0,WP=0,R=1
+Solid::Box	-	primitive centred on origin [0,0,0]; carries no position (measured via Placed)	Add Box (Position wraps in Placed)	22	W=11,O=0,WP=0,R=0	W=11,O=0,WP=0,R=0
+Solid::Cylinder	-	primitive centred on origin along Y; carries no position (measured via Placed)	Add Cylinder / Add Cone (Position wraps in Placed)	22	W=11,O=0,WP=0,R=0	W=11,O=0,WP=0,R=0
+Solid::Sphere	-	primitive centred on origin; carries no position (measured via Placed)	Add Sphere (Position wraps in Placed)	22	W=11,O=0,WP=0,R=0	W=11,O=0,WP=0,R=0
+Solid::Torus	-	primitive centred on origin in XZ; carries no position (measured via Placed)	Add Torus (Position wraps in Placed)	22	W=11,O=0,WP=0,R=0	W=11,O=0,WP=0,R=0
+Solid::Extrude	profile 2D sketch coordinates (capped ±1e8 in app sketch)	-	Extrude (draft == 0)	26	W=10,O=3,WP=0,R=0	W=13,O=0,WP=0,R=0
+Solid::DraftedExtrude	profile 2D sketch coordinates (capped ±1e8 in app sketch)	-	Extrude (draft != 0)	44	W=22,O=0,WP=0,R=0	W=22,O=0,WP=0,R=0
+Solid::Rib	path.frame (SketchFrame) and stock	-	Rib	32	W=15,O=0,WP=1,R=0	W=14,O=0,WP=2,R=0
+Solid::Sweep	profile.frame and path.frame (SketchFrames) + sketch coords	-	Sweep	48	W=23,O=1,WP=0,R=0	W=18,O=4,WP=2,R=0
+Solid::Loft	sections[i].frame (SketchFrames) + sketch coords	-	Loft	56	W=19,O=9,WP=0,R=0	W=21,O=7,WP=0,R=0
+Solid::Revolve	profile 2D sketch coordinates (v shifts along axis)	-	Revolve (about sketch vertical axis)	22	W=10,O=1,WP=0,R=0	W=11,O=0,WP=0,R=0
+Solid::RevolveAbout	profile and axis 2D sketch coordinates	-	Revolve (about picked sketch line)	32	W=16,O=0,WP=0,R=0	W=16,O=0,WP=0,R=0
+Solid::Placed	position: P3 and rotation: P3	-	Position / Rotation fields (any finite f64)	22	W=11,O=0,WP=0,R=0	W=11,O=0,WP=0,R=0
+Solid::Pattern	PatternStep (spacing / center)	-	Linear Pattern / Circular Pattern / Grid Pattern	32	W=15,O=0,WP=0,R=1	W=15,O=0,WP=0,R=1
+Solid::DeferredRepeat	resolved edge/face on stock + spacing/offset	-	Pattern along picked edge/cylinder or Mirror on picked face/plane	32	W=8,O=0,WP=0,R=8	W=0,O=0,WP=0,R=16
+Solid::Fillet	world-coordinate edge picks on stock	-	Fillet	22	W=11,O=0,WP=0,R=0	W=11,O=0,WP=0,R=0
+Solid::Chamfer	world-coordinate edge picks on stock	-	Chamfer	22	W=11,O=0,WP=0,R=0	W=11,O=0,WP=0,R=0
+Solid::Shell	world-coordinate FacePick openings on stock	-	Shell	56	W=24,O=0,WP=0,R=4	W=24,O=0,WP=0,R=4
+Solid::Hole	world-coordinate FacePick entry on stock	-	Hole (single face pick)	22	W=11,O=0,WP=0,R=0	W=11,O=0,WP=0,R=0
+Solid::Holes	world-coordinate FacePick entries on stock	-	Pattern / Mirror of a Hole feature (whole_body: false)	22	W=10,O=1,WP=0,R=0	W=9,O=2,WP=0,R=0
+Solid::SketchHoles	SketchHoles.frame + 2D points	-	Hole at free-standing points of a sketch	22	W=10,O=1,WP=0,R=0	W=9,O=2,WP=0,R=0
+Solid::RadialHole	named cylindrical face on stock	-	Hole on a cylindrical face	22	W=3,O=0,WP=0,R=8	W=0,O=0,WP=0,R=11
+Solid::HoleToNext	inner Hole / SketchHoles entry on stock	-	Hole with Up to Next	22	W=3,O=0,WP=0,R=8	W=0,O=0,WP=0,R=11
+Solid::Mirror	mirror plane offset	-	Mirror (whole body or feature)	32	W=16,O=0,WP=0,R=0	W=16,O=0,WP=0,R=0
+Solid::Boolean	operand frames (a and tools)	-	Combine (Union / Cut / Intersect) & Sketch Boss/Cut	52	W=23,O=2,WP=1,R=0	W=25,O=0,WP=1,R=0

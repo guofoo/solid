@@ -1,0 +1,32 @@
+op	way	dist	verdict	detail	budget
+BrepOp::Sweep	WholeFar(Path)	0	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+BrepOp::Sweep	WholeFar(Path)	1e6	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+BrepOp::Sweep	WholeFar(Path)	1e8	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+BrepOp::Sweep	WholeFar(Path)	1e9	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+BrepOp::Sweep	WholeFar(Path)	3e9	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+BrepOp::Sweep	WholeFar(Path)	1e10	WITHIN	v_step=0.1 a_step=0.001 c_step=0.001	fast
+BrepOp::BevelVertex	Home	0	REFUSED	vertex bevel: flat vertex bevel of 1 mm on 0 named and 1 picked corner(s): corner vertices are not bevelled on an exact part	fast
+BrepOp::Offset	WholeFar	0	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+BrepOp::Offset	WholeFar	1e6	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+BrepOp::Offset	WholeFar	3e9	REFUSED	offset: offset::offset_executive::p2::offset_brep: upstream status 1001	fast
+BrepOp::Offset	WholeFar	1e10	REFUSED	offset: offset: the result is not a closed solid	fast
+BrepOp::Pull	WholeFar	0	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+BrepOp::Pull	WholeFar	1e6	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+BrepOp::Pull	WholeFar	1e8	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+BrepOp::Pull	WholeFar	1e9	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+BrepOp::Pull	WholeFar	3e9	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+BrepOp::Pull	WholeFar	1e10	WITHIN	v_step=0.1 a_step=0.001 c_step=0.001	fast
+BrepOp::Hole	WholeFar	0	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+BrepOp::Hole	WholeFar	1e6	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+BrepOp::Hole	WholeFar	1e8	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+BrepOp::Split	WholeFar	0	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+BrepOp::Split	WholeFar	1e6	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+BrepOp::Split	WholeFar	1e8	WITHIN	v_step=0.001 a_step=0.001 c_step=0.001	fast
+BrepOp::Split	WholeFar	1e9	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+BrepOp::Split	WholeFar	3e9	WITHIN	v_step=0.01 a_step=0.001 c_step=0.001	fast
+BrepOp::Split	WholeFar	1e10	WITHIN	v_step=0.1 a_step=0.001 c_step=0.001	fast
+BrepOp::Hole	WholeFar	1e10	REFUSED	cpu=126708.3ms cancelled	expensive
+BrepOp::Hole	WholeFar	1e9	WITHIN	cpu=26773.5ms v_step=0.01 rawV=3689.203551	expensive
+BrepOp::Hole	WholeFar	3e9	REFUSED	cpu=120963.4ms cancelled	expensive
+BrepOp::Offset	WholeFar	1e8	REFUSED	cpu=121672.6ms cancelled	expensive
+BrepOp::Offset	WholeFar	1e9	REFUSED	cpu=124420.5ms mass::integrator: upstream status 1001	expensive

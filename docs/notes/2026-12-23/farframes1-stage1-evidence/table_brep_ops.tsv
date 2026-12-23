@@ -1,0 +1,20 @@
+brep_op	emitted_by_engine	counted_in_moved_through	own_place	app_reach	direct_cells	direct_summary
+BrepOp::Box	true	false	-	Add Box (via Solid::Box)	0	via Solid table
+BrepOp::Sphere	true	false	-	Add Sphere (via Round / Solid::Sphere)	0	via Solid table
+BrepOp::Cylinder	true	false	-	Add Cylinder/Cone, Drafted Circle Extrude, Hole cutters	0	via Solid table
+BrepOp::Torus	true	false	-	Add Torus (via Round / Solid::Torus)	0	via Solid table
+BrepOp::Extrude	true	false	sketch 2D coordinates	Extrude, straight Sweep, prism Loft, Rib, parallel Holes	0	via Solid table
+BrepOp::Revolve	true	false	sketch (r, v) coordinates	Revolve / RevolveAbout	0	via Solid table
+BrepOp::Sweep	false	false	sketch + 3D path points	None (engine lowers straight Sweep to Extrude+Place; curved uses mesh)	6	W=6,O=0,WP=0,R=0
+BrepOp::Loft	true	false	sections[i].sketch and sections[i].at	2-section Loft skin (Solid::Loft)	0	via Solid table
+BrepOp::Boolean	true	false	internal temporary_brep_transform shifts operands by -/+box_center when |center|>1000	Combine, Pattern, Hole/Holes, Rib, multi-outline Extrude	0	via Solid table
+BrepOp::Fillet	true	false	world-coordinate edge filters on stock	Fillet (Solid::Fillet)	0	via Solid table
+BrepOp::Chamfer	true	false	world-coordinate edge filters on stock	Chamfer (Solid::Chamfer)	0	via Solid table
+BrepOp::BevelVertex	false	false	-	None (unconditionally refused by facade refuse_unmade)	1	W=0,O=0,WP=0,R=1
+BrepOp::Shell	true	true	offsets stock faces where stock stands	Shell (Solid::Shell)	0	via Solid table
+BrepOp::Offset	false	false	offsets input body where it stands	None (not emitted by solid-engine)	6	W=2,O=0,WP=0,R=4
+BrepOp::Pull	false	false	pulls named face where input stands	None (not emitted by solid-engine)	6	W=6,O=0,WP=0,R=0
+BrepOp::Hole	false	false	at: Vec<[f64; 3]> world coordinates	None (engine lowers Hole to Cylinder+Place+Boolean)	6	W=4,O=0,WP=0,R=2
+BrepOp::Place	true	true	at, rotate, scale	Position/Rotation, Pattern copies, Hole cutters, Revolve, Loft, Sweep, Imported	0	via Solid table
+BrepOp::Mirror	true	true	center: [f64; 3]	Mirror (Solid::Mirror)	0	via Solid table
+BrepOp::Split	false	false	center: [f64; 3]	None (not emitted by solid-engine)	6	W=6,O=0,WP=0,R=0

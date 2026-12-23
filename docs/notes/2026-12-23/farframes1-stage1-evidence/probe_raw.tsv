@@ -1,0 +1,938 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyC/crates/engine)
+warning: variant `Refused` is never constructed
+   --> crates/engine/tests/zz_farframes_probe.rs:365:5
+    |
+353 | enum Verdict {
+    |      ------- variant in this enum
+...
+365 |     Refused(String),
+    |     ^^^^^^^
+    |
+    = note: `Verdict` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `SKETCH_DISTS` is never used
+   --> crates/engine/tests/zz_farframes_probe.rs:537:7
+    |
+537 | const SKETCH_DISTS: [(&str, f64); 3] = [("0", 0.0), ("1e6", 1e6), ("9.9...
+    |       ^^^^^^^^^^^^
+
+warning: `solid-engine` (test "zz_farframes_probe") generated 2 warnings
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.26s
+     Running tests/zz_farframes_probe.rs (target/release/build/solid-engine/4b47ab55206e31f3/out/zz_farframes_probe-4b47ab55206e31f3)
+
+running 2 tests
+test probe_all_solid_variants ... HEADER	row	way	dist	route	exact	verdict	cpu	detail
+CELL	Solid::Box	Home	0	exact	exact=true	WITHIN	1.4ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Box	Home	0	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Box	WholeFar(Placed)	1e6	exact	exact=true	WITHIN	0.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Box	WholeFar(Placed)	1e6	mesh	exact=false	WITHIN	0.0ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Box	OutAndBack	1e6	exact	exact=true	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Box	OutAndBack	1e6	mesh	exact=false	WITHIN	0.0ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Box	WholeFar(Placed)	1e8	exact	exact=false	WITHIN	0.1ms	v_step=0.1 a_step=0.001 c_step=0.001
+CELL	Solid::Box	WholeFar(Placed)	1e8	mesh	exact=false	WITHIN	0.0ms	v_step=0.1 a_step=0.001 c_step=0.001
+CELL	Solid::Box	OutAndBack	1e8	exact	exact=true	WITHIN	0.1ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::Box	OutAndBack	1e8	mesh	exact=false	WITHIN	0.0ms	v_step=0.1 a_step=0.001 c_step=0.001
+CELL	Solid::Box	WholeFar(Placed)	1e9	exact	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.01 c_step=0.001
+CELL	Solid::Box	WholeFar(Placed)	1e9	mesh	exact=false	WITHIN	0.0ms	v_step=1 a_step=0.01 c_step=0.001
+CELL	Solid::Box	OutAndBack	1e9	exact	exact=true	WITHIN	0.1ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Box	OutAndBack	1e9	mesh	exact=false	WITHIN	0.0ms	v_step=1 a_step=0.01 c_step=0.001
+CELL	Solid::Box	WholeFar(Placed)	3e9	exact	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::Box	WholeFar(Placed)	3e9	mesh	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::Box	OutAndBack	3e9	exact	exact=true	WITHIN	0.2ms	v_step=1 a_step=0.01 c_step=0.001
+CELL	Solid::Box	OutAndBack	3e9	mesh	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::Box	WholeFar(Placed)	1e10	exact	exact=false	WITHIN	0.1ms	v_step=10 a_step=0.1 c_step=0.001
+CELL	Solid::Box	WholeFar(Placed)	1e10	mesh	exact=false	WITHIN	0.0ms	v_step=10 a_step=0.1 c_step=0.001
+CELL	Solid::Box	OutAndBack	1e10	exact	exact=true	WITHIN	0.1ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::Box	OutAndBack	1e10	mesh	exact=false	WITHIN	0.1ms	v_step=10 a_step=0.1 c_step=0.001
+CELL	Solid::Cylinder	Home	0	exact	exact=true	WITHIN	1.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Cylinder	Home	0	mesh	exact=false	WITHIN	0.9ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Cylinder	WholeFar(Placed)	1e6	exact	exact=true	WITHIN	1.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Cylinder	WholeFar(Placed)	1e6	mesh	exact=false	WITHIN	0.9ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Cylinder	OutAndBack	1e6	exact	exact=true	WITHIN	1.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Cylinder	OutAndBack	1e6	mesh	exact=false	WITHIN	0.9ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Cylinder	WholeFar(Placed)	1e8	exact	exact=false	WITHIN	1.1ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Cylinder	WholeFar(Placed)	1e8	mesh	exact=false	WITHIN	0.9ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Cylinder	OutAndBack	1e8	exact	exact=true	WITHIN	1.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Cylinder	OutAndBack	1e8	mesh	exact=false	WITHIN	0.9ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Cylinder	WholeFar(Placed)	1e9	exact	exact=false	WITHIN	1.1ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Cylinder	WholeFar(Placed)	1e9	mesh	exact=false	WITHIN	0.9ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Cylinder	OutAndBack	1e9	exact	exact=true	WITHIN	1.2ms	v_step=0.01 a_step=0.01 c_step=0.001
+CELL	Solid::Cylinder	OutAndBack	1e9	mesh	exact=false	WITHIN	0.9ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Cylinder	WholeFar(Placed)	3e9	exact	exact=false	WITHIN	2.2ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Cylinder	WholeFar(Placed)	3e9	mesh	exact=false	WITHIN	0.9ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Cylinder	OutAndBack	3e9	exact	exact=true	WITHIN	1.2ms	v_step=0.1 a_step=0.1 c_step=0.001
+CELL	Solid::Cylinder	OutAndBack	3e9	mesh	exact=false	WITHIN	1.0ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Cylinder	WholeFar(Placed)	1e10	exact	exact=false	WITHIN	19.9ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Cylinder	WholeFar(Placed)	1e10	mesh	exact=false	WITHIN	1.0ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Cylinder	OutAndBack	1e10	exact	exact=true	WITHIN	1.3ms	v_step=0.1 a_step=0.1 c_step=0.001
+CELL	Solid::Cylinder	OutAndBack	1e10	mesh	exact=false	WITHIN	1.1ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Sphere	Home	0	exact	exact=true	WITHIN	37.4ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Sphere	Home	0	mesh	exact=false	WITHIN	36.0ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Sphere	WholeFar(Placed)	1e6	exact	exact=true	WITHIN	43.5ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Sphere	WholeFar(Placed)	1e6	mesh	exact=false	WITHIN	31.6ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Sphere	OutAndBack	1e6	exact	exact=true	WITHIN	39.3ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Sphere	OutAndBack	1e6	mesh	exact=false	WITHIN	35.4ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Sphere	WholeFar(Placed)	1e8	exact	exact=false	WITHIN	41.6ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Sphere	WholeFar(Placed)	1e8	mesh	exact=false	WITHIN	33.4ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Sphere	OutAndBack	1e8	exact	exact=true	WITHIN	40.8ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Sphere	OutAndBack	1e8	mesh	exact=false	WITHIN	35.6ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Sphere	WholeFar(Placed)	1e9	exact	exact=false	WITHIN	55.7ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Sphere	WholeFar(Placed)	1e9	mesh	exact=false	WITHIN	37.2ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Sphere	OutAndBack	1e9	exact	exact=true	WITHIN	44.6ms	v_step=0.01 a_step=0.01 c_step=0.001
+CELL	Solid::Sphere	OutAndBack	1e9	mesh	exact=false	WITHIN	36.7ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Sphere	WholeFar(Placed)	3e9	exact	exact=false	WITHIN	132.3ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Sphere	WholeFar(Placed)	3e9	mesh	exact=false	WITHIN	31.5ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Sphere	OutAndBack	3e9	exact	exact=true	WITHIN	36.0ms	v_step=0.01 a_step=0.1 c_step=0.001
+CELL	Solid::Sphere	OutAndBack	3e9	mesh	exact=false	WITHIN	30.7ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Sphere	WholeFar(Placed)	1e10	exact	exact=false	WITHIN	176.6ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Sphere	WholeFar(Placed)	1e10	mesh	exact=false	WITHIN	33.6ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Sphere	OutAndBack	1e10	exact	exact=true	WITHIN	41.0ms	v_step=0.1 a_step=0.1 c_step=0.001
+CELL	Solid::Sphere	OutAndBack	1e10	mesh	exact=false	WITHIN	34.7ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Torus	Home	0	exact	exact=true	WITHIN	38.5ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Torus	Home	0	mesh	exact=false	WITHIN	33.3ms	v_step=100 a_step=1000 c_step=1
+CELL	Solid::Torus	WholeFar(Placed)	1e6	exact	exact=true	WITHIN	43.9ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Torus	WholeFar(Placed)	1e6	mesh	exact=false	WITHIN	36.6ms	v_step=100 a_step=1000 c_step=1
+CELL	Solid::Torus	OutAndBack	1e6	exact	exact=true	WITHIN	45.5ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Torus	OutAndBack	1e6	mesh	exact=false	WITHIN	31.6ms	v_step=100 a_step=1000 c_step=1
+CELL	Solid::Torus	WholeFar(Placed)	1e8	exact	exact=false	WITHIN	39.8ms	v_step=100 a_step=1000 c_step=1
+CELL	Solid::Torus	WholeFar(Placed)	1e8	mesh	exact=false	WITHIN	34.1ms	v_step=100 a_step=1000 c_step=1
+CELL	Solid::Torus	OutAndBack	1e8	exact	exact=true	WITHIN	42.9ms	v_step=0.001 a_step=0.01 c_step=0.001
+CELL	Solid::Torus	OutAndBack	1e8	mesh	exact=false	WITHIN	31.0ms	v_step=100 a_step=1000 c_step=1
+CELL	Solid::Torus	WholeFar(Placed)	1e9	exact	exact=false	WITHIN	42.6ms	v_step=100 a_step=1000 c_step=1
+CELL	Solid::Torus	WholeFar(Placed)	1e9	mesh	exact=false	WITHIN	31.1ms	v_step=100 a_step=1000 c_step=1
+CELL	Solid::Torus	OutAndBack	1e9	exact	exact=true	WITHIN	40.5ms	v_step=0.01 a_step=0.1 c_step=0.001
+CELL	Solid::Torus	OutAndBack	1e9	mesh	exact=false	WITHIN	30.7ms	v_step=100 a_step=1000 c_step=1
+CELL	Solid::Torus	WholeFar(Placed)	3e9	exact	exact=false	WITHIN	61.9ms	v_step=100 a_step=1000 c_step=1
+CELL	Solid::Torus	WholeFar(Placed)	3e9	mesh	exact=false	WITHIN	31.9ms	v_step=100 a_step=1000 c_step=1
+CELL	Solid::Torus	OutAndBack	3e9	exact	exact=true	WITHIN	41.3ms	v_step=0.01 a_step=0.1 c_step=0.001
+CELL	Solid::Torus	OutAndBack	3e9	mesh	exact=false	WITHIN	36.9ms	v_step=100 a_step=1000 c_step=1
+CELL	Solid::Torus	WholeFar(Placed)	1e10	exact	exact=false	WITHIN	200.2ms	v_step=100 a_step=1000 c_step=1
+CELL	Solid::Torus	WholeFar(Placed)	1e10	mesh	exact=false	WITHIN	32.1ms	v_step=100 a_step=1000 c_step=1
+CELL	Solid::Torus	OutAndBack	1e10	exact	exact=true	WITHIN	41.8ms	v_step=0.1 a_step=1 c_step=0.001
+CELL	Solid::Torus	OutAndBack	1e10	mesh	exact=false	WITHIN	34.3ms	v_step=100 a_step=1000 c_step=1
+CELL	Solid::Invalid	Home	0	exact	exact=false	REFUSED	0.0ms	probe invalid feature
+CELL	Solid::Invalid	Home	0	mesh	exact=false	REFUSED	0.0ms	probe invalid feature
+CELL	Solid::Tagged	Home	0	exact	exact=true	WITHIN	0.5ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Tagged	Home	0	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Tagged	WholeFar(Placed)	1e6	exact	exact=true	WITHIN	0.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Tagged	WholeFar(Placed)	1e6	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Tagged	OutAndBack	1e6	exact	exact=true	WITHIN	0.3ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Tagged	OutAndBack	1e6	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Tagged	WholeFar(Placed)	1e8	exact	exact=false	WITHIN	0.1ms	v_step=0.1 a_step=0.001 c_step=0.001
+CELL	Solid::Tagged	WholeFar(Placed)	1e8	mesh	exact=false	WITHIN	0.1ms	v_step=0.1 a_step=0.001 c_step=0.001
+CELL	Solid::Tagged	OutAndBack	1e8	exact	exact=true	WITHIN	0.2ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::Tagged	OutAndBack	1e8	mesh	exact=false	WITHIN	0.0ms	v_step=0.1 a_step=0.001 c_step=0.001
+CELL	Solid::Tagged	WholeFar(Placed)	1e9	exact	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.01 c_step=0.001
+CELL	Solid::Tagged	WholeFar(Placed)	1e9	mesh	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.01 c_step=0.001
+CELL	Solid::Tagged	OutAndBack	1e9	exact	exact=true	WITHIN	0.2ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Tagged	OutAndBack	1e9	mesh	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.01 c_step=0.001
+CELL	Solid::Tagged	WholeFar(Placed)	3e9	exact	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::Tagged	WholeFar(Placed)	3e9	mesh	exact=false	WITHIN	0.0ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::Tagged	OutAndBack	3e9	exact	exact=true	WITHIN	0.2ms	v_step=1 a_step=0.01 c_step=0.001
+CELL	Solid::Tagged	OutAndBack	3e9	mesh	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::Tagged	WholeFar(Placed)	1e10	exact	exact=false	WITHIN	0.1ms	v_step=10 a_step=0.1 c_step=0.001
+CELL	Solid::Tagged	WholeFar(Placed)	1e10	mesh	exact=false	WITHIN	0.1ms	v_step=10 a_step=0.1 c_step=0.001
+CELL	Solid::Tagged	OutAndBack	1e10	exact	exact=true	WITHIN	0.2ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::Tagged	OutAndBack	1e10	mesh	exact=false	WITHIN	0.1ms	v_step=10 a_step=0.1 c_step=0.001
+CELL	Solid::Imported	Home	0	exact	exact=true	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Imported	Home	0	mesh	exact=false	WITHIN	0.0ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Embedded	Home	0	exact	exact=true	WITHIN	0.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Embedded	Home	0	mesh	exact=false	WITHIN	0.0ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Imported	WholeFar(STEP)	1e6	exact	exact=true	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Imported	WholeFar(STEP)	1e6	mesh	exact=false	WITHIN	0.0ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Imported	OutAndBack(STEP)	1e6	exact	exact=true	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Imported	OutAndBack(STEP)	1e6	mesh	exact=false	WITHIN	0.0ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Imported	WholeFar(Placed)	1e6	exact	exact=true	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Imported	WholeFar(Placed)	1e6	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Imported	OutAndBack(Placed)	1e6	exact	exact=true	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Imported	OutAndBack(Placed)	1e6	mesh	exact=false	WITHIN	0.0ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Embedded	WholeFar(Placed)	1e6	exact	exact=true	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Embedded	WholeFar(Placed)	1e6	mesh	exact=false	WITHIN	0.0ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Embedded	OutAndBack(Placed)	1e6	exact	exact=true	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Embedded	OutAndBack(Placed)	1e6	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Imported	WholeFar(STEP)	1e8	both	exact=false	REFUSED	0.0ms	StepFile: Omitted(Refused("it would not read back from STEP (Solid 1 'box' was left out: the displayed boundary loses a face at this placement). Nothing of it was written"))
+CELL	Solid::Imported	WholeFar(Placed)	1e8	exact	exact=false	WITHIN	0.1ms	v_step=0.1 a_step=0.001 c_step=0.001
+CELL	Solid::Imported	WholeFar(Placed)	1e8	mesh	exact=false	WITHIN	0.0ms	v_step=0.1 a_step=0.001 c_step=0.001
+CELL	Solid::Imported	OutAndBack(Placed)	1e8	exact	exact=true	WITHIN	0.1ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::Imported	OutAndBack(Placed)	1e8	mesh	exact=false	WITHIN	0.0ms	v_step=0.1 a_step=0.001 c_step=0.001
+CELL	Solid::Embedded	WholeFar(Placed)	1e8	exact	exact=false	WITHIN	0.1ms	v_step=0.1 a_step=0.001 c_step=0.001
+CELL	Solid::Embedded	WholeFar(Placed)	1e8	mesh	exact=false	WITHIN	0.1ms	v_step=0.1 a_step=0.001 c_step=0.001
+CELL	Solid::Embedded	OutAndBack(Placed)	1e8	exact	exact=true	WITHIN	0.1ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::Embedded	OutAndBack(Placed)	1e8	mesh	exact=false	WITHIN	0.0ms	v_step=0.1 a_step=0.001 c_step=0.001
+CELL	Solid::Imported	WholeFar(STEP)	1e9	both	exact=false	REFUSED	0.0ms	StepFile: Omitted(Refused("it would not read back from STEP (Solid 1 'box' was left out: the displayed boundary loses a face at this placement). Nothing of it was written"))
+CELL	Solid::Imported	WholeFar(Placed)	1e9	exact	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.01 c_step=0.001
+CELL	Solid::Imported	WholeFar(Placed)	1e9	mesh	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.01 c_step=0.001
+CELL	Solid::Imported	OutAndBack(Placed)	1e9	exact	exact=true	WITHIN	0.1ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Imported	OutAndBack(Placed)	1e9	mesh	exact=false	WITHIN	0.0ms	v_step=1 a_step=0.01 c_step=0.001
+CELL	Solid::Embedded	WholeFar(Placed)	1e9	exact	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.01 c_step=0.001
+CELL	Solid::Embedded	WholeFar(Placed)	1e9	mesh	exact=false	WITHIN	0.0ms	v_step=1 a_step=0.01 c_step=0.001
+CELL	Solid::Embedded	OutAndBack(Placed)	1e9	exact	exact=true	WITHIN	0.1ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Embedded	OutAndBack(Placed)	1e9	mesh	exact=false	WITHIN	0.0ms	v_step=1 a_step=0.01 c_step=0.001
+CELL	Solid::Imported	WholeFar(STEP)	3e9	both	exact=false	REFUSED	0.0ms	StepFile: Omitted(Refused("it would not read back from STEP (Solid 1 'box' was left out: the displayed boundary loses a face at this placement). Nothing of it was written"))
+CELL	Solid::Imported	WholeFar(Placed)	3e9	exact	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::Imported	WholeFar(Placed)	3e9	mesh	exact=false	WITHIN	0.0ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::Imported	OutAndBack(Placed)	3e9	exact	exact=true	WITHIN	0.1ms	v_step=1 a_step=0.01 c_step=0.001
+CELL	Solid::Imported	OutAndBack(Placed)	3e9	mesh	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::Embedded	WholeFar(Placed)	3e9	exact	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::Embedded	WholeFar(Placed)	3e9	mesh	exact=false	WITHIN	0.0ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::Embedded	OutAndBack(Placed)	3e9	exact	exact=true	WITHIN	0.1ms	v_step=1 a_step=0.01 c_step=0.001
+CELL	Solid::Embedded	OutAndBack(Placed)	3e9	mesh	exact=false	WITHIN	0.0ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::Imported	WholeFar(STEP)	1e10	both	exact=false	REFUSED	0.0ms	StepFile: Omitted(Refused("it would not read back from STEP (Solid 1 'box' was left out: the displayed boundary loses a face at this placement). Nothing of it was written"))
+CELL	Solid::Imported	WholeFar(Placed)	1e10	exact	exact=false	WITHIN	0.1ms	v_step=10 a_step=0.1 c_step=0.001
+CELL	Solid::Imported	WholeFar(Placed)	1e10	mesh	exact=false	WITHIN	0.1ms	v_step=10 a_step=0.1 c_step=0.001
+CELL	Solid::Imported	OutAndBack(Placed)	1e10	exact	exact=true	WITHIN	0.1ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::Imported	OutAndBack(Placed)	1e10	mesh	exact=false	WITHIN	0.0ms	v_step=10 a_step=0.1 c_step=0.001
+CELL	Solid::Embedded	WholeFar(Placed)	1e10	exact	exact=false	WITHIN	0.1ms	v_step=10 a_step=0.1 c_step=0.001
+CELL	Solid::Embedded	WholeFar(Placed)	1e10	mesh	exact=false	WITHIN	0.0ms	v_step=10 a_step=0.1 c_step=0.001
+CELL	Solid::Embedded	OutAndBack(Placed)	1e10	exact	exact=true	WITHIN	0.1ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::Embedded	OutAndBack(Placed)	1e10	mesh	exact=false	WITHIN	0.0ms	v_step=10 a_step=0.1 c_step=0.001
+CELL	Solid::Extrude	WholeFar(Sketch)	0	exact	exact=true	WITHIN	0.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Extrude	WholeFar(Sketch)	0	mesh	exact=false	WITHIN	0.0ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Extrude	WholeFar(Sketch)	1e6	exact	exact=true	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Extrude	WholeFar(Sketch)	1e6	mesh	exact=false	WITHIN	0.0ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Extrude	OutAndBack(Sketch->Placed)	1e6	exact	exact=true	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Extrude	OutAndBack(Sketch->Placed)	1e6	mesh	exact=false	WITHIN	0.0ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Extrude	WholeFar(Sketch)	1e8	exact	exact=false	WITHIN	0.1ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::Extrude	WholeFar(Sketch)	1e8	mesh	exact=false	WITHIN	0.0ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::Extrude	OutAndBack(Sketch->Placed)	1e8	exact	exact=true	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Extrude	OutAndBack(Sketch->Placed)	1e8	mesh	exact=false	WITHIN	0.0ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::Extrude	WholeFar(Sketch)	1e9	exact	exact=false	WITHIN	0.1ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Extrude	WholeFar(Sketch)	1e9	mesh	exact=false	WITHIN	0.0ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Extrude	OutAndBack(Sketch->Placed)	1e9	exact	exact=true	OUTSIDE	0.1ms	V off 1.0 steps: written=5762640.299 hand=5762640.300000 step=0.001 raw=5762640.298626 err=2.374e-8
+CELL	Solid::Extrude	OutAndBack(Sketch->Placed)	1e9	mesh	exact=false	WITHIN	0.0ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Extrude	WholeFar(Sketch)	3e9	exact	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.01 c_step=0.001
+CELL	Solid::Extrude	WholeFar(Sketch)	3e9	mesh	exact=false	WITHIN	0.0ms	v_step=1 a_step=0.01 c_step=0.001
+CELL	Solid::Extrude	OutAndBack(Sketch->Placed)	3e9	exact	exact=true	OUTSIDE	0.1ms	V off 5.0 steps: written=5762640.305 hand=5762640.300000 step=0.001 raw=5762640.305494 err=2.374e-8
+CELL	Solid::Extrude	OutAndBack(Sketch->Placed)	3e9	mesh	exact=false	WITHIN	0.0ms	v_step=1 a_step=0.01 c_step=0.001
+CELL	Solid::Extrude	WholeFar(Sketch)	1e10	exact	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::Extrude	WholeFar(Sketch)	1e10	mesh	exact=false	WITHIN	0.0ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::Extrude	OutAndBack(Sketch->Placed)	1e10	exact	exact=true	OUTSIDE	0.1ms	V off 22.0 steps: written=5762640.278 hand=5762640.300000 step=0.001 raw=5762640.278023 err=2.374e-8
+CELL	Solid::Extrude	OutAndBack(Sketch->Placed)	1e10	mesh	exact=false	WITHIN	0.0ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::Extrude	WholeFar(SketchLimit)	9.99e7	exact	exact=false	WITHIN	0.1ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::Extrude	WholeFar(SketchLimit)	9.99e7	mesh	exact=false	WITHIN	0.1ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::Extrude	OutAndBack(SketchLimit)	9.99e7	exact	exact=true	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Extrude	OutAndBack(SketchLimit)	9.99e7	mesh	exact=false	WITHIN	0.1ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::Extrude(YzNeg)	WholeFar(Sketch)	0	exact	exact=true	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Extrude(YzNeg)	WholeFar(Sketch)	0	mesh	exact=false	WITHIN	0.0ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Extrude(YzNeg)	WholeFar(Sketch)	9.99e7	exact	exact=false	WITHIN	0.1ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::Extrude(YzNeg)	WholeFar(Sketch)	9.99e7	mesh	exact=false	WITHIN	0.0ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::Extrude(YzNeg)	WholeFar(Sketch)	1e9	exact	exact=false	WITHIN	0.1ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Extrude(YzNeg)	WholeFar(Sketch)	1e9	mesh	exact=false	WITHIN	0.0ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Extrude(YzNeg)	WholeFar(Sketch)	1e10	exact	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::Extrude(YzNeg)	WholeFar(Sketch)	1e10	mesh	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::DraftedExtrude(Circle)	WholeFar(Sketch)	0	exact	exact=true	WITHIN	4.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::DraftedExtrude(Circle)	WholeFar(Sketch)	0	mesh	exact=false	WITHIN	1.3ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::DraftedExtrude(Circle)	WholeFar(Sketch)	1e6	exact	exact=true	WITHIN	4.5ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::DraftedExtrude(Circle)	WholeFar(Sketch)	1e6	mesh	exact=false	WITHIN	1.5ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::DraftedExtrude(Circle)	OutAndBack	1e6	exact	exact=true	WITHIN	4.5ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::DraftedExtrude(Circle)	OutAndBack	1e6	mesh	exact=false	WITHIN	1.4ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::DraftedExtrude(Circle)	WholeFar(Sketch)	1e8	exact	exact=false	WITHIN	3.6ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::DraftedExtrude(Circle)	WholeFar(Sketch)	1e8	mesh	exact=false	WITHIN	1.6ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::DraftedExtrude(Circle)	OutAndBack	1e8	exact	exact=true	WITHIN	4.6ms	v_step=0.01 a_step=0.1 c_step=0.001
+CELL	Solid::DraftedExtrude(Circle)	OutAndBack	1e8	mesh	exact=false	WITHIN	1.6ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::DraftedExtrude(Circle)	WholeFar(Sketch)	1e9	exact	exact=false	WITHIN	6.4ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::DraftedExtrude(Circle)	WholeFar(Sketch)	1e9	mesh	exact=false	WITHIN	1.3ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::DraftedExtrude(Circle)	OutAndBack	1e9	exact	exact=true	WITHIN	4.6ms	v_step=0.1 a_step=1 c_step=0.001
+CELL	Solid::DraftedExtrude(Circle)	OutAndBack	1e9	mesh	exact=false	WITHIN	1.5ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::DraftedExtrude(Circle)	WholeFar(Sketch)	3e9	exact	exact=false	WITHIN	28.5ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::DraftedExtrude(Circle)	WholeFar(Sketch)	3e9	mesh	exact=false	WITHIN	1.5ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::DraftedExtrude(Circle)	OutAndBack	3e9	exact	exact=true	WITHIN	4.3ms	v_step=1 a_step=1 c_step=0.001
+CELL	Solid::DraftedExtrude(Circle)	OutAndBack	3e9	mesh	exact=false	WITHIN	1.3ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::DraftedExtrude(Circle)	WholeFar(Sketch)	1e10	exact	exact=false	WITHIN	26.1ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::DraftedExtrude(Circle)	WholeFar(Sketch)	1e10	mesh	exact=false	WITHIN	1.3ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::DraftedExtrude(Circle)	OutAndBack	1e10	exact	exact=true	WITHIN	4.3ms	v_step=1 a_step=10 c_step=0.01
+CELL	Solid::DraftedExtrude(Circle)	OutAndBack	1e10	mesh	exact=false	WITHIN	1.4ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::DraftedExtrude(Rect)	WholeFar(Sketch)	0	exact	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::DraftedExtrude(Rect)	WholeFar(Sketch)	0	mesh	exact=false	WITHIN	0.0ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::DraftedExtrude(Rect)	WholeFar(Sketch)	1e6	exact	exact=false	WITHIN	0.0ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::DraftedExtrude(Rect)	WholeFar(Sketch)	1e6	mesh	exact=false	WITHIN	0.0ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::DraftedExtrude(Rect)	OutAndBack	1e6	exact	exact=false	WITHIN	0.0ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::DraftedExtrude(Rect)	OutAndBack	1e6	mesh	exact=false	WITHIN	0.0ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::DraftedExtrude(Rect)	WholeFar(Sketch)	9.99e7	exact	exact=false	WITHIN	0.0ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::DraftedExtrude(Rect)	WholeFar(Sketch)	9.99e7	mesh	exact=false	WITHIN	0.0ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::DraftedExtrude(Rect)	OutAndBack	9.99e7	exact	exact=false	WITHIN	0.0ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::DraftedExtrude(Rect)	OutAndBack	9.99e7	mesh	exact=false	WITHIN	0.0ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::DraftedExtrude(Rect)	WholeFar(Sketch)	1e9	exact	exact=false	WITHIN	0.0ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::DraftedExtrude(Rect)	WholeFar(Sketch)	1e9	mesh	exact=false	WITHIN	0.0ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::DraftedExtrude(Rect)	OutAndBack	1e9	exact	exact=false	WITHIN	0.0ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::DraftedExtrude(Rect)	OutAndBack	1e9	mesh	exact=false	WITHIN	0.0ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::DraftedExtrude(Rect)	WholeFar(Sketch)	3e9	exact	exact=false	WITHIN	0.0ms	v_step=0.01 a_step=0.01 c_step=0.001
+CELL	Solid::DraftedExtrude(Rect)	WholeFar(Sketch)	3e9	mesh	exact=false	WITHIN	0.0ms	v_step=0.01 a_step=0.01 c_step=0.001
+CELL	Solid::DraftedExtrude(Rect)	OutAndBack	3e9	exact	exact=false	WITHIN	0.0ms	v_step=0.01 a_step=0.01 c_step=0.001
+CELL	Solid::DraftedExtrude(Rect)	OutAndBack	3e9	mesh	exact=false	WITHIN	0.0ms	v_step=0.01 a_step=0.01 c_step=0.001
+CELL	Solid::DraftedExtrude(Rect)	WholeFar(Sketch)	1e10	exact	exact=false	WITHIN	0.0ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::DraftedExtrude(Rect)	WholeFar(Sketch)	1e10	mesh	exact=false	WITHIN	0.0ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::DraftedExtrude(Rect)	OutAndBack	1e10	exact	exact=false	WITHIN	0.0ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::DraftedExtrude(Rect)	OutAndBack	1e10	mesh	exact=false	WITHIN	0.0ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Revolve	WholeFar(SketchV)	0	exact	exact=true	WITHIN	4.9ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Revolve	WholeFar(SketchV)	0	mesh	exact=false	WITHIN	4.0ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Revolve	WholeFar(SketchV)	1e6	exact	exact=true	WITHIN	5.3ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Revolve	WholeFar(SketchV)	1e6	mesh	exact=false	WITHIN	3.6ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Revolve	OutAndBack	1e6	exact	exact=true	WITHIN	4.8ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Revolve	OutAndBack	1e6	mesh	exact=false	WITHIN	3.5ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Revolve	WholeFar(SketchV)	9.99e7	exact	exact=false	WITHIN	4.7ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Revolve	WholeFar(SketchV)	9.99e7	mesh	exact=false	WITHIN	3.4ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Revolve	OutAndBack	9.99e7	exact	exact=true	WITHIN	4.7ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Revolve	OutAndBack	9.99e7	mesh	exact=false	WITHIN	3.4ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Revolve	WholeFar(SketchV)	1e9	exact	exact=false	WITHIN	6.2ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Revolve	WholeFar(SketchV)	1e9	mesh	exact=false	WITHIN	3.8ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Revolve	OutAndBack	1e9	exact	exact=true	WITHIN	6.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Revolve	OutAndBack	1e9	mesh	exact=false	WITHIN	3.6ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Revolve	WholeFar(SketchV)	3e9	exact	exact=false	WITHIN	5.2ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Revolve	WholeFar(SketchV)	3e9	mesh	exact=false	WITHIN	3.4ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Revolve	OutAndBack	3e9	exact	exact=true	WITHIN	4.7ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Revolve	OutAndBack	3e9	mesh	exact=false	WITHIN	3.6ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Revolve	WholeFar(SketchV)	1e10	exact	exact=false	WITHIN	11.4ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Revolve	WholeFar(SketchV)	1e10	mesh	exact=false	WITHIN	3.4ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Revolve	OutAndBack	1e10	exact	exact=true	OUTSIDE	4.9ms	V off 4.4 steps: written=395840.67 hand=395840.674352 step=0.001 raw=395840.670217 err=6.081e-5
+CELL	Solid::Revolve	OutAndBack	1e10	mesh	exact=false	WITHIN	3.9ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::RevolveAbout	WholeFar	0	exact	exact=true	WITHIN	5.3ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::RevolveAbout	WholeFar	0	mesh	exact=false	WITHIN	3.9ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::RevolveAbout	WholeFar	1e6	exact	exact=true	WITHIN	5.3ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::RevolveAbout	WholeFar	1e6	mesh	exact=false	WITHIN	3.9ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::RevolveAbout	OutAndBack	1e6	exact	exact=true	WITHIN	5.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::RevolveAbout	OutAndBack	1e6	mesh	exact=false	WITHIN	3.3ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::RevolveAbout	FeatureFar(AxisAnchor)	1e6	exact	exact=true	WITHIN	4.5ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::RevolveAbout	FeatureFar(AxisAnchor)	1e6	mesh	exact=false	WITHIN	3.3ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::RevolveAbout	WholeFar	5e7	exact	exact=false	WITHIN	4.1ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::RevolveAbout	WholeFar	5e7	mesh	exact=false	WITHIN	3.2ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::RevolveAbout	OutAndBack	5e7	exact	exact=true	WITHIN	4.4ms	v_step=0.001 a_step=0.01 c_step=0.001
+CELL	Solid::RevolveAbout	OutAndBack	5e7	mesh	exact=false	WITHIN	3.3ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::RevolveAbout	FeatureFar(AxisAnchor)	5e7	exact	exact=true	WITHIN	4.5ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::RevolveAbout	FeatureFar(AxisAnchor)	5e7	mesh	exact=false	WITHIN	3.4ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::RevolveAbout	WholeFar	9.99e7	exact	exact=false	WITHIN	4.5ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::RevolveAbout	WholeFar	9.99e7	mesh	exact=false	WITHIN	3.2ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::RevolveAbout	OutAndBack	9.99e7	exact	exact=true	WITHIN	4.7ms	v_step=0.001 a_step=0.01 c_step=0.001
+CELL	Solid::RevolveAbout	OutAndBack	9.99e7	mesh	exact=false	WITHIN	3.9ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::RevolveAbout	FeatureFar(AxisAnchor)	9.99e7	exact	exact=true	WITHIN	5.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::RevolveAbout	FeatureFar(AxisAnchor)	9.99e7	mesh	exact=false	WITHIN	3.3ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::RevolveAbout	WholeFar	1e9	exact	exact=false	WITHIN	6.4ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::RevolveAbout	WholeFar	1e9	mesh	exact=false	WITHIN	3.4ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::RevolveAbout	OutAndBack	1e9	exact	exact=true	WITHIN	4.7ms	v_step=0.01 a_step=0.1 c_step=0.001
+CELL	Solid::RevolveAbout	OutAndBack	1e9	mesh	exact=false	WITHIN	3.6ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::RevolveAbout	FeatureFar(AxisAnchor)	1e9	exact	exact=true	WITHIN	5.9ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::RevolveAbout	FeatureFar(AxisAnchor)	1e9	mesh	exact=false	WITHIN	3.4ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::RevolveAbout	WholeFar	3e9	exact	exact=false	WITHIN	13.5ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::RevolveAbout	WholeFar	3e9	mesh	exact=false	WITHIN	3.5ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::RevolveAbout	OutAndBack	3e9	exact	exact=true	WITHIN	5.0ms	v_step=0.1 a_step=0.1 c_step=0.001
+CELL	Solid::RevolveAbout	OutAndBack	3e9	mesh	exact=false	WITHIN	4.0ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::RevolveAbout	FeatureFar(AxisAnchor)	3e9	exact	exact=true	WITHIN	5.7ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::RevolveAbout	FeatureFar(AxisAnchor)	3e9	mesh	exact=false	WITHIN	3.3ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::RevolveAbout	WholeFar	1e10	exact	exact=false	WITHIN	79.8ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::RevolveAbout	WholeFar	1e10	mesh	exact=false	WITHIN	3.4ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::RevolveAbout	OutAndBack	1e10	exact	exact=true	WITHIN	4.9ms	v_step=0.1 a_step=1 c_step=0.001
+CELL	Solid::RevolveAbout	OutAndBack	1e10	mesh	exact=false	WITHIN	3.4ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::RevolveAbout	FeatureFar(AxisAnchor)	1e10	exact	exact=true	WITHIN	4.8ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::RevolveAbout	FeatureFar(AxisAnchor)	1e10	mesh	exact=false	WITHIN	3.4ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::Sweep	WholeFar	0	exact	exact=true	WITHIN	0.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Sweep	WholeFar	0	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Sweep	WholeFar	1e6	exact	exact=true	WITHIN	0.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Sweep	WholeFar	1e6	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Sweep	OutAndBack	1e6	exact	exact=true	WITHIN	0.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Sweep	OutAndBack	1e6	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Sweep	WholeFar	1e8	exact	exact=false	WITHIN	0.1ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::Sweep	WholeFar	1e8	mesh	exact=false	WITHIN	0.1ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::Sweep	OutAndBack	1e8	exact	exact=true	WITHIN	0.2ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::Sweep	OutAndBack	1e8	mesh	exact=false	WITHIN	0.1ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::Sweep	WholeFar	1e9	exact	exact=false	WITHIN	0.2ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Sweep	WholeFar	1e9	mesh	exact=false	WITHIN	0.1ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Sweep	OutAndBack	1e9	exact	exact=true	WITHIN	0.2ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Sweep	OutAndBack	1e9	mesh	exact=false	WITHIN	0.1ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Sweep	WholeFar	3e9	exact	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.01 c_step=0.001
+CELL	Solid::Sweep	WholeFar	3e9	mesh	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.01 c_step=0.001
+CELL	Solid::Sweep	OutAndBack	3e9	exact	exact=true	WITHIN	0.2ms	v_step=1 a_step=0.01 c_step=0.001
+CELL	Solid::Sweep	OutAndBack	3e9	mesh	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.01 c_step=0.001
+CELL	Solid::Sweep	WholeFar	1e10	exact	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::Sweep	WholeFar	1e10	mesh	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::Sweep	OutAndBack	1e10	exact	exact=true	WITHIN	0.2ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::Sweep	OutAndBack	1e10	mesh	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::Sweep(DJ2-Tilted)	FeatureFar(Path)	0	exact	exact=true	WITHIN	0.3ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Sweep(DJ2-Tilted)	FeatureFar(Path)	0	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Sweep(DJ2-Tilted)	FeatureFar(Path)	1e6	exact	exact=true	WITHIN	0.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Sweep(DJ2-Tilted)	FeatureFar(Path)	1e6	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Sweep(DJ2-Tilted)	FeatureFar(Path)	1e8	exact	exact=true	WITHIN	0.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Sweep(DJ2-Tilted)	FeatureFar(Path)	1e8	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Sweep(DJ2-Tilted)	FeatureFar(Path)	1e9	exact	exact=true	WITHIN	0.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Sweep(DJ2-Tilted)	FeatureFar(Path)	1e9	mesh	exact=false	OUTSIDE	0.1ms	V off 3.0 steps: written=5759999.997 hand=5760000.000000 step=0.001 raw=5759999.997056 err=8.072e-5
+CELL	Solid::Sweep(DJ2-Tilted)	FeatureFar(Path)	3e9	exact	exact=true	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Sweep(DJ2-Tilted)	FeatureFar(Path)	3e9	mesh	exact=false	OUTSIDE	0.1ms	V off 3.0 steps: written=5759999.997 hand=5760000.000000 step=0.001 raw=5759999.997056 err=8.072e-5
+CELL	Solid::Sweep(DJ2-Tilted)	FeatureFar(Path)	1e10	exact	exact=true	WITHIN	0.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Sweep(DJ2-Tilted)	FeatureFar(Path)	1e10	mesh	exact=false	OUTSIDE	0.1ms	V off 3.0 steps: written=5759999.997 hand=5760000.000000 step=0.001 raw=5759999.997056 err=8.072e-5
+CELL	Solid::Sweep(DJ2-Tilted)	FeatureFar(Path)	5.5e12	exact	exact=true	OUTSIDE	0.2ms	V off 18646.0 steps: written=5759981.354 hand=5760000.000000 step=0.001 raw=5759981.354111 err=1.008e-7
+CELL	Solid::Sweep(DJ2-Tilted)	FeatureFar(Path)	5.5e12	mesh	exact=false	OUTSIDE	0.1ms	V off 37292.0 steps: written=5759962.708 hand=5760000.000000 step=0.001 raw=5759962.708282 err=8.072e-5
+CELL	Solid::Sweep(DJ2-Straight)	FeatureFar(Path)	0	exact	exact=true	WITHIN	0.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Sweep(DJ2-Straight)	FeatureFar(Path)	0	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Sweep(DJ2-Straight)	FeatureFar(Path)	1e6	exact	exact=true	WITHIN	0.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Sweep(DJ2-Straight)	FeatureFar(Path)	1e6	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Sweep(DJ2-Straight)	FeatureFar(Path)	1e8	exact	exact=true	WITHIN	0.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Sweep(DJ2-Straight)	FeatureFar(Path)	1e8	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Sweep(DJ2-Straight)	FeatureFar(Path)	1e9	exact	exact=true	WITHIN	0.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Sweep(DJ2-Straight)	FeatureFar(Path)	1e9	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Sweep(DJ2-Straight)	FeatureFar(Path)	3e9	exact	exact=true	WITHIN	0.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Sweep(DJ2-Straight)	FeatureFar(Path)	3e9	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Sweep(DJ2-Straight)	FeatureFar(Path)	1e10	exact	exact=true	WITHIN	0.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Sweep(DJ2-Straight)	FeatureFar(Path)	1e10	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Sweep(DJ2-Straight)	FeatureFar(Path)	4.58e10	exact	exact=true	WITHIN	0.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Sweep(DJ2-Straight)	FeatureFar(Path)	4.58e10	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Loft(2sec)	WholeFar	0	exact	exact=true	WITHIN	0.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Loft(2sec)	WholeFar	0	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Loft(2sec)	WholeFar	1e6	exact	exact=true	WITHIN	0.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Loft(2sec)	WholeFar	1e6	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Loft(2sec)	OutAndBack	1e6	exact	exact=true	WITHIN	0.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Loft(2sec)	OutAndBack	1e6	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Loft(2sec-Sec1Far)	FeatureFar(Sec1)	1e6	exact	exact=true	WITHIN	0.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Loft(2sec-Sec1Far)	FeatureFar(Sec1)	1e6	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Loft(2sec)	WholeFar	1e8	exact	exact=false	WITHIN	0.2ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::Loft(2sec)	WholeFar	1e8	mesh	exact=false	WITHIN	0.1ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::Loft(2sec)	OutAndBack	1e8	exact	exact=true	WITHIN	0.2ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::Loft(2sec)	OutAndBack	1e8	mesh	exact=false	WITHIN	0.1ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::Loft(2sec-Sec1Far)	FeatureFar(Sec1)	1e8	exact	exact=true	WITHIN	0.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Loft(2sec-Sec1Far)	FeatureFar(Sec1)	1e8	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Loft(2sec)	WholeFar	1e9	exact	exact=false	WITHIN	0.1ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Loft(2sec)	WholeFar	1e9	mesh	exact=false	WITHIN	0.1ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Loft(2sec)	OutAndBack	1e9	exact	exact=true	WITHIN	0.2ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Loft(2sec)	OutAndBack	1e9	mesh	exact=false	WITHIN	0.1ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Loft(2sec-Sec1Far)	FeatureFar(Sec1)	1e9	exact	exact=true	WITHIN	0.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Loft(2sec-Sec1Far)	FeatureFar(Sec1)	1e9	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Loft(2sec)	WholeFar	3e9	exact	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.01 c_step=0.001
+CELL	Solid::Loft(2sec)	WholeFar	3e9	mesh	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.01 c_step=0.001
+CELL	Solid::Loft(2sec)	OutAndBack	3e9	exact	exact=true	WITHIN	0.2ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Loft(2sec)	OutAndBack	3e9	mesh	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.01 c_step=0.001
+CELL	Solid::Loft(2sec-Sec1Far)	FeatureFar(Sec1)	3e9	exact	exact=true	WITHIN	0.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Loft(2sec-Sec1Far)	FeatureFar(Sec1)	3e9	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Loft(2sec)	WholeFar	1e10	exact	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::Loft(2sec)	WholeFar	1e10	mesh	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::Loft(2sec)	OutAndBack	1e10	exact	exact=true	WITHIN	0.3ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::Loft(2sec)	OutAndBack	1e10	mesh	exact=false	WITHIN	0.2ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::Loft(2sec-Sec1Far)	FeatureFar(Sec1)	1e10	exact	exact=true	WITHIN	0.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Loft(2sec-Sec1Far)	FeatureFar(Sec1)	1e10	mesh	exact=false	WITHIN	0.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Loft(DJ3-3sec)	FeatureFar(Sec0)	0	exact	exact=false	WITHIN	0.9ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Loft(DJ3-3sec)	FeatureFar(Sec0)	0	mesh	exact=false	WITHIN	0.5ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Loft(DJ3-3sec)	FeatureFar(Sec0)	1e6	exact	exact=false	WITHIN	0.4ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Loft(DJ3-3sec)	FeatureFar(Sec0)	1e6	mesh	exact=false	WITHIN	0.4ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Loft(DJ3-3sec)	FeatureFar(Sec0)	1e8	exact	exact=false	WITHIN	0.4ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Loft(DJ3-3sec)	FeatureFar(Sec0)	1e8	mesh	exact=false	WITHIN	0.4ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Loft(DJ3-3sec)	FeatureFar(Sec0)	3.35e8	exact	exact=false	OUTSIDE	0.4ms	V off 4.0 steps: written=9604400.496 hand=9604400.500000 step=0.001 raw=9604400.495803 err=1.010e-4
+CELL	Solid::Loft(DJ3-3sec)	FeatureFar(Sec0)	3.35e8	mesh	exact=false	OUTSIDE	0.4ms	V off 4.0 steps: written=9604400.496 hand=9604400.500000 step=0.001 raw=9604400.495803 err=1.010e-4
+CELL	Solid::Loft(DJ3-3sec)	FeatureFar(Sec0)	1e9	exact	exact=false	OUTSIDE	0.4ms	V off 4.0 steps: written=9604400.496 hand=9604400.500000 step=0.001 raw=9604400.495803 err=1.010e-4
+CELL	Solid::Loft(DJ3-3sec)	FeatureFar(Sec0)	1e9	mesh	exact=false	OUTSIDE	0.4ms	V off 4.0 steps: written=9604400.496 hand=9604400.500000 step=0.001 raw=9604400.495803 err=1.010e-4
+CELL	Solid::Loft(DJ3-3sec)	FeatureFar(Sec0)	3e9	exact	exact=false	OUTSIDE	0.4ms	V off 17.0 steps: written=9604400.517 hand=9604400.500000 step=0.001 raw=9604400.516788 err=1.010e-4
+CELL	Solid::Loft(DJ3-3sec)	FeatureFar(Sec0)	3e9	mesh	exact=false	OUTSIDE	0.4ms	V off 17.0 steps: written=9604400.517 hand=9604400.500000 step=0.001 raw=9604400.516788 err=1.010e-4
+CELL	Solid::Loft(DJ3-3sec)	FeatureFar(Sec0)	1e10	exact	exact=false	OUTSIDE	0.4ms	V off 67.0 steps: written=9604400.433 hand=9604400.500000 step=0.001 raw=9604400.432846 err=1.010e-4
+CELL	Solid::Loft(DJ3-3sec)	FeatureFar(Sec0)	1e10	mesh	exact=false	OUTSIDE	0.4ms	V off 67.0 steps: written=9604400.433 hand=9604400.500000 step=0.001 raw=9604400.432846 err=1.010e-4
+CELL	Solid::Rib(DJ4)	WholeFar	0	exact	exact=true	WITHIN	0.8ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Rib(DJ4)	WholeFar	0	mesh	exact=false	WITHIN	0.5ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Rib(DJ4)	WholeFar	1e6	exact	exact=true	WITHIN	0.7ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Rib(DJ4)	WholeFar	1e6	mesh	exact=false	WITHIN	0.5ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Rib(DJ4)	OutAndBack(Mirror)	1e6	exact	exact=true	WITHIN	0.7ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Rib(DJ4)	OutAndBack(Mirror)	1e6	mesh	exact=false	WITHIN	0.6ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Rib	FeatureFar(PathFrame)	1e6	exact	exact=true	WITHIN	0.8ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Rib	FeatureFar(PathFrame)	1e6	mesh	exact=false	WITHIN	0.5ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Rib(DJ4)	WholeFar	1e8	exact	exact=false	WITHIN	0.6ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::Rib(DJ4)	WholeFar	1e8	mesh	exact=false	WITHIN	0.5ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::Rib(DJ4)	OutAndBack(Mirror)	1e8	exact	exact=true	WITHIN	0.7ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Rib(DJ4)	OutAndBack(Mirror)	1e8	mesh	exact=false	WITHIN	0.5ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::Rib	FeatureFar(PathFrame)	1e8	exact	exact=true	WITHIN	0.6ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Rib	FeatureFar(PathFrame)	1e8	mesh	exact=false	WITHIN	0.5ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Rib(DJ4)	WholeFar	1e9	exact	exact=false	WITHIN	0.5ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Rib(DJ4)	WholeFar	1e9	mesh	exact=false	WITHIN	0.4ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Rib(DJ4)	OutAndBack(Mirror)	1e9	exact	exact=true	WITHIN	0.7ms	v_step=0.01 a_step=0.01 c_step=0.001
+CELL	Solid::Rib(DJ4)	OutAndBack(Mirror)	1e9	mesh	exact=false	WITHIN	0.5ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Rib	FeatureFar(PathFrame)	1e9	exact	exact=true	WITHIN	0.7ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Rib	FeatureFar(PathFrame)	1e9	mesh	exact=false	WITHIN	0.5ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::Rib(DJ4)	WholeFar	3e9	exact	exact=false	WITHIN	0.5ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Rib(DJ4)	WholeFar	3e9	mesh	exact=false	WITHIN	0.5ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Rib(DJ4)	OutAndBack(Mirror)	3e9	exact	exact=true	WITHIN	0.8ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Rib(DJ4)	OutAndBack(Mirror)	3e9	mesh	exact=false	WITHIN	0.5ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Rib	FeatureFar(PathFrame)	3e9	exact	exact=true	WITHIN	0.9ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Rib	FeatureFar(PathFrame)	3e9	mesh	exact=false	WITHIN	0.4ms	v_step=0.01 a_step=0.01 c_step=0.001
+CELL	Solid::Rib(DJ4)	WholeFar	1e10	exact	exact=false	WRONG_PART	0.8ms	feature lost/sealed rawV=44000.000 writtenV=44000.000 vs hand=56000.000 (delta=12000.000, step=1)
+CELL	Solid::Rib(DJ4)	WholeFar	1e10	mesh	exact=false	WRONG_PART	0.6ms	feature lost/sealed rawV=44000.000 writtenV=44000.000 vs hand=56000.000 (delta=12000.000, step=1)
+CELL	Solid::Rib(DJ4)	OutAndBack(Mirror)	1e10	exact	exact=true	WITHIN	1.0ms	v_step=0.1 a_step=0.1 c_step=0.001
+CELL	Solid::Rib(DJ4)	OutAndBack(Mirror)	1e10	mesh	exact=false	WRONG_PART	0.6ms	feature lost/sealed rawV=44000.000 writtenV=44000.000 vs hand=56000.000 (delta=12000.000, step=1)
+CELL	Solid::Rib	FeatureFar(PathFrame)	1e10	exact	exact=true	WITHIN	0.6ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Rib	FeatureFar(PathFrame)	1e10	mesh	exact=false	WITHIN	0.4ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Placed	WholeFar(Rot45)	0	exact	exact=true	WITHIN	0.8ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Placed	WholeFar(Rot45)	0	mesh	exact=false	WITHIN	0.4ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Placed	WholeFar(Rot45)	1e6	exact	exact=true	WITHIN	0.6ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::Placed	WholeFar(Rot45)	1e6	mesh	exact=false	WITHIN	0.4ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Placed	OutAndBack	1e6	exact	exact=true	WITHIN	0.8ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Placed	OutAndBack	1e6	mesh	exact=false	WITHIN	0.4ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Placed	WholeFar(Rot45)	1e8	exact	exact=false	WITHIN	0.5ms	v_step=0.1 a_step=0.01 c_step=0.01
+CELL	Solid::Placed	WholeFar(Rot45)	1e8	mesh	exact=false	WITHIN	0.4ms	v_step=0.1 a_step=0.01 c_step=0.01
+CELL	Solid::Placed	OutAndBack	1e8	exact	exact=true	WITHIN	0.6ms	v_step=0.1 a_step=0.01 c_step=0.01
+CELL	Solid::Placed	OutAndBack	1e8	mesh	exact=false	WITHIN	0.3ms	v_step=0.1 a_step=0.01 c_step=0.01
+CELL	Solid::Placed	WholeFar(Rot45)	1e9	exact	exact=false	WITHIN	0.6ms	v_step=1 a_step=0.1 c_step=0.1
+CELL	Solid::Placed	WholeFar(Rot45)	1e9	mesh	exact=false	WITHIN	0.4ms	v_step=1 a_step=0.1 c_step=0.1
+CELL	Solid::Placed	OutAndBack	1e9	exact	exact=true	WITHIN	0.6ms	v_step=1 a_step=0.1 c_step=0.1
+CELL	Solid::Placed	OutAndBack	1e9	mesh	exact=false	WITHIN	0.3ms	v_step=1 a_step=0.1 c_step=0.1
+CELL	Solid::Placed	WholeFar(Rot45)	3e9	exact	exact=false	WITHIN	0.6ms	v_step=1 a_step=0.1 c_step=0.1
+CELL	Solid::Placed	WholeFar(Rot45)	3e9	mesh	exact=false	WITHIN	0.5ms	v_step=1 a_step=0.1 c_step=0.1
+CELL	Solid::Placed	OutAndBack	3e9	exact	exact=true	WITHIN	0.6ms	v_step=10 a_step=0.1 c_step=0.1
+CELL	Solid::Placed	OutAndBack	3e9	mesh	exact=false	WITHIN	0.4ms	v_step=1 a_step=0.1 c_step=0.1
+CELL	Solid::Placed	WholeFar(Rot45)	1e10	exact	exact=false	WITHIN	0.6ms	v_step=10 a_step=1 c_step=1
+CELL	Solid::Placed	WholeFar(Rot45)	1e10	mesh	exact=false	WITHIN	0.5ms	v_step=10 a_step=1 c_step=1
+CELL	Solid::Placed	OutAndBack	1e10	exact	exact=true	WITHIN	0.8ms	v_step=10 a_step=1 c_step=1
+CELL	Solid::Placed	OutAndBack	1e10	mesh	exact=false	WITHIN	0.3ms	v_step=10 a_step=1 c_step=1
+CELL	Solid::Mirror	Home	0	exact	exact=true	WITHIN	0.6ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Mirror	Home	0	mesh	exact=false	WITHIN	0.4ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Mirror	WholeFar(Keep)	1e6	exact	exact=true	WITHIN	0.5ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::Mirror	WholeFar(Keep)	1e6	mesh	exact=false	WITHIN	0.4ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Mirror	FeatureFar(KeepCut)	1e6	exact	exact=true	WITHIN	0.8ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Mirror	FeatureFar(KeepCut)	1e6	mesh	exact=false	WITHIN	0.5ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Mirror	OutAndBack	1e6	exact	exact=true	WITHIN	0.6ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Mirror	OutAndBack	1e6	mesh	exact=false	WITHIN	0.4ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Mirror	WholeFar(Keep)	1e8	exact	exact=false	WITHIN	0.5ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Mirror	WholeFar(Keep)	1e8	mesh	exact=false	WITHIN	0.4ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Mirror	FeatureFar(KeepCut)	1e8	exact	exact=true	WITHIN	0.7ms	v_step=0.1 a_step=0.01 c_step=0.01
+CELL	Solid::Mirror	FeatureFar(KeepCut)	1e8	mesh	exact=false	WITHIN	0.5ms	v_step=0.1 a_step=0.01 c_step=0.01
+CELL	Solid::Mirror	OutAndBack	1e8	exact	exact=true	WITHIN	0.6ms	v_step=0.1 a_step=0.01 c_step=0.01
+CELL	Solid::Mirror	OutAndBack	1e8	mesh	exact=false	WITHIN	0.4ms	v_step=0.1 a_step=0.01 c_step=0.01
+CELL	Solid::Mirror	WholeFar(Keep)	1e9	exact	exact=false	WITHIN	0.5ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::Mirror	WholeFar(Keep)	1e9	mesh	exact=false	WITHIN	0.4ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::Mirror	FeatureFar(KeepCut)	1e9	exact	exact=true	WITHIN	0.8ms	v_step=1 a_step=0.01 c_step=0.1
+CELL	Solid::Mirror	FeatureFar(KeepCut)	1e9	mesh	exact=false	WITHIN	0.5ms	v_step=1 a_step=0.1 c_step=0.1
+CELL	Solid::Mirror	OutAndBack	1e9	exact	exact=true	WITHIN	0.6ms	v_step=1 a_step=0.1 c_step=0.1
+CELL	Solid::Mirror	OutAndBack	1e9	mesh	exact=false	WITHIN	0.4ms	v_step=1 a_step=0.1 c_step=0.1
+CELL	Solid::Mirror	WholeFar(Keep)	3e9	exact	exact=false	WITHIN	0.5ms	v_step=10 a_step=0.1 c_step=0.001
+CELL	Solid::Mirror	WholeFar(Keep)	3e9	mesh	exact=false	WITHIN	0.4ms	v_step=10 a_step=0.1 c_step=0.001
+CELL	Solid::Mirror	FeatureFar(KeepCut)	3e9	exact	exact=true	WITHIN	0.9ms	v_step=1 a_step=0.1 c_step=0.1
+CELL	Solid::Mirror	FeatureFar(KeepCut)	3e9	mesh	exact=false	WITHIN	0.5ms	v_step=10 a_step=0.1 c_step=1
+CELL	Solid::Mirror	OutAndBack	3e9	exact	exact=true	WITHIN	0.6ms	v_step=10 a_step=0.1 c_step=1
+CELL	Solid::Mirror	OutAndBack	3e9	mesh	exact=false	WITHIN	0.4ms	v_step=1 a_step=0.1 c_step=0.1
+CELL	Solid::Mirror	WholeFar(Keep)	1e10	exact	exact=false	WITHIN	0.4ms	v_step=10 a_step=1 c_step=0.001
+CELL	Solid::Mirror	WholeFar(Keep)	1e10	mesh	exact=false	WITHIN	0.4ms	v_step=10 a_step=1 c_step=0.001
+CELL	Solid::Mirror	FeatureFar(KeepCut)	1e10	exact	exact=true	WITHIN	0.8ms	v_step=10 a_step=0.1 c_step=1
+CELL	Solid::Mirror	FeatureFar(KeepCut)	1e10	mesh	exact=false	WITHIN	0.5ms	v_step=10 a_step=1 c_step=1
+CELL	Solid::Mirror	OutAndBack	1e10	exact	exact=true	WITHIN	0.6ms	v_step=10 a_step=1 c_step=1
+CELL	Solid::Mirror	OutAndBack	1e10	mesh	exact=false	WITHIN	0.4ms	v_step=10 a_step=1 c_step=1
+CELL	Solid::Pattern	WholeFar	0	exact	exact=true	WITHIN	0.3ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Pattern	WholeFar	0	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Pattern	WholeFar	1e6	exact	exact=true	WITHIN	0.3ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Pattern	WholeFar	1e6	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Pattern	FeatureFar(CutFar)	1e6	exact	exact=true	WITHIN	0.8ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Pattern	FeatureFar(CutFar)	1e6	mesh	exact=false	WITHIN	0.6ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Pattern	OutAndBack	1e6	exact	exact=true	WITHIN	1.0ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Pattern	OutAndBack	1e6	mesh	exact=false	WITHIN	0.6ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Pattern	WholeFar	1e8	exact	exact=false	WITHIN	0.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Pattern	WholeFar	1e8	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Pattern	FeatureFar(CutFar)	1e8	exact	exact=true	WITHIN	0.7ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::Pattern	FeatureFar(CutFar)	1e8	mesh	exact=false	WITHIN	0.5ms	v_step=0.1 a_step=0.01 c_step=0.01
+CELL	Solid::Pattern	OutAndBack	1e8	exact	exact=true	WITHIN	0.9ms	v_step=0.1 a_step=0.01 c_step=0.01
+CELL	Solid::Pattern	OutAndBack	1e8	mesh	exact=false	WITHIN	0.7ms	v_step=0.1 a_step=0.01 c_step=0.01
+CELL	Solid::Pattern	WholeFar	1e9	exact	exact=false	WITHIN	0.2ms	v_step=0.01 a_step=0.01 c_step=0.001
+CELL	Solid::Pattern	WholeFar	1e9	mesh	exact=false	WITHIN	0.1ms	v_step=0.01 a_step=0.01 c_step=0.001
+CELL	Solid::Pattern	FeatureFar(CutFar)	1e9	exact	exact=true	WITHIN	0.8ms	v_step=0.1 a_step=0.01 c_step=0.01
+CELL	Solid::Pattern	FeatureFar(CutFar)	1e9	mesh	exact=false	WITHIN	0.5ms	v_step=1 a_step=0.1 c_step=0.1
+CELL	Solid::Pattern	OutAndBack	1e9	exact	exact=true	WITHIN	0.9ms	v_step=1 a_step=0.1 c_step=0.1
+CELL	Solid::Pattern	OutAndBack	1e9	mesh	exact=false	WITHIN	0.7ms	v_step=1 a_step=0.1 c_step=0.1
+CELL	Solid::Pattern	WholeFar	3e9	exact	exact=false	WITHIN	0.2ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Pattern	WholeFar	3e9	mesh	exact=false	WITHIN	0.1ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Pattern	FeatureFar(CutFar)	3e9	exact	exact=true	WITHIN	0.9ms	v_step=1 a_step=0.1 c_step=0.1
+CELL	Solid::Pattern	FeatureFar(CutFar)	3e9	mesh	exact=false	WITHIN	0.6ms	v_step=10 a_step=0.1 c_step=1
+CELL	Solid::Pattern	OutAndBack	3e9	exact	exact=true	WITHIN	1.0ms	v_step=1 a_step=0.1 c_step=0.1
+CELL	Solid::Pattern	OutAndBack	3e9	mesh	exact=false	WITHIN	0.7ms	v_step=10 a_step=0.1 c_step=0.1
+CELL	Solid::Pattern	WholeFar	1e10	exact	exact=false	REFUSED	0.5ms	The approximate result of this join could not be trusted: it holds 20,000 mm3, where this stock and tool allow 7,998 to 16,002 mm3
+CELL	Solid::Pattern	WholeFar	1e10	mesh	exact=false	REFUSED	0.3ms	The approximate result of this join could not be trusted: it holds 20,000 mm3, where this stock and tool allow 7,998 to 16,002 mm3
+CELL	Solid::Pattern	FeatureFar(CutFar)	1e10	exact	exact=true	WITHIN	0.8ms	v_step=1 a_step=0.1 c_step=0.1
+CELL	Solid::Pattern	FeatureFar(CutFar)	1e10	mesh	exact=false	WITHIN	0.5ms	v_step=10 a_step=1 c_step=1
+CELL	Solid::Pattern	OutAndBack	1e10	exact	exact=true	WITHIN	1.0ms	v_step=10 a_step=1 c_step=1
+CELL	Solid::Pattern	OutAndBack	1e10	mesh	exact=false	WITHIN	0.8ms	v_step=10 a_step=1 c_step=1
+CELL	Solid::Boolean	WholeFar(Union)	0	exact	exact=true	WITHIN	0.9ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Boolean	WholeFar(Union)	0	mesh	exact=false	WITHIN	0.6ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Boolean	WholeFar(Union)	1e6	exact	exact=true	WITHIN	0.7ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Boolean	WholeFar(Union)	1e6	mesh	exact=false	WITHIN	0.6ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Boolean	OutAndBack	1e6	exact	exact=true	WITHIN	0.7ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Boolean	OutAndBack	1e6	mesh	exact=false	WITHIN	0.6ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Boolean	WholeFar(Union)	1e8	exact	exact=false	WITHIN	0.6ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Boolean	WholeFar(Union)	1e8	mesh	exact=false	WITHIN	0.6ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Boolean	OutAndBack	1e8	exact	exact=true	WITHIN	0.7ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Boolean	OutAndBack	1e8	mesh	exact=false	WITHIN	0.6ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Boolean	WholeFar(Union)	1e9	exact	exact=false	WITHIN	0.6ms	v_step=0.01 a_step=0.01 c_step=0.001
+CELL	Solid::Boolean	WholeFar(Union)	1e9	mesh	exact=false	WITHIN	0.6ms	v_step=0.01 a_step=0.01 c_step=0.001
+CELL	Solid::Boolean	OutAndBack	1e9	exact	exact=true	WITHIN	0.6ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Boolean	OutAndBack	1e9	mesh	exact=false	WITHIN	0.5ms	v_step=0.01 a_step=0.01 c_step=0.001
+CELL	Solid::Boolean	WholeFar(Union)	3e9	exact	exact=false	WITHIN	0.6ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Boolean	WholeFar(Union)	3e9	mesh	exact=false	WITHIN	0.5ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Boolean	OutAndBack	3e9	exact	exact=true	WITHIN	0.6ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::Boolean	OutAndBack	3e9	mesh	exact=false	WITHIN	0.5ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Boolean	WholeFar(Union)	1e10	exact	exact=false	WITHIN	0.5ms	v_step=0.1 a_step=0.1 c_step=0.001
+CELL	Solid::Boolean	WholeFar(Union)	1e10	mesh	exact=false	WITHIN	0.5ms	v_step=0.1 a_step=0.1 c_step=0.001
+CELL	Solid::Boolean	OutAndBack	1e10	exact	exact=true	WITHIN	0.6ms	v_step=0.01 a_step=0.01 c_step=0.001
+CELL	Solid::Boolean	OutAndBack	1e10	mesh	exact=false	WITHIN	0.5ms	v_step=0.1 a_step=0.1 c_step=0.001
+CELL	Solid::Boolean(DJ1-CubeFirst)	Home	0	exact	exact=true	WITHIN	0.6ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Boolean(DJ1-CubeFirst)	Home	0	mesh	exact=false	WITHIN	0.3ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Boolean(DJ1-CubeFirst)	FeatureFar(Tool)	1e6	exact	exact=true	WITHIN	0.7ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Boolean(DJ1-CubeFirst)	FeatureFar(Tool)	1e6	mesh	exact=false	WITHIN	0.4ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::Boolean(DJ1-ShellFirst)	FeatureFar(Tool)	1e6	exact	exact=true	WITHIN	0.6ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Boolean(DJ1-ShellFirst)	FeatureFar(Tool)	1e6	mesh	exact=false	WITHIN	0.4ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Boolean(DJ1-CubeFirst)	FeatureFar(Tool)	1e8	exact	exact=true	WITHIN	0.6ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Boolean(DJ1-CubeFirst)	FeatureFar(Tool)	1e8	mesh	exact=false	WITHIN	0.4ms	v_step=1 a_step=0.1 c_step=0.1
+CELL	Solid::Boolean(DJ1-ShellFirst)	FeatureFar(Tool)	1e8	exact	exact=false	WITHIN	0.6ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Boolean(DJ1-ShellFirst)	FeatureFar(Tool)	1e8	mesh	exact=false	WITHIN	0.4ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Boolean(DJ1-CubeFirst)	FeatureFar(Tool)	1e9	exact	exact=true	WITHIN	0.7ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Boolean(DJ1-CubeFirst)	FeatureFar(Tool)	1e9	mesh	exact=false	WITHIN	0.4ms	v_step=10 a_step=1 c_step=1
+CELL	Solid::Boolean(DJ1-ShellFirst)	FeatureFar(Tool)	1e9	exact	exact=true	WITHIN	0.7ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Boolean(DJ1-ShellFirst)	FeatureFar(Tool)	1e9	mesh	exact=false	WITHIN	0.4ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::Boolean(DJ1-CubeFirst)	FeatureFar(Tool)	2e9	exact	exact=true	OUTSIDE	0.7ms	V off 5.0 steps: written=7677.595 hand=7677.600000 step=0.001 raw=7677.595425 err=3.844e-8
+CELL	Solid::Boolean(DJ1-CubeFirst)	FeatureFar(Tool)	2e9	mesh	exact=false	WITHIN	0.4ms	v_step=10 a_step=1 c_step=1
+CELL	Solid::Boolean(DJ1-ShellFirst)	FeatureFar(Tool)	2e9	exact	exact=false	WITHIN	0.5ms	v_step=0.1 a_step=0.01 c_step=0.01
+CELL	Solid::Boolean(DJ1-ShellFirst)	FeatureFar(Tool)	2e9	mesh	exact=false	WITHIN	0.4ms	v_step=0.1 a_step=0.01 c_step=0.01
+CELL	Solid::Boolean(DJ1-CubeFirst)	FeatureFar(Tool)	2.5e9	exact	exact=true	OUTSIDE	0.7ms	V off 5.0 steps: written=7677.595 hand=7677.600000 step=0.001 raw=7677.595425 err=3.844e-8
+CELL	Solid::Boolean(DJ1-CubeFirst)	FeatureFar(Tool)	2.5e9	mesh	exact=false	WITHIN	0.5ms	v_step=10 a_step=1 c_step=1
+CELL	Solid::Boolean(DJ1-ShellFirst)	FeatureFar(Tool)	2.5e9	exact	exact=false	WITHIN	0.5ms	v_step=0.1 a_step=0.01 c_step=0.01
+CELL	Solid::Boolean(DJ1-ShellFirst)	FeatureFar(Tool)	2.5e9	mesh	exact=false	WITHIN	0.5ms	v_step=0.1 a_step=0.01 c_step=0.01
+CELL	Solid::Boolean(DJ1-CubeFirst)	FeatureFar(Tool)	3e9	exact	exact=false	WITHIN	0.5ms	v_step=10 a_step=1 c_step=1
+CELL	Solid::Boolean(DJ1-CubeFirst)	FeatureFar(Tool)	3e9	mesh	exact=false	WITHIN	0.4ms	v_step=10 a_step=1 c_step=1
+CELL	Solid::Boolean(DJ1-ShellFirst)	FeatureFar(Tool)	3e9	exact	exact=false	WITHIN	0.6ms	v_step=0.1 a_step=0.01 c_step=0.01
+CELL	Solid::Boolean(DJ1-ShellFirst)	FeatureFar(Tool)	3e9	mesh	exact=false	WITHIN	0.4ms	v_step=0.1 a_step=0.01 c_step=0.01
+CELL	Solid::Boolean(DJ1-CubeFirst)	FeatureFar(Tool)	1e10	exact	exact=false	WITHIN	0.6ms	v_step=100 a_step=10 c_step=10
+CELL	Solid::Boolean(DJ1-CubeFirst)	FeatureFar(Tool)	1e10	mesh	exact=false	WITHIN	0.4ms	v_step=100 a_step=10 c_step=10
+CELL	Solid::Boolean(DJ1-ShellFirst)	FeatureFar(Tool)	1e10	exact	exact=false	WITHIN	0.5ms	v_step=1 a_step=0.1 c_step=0.1
+CELL	Solid::Boolean(DJ1-ShellFirst)	FeatureFar(Tool)	1e10	mesh	exact=false	WITHIN	0.4ms	v_step=1 a_step=0.1 c_step=0.1
+CELL	Solid::Fillet	WholeFar	0	exact	exact=true	WITHIN	7.5ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Fillet	WholeFar	0	mesh	exact=false	WITHIN	7.2ms	v_step=100000 a_step=100000 c_step=10
+CELL	Solid::Fillet	WholeFar	1e6	exact	exact=true	WITHIN	7.4ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::Fillet	WholeFar	1e6	mesh	exact=false	WITHIN	6.7ms	v_step=100000 a_step=100000 c_step=10
+CELL	Solid::Fillet	OutAndBack	1e6	exact	exact=true	WITHIN	7.3ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Fillet	OutAndBack	1e6	mesh	exact=false	WITHIN	6.6ms	v_step=100000 a_step=100000 c_step=10
+CELL	Solid::Fillet	WholeFar	1e8	exact	exact=false	WITHIN	7.0ms	v_step=100000 a_step=100000 c_step=10
+CELL	Solid::Fillet	WholeFar	1e8	mesh	exact=false	WITHIN	6.7ms	v_step=100000 a_step=100000 c_step=10
+CELL	Solid::Fillet	OutAndBack	1e8	exact	exact=true	WITHIN	7.0ms	v_step=0.01 a_step=0.01 c_step=0.001
+CELL	Solid::Fillet	OutAndBack	1e8	mesh	exact=false	WITHIN	6.7ms	v_step=100000 a_step=100000 c_step=10
+CELL	Solid::Fillet	WholeFar	1e9	exact	exact=false	WITHIN	7.0ms	v_step=100000 a_step=100000 c_step=10
+CELL	Solid::Fillet	WholeFar	1e9	mesh	exact=false	WITHIN	6.9ms	v_step=100000 a_step=100000 c_step=10
+CELL	Solid::Fillet	OutAndBack	1e9	exact	exact=true	WITHIN	7.1ms	v_step=0.1 a_step=0.1 c_step=0.001
+CELL	Solid::Fillet	OutAndBack	1e9	mesh	exact=false	WITHIN	7.5ms	v_step=100000 a_step=100000 c_step=10
+CELL	Solid::Fillet	WholeFar	3e9	exact	exact=false	WITHIN	9.8ms	v_step=100000 a_step=100000 c_step=10
+CELL	Solid::Fillet	WholeFar	3e9	mesh	exact=false	WITHIN	6.5ms	v_step=100000 a_step=100000 c_step=10
+CELL	Solid::Fillet	OutAndBack	3e9	exact	exact=true	WITHIN	7.2ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::Fillet	OutAndBack	3e9	mesh	exact=false	WITHIN	6.5ms	v_step=100000 a_step=100000 c_step=10
+CELL	Solid::Fillet	WholeFar	1e10	exact	exact=false	WITHIN	7.0ms	v_step=100000 a_step=100000 c_step=10
+CELL	Solid::Fillet	WholeFar	1e10	mesh	exact=false	WITHIN	6.6ms	v_step=100000 a_step=100000 c_step=10
+CELL	Solid::Fillet	OutAndBack	1e10	exact	exact=true	WITHIN	7.3ms	v_step=1 a_step=1 c_step=0.001
+CELL	Solid::Fillet	OutAndBack	1e10	mesh	exact=false	WITHIN	6.7ms	v_step=100000 a_step=100000 c_step=10
+CELL	Solid::Chamfer	WholeFar	0	exact	exact=true	WITHIN	0.9ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Chamfer	WholeFar	0	mesh	exact=false	WITHIN	0.7ms	v_step=100000 a_step=100000 c_step=10
+CELL	Solid::Chamfer	WholeFar	1e6	exact	exact=true	WITHIN	0.9ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Chamfer	WholeFar	1e6	mesh	exact=false	WITHIN	0.7ms	v_step=100000 a_step=100000 c_step=10
+CELL	Solid::Chamfer	OutAndBack	1e6	exact	exact=true	WITHIN	0.9ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Chamfer	OutAndBack	1e6	mesh	exact=false	WITHIN	0.9ms	v_step=100000 a_step=100000 c_step=10
+CELL	Solid::Chamfer	WholeFar	1e8	exact	exact=false	WITHIN	2.1ms	v_step=100000 a_step=100000 c_step=10
+CELL	Solid::Chamfer	WholeFar	1e8	mesh	exact=false	WITHIN	0.6ms	v_step=100000 a_step=100000 c_step=10
+CELL	Solid::Chamfer	OutAndBack	1e8	exact	exact=true	WITHIN	0.9ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::Chamfer	OutAndBack	1e8	mesh	exact=false	WITHIN	0.8ms	v_step=100000 a_step=100000 c_step=10
+CELL	Solid::Chamfer	WholeFar	1e9	exact	exact=false	WITHIN	2.0ms	v_step=100000 a_step=100000 c_step=10
+CELL	Solid::Chamfer	WholeFar	1e9	mesh	exact=false	WITHIN	0.6ms	v_step=100000 a_step=100000 c_step=10
+CELL	Solid::Chamfer	OutAndBack	1e9	exact	exact=true	WITHIN	0.8ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::Chamfer	OutAndBack	1e9	mesh	exact=false	WITHIN	0.7ms	v_step=100000 a_step=100000 c_step=10
+CELL	Solid::Chamfer	WholeFar	3e9	exact	exact=false	WITHIN	2.0ms	v_step=100000 a_step=100000 c_step=10
+CELL	Solid::Chamfer	WholeFar	3e9	mesh	exact=false	WITHIN	0.6ms	v_step=100000 a_step=100000 c_step=10
+CELL	Solid::Chamfer	OutAndBack	3e9	exact	exact=true	WITHIN	0.8ms	v_step=1 a_step=0.01 c_step=0.001
+CELL	Solid::Chamfer	OutAndBack	3e9	mesh	exact=false	WITHIN	0.7ms	v_step=100000 a_step=100000 c_step=10
+CELL	Solid::Chamfer	WholeFar	1e10	exact	exact=false	WITHIN	2.0ms	v_step=100000 a_step=100000 c_step=10
+CELL	Solid::Chamfer	WholeFar	1e10	mesh	exact=false	WITHIN	0.7ms	v_step=100000 a_step=100000 c_step=10
+CELL	Solid::Chamfer	OutAndBack	1e10	exact	exact=false	WITHIN	2.1ms	v_step=100000 a_step=100000 c_step=10
+CELL	Solid::Chamfer	OutAndBack	1e10	mesh	exact=false	WITHIN	0.6ms	v_step=100000 a_step=100000 c_step=10
+CELL	Solid::Shell(Box0.05)	WholeFar	0	exact	exact=true	WITHIN	0.6ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Shell(Box0.05)	WholeFar	0	mesh	exact=false	WITHIN	0.4ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Shell(DQ-BeveledL)	WholeFar(Position)	0	exact	exact=true	WITHIN	1.4ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Shell(DQ-BeveledL)	WholeFar(Position)	0	mesh	exact=false	WITHIN	1.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Shell(CurvedTurn)	WholeFar	0	exact	exact=true	WITHIN	8.4ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Shell(CurvedTurn)	WholeFar	0	mesh	exact=false	WITHIN	5.8ms	v_step=100 a_step=100 c_step=1
+CELL	Solid::Shell(Box0.05)	WholeFar	1e6	exact	exact=true	WITHIN	0.6ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Shell(Box0.05)	WholeFar	1e6	mesh	exact=false	WITHIN	0.4ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Shell(Box0.05)	OutAndBack	1e6	exact	exact=true	WITHIN	0.6ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Shell(Box0.05)	OutAndBack	1e6	mesh	exact=false	WITHIN	0.4ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Shell(DQ-BeveledL)	WholeFar(Position)	1e6	exact	exact=true	WITHIN	1.5ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Shell(DQ-BeveledL)	WholeFar(Position)	1e6	mesh	exact=false	WITHIN	1.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Shell(DQ-BeveledL)	OutAndBack	1e6	exact	exact=true	WITHIN	1.5ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Shell(DQ-BeveledL)	OutAndBack	1e6	mesh	exact=false	WITHIN	1.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Shell(CurvedTurn)	WholeFar	1e6	exact	exact=true	WITHIN	8.7ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Shell(CurvedTurn)	WholeFar	1e6	mesh	exact=false	WITHIN	5.7ms	v_step=100 a_step=100 c_step=1
+CELL	Solid::Shell(Box0.05)	WholeFar	1e8	exact	exact=false	WITHIN	0.5ms	v_step=0.1 a_step=0.01 c_step=0.01
+CELL	Solid::Shell(Box0.05)	WholeFar	1e8	mesh	exact=false	WITHIN	0.3ms	v_step=0.1 a_step=0.01 c_step=0.01
+CELL	Solid::Shell(Box0.05)	OutAndBack	1e8	exact	exact=true	WITHIN	0.6ms	v_step=0.1 a_step=0.01 c_step=0.01
+CELL	Solid::Shell(Box0.05)	OutAndBack	1e8	mesh	exact=false	WITHIN	0.3ms	v_step=0.1 a_step=0.01 c_step=0.01
+CELL	Solid::Shell(DQ-BeveledL)	WholeFar(Position)	1e8	exact	exact=false	WITHIN	1.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Shell(DQ-BeveledL)	WholeFar(Position)	1e8	mesh	exact=false	WITHIN	1.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Shell(DQ-BeveledL)	OutAndBack	1e8	exact	exact=false	WITHIN	1.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Shell(DQ-BeveledL)	OutAndBack	1e8	mesh	exact=false	WITHIN	1.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Shell(CurvedTurn)	WholeFar	1e8	exact	exact=false	WITHIN	8.6ms	v_step=100 a_step=100 c_step=1
+CELL	Solid::Shell(CurvedTurn)	WholeFar	1e8	mesh	exact=false	WITHIN	5.9ms	v_step=100 a_step=100 c_step=1
+CELL	Solid::Shell(Box0.05)	WholeFar	1e9	exact	exact=false	WITHIN	0.6ms	v_step=1 a_step=0.1 c_step=0.1
+CELL	Solid::Shell(Box0.05)	WholeFar	1e9	mesh	exact=false	WITHIN	0.3ms	v_step=1 a_step=0.1 c_step=0.1
+CELL	Solid::Shell(Box0.05)	OutAndBack	1e9	exact	exact=true	WITHIN	0.6ms	v_step=1 a_step=0.01 c_step=0.1
+CELL	Solid::Shell(Box0.05)	OutAndBack	1e9	mesh	exact=false	WITHIN	0.3ms	v_step=1 a_step=0.1 c_step=0.1
+CELL	Solid::Shell(DQ-BeveledL)	WholeFar(Position)	1e9	exact	exact=false	WITHIN	1.2ms	v_step=0.01 a_step=0.01 c_step=0.001
+CELL	Solid::Shell(DQ-BeveledL)	WholeFar(Position)	1e9	mesh	exact=false	WITHIN	1.1ms	v_step=0.01 a_step=0.01 c_step=0.001
+CELL	Solid::Shell(DQ-BeveledL)	OutAndBack	1e9	exact	exact=false	WITHIN	1.1ms	v_step=0.01 a_step=0.01 c_step=0.001
+CELL	Solid::Shell(DQ-BeveledL)	OutAndBack	1e9	mesh	exact=false	WITHIN	1.1ms	v_step=0.01 a_step=0.01 c_step=0.001
+CELL	Solid::Shell(CurvedTurn)	WholeFar	1e9	exact	exact=false	WITHIN	7.3ms	v_step=100 a_step=100 c_step=1
+CELL	Solid::Shell(CurvedTurn)	WholeFar	1e9	mesh	exact=false	WITHIN	5.6ms	v_step=100 a_step=100 c_step=1
+CELL	Solid::Shell(Box0.05)	WholeFar	3e9	exact	exact=false	WITHIN	0.5ms	v_step=10 a_step=0.1 c_step=1
+CELL	Solid::Shell(Box0.05)	WholeFar	3e9	mesh	exact=false	WITHIN	0.5ms	v_step=10 a_step=0.1 c_step=1
+CELL	Solid::Shell(Box0.05)	OutAndBack	3e9	exact	exact=false	WITHIN	0.4ms	v_step=10 a_step=0.1 c_step=1
+CELL	Solid::Shell(Box0.05)	OutAndBack	3e9	mesh	exact=false	WITHIN	0.4ms	v_step=10 a_step=0.1 c_step=1
+CELL	Solid::Shell(DQ-BeveledL)	WholeFar(Position)	3e9	exact	exact=false	REFUSED	0.2ms	The shell did not leave the requested walls and cavity. Try another thickness.
+CELL	Solid::Shell(DQ-BeveledL)	WholeFar(Position)	3e9	mesh	exact=false	REFUSED	0.1ms	The shell did not leave the requested walls and cavity. Try another thickness.
+CELL	Solid::Shell(DQ-BeveledL)	OutAndBack	3e9	exact	exact=false	REFUSED	0.1ms	The shell did not leave the requested walls and cavity. Try another thickness.
+CELL	Solid::Shell(DQ-BeveledL)	OutAndBack	3e9	mesh	exact=false	REFUSED	0.1ms	The shell did not leave the requested walls and cavity. Try another thickness.
+CELL	Solid::Shell(CurvedTurn)	WholeFar	3e9	exact	exact=false	WITHIN	22.0ms	v_step=100 a_step=100 c_step=1
+CELL	Solid::Shell(CurvedTurn)	WholeFar	3e9	mesh	exact=false	WITHIN	8.2ms	v_step=100 a_step=100 c_step=1
+CELL	Solid::Shell(Box0.05)	WholeFar	1e10	exact	exact=false	WITHIN	0.7ms	v_step=10 a_step=1 c_step=1
+CELL	Solid::Shell(Box0.05)	WholeFar	1e10	mesh	exact=false	WITHIN	0.5ms	v_step=10 a_step=1 c_step=1
+CELL	Solid::Shell(Box0.05)	OutAndBack	1e10	exact	exact=false	WITHIN	0.6ms	v_step=10 a_step=1 c_step=1
+CELL	Solid::Shell(Box0.05)	OutAndBack	1e10	mesh	exact=false	WITHIN	0.5ms	v_step=10 a_step=1 c_step=1
+CELL	Solid::Shell(DQ-BeveledL)	WholeFar(Position)	1e10	exact	exact=false	REFUSED	0.2ms	The shell did not leave the requested walls and cavity. Try another thickness.
+CELL	Solid::Shell(DQ-BeveledL)	WholeFar(Position)	1e10	mesh	exact=false	REFUSED	0.1ms	The shell did not leave the requested walls and cavity. Try another thickness.
+CELL	Solid::Shell(DQ-BeveledL)	OutAndBack	1e10	exact	exact=false	REFUSED	0.2ms	The shell did not leave the requested walls and cavity. Try another thickness.
+CELL	Solid::Shell(DQ-BeveledL)	OutAndBack	1e10	mesh	exact=false	REFUSED	0.1ms	The shell did not leave the requested walls and cavity. Try another thickness.
+CELL	Solid::Shell(CurvedTurn)	WholeFar	1e10	exact	exact=false	WITHIN	160.1ms	v_step=100 a_step=100 c_step=1
+CELL	Solid::Shell(CurvedTurn)	WholeFar	1e10	mesh	exact=false	WITHIN	6.3ms	v_step=100 a_step=100 c_step=1
+CELL	Solid::Hole	WholeFar	0	exact	exact=true	WITHIN	4.4ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Hole	WholeFar	0	mesh	exact=false	WITHIN	3.2ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::Hole	WholeFar	1e6	exact	exact=true	WITHIN	3.5ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Hole	WholeFar	1e6	mesh	exact=false	WITHIN	3.0ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::Hole	OutAndBack	1e6	exact	exact=true	WITHIN	3.6ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Hole	OutAndBack	1e6	mesh	exact=false	WITHIN	3.2ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::Hole	WholeFar	1e8	exact	exact=false	WITHIN	3.6ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::Hole	WholeFar	1e8	mesh	exact=false	WITHIN	3.0ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::Hole	OutAndBack	1e8	exact	exact=true	WITHIN	3.9ms	v_step=0.01 a_step=0.01 c_step=0.001
+CELL	Solid::Hole	OutAndBack	1e8	mesh	exact=false	WITHIN	3.3ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::Hole	WholeFar	1e9	exact	exact=false	WITHIN	4.0ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::Hole	WholeFar	1e9	mesh	exact=false	WITHIN	3.2ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::Hole	OutAndBack	1e9	exact	exact=true	WITHIN	3.8ms	v_step=0.1 a_step=0.1 c_step=0.001
+CELL	Solid::Hole	OutAndBack	1e9	mesh	exact=false	WITHIN	3.1ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::Hole	WholeFar	3e9	exact	exact=false	WITHIN	5.6ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::Hole	WholeFar	3e9	mesh	exact=false	WITHIN	3.1ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::Hole	OutAndBack	3e9	exact	exact=true	WITHIN	5.0ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::Hole	OutAndBack	3e9	mesh	exact=false	WITHIN	3.1ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::Hole	WholeFar	1e10	exact	exact=false	WITHIN	25.2ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::Hole	WholeFar	1e10	mesh	exact=false	WITHIN	3.3ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::Hole	OutAndBack	1e10	exact	exact=true	WITHIN	14.8ms	v_step=1 a_step=1 c_step=0.001
+CELL	Solid::Hole	OutAndBack	1e10	mesh	exact=false	WITHIN	3.3ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::Holes	WholeFar	0	exact	exact=true	WITHIN	1.5ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Holes	WholeFar	0	mesh	exact=false	WITHIN	7.1ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::Holes	WholeFar	1e6	exact	exact=true	WITHIN	1.3ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Holes	WholeFar	1e6	mesh	exact=false	WITHIN	8.1ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::Holes	OutAndBack	1e6	exact	exact=true	WITHIN	1.4ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::Holes	OutAndBack	1e6	mesh	exact=false	WITHIN	6.9ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::Holes	WholeFar	1e8	exact	exact=false	WITHIN	7.9ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::Holes	WholeFar	1e8	mesh	exact=false	WITHIN	6.8ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::Holes	OutAndBack	1e8	exact	exact=true	WITHIN	1.4ms	v_step=0.01 a_step=0.01 c_step=0.001
+CELL	Solid::Holes	OutAndBack	1e8	mesh	exact=false	WITHIN	7.2ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::Holes	WholeFar	1e9	exact	exact=false	WITHIN	8.3ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::Holes	WholeFar	1e9	mesh	exact=false	WITHIN	7.1ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::Holes	OutAndBack	1e9	exact	exact=true	WITHIN	1.7ms	v_step=0.1 a_step=0.1 c_step=0.001
+CELL	Solid::Holes	OutAndBack	1e9	mesh	exact=false	WITHIN	7.2ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::Holes	WholeFar	3e9	exact	exact=false	WITHIN	10.8ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::Holes	WholeFar	3e9	mesh	exact=false	WITHIN	6.4ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::Holes	OutAndBack	3e9	exact	exact=true	WITHIN	3.4ms	v_step=1 a_step=1 c_step=0.001
+CELL	Solid::Holes	OutAndBack	3e9	mesh	exact=false	WITHIN	7.0ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::Holes	WholeFar	1e10	exact	exact=false	OUTSIDE	44.2ms	V off 2.0 steps: written=5609400 hand=5609203.552628 step=100 raw=5609353.269852 err=4.339e1
+CELL	Solid::Holes	WholeFar	1e10	mesh	exact=false	OUTSIDE	7.4ms	V off 2.0 steps: written=5609400 hand=5609203.552628 step=100 raw=5609353.269852 err=4.339e1
+CELL	Solid::Holes	OutAndBack	1e10	exact	exact=true	WITHIN	18.9ms	v_step=1 a_step=1 c_step=0.001
+CELL	Solid::Holes	OutAndBack	1e10	mesh	exact=false	OUTSIDE	8.3ms	V off 2.0 steps: written=5609400 hand=5609203.552628 step=100 raw=5609353.269852 err=4.339e1
+CELL	Solid::SketchHoles	WholeFar	0	exact	exact=true	WITHIN	2.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::SketchHoles	WholeFar	0	mesh	exact=false	WITHIN	8.3ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::SketchHoles	WholeFar	1e6	exact	exact=true	WITHIN	2.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::SketchHoles	WholeFar	1e6	mesh	exact=false	WITHIN	9.0ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::SketchHoles	OutAndBack	1e6	exact	exact=true	WITHIN	2.0ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::SketchHoles	OutAndBack	1e6	mesh	exact=false	WITHIN	9.2ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::SketchHoles	WholeFar	1e8	exact	exact=false	WITHIN	9.7ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::SketchHoles	WholeFar	1e8	mesh	exact=false	WITHIN	8.5ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::SketchHoles	OutAndBack	1e8	exact	exact=true	WITHIN	2.3ms	v_step=0.01 a_step=0.01 c_step=0.001
+CELL	Solid::SketchHoles	OutAndBack	1e8	mesh	exact=false	WITHIN	8.4ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::SketchHoles	WholeFar	1e9	exact	exact=false	WITHIN	10.2ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::SketchHoles	WholeFar	1e9	mesh	exact=false	WITHIN	8.3ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::SketchHoles	OutAndBack	1e9	exact	exact=true	WITHIN	2.4ms	v_step=0.1 a_step=0.1 c_step=0.001
+CELL	Solid::SketchHoles	OutAndBack	1e9	mesh	exact=false	WITHIN	8.4ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::SketchHoles	WholeFar	3e9	exact	exact=false	WITHIN	12.8ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::SketchHoles	WholeFar	3e9	mesh	exact=false	WITHIN	6.8ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::SketchHoles	OutAndBack	3e9	exact	exact=true	WITHIN	4.4ms	v_step=1 a_step=1 c_step=0.001
+CELL	Solid::SketchHoles	OutAndBack	3e9	mesh	exact=false	WITHIN	6.6ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::SketchHoles	WholeFar	1e10	exact	exact=false	OUTSIDE	38.1ms	V off 2.0 steps: written=5609400 hand=5609203.552628 step=100 raw=5609353.269852 err=4.339e1
+CELL	Solid::SketchHoles	WholeFar	1e10	mesh	exact=false	OUTSIDE	5.6ms	V off 2.0 steps: written=5609400 hand=5609203.552628 step=100 raw=5609353.269852 err=4.339e1
+CELL	Solid::SketchHoles	OutAndBack	1e10	exact	exact=true	WITHIN	21.1ms	v_step=1 a_step=1 c_step=0.001
+CELL	Solid::SketchHoles	OutAndBack	1e10	mesh	exact=false	OUTSIDE	5.6ms	V off 2.0 steps: written=5609400 hand=5609203.552628 step=100 raw=5609353.269852 err=4.339e1
+CELL	Solid::RadialHole	WholeFar	0	exact	exact=true	WITHIN	3.7ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::RadialHole	WholeFar	0	mesh	exact=false	REFUSED	0.0ms	Hole 1: could not verify the wall of Cyl 1 on the exact input.
+CELL	Solid::RadialHole	WholeFar	1e6	exact	exact=false	WITHIN	9.4ms	v_step=100 a_step=100 c_step=0.1
+CELL	Solid::RadialHole	WholeFar	1e6	mesh	exact=false	REFUSED	0.0ms	Hole 1: could not verify the wall of Cyl 1 on the exact input.
+CELL	Solid::RadialHole	OutAndBack	1e6	exact	exact=true	WITHIN	3.2ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::RadialHole	OutAndBack	1e6	mesh	exact=false	REFUSED	0.0ms	Hole 1: could not verify the wall of Cyl 1 on the exact input.
+CELL	Solid::RadialHole	WholeFar	1e8	exact	exact=false	REFUSED	0.3ms	Hole 1: could not verify the wall of Cyl 1 on the exact input.
+CELL	Solid::RadialHole	WholeFar	1e8	mesh	exact=false	REFUSED	0.0ms	Hole 1: could not verify the wall of Cyl 1 on the exact input.
+CELL	Solid::RadialHole	OutAndBack	1e8	exact	exact=false	REFUSED	0.3ms	Hole 1: could not verify the wall of Cyl 1 on the exact input.
+CELL	Solid::RadialHole	OutAndBack	1e8	mesh	exact=false	REFUSED	0.0ms	Hole 1: could not verify the wall of Cyl 1 on the exact input.
+CELL	Solid::RadialHole	WholeFar	1e9	exact	exact=false	REFUSED	0.8ms	Hole 1: could not verify the wall of Cyl 1 on the exact input.
+CELL	Solid::RadialHole	WholeFar	1e9	mesh	exact=false	REFUSED	0.0ms	Hole 1: could not verify the wall of Cyl 1 on the exact input.
+CELL	Solid::RadialHole	OutAndBack	1e9	exact	exact=false	REFUSED	0.8ms	Hole 1: could not verify the wall of Cyl 1 on the exact input.
+CELL	Solid::RadialHole	OutAndBack	1e9	mesh	exact=false	REFUSED	0.0ms	Hole 1: could not verify the wall of Cyl 1 on the exact input.
+CELL	Solid::RadialHole	WholeFar	3e9	exact	exact=false	REFUSED	6.1ms	Hole 1: could not verify the wall of Cyl 1 on the exact input.
+CELL	Solid::RadialHole	WholeFar	3e9	mesh	exact=false	REFUSED	0.0ms	Hole 1: could not verify the wall of Cyl 1 on the exact input.
+CELL	Solid::RadialHole	OutAndBack	3e9	exact	exact=false	REFUSED	5.7ms	Hole 1: could not verify the wall of Cyl 1 on the exact input.
+CELL	Solid::RadialHole	OutAndBack	3e9	mesh	exact=false	REFUSED	0.0ms	Hole 1: could not verify the wall of Cyl 1 on the exact input.
+CELL	Solid::RadialHole	WholeFar	1e10	exact	exact=false	REFUSED	56.7ms	Hole 1: could not verify the wall of Cyl 1 on the exact input.
+CELL	Solid::RadialHole	WholeFar	1e10	mesh	exact=false	REFUSED	0.0ms	Hole 1: could not verify the wall of Cyl 1 on the exact input.
+CELL	Solid::RadialHole	OutAndBack	1e10	exact	exact=false	REFUSED	36.6ms	Hole 1: could not verify the wall of Cyl 1 on the exact input.
+CELL	Solid::RadialHole	OutAndBack	1e10	mesh	exact=false	REFUSED	0.0ms	Hole 1: could not verify the wall of Cyl 1 on the exact input.
+CELL	Solid::HoleToNext	WholeFar	0	exact	exact=true	WITHIN	1.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::HoleToNext	WholeFar	0	mesh	exact=false	REFUSED	0.0ms	Checking the named face or edge.
+CELL	Solid::HoleToNext	WholeFar	1e6	exact	exact=true	WITHIN	1.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::HoleToNext	WholeFar	1e6	mesh	exact=false	REFUSED	0.0ms	Checking the named face or edge.
+CELL	Solid::HoleToNext	OutAndBack	1e6	exact	exact=true	WITHIN	1.6ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::HoleToNext	OutAndBack	1e6	mesh	exact=false	REFUSED	0.0ms	Checking the named face or edge.
+CELL	Solid::HoleToNext	WholeFar	1e8	exact	exact=false	REFUSED	0.2ms	Hole: Up to Next needs an exact body.
+CELL	Solid::HoleToNext	WholeFar	1e8	mesh	exact=false	REFUSED	0.0ms	Checking the named face or edge.
+CELL	Solid::HoleToNext	OutAndBack	1e8	exact	exact=false	REFUSED	0.2ms	Hole: Up to Next needs an exact body.
+CELL	Solid::HoleToNext	OutAndBack	1e8	mesh	exact=false	REFUSED	0.0ms	Checking the named face or edge.
+CELL	Solid::HoleToNext	WholeFar	1e9	exact	exact=false	REFUSED	0.2ms	Hole: Up to Next needs an exact body.
+CELL	Solid::HoleToNext	WholeFar	1e9	mesh	exact=false	REFUSED	0.0ms	Checking the named face or edge.
+CELL	Solid::HoleToNext	OutAndBack	1e9	exact	exact=false	REFUSED	0.2ms	Hole: Up to Next needs an exact body.
+CELL	Solid::HoleToNext	OutAndBack	1e9	mesh	exact=false	REFUSED	0.0ms	Checking the named face or edge.
+CELL	Solid::HoleToNext	WholeFar	3e9	exact	exact=false	REFUSED	0.1ms	Hole: Up to Next needs an exact body.
+CELL	Solid::HoleToNext	WholeFar	3e9	mesh	exact=false	REFUSED	0.0ms	Checking the named face or edge.
+CELL	Solid::HoleToNext	OutAndBack	3e9	exact	exact=false	REFUSED	0.1ms	Hole: Up to Next needs an exact body.
+CELL	Solid::HoleToNext	OutAndBack	3e9	mesh	exact=false	REFUSED	0.0ms	Checking the named face or edge.
+CELL	Solid::HoleToNext	WholeFar	1e10	exact	exact=false	REFUSED	0.1ms	Hole: Up to Next needs an exact body.
+CELL	Solid::HoleToNext	WholeFar	1e10	mesh	exact=false	REFUSED	0.0ms	Checking the named face or edge.
+CELL	Solid::HoleToNext	OutAndBack	1e10	exact	exact=false	REFUSED	0.1ms	Hole: Up to Next needs an exact body.
+CELL	Solid::HoleToNext	OutAndBack	1e10	mesh	exact=false	REFUSED	0.0ms	Checking the named face or edge.
+CELL	Solid::ExtrudeUntil	WholeFar	0	exact	exact=true	WITHIN	1.2ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::ExtrudeUntil	WholeFar	0	mesh	exact=false	WITHIN	3.6ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::ExtrudeUntil	WholeFar	1e6	exact	exact=true	WITHIN	1.1ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::ExtrudeUntil	WholeFar	1e6	mesh	exact=false	WITHIN	3.5ms	v_step=100 a_step=100 c_step=0.01
+CELL	Solid::ExtrudeUntil	OutAndBack	1e6	exact	exact=true	WITHIN	1.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::ExtrudeUntil	OutAndBack	1e6	mesh	exact=false	WITHIN	3.5ms	v_step=100 a_step=100 c_step=0.01
+CELL	Solid::ExtrudeUntil	WholeFar	1e8	exact	exact=false	WITHIN	4.1ms	v_step=100 a_step=100 c_step=0.01
+CELL	Solid::ExtrudeUntil	WholeFar	1e8	mesh	exact=false	WITHIN	3.4ms	v_step=100 a_step=100 c_step=0.01
+CELL	Solid::ExtrudeUntil	OutAndBack	1e8	exact	exact=true	WITHIN	1.0ms	v_step=0.01 a_step=0.01 c_step=0.001
+CELL	Solid::ExtrudeUntil	OutAndBack	1e8	mesh	exact=false	WITHIN	3.5ms	v_step=100 a_step=100 c_step=0.01
+CELL	Solid::ExtrudeUntil	WholeFar	1e9	exact	exact=false	WITHIN	3.9ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::ExtrudeUntil	WholeFar	1e9	mesh	exact=false	WITHIN	4.0ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::ExtrudeUntil	OutAndBack	1e9	exact	exact=true	WITHIN	1.0ms	v_step=0.1 a_step=0.1 c_step=0.001
+CELL	Solid::ExtrudeUntil	OutAndBack	1e9	mesh	exact=false	WITHIN	3.5ms	v_step=1000 a_step=100 c_step=0.1
+CELL	Solid::ExtrudeUntil	WholeFar	3e9	exact	exact=false	WITHIN	3.5ms	v_step=100 a_step=10 c_step=0.01
+CELL	Solid::ExtrudeUntil	WholeFar	3e9	mesh	exact=false	WITHIN	3.1ms	v_step=100 a_step=10 c_step=0.01
+CELL	Solid::ExtrudeUntil	OutAndBack	3e9	exact	exact=true	WITHIN	1.0ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::ExtrudeUntil	OutAndBack	3e9	mesh	exact=false	WITHIN	3.1ms	v_step=100 a_step=10 c_step=0.01
+CELL	Solid::ExtrudeUntil	WholeFar	1e10	exact	exact=false	OUTSIDE	3.6ms	V off 4.9 steps: written=5722350 hand=5722300.888157 step=10 raw=5722348.717660 err=4.027e0
+CELL	Solid::ExtrudeUntil	WholeFar	1e10	mesh	exact=false	OUTSIDE	3.0ms	V off 4.9 steps: written=5722350 hand=5722300.888157 step=10 raw=5722348.717660 err=4.027e0
+CELL	Solid::ExtrudeUntil	OutAndBack	1e10	exact	exact=true	WITHIN	1.0ms	v_step=1 a_step=1 c_step=0.001
+CELL	Solid::ExtrudeUntil	OutAndBack	1e10	mesh	exact=false	OUTSIDE	3.2ms	V off 4.9 steps: written=5722350 hand=5722300.888157 step=10 raw=5722348.717660 err=4.027e0
+CELL	Solid::OnFace	WholeFar	0	exact	exact=true	WITHIN	0.3ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::OnFace	WholeFar	0	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::OnFace	WholeFar	1e6	exact	exact=true	WITHIN	0.3ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::OnFace	WholeFar	1e6	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::OnFace	OutAndBack	1e6	exact	exact=true	WITHIN	0.3ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::OnFace	OutAndBack	1e6	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::OnFace	WholeFar	1e8	exact	exact=false	REFUSED	0.1ms	Sketch 1: could not verify the top of Box 1.
+CELL	Solid::OnFace	WholeFar	1e8	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::OnFace	OutAndBack	1e8	exact	exact=false	REFUSED	0.1ms	Sketch 1: could not verify the top of Box 1.
+CELL	Solid::OnFace	OutAndBack	1e8	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::OnFace	WholeFar	1e9	exact	exact=false	REFUSED	0.1ms	Sketch 1: could not verify the top of Box 1.
+CELL	Solid::OnFace	WholeFar	1e9	mesh	exact=false	WITHIN	0.1ms	v_step=0.01 a_step=0.01 c_step=0.001
+CELL	Solid::OnFace	OutAndBack	1e9	exact	exact=false	REFUSED	0.1ms	Sketch 1: could not verify the top of Box 1.
+CELL	Solid::OnFace	OutAndBack	1e9	mesh	exact=false	WITHIN	0.1ms	v_step=0.01 a_step=0.01 c_step=0.001
+CELL	Solid::OnFace	WholeFar	3e9	exact	exact=false	REFUSED	0.1ms	Sketch 1: could not verify the top of Box 1.
+CELL	Solid::OnFace	WholeFar	3e9	mesh	exact=false	WITHIN	0.1ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::OnFace	OutAndBack	3e9	exact	exact=false	REFUSED	0.1ms	Sketch 1: could not verify the top of Box 1.
+CELL	Solid::OnFace	OutAndBack	3e9	mesh	exact=false	WITHIN	0.1ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::OnFace	WholeFar	1e10	exact	exact=false	REFUSED	0.1ms	Sketch 1: could not verify the top of Box 1.
+CELL	Solid::OnFace	WholeFar	1e10	mesh	exact=false	WITHIN	0.1ms	v_step=0.1 a_step=0.1 c_step=0.001
+CELL	Solid::OnFace	OutAndBack	1e10	exact	exact=false	REFUSED	0.1ms	Sketch 1: could not verify the top of Box 1.
+CELL	Solid::OnFace	OutAndBack	1e10	mesh	exact=false	WITHIN	0.1ms	v_step=0.1 a_step=0.1 c_step=0.001
+CELL	Solid::OnPlane	WholeFar	0	exact	exact=true	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::OnPlane	WholeFar	0	mesh	exact=false	WITHIN	0.0ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::OnPlane	WholeFar	1e6	exact	exact=true	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::OnPlane	WholeFar	1e6	mesh	exact=false	WITHIN	0.0ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::OnPlane	OutAndBack	1e6	exact	exact=true	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::OnPlane	OutAndBack	1e6	mesh	exact=false	WITHIN	0.1ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::OnPlane	WholeFar	1e8	exact	exact=false	WITHIN	0.1ms	v_step=0.1 a_step=0.001 c_step=0.001
+CELL	Solid::OnPlane	WholeFar	1e8	mesh	exact=false	WITHIN	0.0ms	v_step=0.1 a_step=0.001 c_step=0.001
+CELL	Solid::OnPlane	OutAndBack	1e8	exact	exact=true	WITHIN	0.1ms	v_step=0.01 a_step=0.001 c_step=0.001
+CELL	Solid::OnPlane	OutAndBack	1e8	mesh	exact=false	WITHIN	0.0ms	v_step=0.1 a_step=0.001 c_step=0.001
+CELL	Solid::OnPlane	WholeFar	1e9	exact	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.01 c_step=0.001
+CELL	Solid::OnPlane	WholeFar	1e9	mesh	exact=false	WITHIN	0.0ms	v_step=1 a_step=0.01 c_step=0.001
+CELL	Solid::OnPlane	OutAndBack	1e9	exact	exact=true	WITHIN	0.1ms	v_step=0.1 a_step=0.01 c_step=0.001
+CELL	Solid::OnPlane	OutAndBack	1e9	mesh	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.01 c_step=0.001
+CELL	Solid::OnPlane	WholeFar	3e9	exact	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::OnPlane	WholeFar	3e9	mesh	exact=false	WITHIN	0.0ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::OnPlane	OutAndBack	3e9	exact	exact=true	WITHIN	0.1ms	v_step=1 a_step=0.01 c_step=0.001
+CELL	Solid::OnPlane	OutAndBack	3e9	mesh	exact=false	WITHIN	0.1ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::OnPlane	WholeFar	1e10	exact	exact=false	WITHIN	0.1ms	v_step=10 a_step=0.1 c_step=0.001
+CELL	Solid::OnPlane	WholeFar	1e10	mesh	exact=false	WITHIN	0.0ms	v_step=10 a_step=0.1 c_step=0.001
+CELL	Solid::OnPlane	OutAndBack	1e10	exact	exact=true	WITHIN	0.1ms	v_step=1 a_step=0.1 c_step=0.001
+CELL	Solid::OnPlane	OutAndBack	1e10	mesh	exact=false	WITHIN	0.0ms	v_step=10 a_step=0.1 c_step=0.001
+CELL	Solid::DeferredRepeat	WholeFar	0	exact	exact=true	WITHIN	0.6ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::DeferredRepeat	WholeFar	0	mesh	exact=false	REFUSED	0.0ms	Checking the named face or edge.
+CELL	Solid::DeferredRepeat	WholeFar	1e6	exact	exact=true	WITHIN	0.5ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::DeferredRepeat	WholeFar	1e6	mesh	exact=false	REFUSED	0.0ms	Checking the named face or edge.
+CELL	Solid::DeferredRepeat	OutAndBack	1e6	exact	exact=true	WITHIN	0.8ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::DeferredRepeat	OutAndBack	1e6	mesh	exact=false	REFUSED	0.0ms	Checking the named face or edge.
+CELL	Solid::DeferredRepeat	FeatureFar(CutFar)	1e6	exact	exact=true	WITHIN	0.4ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::DeferredRepeat	FeatureFar(CutFar)	1e6	mesh	exact=false	REFUSED	0.0ms	Checking the named face or edge.
+CELL	Solid::DeferredRepeat	WholeFar	1e8	exact	exact=false	REFUSED	0.1ms	Could not verify Box 1 edge (front / top) on the pattern input.
+CELL	Solid::DeferredRepeat	WholeFar	1e8	mesh	exact=false	REFUSED	0.0ms	Checking the named face or edge.
+CELL	Solid::DeferredRepeat	OutAndBack	1e8	exact	exact=false	REFUSED	0.1ms	Could not verify Box 1 edge (front / top) on the pattern input.
+CELL	Solid::DeferredRepeat	OutAndBack	1e8	mesh	exact=false	REFUSED	0.0ms	Checking the named face or edge.
+CELL	Solid::DeferredRepeat	FeatureFar(CutFar)	1e8	exact	exact=true	WITHIN	0.4ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::DeferredRepeat	FeatureFar(CutFar)	1e8	mesh	exact=false	REFUSED	0.0ms	Checking the named face or edge.
+CELL	Solid::DeferredRepeat	WholeFar	1e9	exact	exact=false	REFUSED	0.1ms	Could not verify Box 1 edge (front / top) on the pattern input.
+CELL	Solid::DeferredRepeat	WholeFar	1e9	mesh	exact=false	REFUSED	0.0ms	Checking the named face or edge.
+CELL	Solid::DeferredRepeat	OutAndBack	1e9	exact	exact=false	REFUSED	0.1ms	Could not verify Box 1 edge (front / top) on the pattern input.
+CELL	Solid::DeferredRepeat	OutAndBack	1e9	mesh	exact=false	REFUSED	0.0ms	Checking the named face or edge.
+CELL	Solid::DeferredRepeat	FeatureFar(CutFar)	1e9	exact	exact=true	WITHIN	0.3ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::DeferredRepeat	FeatureFar(CutFar)	1e9	mesh	exact=false	REFUSED	0.0ms	Checking the named face or edge.
+CELL	Solid::DeferredRepeat	WholeFar	3e9	exact	exact=false	REFUSED	0.1ms	Could not verify Box 1 edge (front / top) on the pattern input.
+CELL	Solid::DeferredRepeat	WholeFar	3e9	mesh	exact=false	REFUSED	0.0ms	Checking the named face or edge.
+CELL	Solid::DeferredRepeat	OutAndBack	3e9	exact	exact=false	REFUSED	0.1ms	Could not verify Box 1 edge (front / top) on the pattern input.
+CELL	Solid::DeferredRepeat	OutAndBack	3e9	mesh	exact=false	REFUSED	0.0ms	Checking the named face or edge.
+CELL	Solid::DeferredRepeat	FeatureFar(CutFar)	3e9	exact	exact=true	WITHIN	0.4ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::DeferredRepeat	FeatureFar(CutFar)	3e9	mesh	exact=false	REFUSED	0.0ms	Checking the named face or edge.
+CELL	Solid::DeferredRepeat	WholeFar	1e10	exact	exact=false	REFUSED	0.1ms	Could not verify Box 1 edge (front / top) on the pattern input.
+CELL	Solid::DeferredRepeat	WholeFar	1e10	mesh	exact=false	REFUSED	0.0ms	Checking the named face or edge.
+CELL	Solid::DeferredRepeat	OutAndBack	1e10	exact	exact=false	REFUSED	0.1ms	Could not verify Box 1 edge (front / top) on the pattern input.
+CELL	Solid::DeferredRepeat	OutAndBack	1e10	mesh	exact=false	REFUSED	0.0ms	Checking the named face or edge.
+CELL	Solid::DeferredRepeat	FeatureFar(CutFar)	1e10	exact	exact=true	WITHIN	0.4ms	v_step=0.001 a_step=0.001 c_step=0.001
+CELL	Solid::DeferredRepeat	FeatureFar(CutFar)	1e10	mesh	exact=false	REFUSED	0.0ms	Checking the named face or edge.
+ok
+test probe_direct_unemitted_brep_ops ... HEADER_BREP	op	way	dist	verdict	cpu	detail
+BREP	BrepOp::Sweep	WholeFar(Path)	0	WITHIN	5.2ms	v_step=0.001 rawV=3840.000000
+BREP	BrepOp::Sweep	WholeFar(Path)	1e6	WITHIN	5.0ms	v_step=0.001 rawV=3840.000000
+BREP	BrepOp::Sweep	WholeFar(Path)	1e8	WITHIN	5.4ms	v_step=0.001 rawV=3840.000000
+BREP	BrepOp::Sweep	WholeFar(Path)	1e9	WITHIN	10.2ms	v_step=0.01 rawV=3840.000000
+BREP	BrepOp::Sweep	WholeFar(Path)	3e9	WITHIN	25.7ms	v_step=0.01 rawV=3840.000000
+BREP	BrepOp::Sweep	WholeFar(Path)	1e10	WITHIN	51.6ms	v_step=0.1 rawV=3840.000000
+BREP	BrepOp::BevelVertex	Home	0	REFUSED	1.3ms	vertex bevel: flat vertex bevel of 1 mm on 0 named and 1 picked corner(s): corner vertices are not bevelled on an exact part
+BREP	BrepOp::Offset	WholeFar	0	OUTSIDE	2036.4ms	A off 210549.0 steps: w=2157.451 h=2368.000000 step=0.001
+BREP	BrepOp::Offset	WholeFar	1e6	OUTSIDE	2488.2ms	A off 210549.0 steps: w=2157.451 h=2368.000000 step=0.001
+BREP	BrepOp::Offset	WholeFar	1e8	REFUSED	121672.6ms	cancelled
+BREP	BrepOp::Offset	WholeFar	1e9	REFUSED	124420.5ms	mass::integrator: upstream status 1001
+BREP	BrepOp::Offset	WholeFar	3e9	REFUSED	3.8ms	offset: offset::offset_executive::p2::offset_brep: upstream status 1001
+BREP	BrepOp::Offset	WholeFar	1e10	REFUSED	114.1ms	offset: offset: the result is not a closed solid
+BREP	BrepOp::Pull	WholeFar	0	WITHIN	6.7ms	v_step=0.001 rawV=5120.000000
+BREP	BrepOp::Pull	WholeFar	1e6	WITHIN	6.8ms	v_step=0.001 rawV=5120.000000
+BREP	BrepOp::Pull	WholeFar	1e8	WITHIN	6.7ms	v_step=0.001 rawV=5120.000000
+BREP	BrepOp::Pull	WholeFar	1e9	WITHIN	6.7ms	v_step=0.01 rawV=5120.000000
+BREP	BrepOp::Pull	WholeFar	3e9	WITHIN	6.6ms	v_step=0.01 rawV=5120.000000
+BREP	BrepOp::Pull	WholeFar	1e10	WITHIN	6.6ms	v_step=0.1 rawV=5120.000000
+BREP	BrepOp::Hole	WholeFar	0	WITHIN	78.8ms	v_step=0.001 rawV=3689.203553
+BREP	BrepOp::Hole	WholeFar	1e6	WITHIN	79.3ms	v_step=0.001 rawV=3689.203553
+BREP	BrepOp::Hole	WholeFar	1e8	WITHIN	579.9ms	v_step=0.001 rawV=3689.203552
+BREP	BrepOp::Hole	WholeFar	1e9	WITHIN	26773.5ms	v_step=0.01 rawV=3689.203551
+BREP	BrepOp::Hole	WholeFar	3e9	REFUSED	120963.4ms	cancelled
+BREP	BrepOp::Hole	WholeFar	1e10	REFUSED	126708.3ms	cancelled
+BREP	BrepOp::Split	WholeFar	0	WITHIN	4.6ms	v_step=0.001 rawV=1920.000000
+BREP	BrepOp::Split	WholeFar	1e6	WITHIN	4.6ms	v_step=0.001 rawV=1920.000000
+BREP	BrepOp::Split	WholeFar	1e8	WITHIN	4.4ms	v_step=0.001 rawV=1920.000000
+BREP	BrepOp::Split	WholeFar	1e9	WITHIN	4.7ms	v_step=0.01 rawV=1920.000000
+BREP	BrepOp::Split	WholeFar	3e9	WITHIN	4.6ms	v_step=0.01 rawV=1920.000000
+BREP	BrepOp::Split	WholeFar	1e10	WITHIN	4.4ms	v_step=0.1 rawV=1920.000000
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1537.18s
+
