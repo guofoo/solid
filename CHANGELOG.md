@@ -93,14 +93,28 @@ a second, and its volume, 103661401.55 mm³, is the figure by hand.
   slight curve (showing "about 1920 mm3"); approximate triangle builds can still flatten
   a very slight curve; and an extremely shallow arc (a bow below roughly 1.25 × 10⁻⁷ of
   its chord) can still become straight.
-- **Still open** (`shelldrop1`, decision N-645) — The check that an exact Shell's inside
-  faces stand one wall from the outside ones still passes three kinds of surface made by
-  hand in a test: a flat floor tilted by 0.0000007 mm over 20 m, a bevel cutter moved
-  sideways by 0.00000025 mm, and a bevel whose outline doubles back on itself. No command
-  of Solid is known to make one; they are closed next. The wall is measured at sample
-  points, which need not include its thinnest point. A closed cylinder of radius 30 mm
-  with a 1.5 mm chamfer and a 2 mm wall is rebuilt from triangles and reads "about
-  31000 mm3" where the body by hand is 31518.447 mm³ (`shellabout1`).
+- **An exact Shell's walls are bounded over each whole face** (`shelldrop1`, decisions
+  N-645, N-656, N-668, N-671) — The check that an exact Shell's inside faces stand one
+  wall from the outside ones is now a bound over the whole of each face, to 0.000001 mm,
+  where it was a set of sample points. The three kinds of surface made by hand that
+  passed it (a flat floor tilted by 0.0000007 mm over 20 m, a bevel cutter moved sideways
+  by 0.00000025 mm, a bevel whose outline doubles back on itself) are refused. The bound
+  counts what the numbers themselves can hold where the part stands, so it also decides
+  far from the origin: a flat face is certified up to 1,100 km (1.1 × 10⁹ mm) out. A post
+  of radius 12 mm and height 20 mm with a 1.5 mm chamfer on its top edge and a 2 mm Shell
+  open at the bottom, sketched 262 m, 500 m and 3.5 km out along Y, is exact at
+  3314.983 mm³, the figure by hand, where it was rebuilt from triangles. No Shell a
+  reviewer compared lost its exact build (124 places, 109 tracked parts).
+- **Still open** (`shelldrop1`) — The direction a bevel's inside face is stored with
+  is checked at the middle of the face. From about 260 m out it can differ from the
+  outside face's by a little more than the check allows elsewhere on the face
+  (0.00000000045 rad measured); the walls and figures measured there are right
+  (`shellnet1`, decision N-671). The quick path for a cone, a sphere and a torus compares
+  the inside face with the outside one at one place: a cavity made by hand 1.6 times the
+  distance out passes, and no command of Solid makes one (`lawvarms1`, decision N-658).
+  A closed cylinder of radius 30 mm with a 1.5 mm chamfer and a 2 mm wall is rebuilt
+  from triangles and reads "about 31000 mm3" where the body by hand is 31518.447 mm³
+  (`shellabout1`).
 - **Shell across a narrow neck** (`shelldrop1`, decisions N-659, N-660) — On a part with
   a curved face, a Shell whose walls close a neck narrower than two walls now builds
   exact where it was rebuilt from triangles, and the part is written to STEP where it
@@ -120,11 +134,23 @@ a second, and its volume, 103661401.55 mm³, is the figure by hand.
   20 mm with a 1.5 mm chamfer on its top edge, sketched 10 km (10,000,000 mm) from the
   origin and given a 2 mm Shell open at the bottom, is rebuilt from triangles at
   3942.54 mm³ where the body by hand is 3314.98 mm³, 19% over. Up to 100 m out the same
-  post is exact. Where it starts and what else it touches is being measured.
+  post is exact. It is the covered opening of the next item, far out: the bottom stays
+  closed. Along X it starts 3,582.579 m out and comes and goes with distance
+  (decision N-676).
 - **Still open** — A selected opening can stay covered. On an L with
   a 20 × 40 × 20 mm leg and a 20 × 3 × 20 mm arm, pick the end of the
   arm and ask for 2 mm walls. Shell leaves a sealed cavity in the leg.
-  Properties shows 7984 mm³ and 7736 mm² (`shellcover1`, N-589).
+  Properties shows 7984 mm³ and 7736 mm² (`shellcover1`, N-589). Of 620 Shells
+  measured, 102 keep a picked face covered and are shown as built: 52 where the
+  walls do not fit across the opening, as on that L, and 50 far from the origin
+  on a part with a curved face. The repair is ruled (decision N-676): a Shell
+  from triangles is built where its stock is, and a Shell whose picked face does
+  not open into the cavity is refused.
+- **Still open** — About 100 km from the origin a Shell on a Loft between two equal
+  L-shaped sketches can be written as the whole Loft. With a 0.5 mm wall it reads
+  19999.999996 mm³, to a thousandth, where the shelled body by hand is 1900.232 mm³:
+  nothing was hollowed. Near the origin the same part is right. It is repaired with
+  the covered opening above: the Shell is built where its stock is (decision N-688).
 - **Still open** — Some notches give the wrong inside shape. On a
   60 × 60 mm square with a 20° notch 22 mm deep, extruded 30 mm with
   the top open and 0.5 mm walls, Shell gives 5812.405 mm³. Extending
@@ -150,14 +176,40 @@ a second, and its volume, 103661401.55 mm³, is the figure by hand.
   axis and combined with a 1 mm box beside it, reads 7678.602 mm³ where
   the figure by hand is 7678.6. At 10 km and at 33 km the figures are
   right.
-- **Still open** — Properties can cut off a very long figure. On the
-  first block of the table above, the line with the volume needs three
-  rows where the panel has two, and the figure itself is not shown
-  (`propswrap1`, decision N-650).
-- **Still open, as before this version** — A Shell on a drafted 80 × 60
-  mm block with a Rib reads 8006.971 mm³ with 0.5 mm walls, where our
-  figure by hand is 8007.189. Which of the two is right is not yet known
-  (`ribdraft1`).
+- **Properties shows a long figure whole** (`propswrap1`, decisions N-650,
+  N-676) — A figure or a reason too long for its rows now takes the rows it
+  needs, where the line with the volume of the first block of the table above
+  was cut off. The panel grows downward by whole rows and keeps that height
+  while the same item is selected, so the fields below do not move while you
+  work on it; selecting another item, Escape, deleting the item or rolling back
+  above it lets it go. On an ordinary part nothing in the panel moves by a
+  pixel. **Still open** (`propsrows1`): when a build settles, the fields below
+  still move down, once, where the settled text is longer than what stood
+  there: a Shell's reason of four or six rows (a wall thicker than, or just
+  over, a round beside it: one and three rows), a refusal with a recovered body
+  (two rows, eight with long names) or with none (up to six), a Fillet's or
+  Chamfer's reason of six lines (three rows), a body too large for its figures
+  settling from an empty preview (two rows) and the longest reasons beside
+  Rebuild (three and four rows; five on the first Rebuild of a session, one
+  more than it needs).
+- **Still open, as before this version** — When the exact worker cannot be
+  started, Properties reads "approximate: the exact worker could not start"
+  with "about" figures and offers no Rebuild button beside it; Rebuild from the
+  feature's menu or Ctrl+B tries the start again (`workersay1`, decision N-687).
+- **Repaired** (`ribdraft1`, decisions N-679 and N-691) — A Shell made a wall
+  too thin beside a step on a part that also has a leaning flat face. A
+  drafted 80 × 60 mm block with a Rib read 8006.971 mm³ and 32167.946 mm²
+  with 0.5 mm walls, and the wall at the foot of the Rib was up to 0.015 mm
+  thinner than asked. It now reads 8007.189 mm³ and 32168.791 mm², the
+  figures worked from the planes alone. One step on such a part is right.
+- **Still open** (`mitrefall1`, decision N-691) — On a part with flat faces, a
+  leaning face and more than one step, a Shell can be a few mm³ off with no
+  word, or refused. A block 80 × 60 × 40 mm drafted inward, with a
+  20 × 12 × 12 mm Rib and a separate 12 × 12 × 12 mm boss on top, shelled
+  1 mm with the bottom open, reads 16306.588 mm³ where the body by hand is
+  16307.988; at 2 mm it is refused though the walls fit. The same happens
+  where one step fills up at the wall asked while another stays hollow, and
+  where four faces meet at one corner. This was so before this version too.
 - **Still open, as before this version** — A second Shell on a round
   part still uses the earlier method, which took 40 to 140 times longer
   on smaller copies of the drafted tube above. Whether it can run
@@ -227,13 +279,19 @@ and “about 8000 mm3” where the part by hand is 7906.643 mm³).
   bottom and front open, Properties shows 2428736 mm³ where the
   volume by hand is 2544886.463 mm³, about 116150 mm³ short
   (`shellmass1`).
-- An exact Shell on a part 20 m across or more can show a volume whose
-  last digits are wrong. A 20000 mm cube with a 0.1 mm wall, open on
-  three sides, read 119999600.003 mm³ on the build before this change,
-  where the body by hand is 119999600. Area and centre are right. The
-  same happens on a smaller part far from the origin: an L-shaped part
-  3 km out reads 33598559.991 mm³ where the body by hand is 33598560
-  (`exactdoubt1`, decision N-543).
+- **Repaired** (`exactdoubt1` with `centretiny1`, decisions N-543, N-673
+  and N-677) — An exact body on a part 20 m across or more, or a smaller
+  one far from the origin, could show a volume whose last digits were
+  wrong: a 20000 mm cube with a 0.1 mm wall, open on three sides, read
+  119999600.003 mm³ where the body by hand is 119999600. An exact body's
+  volume now counts the rounding of doubles at its furthest coordinate
+  over its whole surface, and that cube reads 119999600. The price is a
+  true figure with fewer digits on very large or very distant parts: a
+  plate 28000.4 × 0.5 × 24000.6 mm reads 336013200.1 mm³ where it read
+  336013200.12, and the Shell of a circular Pattern 100 m out goes from
+  thousandths to hundredths. A centre coordinate smaller than its own
+  doubt is written as 0, not as −0.000002. Ordinary parts and approximate
+  bodies read as before.
 
 - After a Fillet or Chamfer on an approximate body, Solid allows for
   the whole change the finish made. That can cost useful digits. An area
@@ -364,21 +422,27 @@ Size is 10124.649 mm³.
   Where the kernel makes the Chamfer at Size but its body is not taken (its
   triangles, its volume or its finish fail their check: a drafted circle's rim
   at (237, −145, 119) mm bevelled at 5.9994 of the 6 mm that fit leaves a top
-  disc 0.0006 mm across, too small for the window's triangles that far from the
+  disc 0.0012 mm across, too small for the window's triangles that far from the
   origin), the same chain builds it, with words that say why the exact body was
   not taken and how it was built instead (decision N-663): the rim is cut at
-  Size in triangles, and its figure holds the cut at Size, 1640.752 mm3. Only an exact build that runs out
-  of time, or whose worker could not start or stopped, is not taken by the chain:
-  Rebuild may finish it, as on `main`. The chain is entered whatever feature of the
-  part ended the exact build: on the shaft of by-hand session 13, whose Linear
-  Pattern of holes is set to a spacing of 5 mm where the holes touch, the kernel
-  cannot verify the Pattern and the body is shown "about 28000 mm3 (approximate:
-  The exact body was not taken (the exact kernel could not verify this shape), so
-  the Chamfer is cut at its size in triangles on the exact body before it.)"; its
-  figure, 28279.143 ± 50.291 mm3, holds the 28279.782 by hand. The
-  kernel's build as before this version is shown only where its triangles, in the
-  window's single precision, close and agree with its volume, as `main` held it:
-  where they do not, `main` did not build it either, and neither does this version.
+  Size in triangles, and its figure holds the cut at Size, 1640.752 mm3. Of the
+  ends the chain would take, an exact build that runs out of time is left to
+  Rebuild, which may finish it, as on `main`, and one whose worker could not start
+  or stopped keeps `main`'s words; a Chamfer refused for its own size, a build
+  that is stopped and a part with no exact body before the Chamfer are not the
+  chain's. The chain is entered whatever feature of the part ended the exact
+  build: on the shaft of by-hand session 13, whose Linear Pattern of holes is set
+  to a spacing of 5 mm where the holes touch, the kernel cannot verify the Pattern
+  and Properties reads "about 60 x 28 x 28 mm, about 28000 mm3" and, below it,
+  "approximate: The exact body was not taken (the exact kernel could not verify
+  this shape), so the Chamfer is cut at its size in triangles on the exact body
+  before it."; its figure, 28279.143 ± 50.291 mm3, holds the 28279.782 by hand. The sentence names the Chamfer where
+  it was the Pattern that the kernel could not verify (`propsrows1`). The kernel's
+  build as before this version is taken only where its triangles, in the window's
+  single precision, close and agree with its volume where the Chamfer is cut, as
+  `main` held it; where they do not, the triangle route alone builds the Chamfer
+  if it can. A placement far from the origin after the Chamfer is not covered by
+  that check (`farpicture1`, below).
   Where the chamfer does not fit, or neither the cut on the kernel's triangles nor
   the kernel's build as before this version can be made, the build is the triangle
   route's alone, as on `main` where its exact build fails: where it
@@ -394,6 +458,33 @@ Size is 10124.649 mm³.
   bottom edge sharp, and one picked on the arc is refused ("could not verify"),
   as on `main`. (A twisted Loft is already built approximately upstream before
   Chamfer runs.)
+- **A Chamfer wider than the face it runs onto is refused** (decision N-670) —
+  The Chamfer fails with the face's width and the size it needs ("The face of
+  Extrude 1 is 1.5 mm wide beside this edge. A 1.6 mm chamfer needs 1.6 mm."),
+  the body before it stays exact and later features are built on it. Before this
+  version an exact Chamfer on an edge of more than a right angle was set back by
+  less than its Size (0.924 mm for a Size of 1.6 at 120°), so it fitted on a face
+  where the cut at Size does not: a saved part with one opens with that Chamfer
+  failed. Carrying the cut across the narrow face is tracked as `chamferwide1`.
+- **A Chamfer a hair short of its face's width** (`chamferfit1`, decision N-674) —
+  An exact Chamfer whose Size is within about 0.00005 mm under the width of the
+  face it runs onto loses the sliver between its rail and the next corner, and
+  the volume is written exact with the sliver missing: on a 200 mm edge beside a
+  face 1.5 mm wide, Size 1.49999 reads 36374.999 mm³ where the body by hand is
+  36375.003. Up to 0.0001 mm over the width the Chamfer is exact with a larger
+  allowance, "about" or failed, by the angle of its edge; from there on it is
+  refused. Before this version the same happened where a Chamfer's own cut just
+  reached the next corner.
+- **A Chamfer in triangles beside faces that flare** (`chamferflare1`, decision
+  N-673) — After a Hole, a Chamfer built in triangles on a short edge between
+  faces that flare apart can carry an allowance that misses the cut at Size
+  (6552.291 mm³ with an allowance of 19.714 where the cut at Size is 6531.870
+  by hand). As before this version (6553.239 with 16.156).
+- **The picture far from the origin** (`farpicture1`, decision N-674) — A body
+  built from triangles, placed about 100 m from the origin and patterned, can
+  show collapsed triangles where a feature is smaller than the window's single
+  precision resolves there (a step of 0.0075 mm). Its figures hold. As before
+  this version.
 - **Triangle route limits (`chamferabout1`, decision N-511)** — On a curved
   face, an approximate Chamfer built by the triangle route can miss its own
   written doubt and step (for example a cut cylinder of radius 20 at `h = 5`,
@@ -552,6 +643,11 @@ the keys where you sent them, as it does from any field.
 - Shift+Tab from Properties goes on through the tree’s rows to the
   toolbar’s buttons, as before, and a key there still reaches the part:
   with the keys on Intersect, Backspace deleted Box 1.
+- Tab from a form’s last field onto a control that is no text field (a
+  colour, Flip, Suppressed, Roll back) is the same, as before: Backspace
+  there acts on the part, and Undo brings it back.
+- A second click on the same choice field closes its list and opens it
+  again.
 - With a choice field’s list open, a click on a button (Apply Row, for
   one) only closes the list; a second click presses it.
 - An existing Sketch Row’s Direction takes typing that Apply does not

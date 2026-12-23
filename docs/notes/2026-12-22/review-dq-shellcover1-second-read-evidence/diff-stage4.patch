@@ -1,0 +1,133 @@
+diff --git a/crates/engine/src/exact/recipe.rs b/crates/engine/src/exact/recipe.rs
+index 9a821ced..fa462adc 100644
+--- a/crates/engine/src/exact/recipe.rs
++++ b/crates/engine/src/exact/recipe.rs
+@@ -583,6 +583,11 @@ pub(super) fn lower(
+                 // This route can succeed independently of the preview. Check
+                 // the kernel's own stock and result before any later operation.
+                 let result = worker.mesh_diagnostic(g::eval::brep_steps(graph, shell), CHORD, Some(stop))?;
++                // A tessellation failure leaves the triangle route available.
++                // A proved covered pick on a closed shell is a feature refusal.
++                if !crate::shell::closed(&result) {
++                    return Err(BuildError::refused(crate::shell::NOT_CLOSED, crate::approximation::Approximation::Triangles));
++                }
+                 crate::shell::aperture::check(&mesh, &result, &picks, stop)?;
+             }
+             Ok(shell)
+diff --git a/crates/engine/src/mesh_engine.rs b/crates/engine/src/mesh_engine.rs
+index 19bd8e61..40047b88 100644
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -1223,6 +1223,11 @@ fn lower(
+                         solid, &input, &mesh, *thickness, &openings, matches!(construction, Construction::Sampled), stop,
+                     )?;
+                 }
++                // A failed difference can leave the entire cap on an open skin.
++                // Only a closed boundary can establish a covered opening.
++                if !crate::shell::closed(&mesh) {
++                    return Err(BuildError::new(crate::shell::NOT_CLOSED));
++                }
+                 crate::shell::aperture::check(&input, &mesh, &openings, stop)?;
+                 crate::shell::check_volume(&input, &mesh)?;
+                 let placed = match construction {
+diff --git a/crates/engine/src/shell.rs b/crates/engine/src/shell.rs
+index 7462afa5..c87b6c82 100644
+--- a/crates/engine/src/shell.rs
++++ b/crates/engine/src/shell.rs
+@@ -542,10 +542,12 @@ fn volume(mesh: &TriMesh, origin: makepad_csg_math::Vec3d) -> f64 {
+     total / 6.
+ }
+ 
++pub(super) const NOT_CLOSED: &str =
++    "The shell walls do not close. Change the thickness or choose another opening.";
++
++// Only after closure and the opening check. A closed, covered shell
++// may still have removed material in a sealed cavity.
+ pub(super) fn check_volume(source: &TriMesh, shell: &TriMesh) -> Result<(), BuildError> {
+-    if !closed(shell) {
+-        return Err(BuildError::new("The shell walls do not close. Change the thickness or choose another opening."));
+-    }
+     let origin = source.bounding_box().min;
+     let stock = volume(source, origin);
+     let material = volume(shell, origin);
+diff --git a/crates/engine/src/shell/direct/cells.rs b/crates/engine/src/shell/direct/cells.rs
+index 04e696ef..77efedcf 100644
+--- a/crates/engine/src/shell/direct/cells.rs
++++ b/crates/engine/src/shell/direct/cells.rs
+@@ -169,10 +169,11 @@ pub(super) fn build(
+             }
+         }
+     }
+-    if !air || omit != reached {
+-        *covered = air && omit != reached;
++    if !air {
+         return None;
+     }
++    // Even a cavity that missed a pick needs a closed boundary as evidence.
++    *covered = omit != reached;
+     let mut out = TriMesh::new();
+     for a in cells() {
+         if !material[index(a)] {
+diff --git a/crates/engine/src/shell/direct/mod.rs b/crates/engine/src/shell/direct/mod.rs
+index 76d4c722..0e80f396 100644
+--- a/crates/engine/src/shell/direct/mod.rs
++++ b/crates/engine/src/shell/direct/mod.rs
+@@ -27,6 +27,14 @@ pub(super) fn build(
+         cells::build(stock, t, open, &mut covered, stop)
+     };
+     if covered {
++        // The inset can lose a cap before triangulation finishes.
++        // Neither an interrupted nor a failed pairing proves coverage.
++        if stop() {
++            return Err(crate::BuildError::cancelled());
++        }
++        if !body.as_ref().is_some_and(super::closed) {
++            return Err(crate::BuildError::new(super::NOT_CLOSED));
++        }
+         return Err(super::aperture::covered());
+     }
+     Ok(body)
+diff --git a/crates/model/tests/shell_documents/cover.rs b/crates/model/tests/shell_documents/cover.rs
+index 9d204cc2..3008d981 100644
+--- a/crates/model/tests/shell_documents/cover.rs
++++ b/crates/model/tests/shell_documents/cover.rs
+@@ -464,3 +464,39 @@ fn stock_and_shell_each_pay_for_the_trip_even_on_reuse() {
+         }
+     }
+ }
++
++/// DQ. At these two offsets the difference on the 26-triangle Loft
++/// leaves the full cap on an open mesh. Only a closed body can establish
++/// that the selected face was unreachable.
++#[test]
++fn unclosed_loft_and_closed_short_arm_have_distinct_refusals() {
++    let mut wrong = Vec::new();
++    for k in [1., 2.] {
++        for t in [1.1, 1.6] {
++            let mut d = Document::new();
++            let sections = [(0., 8.), (20., 11.5), (40., 15.)].map(|(y, r)| {
++                let id = d.add_sketch_placed(Plane::Xz, [0., y * k, 0.], [0.; 3]).unwrap();
++                d.sketch_add(id, Outline::Rect { center: [0.; 2], size: [2. * r * k, r * k] }).unwrap();
++                id
++            });
++            let stock = d.loft(&sections).unwrap();
++            let pick = face([3. * k, 40. * k, 2. * k], 1, 1.);
++            let id = d.shell(stock, t * k, Some(pick)).unwrap();
++            let err = MeshEngine::mesh_only()
++                .build_within(&d.tagged_solid_of(id).unwrap(), Duration::from_secs(120))
++                .err()
++                .expect("expected the Loft difference to leave open walls");
++            if err.message != "The shell walls do not close. Change the thickness or choose another opening." {
++                wrong.push(format!("Loft scale {k} wall {t}: {}", err.message));
++            }
++        }
++    }
++    // The 3 mm arm cannot fit two 2 mm walls. The leg still has a cavity.
++    let (d, id, _) = recipe("L", "side", 2., 0., 0.).unwrap();
++    let err = MeshEngine::mesh_only()
++        .build_within(&d.tagged_solid_of(id).unwrap(), Duration::from_secs(120))
++        .err()
++        .expect("expected the arm to stay covered");
++    assert_eq!(err.message, COVERED);
++    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
++}
