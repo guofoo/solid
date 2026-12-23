@@ -1,0 +1,3 @@
+codex.log 662718
+gluesmall.out 335837
+kernel/ (the engineer's copy of vendor/csg_brep with its build, 318 MB)

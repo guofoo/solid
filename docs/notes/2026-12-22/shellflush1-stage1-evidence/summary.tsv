@@ -1,0 +1,211 @@
+trial	class	case	result	Vsteps	Asteps	missing
+base	1	loft0.05	exact miss	994.246626	-587.157012	2
+base	1	loft3.95	exact miss	127.123996	0.490186	2
+base	1	wedge0.05	exact miss	1210.011902	-575.62419	2
+base	1	wedge3.95	exact within	-0.190483	0.390676	2
+base	1	single0.05	exact miss	1210.205116	-576.085793	2
+base	1	single3.95	exact within	0.138788	-0.01866	2
+base	1	step	exact within	-0.075955	-0.328615	0
+base	1	half	exact miss	2679.103401	-898.154391	1
+base	1	strip	exact miss	1210.205116	-2001.085793	2
+base	1	bare	exact within	0.306786	0.461603	0
+base	1	none	exact miss	-1615.812086	259.728214	2
+base	1	top	exact miss	-1616.312086	259.728214	2
+base	1	both	exact miss	1209.705116	-576.085793	2
+base	1	in0.001	exact within	0.306786	0.461603	0
+base	1	out0.001	exact miss	5642.301118	-1268.457356	3
+base	1	in0.01	exact within	0.306786	0.461603	0
+base	1	out0.01	exact miss	5642.191118	-1298.857356	3
+base	1	in0.1	exact within	0.306786	0.461603	0
+base	1	out0.1	tri miss	-2.908882	-123.857356	2
+base	1	in1	exact within	0.306786	0.461603	0
+base	1	out1	tri miss	-2.908882	-123.857356	2
+base	1	slope0	exact within	0.5	-0.0	0
+base	1	slope0.01	exact miss	54.876852	-644.27567	3
+base	1	slope0.05	refused			
+base	1	slope0.1	exact miss	524.128473	-613.749698	2
+base	1	slope0.2	exact miss	994.922672	-587.626328	2
+base	1	slope0.5	exact miss	2107.316322	-528.064551	2
+base	1	slope0.75	exact miss	2758.072917	-496.041667	2
+base	1	slope1	exact miss	3230.930006	-473.652572	2
+base	1	wall0.01	refused			
+base	1	wall0.1	exact miss	2384.606156	-1141.168923	2
+base	1	wall0.5	exact miss	10526.526762	-5293.800383	2
+base	1	wall1	exact miss	17676.088539	-5615.755754	2
+base	1	wall2	exact miss	22582.950892	-7231.386645	2
+base	1	wall3	exact within	-0.145436	0.355596	2
+base	1	wall3.99	exact within	0.187603	-0.04703	2
+base	1	wall3.999	exact within	0.008774	0.290719	2
+base	1	length0.5	exact miss	1210.205116	-362.085793	2
+base	1	length2	exact miss	1210.205116	-378.085793	2
+base	1	length8	exact miss	1210.205116	-444.085793	2
+base	1	length40	exact miss	1210.205116	-795.085793	2
+base	1	width0.5	exact miss	61.402904	-237.174269	2
+base	1	width2	exact miss	290.763346	-304.756573	2
+base	1	width20	exact miss	3048.088655	-1117.744231	2
+base	1	width100	exact miss	15299.312249	-4733.800487	2
+base	1	height0.1	exact miss	1725.205116	-357.085793	2
+base	1	height1	exact miss	1686.205116	-576.085793	2
+base	1	height4	exact miss	1556.205116	-576.085793	2
+base	1	height30	exact miss	430.205116	-576.085793	2
+base	2	rib0.05	exact miss	1210.205116	-226.085793	2
+base	2	rib1	exact miss	17676.088539	-5423.755754	2
+base	2	pocket0.05	tri miss	-2.261047	-78.540084	0
+base	2	pocket1	tri miss	-961.327076	-2114.692611	0
+base	2	draft0.05	tri within	-0.263456	-0.474462	2
+base	2	draft1	refused			
+base	2	draftcut0.05	exact miss	-202.794884	65.914207	2
+base	2	draftcut1	exact miss	-8116.911461	2711.244246	2
+base	2	two0.05	exact miss	1142.681445	-421.809165	2
+base	2	two1	exact miss	16661.844483	-5206.864004	2
+base	2	chamfer0.05	exact miss	3231.642263	-473.309473	2
+base	2	chamfer1	exact miss	-0.335608	-342.671217	2
+base	2	cylinder0.05	exact within	0.312541	0.224327	0
+base	2	cylinder1	exact within	0.345583	-0.360286	0
+base	2	mirrorX0.05	exact miss	1210.205116	-401.085793	2
+base	2	mirrorX1	exact miss	17676.088539	-5519.755754	2
+base	2	mirrorY0.05	exact miss	1210.205116	-401.085793	2
+base	2	mirrorY1	exact miss	17676.088539	-5519.755754	2
+base	2	reverse0.05	exact miss	1210.205116	-576.085793	2
+base	2	reverse1	exact miss	17676.088539	-5615.755754	2
+base	1	minimum	exact miss	5355.103401	-1514.154391	1
+K	1	loft0.05	exact within	0.246626	-0.157012	0
+K	1	loft3.95	exact within	0.123996	0.490186	0
+K	1	wedge0.05	exact within	0.011902	0.37581	0
+K	1	wedge3.95	exact within	-0.190483	0.390676	0
+K	1	single0.05	exact within	0.205116	-0.085793	0
+K	1	single3.95	exact within	0.138788	-0.01866	0
+K	1	step	exact within	-0.075955	-0.328615	0
+K	1	half	exact within	0.103401	-0.154391	0
+K	1	strip	exact within	0.205116	-0.085793	0
+K	1	bare	exact within	0.306786	0.461603	0
+K	1	none	exact within	0.187914	-0.271786	0
+K	1	top	exact within	-0.312086	-0.271786	0
+K	1	both	exact within	-0.294884	-0.085793	0
+K	1	in0.001	exact within	0.306786	0.461603	0
+K	1	out0.001	exact within	0.301118	-0.457356	0
+K	1	in0.01	exact within	0.306786	0.461603	0
+K	1	out0.01	exact within	0.191118	0.142644	0
+K	1	in0.1	exact within	0.306786	0.461603	0
+K	1	out0.1	exact within	0.091118	0.142644	0
+K	1	in1	exact within	0.306786	0.461603	0
+K	1	out1	exact within	0.091118	0.142644	0
+K	1	slope0	exact within	0.5	-0.0	0
+K	1	slope0.01	tri within	0.200188	0.074724	0
+K	1	slope0.05	refused			
+K	1	slope0.1	exact within	0.128473	0.250302	0
+K	1	slope0.2	exact within	-0.077328	0.373672	0
+K	1	slope0.5	exact within	0.316322	-0.064551	0
+K	1	slope0.75	exact within	0.072917	-0.041667	0
+K	1	slope1	exact within	-0.069994	0.347428	0
+K	1	wall0.01	refused			
+K	1	wall0.1	exact within	-0.393844	-0.168923	0
+K	1	wall0.5	exact within	-0.473238	0.199617	0
+K	1	wall1	exact within	0.088539	0.244246	0
+K	1	wall2	exact within	-0.049108	-0.386645	0
+K	1	wall3	exact within	-0.145436	0.355596	0
+K	1	wall3.99	exact within	0.187603	-0.04703	0
+K	1	wall3.999	exact within	0.008774	0.290719	0
+K	1	length0.5	exact within	0.205116	-0.085793	0
+K	1	length2	exact within	0.205116	-0.085793	0
+K	1	length8	exact within	0.205116	-0.085793	0
+K	1	length40	exact within	0.205116	-0.085793	0
+K	1	width0.5	exact within	0.402904	-0.174269	0
+K	1	width2	exact within	-0.236654	0.243427	0
+K	1	width20	exact within	0.088655	0.255769	0
+K	1	width100	exact within	0.312249	0.199513	0
+K	1	height0.1	exact within	0.205116	-0.085793	0
+K	1	height1	exact within	0.205116	-0.085793	0
+K	1	height4	exact within	0.205116	-0.085793	0
+K	1	height30	exact within	0.205116	-0.085793	0
+K	2	rib0.05	exact within	0.205116	-0.085793	0
+K	2	rib1	exact within	0.088539	0.244246	0
+K	2	pocket0.05	exact within	-0.261047	0.459916	0
+K	2	pocket1	exact within	-0.327077	0.307389	0
+K	2	draft0.05	tri within	-0.263456	-0.474462	2
+K	2	draft1	refused			
+K	2	draftcut0.05	exact within	0.205116	-0.085793	0
+K	2	draftcut1	exact within	0.088539	0.244246	0
+K	2	two0.05	exact within	-0.318555	0.190835	0
+K	2	two1	exact within	-0.155517	0.135996	0
+K	2	chamfer0.05	exact within	-0.357737	-0.309473	0
+K	2	chamfer1	exact within	-0.335608	0.328783	0
+K	2	cylinder0.05	exact within	0.312541	0.224327	0
+K	2	cylinder1	exact within	0.345583	-0.360286	0
+K	2	mirrorX0.05	exact within	0.205116	-0.085793	0
+K	2	mirrorX1	exact within	0.088539	0.244246	0
+K	2	mirrorY0.05	exact within	0.205116	-0.085793	0
+K	2	mirrorY1	exact within	0.088539	0.244246	0
+K	2	reverse0.05	exact within	0.205116	-0.085793	0
+K	2	reverse1	exact within	0.088539	0.244246	0
+K	1	minimum	exact within	0.103401	-0.154391	0
+F	1	loft0.05	tri within	-0.098793	-0.398223	4
+F	1	loft3.95	tri within	0.449622	-0.090263	4
+F	1	wedge0.05	tri within	-0.88967	0.089038	0
+F	1	wedge3.95	refused			
+F	1	single0.05	tri within	-0.702728	-0.112709	0
+F	1	single3.95	tri within	-0.125619	-0.323802	0
+F	1	step	exact within	-0.075955	-0.328615	0
+F	1	half	refused			
+F	1	strip	refused			
+F	1	bare	exact within	0.306786	0.461603	0
+F	1	none	tri within	-0.887188	0.122673	0
+F	1	top	tri within	-0.808583	-0.713327	0
+F	1	both	tri within	-0.624123	0.051291	0
+F	1	in0.001	exact within	0.306786	0.461603	0
+F	1	out0.001	tri miss	-2.698882	-123.457356	2
+F	1	in0.01	exact within	0.306786	0.461603	0
+F	1	out0.01	tri miss	-2.808882	-123.857356	2
+F	1	in0.1	exact within	0.306786	0.461603	0
+F	1	out0.1	tri miss	-2.908882	-123.857356	2
+F	1	in1	exact within	0.306786	0.461603	0
+F	1	out1	tri miss	-2.908882	-123.857356	2
+F	1	slope0	exact within	0.5	-0.0	0
+F	1	slope0.01	tri within	0.200188	0.074724	0
+F	1	slope0.05	refused			
+F	1	slope0.1	tri within	-0.170109	-0.046975	0
+F	1	slope0.2	tri within	-0.851881	-0.766163	0
+F	1	slope0.5	refused			
+F	1	slope0.75	refused			
+F	1	slope1	tri within	-0.069994	0.347428	0
+F	1	wall0.01	refused			
+F	1	wall0.1	tri within	-0.366584	-0.359817	0
+F	1	wall0.5	refused			
+F	1	wall1	tri within	-0.703119	-0.487476	0
+F	1	wall2	tri within	-0.08567	-0.695339	0
+F	1	wall3	tri within	-0.387881	-0.493164	0
+F	1	wall3.99	tri within	-0.908028	-0.769205	0
+F	1	wall3.999	tri within	-0.45585	0.030229	0
+F	1	length0.5	tri within	-0.468728	-0.512709	0
+F	1	length2	tri within	-0.486728	-0.712709	0
+F	1	length8	tri within	-0.558728	-0.512709	0
+F	1	length40	tri within	-0.942728	-0.112709	0
+F	1	width0.5	tri within	-0.12746	-0.119917	0
+F	1	width2	tri within	0.369258	-0.318476	0
+F	1	width20	tri within	-0.28467	-0.701174	0
+F	1	width100	tri withheld		0.437572	0
+F	1	height0.1	tri within	-0.179488	0.129142	0
+F	1	height1	tri within	-0.582795	0.472914	0
+F	1	height4	refused			
+F	1	height30	tri within	-0.320493	-0.499271	0
+F	2	rib0.05	tri within	-0.702728	-0.112709	0
+F	2	rib1	tri within	-0.703119	-0.487476	0
+F	2	pocket0.05	tri miss	-2.261047	-78.540084	0
+F	2	pocket1	tri miss	-961.327076	-2114.692611	0
+F	2	draft0.05	tri within	-0.263456	-0.474462	2
+F	2	draft1	refused			
+F	2	draftcut0.05	tri within	-0.702728	-0.112709	0
+F	2	draftcut1	tri within	-0.703119	-0.487476	0
+F	2	two0.05	tri within	-0.691033	-0.434781	0
+F	2	two1	tri within	-0.493392	-0.283986	0
+F	2	chamfer0.05	tri withheld		-0.225645	0
+F	2	chamfer1	refused			
+F	2	cylinder0.05	exact within	0.312541	0.224327	0
+F	2	cylinder1	exact within	0.345583	-0.360286	0
+F	2	mirrorX0.05	refused			
+F	2	mirrorX1	tri within	-0.703119	-0.487476	0
+F	2	mirrorY0.05	tri within	-0.702728	-0.112709	0
+F	2	mirrorY1	tri within	-0.703119	-0.487476	0
+F	2	reverse0.05	tri within	-0.702728	-0.112709	0
+F	2	reverse1	tri within	-0.703119	-0.487476	0
+F	1	minimum	tri withheld		-0.565312	0
