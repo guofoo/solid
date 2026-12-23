@@ -1,0 +1,20 @@
+diff --git a/vendor/csg_brep_model/src/engine.rs b/vendor/csg_brep_model/src/engine.rs
+--- a/vendor/csg_brep_model/src/engine.rs
++++ b/vendor/csg_brep_model/src/engine.rs
+@@ -938,15 +938,7 @@ impl Worker {
+                     // makes its second operand inside this step.
+                     let mut weld = prev.chamfer_weld;
+                     match step.op {
+-                        BrepOp::Mirror { keep: true, plane, center } => {
+-                            if weld.local.is_some() {
+-                                let n = mirror_normal(plane);
+-                                let apart = query::bounds(&self.kernel, &mut (*prev.body).clone()).is_ok_and(|(lo, hi)| {
+-                                    (0..3).any(|i| n[i] != 0. && (hi[i] + weld.distance < center[i]
+-                                        || lo[i] - weld.distance > center[i]))
+-                                });
+-                                if !apart { weld.local = None; }
+-                            }
++                        BrepOp::Mirror { keep: true, .. } => {
+                             weld.add_copy();
+                         }
+                         BrepOp::Place { scale, .. } => weld.scale(scale),

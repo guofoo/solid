@@ -1,0 +1,6 @@
+part	route	cpu_secs	v_raw	v_step	a_step
+large_12hole_welded	exact	1.602228	69283.249642	0.001	0.001
+large_10hole_ordinary	exact	1.152261	73178.407346	0.001	0.001
+large_8hole_flange	exact	1.174910	89072.398410	0.001	0.001
+large_shelled_enclosure	exact	1.795558	56143.396344	0.001	0.001
+large_comb_4x_welded	exact	0.222982	100449.949000	0.001	0.001

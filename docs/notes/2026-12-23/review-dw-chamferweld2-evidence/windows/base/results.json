@@ -1,0 +1,54 @@
+{
+  "session1_pid": 88870,
+  "base": [
+    "30 x 6 x 20 mm, volume 2400 mm3",
+    "Mass 2.4 g",
+    "area 1700.967 mm2, centre (20, 2.167, 10)"
+  ],
+  "edge_click": [
+    650,
+    665
+  ],
+  "chamfer_1.999955": [
+    "30 x 6 x 20 mm, volume 2339.996 mm3",
+    "Mass 2.34 g",
+    "area 1661.82 mm2, centre (20, 2.205, 10.239)"
+  ],
+  "mirror_1.999955": [
+    "70 x 6 x 20 mm, volume 4679.992 mm3",
+    "Mass 4.68 g",
+    "area 3323.64 mm2, centre (0, 2.205, 10.239)"
+  ],
+  "saved_bytes": 1930,
+  "undo_to_chamfer": [
+    "30 x 6 x 20 mm, volume 2339.996 mm3",
+    "Mass 2.34 g",
+    "area 1661.82 mm2, centre (20, 2.205, 10.239)"
+  ],
+  "undo_to_size1.2": [
+    "30 x 6 x 20 mm, volume 2378.4 mm3",
+    "Mass 2.378 g",
+    "area 1678.439 mm2, centre (20, 2.183, 10.087)"
+  ],
+  "redo_to_1.999955": [
+    "30 x 6 x 20 mm, volume 2339.996 mm3",
+    "Mass 2.34 g",
+    "area 1661.82 mm2, centre (20, 2.205, 10.239)"
+  ],
+  "redo_to_mirror": [
+    "70 x 6 x 20 mm, volume 4679.992 mm3",
+    "Mass 4.68 g",
+    "area 3323.64 mm2, centre (0, 2.205, 10.239)"
+  ],
+  "session2_pid": 89156,
+  "reopen_mirror": [
+    "70 x 6 x 20 mm, volume 4679.992 mm3",
+    "Mass 4.68 g",
+    "area 3323.64 mm2, centre (0, 2.205, 10.239)"
+  ],
+  "reopen_chamfer": [
+    "30 x 6 x 20 mm, volume 2339.996 mm3",
+    "Mass 2.34 g",
+    "area 1661.82 mm2, centre (20, 2.205, 10.239)"
+  ]
+}

@@ -1,0 +1,4 @@
+stock	scale	local_before	local_after	v_raw	v_hand	v_err	v_ok	a_raw	a_hand	a_err	a_ok	c_ok
+trap_notch	2	true	false	23839.978399892	23840.014399892	4.377600e-1	true	7139.412143208	7139.413843797	7.488035e-2	true	true
+two_notches	2	true	false	23839.965199892	23840.014399892	4.761600e-1	true	7779.411483208	7779.413843797	9.312048e-2	true	true
+step_in_side	2	true	false	18719.960399892	18720.014399892	4.032000e-1	true	6563.409943797	6563.413843797	6.336026e-2	true	true
