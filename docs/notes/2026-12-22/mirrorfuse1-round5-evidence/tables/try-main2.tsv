@@ -1,0 +1,62 @@
+Rect_circ6_g-1_free	Centre	orig	made	MAKE_ERR	-	(8.616152,-0.000000,9.000000)	The hole centre must lie on its picked face	-
+Rect_circ6_g-1_free	Centre	last6	made	MAKE_ERR	-	(4.308076,-7.461807,9.000000)	The hole centre must lie on its picked face	-
+Rect_circ6_g-1_free	Offset	orig	made	FAIL	-	(9.616152,-0.000000,9.000000)	The hole entry is outside its named face.	true
+Rect_circ6_g-1_free	Offset	orig	edit	FAIL	-	(9.616152,-0.000000,9.000000)	The hole entry is outside its named face.	true
+Rect_circ6_g-1_free	Offset	orig	back	FAIL	-	(9.616152,-0.000000,9.000000)	The hole entry is outside its named face.	true
+Rect_circ6_g-1_free	Offset	orig	undo	FAIL	-	(9.616152,-0.000000,9.000000)	The hole entry is outside its named face.	true
+Rect_circ6_g-1_free	Offset	orig	redo	FAIL	-	(9.616152,-0.000000,9.000000)	The hole entry is outside its named face.	true
+Rect_circ6_g-1_free	Offset	orig	reopen	FAIL	-	(9.616152,-0.000000,9.000000)	The hole entry is outside its named face.	true	bytes_same=true
+Rect_circ6_g-1_free	Offset	last6	made	FAIL	-	(4.808076,-8.327832,9.000000)	The hole entry is outside its named face.	true
+Rect_circ6_g-1_free	Offset	last6	edit	FAIL	-	(-8.411950,-4.659345,9.000000)	The hole entry is outside its named face.	true
+Rect_circ6_g-1_free	Offset	last6	back	FAIL	-	(4.808076,-8.327832,9.000000)	The hole entry is outside its named face.	true
+Rect_circ6_g-1_free	Offset	last6	undo	FAIL	-	(-8.411950,-4.659345,9.000000)	The hole entry is outside its named face.	true
+Rect_circ6_g-1_free	Offset	last6	redo	FAIL	-	(4.808076,-8.327832,9.000000)	The hole entry is outside its named face.	true
+Rect_circ6_g-1_free	Offset	last6	reopen	FAIL	-	(4.808076,-8.327832,9.000000)	The hole entry is outside its named face.	true	bytes_same=true
+Rect_circ6_g-1_free	Edges	orig	made	AT	(9.616152,1.000000,9.000000)	(9.616152,1.000000,9.000000)		true
+Rect_circ6_g-1_free	Edges	orig	edit	AT	(9.616152,1.000000,9.000000)	(9.616152,1.000000,9.000000)		true
+Rect_circ6_g-1_free	Edges	orig	back	AT	(9.616152,1.000000,9.000000)	(9.616152,1.000000,9.000000)		true
+Rect_circ6_g-1_free	Edges	orig	undo	AT	(9.616152,1.000000,9.000000)	(9.616152,1.000000,9.000000)		true
+Rect_circ6_g-1_free	Edges	orig	redo	AT	(9.616152,1.000000,9.000000)	(9.616152,1.000000,9.000000)		true
+Rect_circ6_g-1_free	Edges	orig	reopen	AT	(9.616152,1.000000,9.000000)	(9.616152,1.000000,9.000000)		true	bytes_same=true
+Rect_circ6_g-1_free	Edges	last6	made	AT	(5.674102,-7.827832,9.000000)	(5.674102,-7.827832,9.000000)		true
+Rect_circ6_g-1_free	Edges	last6	edit	AT	(-7.927416,-5.534117,9.000000)	(-7.927416,-5.534117,9.000000)		true
+Rect_circ6_g-1_free	Edges	last6	back	AT	(5.674102,-7.827832,9.000000)	(5.674102,-7.827832,9.000000)		true
+Rect_circ6_g-1_free	Edges	last6	undo	AT	(-7.927416,-5.534117,9.000000)	(-7.927416,-5.534117,9.000000)		true
+Rect_circ6_g-1_free	Edges	last6	redo	AT	(5.674102,-7.827832,9.000000)	(5.674102,-7.827832,9.000000)		true
+Rect_circ6_g-1_free	Edges	last6	reopen	AT	(5.674102,-7.827832,9.000000)	(5.674102,-7.827832,9.000000)		true	bytes_same=true
+Rect_circ6_g-1_free	Sketch	orig	made	AT	(9.616152,1.000000,11.000000)	(9.616152,1.000000,11.000000)		true
+Rect_circ6_g-1_free	Sketch	orig	edit	AT	(9.616152,1.000000,11.000000)	(9.616152,1.000000,11.000000)		true
+Rect_circ6_g-1_free	Sketch	orig	back	AT	(9.616152,1.000000,11.000000)	(9.616152,1.000000,11.000000)		true
+Rect_circ6_g-1_free	Sketch	orig	undo	AT	(9.616152,1.000000,11.000000)	(9.616152,1.000000,11.000000)		true
+Rect_circ6_g-1_free	Sketch	orig	redo	AT	(9.616152,1.000000,11.000000)	(9.616152,1.000000,11.000000)		true
+Rect_circ6_g-1_free	Sketch	orig	reopen	AT	(9.616152,1.000000,11.000000)	(9.616152,1.000000,11.000000)		true	bytes_same=true
+Rect_circ6_g-1_free	Sketch	last6	made	AT	(5.674102,-7.827832,11.000000)	(5.674102,-7.827832,11.000000)		true
+Rect_circ6_g-1_free	Sketch	last6	edit	ELSE	(5.674102,-7.827832,11.000000)	(-7.927416,-5.534117,11.000000)		true
+Rect_circ6_g-1_free	Sketch	last6	back	AT	(5.674102,-7.827832,11.000000)	(5.674102,-7.827832,11.000000)		true
+Rect_circ6_g-1_free	Sketch	last6	undo	ELSE	(5.674102,-7.827832,11.000000)	(-7.927416,-5.534117,11.000000)		true
+Rect_circ6_g-1_free	Sketch	last6	redo	AT	(5.674102,-7.827832,11.000000)	(5.674102,-7.827832,11.000000)		true
+Rect_circ6_g-1_free	Sketch	last6	reopen	AT	(5.674102,-7.827832,11.000000)	(5.674102,-7.827832,11.000000)		true	bytes_same=true
+Rect_circ6_g-1_free	PlaneR	orig	made	AT	(9.616152,1.000000,14.000000)	(9.616152,1.000000,14.000000)		true
+Rect_circ6_g-1_free	PlaneR	orig	edit	AT	(9.616152,1.000000,14.000000)	(9.616152,1.000000,14.000000)		true
+Rect_circ6_g-1_free	PlaneR	orig	back	AT	(9.616152,1.000000,14.000000)	(9.616152,1.000000,14.000000)		true
+Rect_circ6_g-1_free	PlaneR	orig	undo	AT	(9.616152,1.000000,14.000000)	(9.616152,1.000000,14.000000)		true
+Rect_circ6_g-1_free	PlaneR	orig	redo	AT	(9.616152,1.000000,14.000000)	(9.616152,1.000000,14.000000)		true
+Rect_circ6_g-1_free	PlaneR	orig	reopen	AT	(9.616152,1.000000,14.000000)	(9.616152,1.000000,14.000000)		true	bytes_same=true
+Rect_circ6_g-1_free	PlaneR	last6	made	AT	(5.674102,-7.827832,14.000000)	(5.674102,-7.827832,14.000000)		true
+Rect_circ6_g-1_free	PlaneR	last6	edit	ELSE	(5.674102,-7.827832,14.000000)	(-7.927416,-5.534117,14.000000)		true
+Rect_circ6_g-1_free	PlaneR	last6	back	AT	(5.674102,-7.827832,14.000000)	(5.674102,-7.827832,14.000000)		true
+Rect_circ6_g-1_free	PlaneR	last6	undo	ELSE	(5.674102,-7.827832,14.000000)	(-7.927416,-5.534117,14.000000)		true
+Rect_circ6_g-1_free	PlaneR	last6	redo	AT	(5.674102,-7.827832,14.000000)	(5.674102,-7.827832,14.000000)		true
+Rect_circ6_g-1_free	PlaneR	last6	reopen	AT	(5.674102,-7.827832,14.000000)	(5.674102,-7.827832,14.000000)		true	bytes_same=true
+Rect_circ6_g-1_free	CentreSide	orig	made	ELSE	(9.406152,2.000000,5.000000)	(8.616152,2.000000,5.000000)		true
+Rect_circ6_g-1_free	CentreSide	orig	edit	ELSE	(10.736561,2.000000,5.000000)	(8.616152,2.000000,5.000000)		true
+Rect_circ6_g-1_free	CentreSide	orig	back	ELSE	(9.406152,2.000000,5.000000)	(8.616152,2.000000,5.000000)		true
+Rect_circ6_g-1_free	CentreSide	orig	undo	ELSE	(10.736561,2.000000,5.000000)	(8.616152,2.000000,5.000000)		true
+Rect_circ6_g-1_free	CentreSide	orig	redo	ELSE	(9.406152,2.000000,5.000000)	(8.616152,2.000000,5.000000)		true
+Rect_circ6_g-1_free	CentreSide	orig	reopen	ELSE	(9.406152,2.000000,5.000000)	(8.616152,2.000000,5.000000)		true	bytes_same=true
+Rect_circ6_g-1_free	CentreSide	last6	made	ELSE	(2.971025,-9.145967,5.000000)	(2.576025,-8.461807,5.000000)		true
+Rect_circ6_g-1_free	CentreSide	last6	edit	ELSE	(-10.361119,-3.452674,5.000000)	(-8.506243,-2.425266,5.000000)		true
+Rect_circ6_g-1_free	CentreSide	last6	back	ELSE	(2.971025,-9.145967,5.000000)	(2.576025,-8.461807,5.000000)		true
+Rect_circ6_g-1_free	CentreSide	last6	undo	ELSE	(-10.361119,-3.452674,5.000000)	(-8.506243,-2.425266,5.000000)		true
+Rect_circ6_g-1_free	CentreSide	last6	redo	ELSE	(2.971025,-9.145967,5.000000)	(2.576025,-8.461807,5.000000)		true
+Rect_circ6_g-1_free	CentreSide	last6	reopen	ELSE	(2.971025,-9.145967,5.000000)	(2.576025,-8.461807,5.000000)		true	bytes_same=true

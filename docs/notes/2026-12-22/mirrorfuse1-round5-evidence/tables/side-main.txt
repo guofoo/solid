@@ -1,0 +1,36 @@
+(a) radial Hole on copy 1 of the circle's copy 2 of the line, in a 4 mm plate; edit the line to 50
+  made:   AT (55.487543, -0.000000, 7.000000)
+  reopen: AT (55.487543, -0.000000, 7.000000)
+  edit:   AT (65.487543, -0.000000, 7.000000)
+  undo:   AT (55.487543, -0.000000, 7.000000)
+  redo:   AT (65.487543, -0.000000, 7.000000)
+(a) radial Hole on copy 3 of the circle's copy 2 of the line, in a 4 mm plate; edit the line to 50
+  made:   AT (32.256228, 13.412606, 7.000000)
+  reopen: AT (32.256228, 13.412606, 7.000000)
+  edit:   AT (42.256228, 13.412606, 7.000000)
+  undo:   AT (32.256228, 13.412606, 7.000000)
+  redo:   AT (42.256228, 13.412606, 7.000000)
+(b) Mirror across a Plane 3 mm out from the slanted side: Hole at the centre of the copy's top; edit Keep original off
+  made:   AT (9.366563, 4.683282, 9.000000)
+  reopen: AT (9.366563, 4.683282, 9.000000)
+  edit:   AT (9.366563, 4.683282, 9.000000)
+  undo:   AT (9.366563, 4.683282, 9.000000)
+  redo:   AT (9.366563, 4.683282, 9.000000)
+(b) Mirror across a Plane 3 mm out from the slanted side: Hole at the centre of the copy's bottom side; edit Keep original off
+  made:   AT (12.566563, 2.283282, 5.000000)
+  reopen: AT (12.566563, 2.283282, 5.000000)
+  edit:   AT (12.566563, 2.283282, 5.000000)
+  undo:   AT (12.566563, 2.283282, 5.000000)
+  redo:   AT (12.566563, 2.283282, 5.000000)
+(c) a sketch on copy 2's top, trimmed by a Cut strip; edit the spacing to 25
+  made:   AT (1.000000, -16.000000, 21.000000)
+  reopen: AT (1.000000, -16.000000, 21.000000)
+  edit:   AT (6.000000, -16.000000, 21.000000)
+  undo:   AT (1.000000, -16.000000, 21.000000)
+  redo:   AT (6.000000, -16.000000, 21.000000)
+(c) a Plane 3 mm up and a sketch on it on copy 2's top, trimmed by a Cut strip; edit the spacing to 25
+  made:   AT (1.000000, -16.000000, 24.000000)
+  reopen: AT (1.000000, -16.000000, 24.000000)
+  edit:   AT (6.000000, -16.000000, 24.000000)
+  undo:   AT (1.000000, -16.000000, 24.000000)
+  redo:   AT (6.000000, -16.000000, 24.000000)

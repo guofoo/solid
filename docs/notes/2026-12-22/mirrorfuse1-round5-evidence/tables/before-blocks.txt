@@ -1,0 +1,15 @@
+10108 apart-at-made main=AT tree=AT
+ 240 apart-at-made main=AT tree=MAIN LOST
+  36 apart-at-made main=AT tree=OTHER LOST
+  56 apart-at-made main=ELSE tree=AT
+  16 apart-at-made main=ELSE tree=ELSE
+  20 apart-at-made main=ELSE tree=MAIN
+ 136 apart-at-made main=MAIN tree=AT
+ 980 apart-at-made main=MAIN tree=MAIN
+1604 joined-at-made main=AT tree=AT
+ 110 joined-at-made main=AT tree=MAIN LOST
+  22 joined-at-made main=AT tree=OTHER LOST
+1292 joined-at-made main=ELSE tree=ELSE
+ 264 joined-at-made main=ELSE tree=MAIN
+ 976 joined-at-made main=MAIN tree=MAIN
+  48 joined-at-made main=OTHER tree=OTHER
