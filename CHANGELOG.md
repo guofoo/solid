@@ -19,8 +19,8 @@ One entry per version: what a user can now do, and what is known not to work yet
   4680. At 2 m both copies stand (decision N-744; it goes to the far-frames work).
 - A Shell of a Loft between similar hexagons, where one section is not straight above the
   other, can be hollowed with walls that are too thin at the open end, and the volume is
-  then written to three decimals and wrong: in the measured part (hexagons of 20, 26 and
-  16 mm, each moved 4 mm along X, a 2 mm wall, the top open) it reads 8664.016 mm³ where
+  then written to three decimals and wrong: in the measured part (three hexagons of radius
+  20, 26 and 16 mm, each 4 mm further along X, a 2 mm wall, the top open) it reads 8664.016 mm³ where
   the part is 8678.818 (review DF, decision N-748; `lofthex1`).
 
 **Volume of a bent Sweep**
