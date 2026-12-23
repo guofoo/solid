@@ -1,0 +1,94 @@
+at cbb59117, started 07:03:33
+   Compiling makepad-csg-brep v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/vendor/csg_brep)
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1m 14s
+     Running tests/shell_flush/main.rs (target/release/build/solid-model/80ba33217dd88588/out/shell_flush-80ba33217dd88588)
+
+running 2 tests
+test a_step_at_a_slope ... FAILED
+test different_histories_and_related_corners ... FAILED
+
+failures:
+
+---- a_step_at_a_slope stdout ----
+
+thread 'a_step_at_a_slope' (344354460) panicked at crates/model/tests/shell_flush/main.rs:119:5:
+counts [47, 0, 2, 0, 0, 1]
+Case { shape: Single, slope: 0.01, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } expected Refused("The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners."), got Triangles
+Case { shape: Single, slope: 0.05, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } expected Refused("The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners."), got Triangles
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- different_histories_and_related_corners stdout ----
+
+thread 'different_histories_and_related_corners' (344354461) panicked at crates/model/tests/shell_flush/main.rs:119:5:
+counts [18, 0, 2, 0, 0, 0]
+Case { shape: Draft, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } expected Refused("The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners."), got Triangles
+Case { shape: Draft, slope: 0.25, wall: 1.0, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } expected Refused("The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners."), got Triangles
+
+
+failures:
+    a_step_at_a_slope
+    different_histories_and_related_corners
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.15s
+
+error: test failed, to rerun pass `-p solid-model --test shell_flush`
+     Running tests/shell_mitres/main.rs (target/release/build/solid-model/7c6e92a884c3d5b9/out/shell_mitres-7c6e92a884c3d5b9)
+
+running 5 tests
+test reviewed_corners ... ok
+test square_stock_keeps_a_filled_rib ... ok
+test outward ... ok
+test inward ... ok
+test loft_and_wedge ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 38.89s
+
+     Running tests/topo_far.rs (target/release/build/solid-model/3fc67c96ce025817/out/topo_far-3fc67c96ce025817)
+
+running 1 test
+test far_decline_after_closure ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/topo_sections/main.rs (target/release/build/solid-model/26c5742ca8131d0b/out/topo_sections-26c5742ca8131d0b)
+
+running 9 tests
+test a_bevel_still_cutting_the_section_is_kept ... ok
+test side_opening_changes_the_arm_section ... ok
+test turns::contact_before_placement ... ok
+test turns::intact_bevels_do_not_admit_a_placement_retry ... ok
+test unequal_pyramid_slopes_split_the_apex ... ok
+test unlike_pocket_floors_do_not_merge ... ok
+test review_selection ... ok
+test turns::moving_the_stock_preserves_the_sections ... ok
+test arms_bosses_and_notches ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.58s
+
+error: 1 target failed:
+    `-p solid-model --test shell_flush`
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 13.64s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 13 tests
+test shell::mitres::tests::contact_counts_patches_holes_and_their_edges ... ok
+test shell::mitres::tests::four_planes_have_to_agree_after_the_move ... ok
+test shell::mitres::tests::a_bevel_needs_both_shifted_supports ... ok
+test shell::seams::a_rounding_difference_from_the_stock_is_not_a_cavity ... ok
+test shell::aperture::tests::only_the_picked_island_can_supply_the_aperture ... ok
+test shell::seams::pairing_does_not_establish_positive_material ... ok
+test shell::aperture::tests::neither_an_existing_bore_nor_another_opening_counts ... ok
+test shell::seams::seams_have_the_same_reach_at_every_scale ... ok
+test shell::seams::short_paired_edges_are_preserved_even_with_an_unmatched_seam ... ok
+test shell::seams::closure_is_asked_of_the_kept_triangles ... ok
+test shell::seams::split_edge_is_sealed_only_if_the_opposing_segments_cover_it ... ok
+test shell::seams::wall_range_includes_both_endpoints ... ok
+test shell::seams::closure_belongs_to_the_triangles ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 172 filtered out; finished in 0.11s
+
+pre-check of ready23c: model=101 engine-units=0, ended 07:06:07
