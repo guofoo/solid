@@ -1,0 +1,70 @@
+baseline-build | Wed Dec 23 04:24:06 PST 2026 | 0 | 0 | cargo build --release --offline -p solid-model
+compile1 | Wed Dec 23 04:24:53 PST 2026 | 1 | 0 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/compile
+compile2 | Wed Dec 23 04:25:07 PST 2026 | 0 | 2 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/compile
+base-pocket | Wed Dec 23 04:25:09 PST 2026 | 0 | 1 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/measure base pocket
+compile3 | Wed Dec 23 04:27:08 PST 2026 | 0 | 2 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/compile
+base-pocket64 | Wed Dec 23 04:27:10 PST 2026 | 0 | 1 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/measure base pocket
+base-front | Wed Dec 23 04:27:11 PST 2026 | 0 | 2 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/measure base front
+base-class | Wed Dec 23 04:27:13 PST 2026 | 101 | 4 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/measure base class
+compile4 | Wed Dec 23 04:27:31 PST 2026 | 0 | 2 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/compile
+base-class2 | Wed Dec 23 04:27:33 PST 2026 | 0 | 19 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/measure base class
+base-tracked | Wed Dec 23 04:27:55 PST 2026 | 0 | 1179 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/measure base tracked
+base-select | Wed Dec 23 04:47:38 PST 2026 | 0 | 0 | python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/compare.py
+base-compile | Wed Dec 23 04:47:38 PST 2026 | 0 | 2 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/compile
+base-below | Wed Dec 23 04:47:40 PST 2026 | 0 | 6 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/measure base below
+base-audit | Wed Dec 23 04:47:46 PST 2026 | 0 | 6 | python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/audit.py /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/base
+base-bench | Wed Dec 23 04:47:52 PST 2026 | 0 | 28 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/bench base
+base-seam | Wed Dec 23 04:48:25 PST 2026 | 0 | 0 | python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/seam.py /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/base/axial-chamfer-0.00000-final.facets
+base-select2 | Wed Dec 23 04:48:25 PST 2026 | 0 | 0 | python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/compare.py
+base-bench2 | Wed Dec 23 04:48:25 PST 2026 | 0 | 29 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/bench base
+K-compile | Wed Dec 23 04:48:58 PST 2026 | 0 | 6 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/compile
+K-pocket | Wed Dec 23 04:49:04 PST 2026 | 0 | 1 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/measure K pocket
+K-class | Wed Dec 23 04:49:05 PST 2026 | 0 | 20 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/measure K class
+K-front | Wed Dec 23 04:49:25 PST 2026 | 0 | 2 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/measure K front
+K-below | Wed Dec 23 04:49:27 PST 2026 | 0 | 5 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/measure K below
+K-audit | Wed Dec 23 04:49:32 PST 2026 | 0 | 4 | python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/audit.py /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/K
+K-bench | Wed Dec 23 04:49:42 PST 2026 | 0 | 26 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/bench K
+K-volumes | Wed Dec 23 04:50:08 PST 2026 | 0 | 91 | tools/gate/volumes.sh
+K-model | Wed Dec 23 04:51:39 PST 2026 | 101 | 128 | cargo test --release --offline -p solid-model --test chamfer_runs --test chamfer_weld --test chamferend --no-fail-fast
+K-roundtrip | Wed Dec 23 04:53:47 PST 2026 | 0 | 14 | cargo test --release --offline -p solid-model --test sketch_file_roundtrip -- --exact every_tracked_part_round_trips
+K-facade | Wed Dec 23 04:54:01 PST 2026 | 101 | 2694 | cargo test --release --offline -p makepad-csg-brep-model --no-fail-fast
+K-kernel | Wed Dec 23 05:38:55 PST 2026 | 101 | 0 | cargo test --release --offline --manifest-path vendor/csg_brep/Cargo.toml --no-fail-fast
+K-walldiff | Wed Dec 23 05:39:01 PST 2026 | 0 | 0 | python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/modeldiff.py /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/K-model.log
+K-kernel-package | Wed Dec 23 05:39:01 PST 2026 | 101 | 0 | cargo test --release --offline -p makepad-csg-brep --no-fail-fast
+K-tracked | Wed Dec 23 05:39:06 PST 2026 | 0 | 968 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/measure K tracked
+K-compare | Wed Dec 23 05:55:18 PST 2026 | 0 | 0 | python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/compare.py K
+K-kernel-copy | Wed Dec 23 05:55:18 PST 2026 | 101 | 1 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/kernel
+K-kernel-patched-paths | Wed Dec 23 05:55:25 PST 2026 | 0 | 258 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/kernel2
+K-engine | Wed Dec 23 05:59:47 PST 2026 | 101 | 1510 | cargo test --release --offline -p solid-engine --no-fail-fast
+restored-model | Wed Dec 23 06:25:02 PST 2026 | 0 | 174 | cargo test --release --offline -p solid-model --test chamfer_runs --test chamfer_weld --test chamferend --no-fail-fast
+V-compile | Wed Dec 23 06:28:01 PST 2026 | 0 | 8 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/compile
+V-pocket | Wed Dec 23 06:28:09 PST 2026 | 0 | 1 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/measure V pocket
+V-class | Wed Dec 23 06:28:10 PST 2026 | 0 | 16 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/measure V class
+V-front | Wed Dec 23 06:28:27 PST 2026 | 0 | 2 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/measure V front
+V-below | Wed Dec 23 06:28:29 PST 2026 | 0 | 4 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/measure V below
+V-audit | Wed Dec 23 06:28:33 PST 2026 | 0 | 6 | python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/audit.py /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/V
+V-bench | Wed Dec 23 06:28:39 PST 2026 | 0 | 32 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/bench V
+V-tracked | Wed Dec 23 06:29:16 PST 2026 | 0 | 916 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/measure V tracked
+V-compare | Wed Dec 23 06:44:32 PST 2026 | 0 | 0 | python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/compare.py V
+V-volumes | Wed Dec 23 06:44:32 PST 2026 | 0 | 58 | tools/gate/volumes.sh
+V-model | Wed Dec 23 06:45:30 PST 2026 | 101 | 117 | cargo test --release --offline -p solid-model --test chamfer_runs --test chamfer_weld --test chamferend --no-fail-fast
+V-roundtrip | Wed Dec 23 06:47:27 PST 2026 | 0 | 13 | cargo test --release --offline -p solid-model --test sketch_file_roundtrip -- --exact every_tracked_part_round_trips
+V-engine | Wed Dec 23 06:47:40 PST 2026 | 101 | 1402 | cargo test --release --offline -p solid-engine --no-fail-fast
+V-check | Wed Dec 23 07:11:06 PST 2026 | 0 | 10 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/timecheck
+V-summary | Wed Dec 23 07:11:16 PST 2026 | 0 | 0 | python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/finalize.py
+restored-engine | Wed Dec 23 07:11:22 PST 2026 | 0 | 87 | cargo test --release --offline -p solid-engine --test chamfer_size --test chamferabout1 --test shell_far --no-fail-fast
+restored-facade | Wed Dec 23 07:12:49 PST 2026 | 0 | 15 | cargo test --release --offline -p makepad-csg-brep-model --test chamfer_size --test fillet_words --no-fail-fast
+prism-control | Wed Dec 23 07:13:08 PST 2026 | 1 | 8 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/controlrun
+prism-audit | Wed Dec 23 07:13:30 PST 2026 | 0 | 2 | python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/audit.py /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/control-tables
+near | Wed Dec 23 07:13:57 PST 2026 | 0 | 9 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/near
+listcheck | Wed Dec 23 07:14:21 PST 2026 | 0 | 0 | python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/listcheck.py
+checkdata | Wed Dec 23 07:14:47 PST 2026 | 0 | 0 | python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/checkdata.py
+restored-pocket | Wed Dec 23 07:15:15 PST 2026 | 1 | 1 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/replay
+assert-base | Wed Dec 23 07:15:16 PST 2026 | 1 | 0 | python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/assert_pocket.py base
+assert-K | Wed Dec 23 07:15:16 PST 2026 | 1 | 0 | python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/assert_pocket.py K
+assert-V | Wed Dec 23 07:15:16 PST 2026 | 0 | 1 | python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/assert_pocket.py V
+assert-restored | Wed Dec 23 07:15:17 PST 2026 | 1 | 0 | python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/assert_pocket.py restored
+restored-pocket2 | Wed Dec 23 07:15:23 PST 2026 | 0 | 3 | /bin/bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/replay
+assert-restored2 | Wed Dec 23 07:15:26 PST 2026 | 1 | 0 | python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/assert_pocket.py restored
+quadrature | Wed Dec 23 07:15:37 PST 2026 | 0 | 0 | python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/converge.py
+summaries | Wed Dec 23 07:15:56 PST 2026 | 0 | 0 | python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferpocket1/finalize.py

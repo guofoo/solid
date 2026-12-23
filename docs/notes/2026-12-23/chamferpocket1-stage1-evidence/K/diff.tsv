@@ -1,0 +1,15 @@
+file	id	field	base	trial
+docs/notes/2026-12-03/by-hand-8/parts/clamp-pre-resave.solid	12	rawV	51127.753895613256	51127.75389561325
+docs/notes/2026-12-03/by-hand-8/parts/clamp-pre-resave.solid	12	V	51127.753895613256	51127.75389561325
+docs/notes/2026-12-03/by-hand-8/parts/clamp.solid	12	rawV	51127.753895613256	51127.75389561325
+docs/notes/2026-12-03/by-hand-8/parts/clamp.solid	12	V	51127.753895613256	51127.75389561325
+docs/notes/2026-12-06/review-ah-parts/corner-C5R3-chain-r2.solid	4	route	exact	refused
+docs/notes/2026-12-06/review-ah-parts/corner-C5R3-chain-r2.solid	4	rawV	47153.66683021953	-
+docs/notes/2026-12-06/review-ah-parts/corner-C5R3-chain-r2.solid	4	V	47153.66683021953	-
+docs/notes/2026-12-06/review-ah-parts/corner-C5R3-chain-r2.solid	4	dV	0.037216781411985034	-
+docs/notes/2026-12-06/review-ah-parts/corner-C5R3-chain-r2.solid	4	stepV	0.1	-
+docs/notes/2026-12-06/review-ah-parts/corner-C5R3-chain-r2.solid	4	writeV	47153.7	-
+docs/notes/2026-12-06/review-ah-parts/corner-C5R3-chain-r2.solid	4	reason	-	The exact kernel reports that the 2 mm fillet runs into a neighbouring face it cannot trim against (often too large for the material beside the edge: try a smaller size) (Fillet Merge Failure: Result Is Not A Closed Manifold Solid).
+docs/notes/2026-12-06/review-ah-parts/slantcyl-R1.solid	4	rawV	6264.2643648177855	6264.264368565418
+docs/notes/2026-12-06/review-ah-parts/slantcyl-R1.solid	4	V	6264.2643648177855	6264.264368565418
+docs/notes/2026-12-06/review-ah-parts/slantcyl-R1.solid	4	dV	0.2626157869038654	0.2286952081813719

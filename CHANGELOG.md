@@ -4,6 +4,20 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.34.6 (in work, untagged)
 
+**Known problems found on 2026-12-23 and not yet repaired** (both as before this version)
+
+- A Chamfer or a Fillet that is large enough to reach past the two faces of its edge, into a
+  pocket, a plain or tapped Hole, a Shell's cavity, a Rib or a joined body, can be built with
+  faces that pass through each other. Properties then writes a wrong volume, area and centre,
+  and without "about": in the measured part, where a 2 mm Chamfer just touches a pocket, a
+  6 mm Chamfer reads 3804 mm³ where the part is 3852. A Chamfer or Fillet that stops short of
+  the pocket is right (`chamferpocket1`, decision N-747).
+- A part that is turned and then copied 20 m or more away, by a Linear Pattern of the whole
+  body or by a Union with a duplicate, can come out of the exact build as one copy. In the
+  measured part (a chamfered stock sketched on the YZ plane and turned 37° about Z, its copy
+  20 m along X) the exact body has half its vertices and 2340 mm³ where the two copies are
+  4680. At 2 m both copies stand (decision N-744; it goes to the far-frames work).
+
 **Volume of a bent Sweep**
 
 A bent Sweep now shows volume, area and centre within one step of the

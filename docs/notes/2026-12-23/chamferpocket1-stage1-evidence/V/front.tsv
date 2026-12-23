@@ -1,0 +1,13 @@
+key	case	round	g	s	cpu_us	route	reason	F	E	triangles	rawV	rawA	rawC	V	dV	stepV	writeV	A	dA	stepA	writeA	X	dX	stepX	writeX	Y	dY	stepY	writeY	Z	dZ	stepZ	writeZ
+front-chamfer--0.00001-final	front	false	-0.00001	1.99999	119365	exact	-	8	17	622	4714.867858770736	2004.8353266282948	[14.999999999996378, 4.042418622534872, 10.156085771784861]	4714.867858770736	0.00000043749925308295304	0.001	4714.868	2004.8353266282948	0.000002005787149184398	0.001	2004.835	14.999999999996378	0.000000006854030401818675	0.001	15	4.042418622534872	0.000000006854027968746847	0.001	4.042	10.156085771784861	0.000000006854029326253654	0.001	10.156
+front-chamfer-0.00000-final	front	false	0	2	100319	refused	The exact finish touches or crosses another face. Try a smaller size.
+front-chamfer-0.00001-final	front	false	0.00001	2.00001	103176	refused	The triangle model could not verify the 2.00001 mm chamfer.
+front-chamfer-0.00100-final	front	false	0.001	2.001	70655	refused	The face of Extrude 1 is 2 mm wide beside this edge. A 2.001 mm chamfer needs 2.001 mm.
+front-chamfer-0.10000-final	front	false	0.1	2.1	66233	refused	The face of Extrude 1 is 2 mm wide beside this edge. A 2.1 mm chamfer needs 2.1 mm.
+front-chamfer-1.00000-final	front	false	1	3	66157	refused	The face of Extrude 1 is 2 mm wide beside this edge. A 3 mm chamfer needs 3 mm.
+front-fillet--0.00001-final	front	true	-0.00001	1.99999	121620	exact	-	8	15	764	4749.115295907146	2016.5134079941415	[14.999999999996403, 4.01926750089528, 10.08884697944149]	4749.115295907146	0.0000005898578691314028	0.001	4749.115	2016.5134079941415	0.000002017581605016578	0.001	2016.513	14.999999999996403	0.000000009174293579302109	0.001	15	4.01926750089528	0.000000009174291141089699	0.001	4.019	10.08884697944149	0.000000009174292488807077	0.001	10.089
+front-fillet-0.00000-final	front	true	0	2	87300	refused	The exact finish touches or crosses another face. Try a smaller size.
+front-fillet-0.00001-final	front	true	0.00001	2.00001	85472	refused	The triangle model could not verify the 2.00001 mm fillet.
+front-fillet-0.00100-final	front	true	0.001	2.001	82029	refused	The face of Extrude 1 is 2 mm wide beside this edge. A 2.001 mm fillet needs 2.001 mm.
+front-fillet-0.10000-final	front	true	0.1	2.1	79076	refused	The face of Extrude 1 is 2 mm wide beside this edge. A 2.1 mm fillet needs 2.1 mm.
+front-fillet-1.00000-final	front	true	1	3	75171	refused	The face of Extrude 1 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm.

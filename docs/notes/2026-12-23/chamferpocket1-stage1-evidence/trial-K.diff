@@ -1,0 +1,21 @@
+commit e4b8405164abf03b068eff4edef0188efdc21bf5
+Author: guofoo <guofoo@gmail.com>
+Date:   Wed Dec 23 04:48:58 2026 -0800
+
+    Trial K: intersect the blend with the whole stock after edge setup resets global merge
+
+diff --git a/vendor/csg_brep_model/src/ops.rs b/vendor/csg_brep_model/src/ops.rs
+index 426822f10..916dd5693 100644
+--- a/vendor/csg_brep_model/src/ops.rs
++++ b/vendor/csg_brep_model/src/ops.rs
+@@ -505,6 +505,10 @@ fn blend(k: &mut Kernel, b: &mut Body, edges: &[EdgeId], radii: &[f64], size: f6
+     {
+         let mut session = FilletSession::new(k, b)?;
+         session.prepare_per_edge_constant_radius(k, edges, radii, &vec![generator; edges.len()], 1, 1.0)?;
++        // SetFilletParameters resets the option set by prepare_per_edge.
++        // An interior pocket can meet the blend without meeting either
++        // rail or either end. Intersect the two bodies before trimming.
++        session.set_do_global_merge(true);
+         let done = if bevel {
+             session.create_corners(k, None).and_then(|()| {
+                 for corner in session.fillet_corners()? {

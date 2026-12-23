@@ -1,0 +1,100 @@
+tree	case	finish	right	explained	wrong	at	+0.001	+0.1	+1
+base	pocket	chamfer	0	0	4	wrong exact	wrong exact	wrong exact	wrong exact
+base	pocket	fillet	0	0	4	wrong exact	wrong exact	wrong exact	wrong exact
+base	pocket	both	0	0	8
+base	axial	chamfer	0	3	1	wrong about	said about	said about	said about
+base	axial	fillet	0	4	0	said about	said about	said about	said about
+base	axial	both	0	7	1
+base	slot	chamfer	0	3	1	wrong exact	said about	said about	said about
+base	slot	fillet	0	3	1	wrong exact	said about	said about	said about
+base	slot	both	0	6	2
+base	shell	chamfer	0	0	4	wrong exact	wrong exact	wrong exact	wrong exact
+base	shell	fillet	0	0	4	wrong exact	wrong exact	wrong exact	wrong exact
+base	shell	both	0	0	8
+base	join	chamfer	0	0	4	wrong exact	wrong exact	wrong exact	wrong exact
+base	join	fillet	0	0	4	wrong exact	wrong exact	wrong exact	wrong exact
+base	join	both	0	0	8
+base	rib	chamfer	0	0	4	wrong exact	wrong exact	wrong exact	wrong exact
+base	rib	fillet	0	0	4	wrong exact	wrong exact	wrong exact	wrong exact
+base	rib	both	0	0	8
+base	Simple	chamfer	0	0	4	wrong exact	wrong exact	wrong exact	wrong exact
+base	Simple	fillet	0	0	4	wrong exact	wrong exact	wrong exact	wrong exact
+base	Simple	both	0	0	8
+base	Counterbore	chamfer	0	4	0	said refused	said about	said about	said about
+base	Counterbore	fillet	0	4	0	said about	said about	said about	said about
+base	Counterbore	both	0	8	0
+base	Countersink	chamfer	0	4	0	said about	said about	said about	said about
+base	Countersink	fillet	0	4	0	said about	said about	said about	said about
+base	Countersink	both	0	8	0
+base	Tapped	chamfer	0	0	4	wrong exact	wrong exact	wrong exact	wrong exact
+base	Tapped	fillet	0	0	4	wrong exact	wrong exact	wrong exact	wrong exact
+base	Tapped	both	0	0	8
+base	ALL	chamfer	0	14	26
+base	ALL	fillet	0	15	25
+base	ALL	both	0	29	51
+K	pocket	chamfer	0	3	1	wrong exact	said about	said about	said about
+K	pocket	fillet	0	3	1	wrong exact	said about	said about	said about
+K	pocket	both	0	6	2
+K	axial	chamfer	2	1	1	wrong about	said about	right exact	right exact
+K	axial	fillet	2	2	0	said about	said about	right exact	right exact
+K	axial	both	4	3	1
+K	slot	chamfer	3	0	1	wrong exact	right exact	right exact	right exact
+K	slot	fillet	3	0	1	wrong exact	right exact	right exact	right exact
+K	slot	both	6	0	2
+K	shell	chamfer	0	3	1	wrong exact	said about	said about	said about
+K	shell	fillet	0	3	1	wrong exact	said about	said about	said about
+K	shell	both	0	6	2
+K	join	chamfer	0	3	1	wrong exact	said about	said about	said about
+K	join	fillet	0	3	1	wrong exact	said about	said about	said about
+K	join	both	0	6	2
+K	rib	chamfer	0	3	1	wrong about	said about	said about	said about
+K	rib	fillet	0	3	1	wrong about	said about	said about	said about
+K	rib	both	0	6	2
+K	Simple	chamfer	0	3	1	wrong exact	said about	said about	said about
+K	Simple	fillet	0	3	1	wrong exact	said about	said about	said about
+K	Simple	both	0	6	2
+K	Counterbore	chamfer	2	2	0	said refused	said about	right exact	right exact
+K	Counterbore	fillet	2	2	0	said about	said about	right exact	right exact
+K	Counterbore	both	4	4	0
+K	Countersink	chamfer	2	2	0	said about	said about	right exact	right exact
+K	Countersink	fillet	2	2	0	said about	said about	right exact	right exact
+K	Countersink	both	4	4	0
+K	Tapped	chamfer	0	3	1	wrong exact	said about	said about	said about
+K	Tapped	fillet	0	3	1	wrong exact	said about	said about	said about
+K	Tapped	both	0	6	2
+K	ALL	chamfer	9	23	8
+K	ALL	fillet	9	24	7
+K	ALL	both	18	47	15
+V	pocket	chamfer	0	4	0	said refused	said about	said about	said about
+V	pocket	fillet	0	3	1	wrong about	said about	said about	said about
+V	pocket	both	0	7	1
+V	axial	chamfer	0	3	1	wrong about	said about	said about	said about
+V	axial	fillet	0	4	0	said about	said about	said about	said about
+V	axial	both	0	7	1
+V	slot	chamfer	0	4	0	said refused	said about	said about	said about
+V	slot	fillet	0	4	0	said refused	said about	said about	said about
+V	slot	both	0	8	0
+V	shell	chamfer	0	3	1	wrong about	said about	said about	said about
+V	shell	fillet	0	3	1	wrong about	said about	said about	said about
+V	shell	both	0	6	2
+V	join	chamfer	0	4	0	said refused	said about	said about	said about
+V	join	fillet	0	3	1	wrong about	said about	said about	said about
+V	join	both	0	7	1
+V	rib	chamfer	0	3	1	wrong about	said about	said about	said about
+V	rib	fillet	0	3	1	wrong about	said about	said about	said about
+V	rib	both	0	6	2
+V	Simple	chamfer	0	4	0	said about	said about	said about	said about
+V	Simple	fillet	0	3	1	wrong exact	said about	said about	said about
+V	Simple	both	0	7	1
+V	Counterbore	chamfer	0	4	0	said refused	said about	said about	said about
+V	Counterbore	fillet	0	4	0	said about	said about	said about	said about
+V	Counterbore	both	0	8	0
+V	Countersink	chamfer	0	4	0	said about	said about	said about	said about
+V	Countersink	fillet	0	4	0	said about	said about	said about	said about
+V	Countersink	both	0	8	0
+V	Tapped	chamfer	0	4	0	said about	said about	said about	said about
+V	Tapped	fillet	0	3	1	wrong exact	said about	said about	said about
+V	Tapped	both	0	7	1
+V	ALL	chamfer	0	37	3
+V	ALL	fillet	0	34	6
+V	ALL	both	0	71	9

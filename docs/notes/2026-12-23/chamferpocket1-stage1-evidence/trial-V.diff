@@ -1,0 +1,52 @@
+commit dd960244bc300d52c6b2c38e69c7fa36f32e0eeb
+Author: guofoo <guofoo@gmail.com>
+Date:   Wed Dec 23 06:28:00 2026 -0800
+
+    Trial V: reject self-intersections in the exact finish tessellation before using it as stock
+
+diff --git a/crates/engine/src/exact/recipe.rs b/crates/engine/src/exact/recipe.rs
+index fa462adc2..eeeed448f 100644
+--- a/crates/engine/src/exact/recipe.rs
++++ b/crates/engine/src/exact/recipe.rs
+@@ -523,6 +523,10 @@ pub(super) fn lower(
+                 size,
+                 matches!(solid, Solid::Fillet { .. }),
+             )?;
++            if crate::finish::finish_crosses_itself(&result) {
++                let why = "The exact finish touches or crosses another face. Try a smaller size.";
++                return Err(BuildError::refused(why, crate::approximation::Approximation::FinishDetail(why.into())));
++            }
+             if composite {
+                 let before = worker.volume_cancellable(input_steps, stop)?;
+                 let after = worker.volume_cancellable(g::eval::brep_steps(graph, blend), stop)?;
+diff --git a/crates/engine/src/finish.rs b/crates/engine/src/finish.rs
+index 109acce59..660af3741 100644
+--- a/crates/engine/src/finish.rs
++++ b/crates/engine/src/finish.rs
+@@ -517,6 +517,26 @@ pub(super) fn check_blend_body(
+     Ok(())
+ }
+ 
++/// A closed surface with paired edges can still pass through itself.
++/// Test the finish here, before any later feature uses it as stock.
++/// The tessellator may give the same point separate indices on either
++/// side of a seam. Match those corners as acceptance::surface does.
++pub(crate) fn finish_crosses_itself(mesh: &TriMesh) -> bool {
++    use makepad_csg_mesh::bvh::Bvh;
++    let mut points = std::collections::HashMap::new();
++    let mut joined = TriMesh::with_capacity(mesh.vertices.len(), mesh.triangles.len());
++    let indices: Vec<_> = mesh.vertices.iter().map(|&p| {
++        let key = [p.x, p.y, p.z].map(|x| (x as f32 + 0.).to_bits());
++        *points.entry(key).or_insert_with(|| {
++            let i = joined.vertices.len() as u32;
++            joined.vertices.push(p);
++            i
++        })
++    }).collect();
++    joined.triangles.extend(mesh.triangles.iter().map(|t| t.map(|i| indices[i as usize])));
++    !Bvh::build(&joined).self_intersections(1).is_empty()
++}
++
+ pub(super) fn check_blend_bounds(source: &TriMesh, result: &TriMesh, size: f64, round: bool) -> Result<P3, BuildError> {
+     let (lo, hi) = surface_bounds(source);
+     let (new_lo, new_hi) = surface_bounds(result);
