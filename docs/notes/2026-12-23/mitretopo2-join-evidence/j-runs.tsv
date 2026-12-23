@@ -1,0 +1,10 @@
+run	start	exit	seconds	stdout_lines	command
+j-four	2026-12-23 07:11:31 PST	101	8	0	cargo test --release --offline -p solid-model --test shell_flush read_the_four_before_pinning -- --nocapture
+j-four2	2026-12-23 07:12:50 PST	0	1	6	cargo test --release --offline -p solid-model --test shell_flush read_the_four_before_pinning -- --nocapture
+j-flush	2026-12-23 07:13:26 PST	0	21	7	cargo test --release --offline -p solid-model --test shell_flush
+j-out	2026-12-23 07:14:03 PST	101	35	29	cargo test --release --offline -p solid-model --test shell_flush
+j-restored	2026-12-23 07:14:45 PST	0	34	7	cargo test --release --offline -p solid-model --test shell_flush
+j-model	2026-12-23 07:15:19 PST	0	583	121	cargo test --release --offline -p solid-model --test shell_mitres --test topo_sections --test topo_far --test shell_documents --test shell_walls --test shell_corners --test chamfer_runs
+j-units	2026-12-23 07:25:02 PST	0	3	18	cargo test --release --offline -p solid-engine --lib shell::
+j-flatfar	2026-12-23 07:25:05 PST	0	830	30	cargo test --release --offline -p solid-engine --test shell_flat --test shell_far
+j-guards	2026-12-23 07:38:55 PST	0	62	78	cargo test --release --offline -p solid -- tests::seam:: tests::clocks:: tests::temp_places:: tests::sources:: tests::new_features:: tests::window:: tests::demo_lines::

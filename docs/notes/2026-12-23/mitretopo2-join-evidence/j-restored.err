@@ -1,0 +1,7 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 10.46s
+     Running tests/shell_flush/main.rs (target/release/build/solid-model/80ba33217dd88588/out/shell_flush-80ba33217dd88588)
+real 34.27
+user 78.17
+sys 2.43

@@ -1,0 +1,14 @@
+   Compiling makepad-csg-brep v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/vendor/csg_brep)
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/model)
+error: 15 positional arguments in format string, but there are 14 arguments
+   --> crates/model/tests/shell_flush/main.rs:147:25
+    |
+147 | ...W\t{:?}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",c.shape,c.slope,c.wall,m.exact,v.readable(None).unwrap(),shown_step(v.error),a.readable(None).unwrap(),shown_step(a.error),m.volume,hv,m.volume-hv,m.area,ha,m.area-ha);
+    |       ^^^^  ^^  ^^  ^^  ^^  ^^  ^^  ^^  ^^  ^^  ^^  ^^  ^^  ^^  ^^  ------- ------- ------ ------- ------------------------- ------------------- ------------------------- ------------------- -------- -- ----------- ------ -- ---------
+
+error: could not compile `solid-model` (test "shell_flush") due to 1 previous error
+real 7.82
+user 7.09
+sys 2.47
