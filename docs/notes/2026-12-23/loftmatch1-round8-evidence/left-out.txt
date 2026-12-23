@@ -1,0 +1,1 @@
+Only the tables, logs and probes the report names are copied here (those over 300 KB as .gz); the engineer's folder holds the rest, and a reboot clears it. Not found:

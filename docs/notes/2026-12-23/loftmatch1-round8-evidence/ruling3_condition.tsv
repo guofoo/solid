@@ -1,0 +1,12 @@
+# Ruling 3's condition (N-728): every row where a Loft joined anew took the arm (cutter declined, erosion measured), merged head 846f4e54 + route prints.
+# source	case	arm	outcome	volume written / hand	volume step	area written / hand	area step	holds
+sweep	F1 n3 lean10 Top k10000 origin wall 0.05 0.05	walls held	built about	15800000000.000000/15773800610.986654	100000000	631000000000.000000/630952058076.267334	1000000000	yes
+sweep	F1 n3 lean10 Top k10000 away wall 0.05 0.05	walls held	refused: The shell walls do not close. Change the thickness or choose another opening.	-	-	-	-	no figure written
+sweep	F1 n3 lean10 Both k10000 origin wall 0.05 0.05	walls held	built about	11800000000.000000/11773804331.824066	100000000	471000000000.000000/470952273248.689453	1000000000	yes
+sweep	F1 n3 lean10 Both k10000 away wall 0.05 0.05	walls held	refused: The shell walls do not close. Change the thickness or choose another opening.	-	-	-	-	no figure written
+far	F1 n3 lean10 Top k10000 far98765432.1 wall 0.05 0.05	walls held (origin build and far build)	refused: The shell walls do not close. Change the thickness or choose another opening.	-	-	-	-	no figure written (the origin build is the sweep row above)
+far	F1 n3 lean10 Both k10000 far98765432.1 wall 0.05 0.05	walls held (origin build and far build)	refused: The shell walls do not close. Change the thickness or choose another opening.	-	-	-	-	no figure written (the origin build is the sweep row above)
+loft_shells	(8 builds; by their routes the four documents above, not matched row by row)	walls held	the test's judge: within step or refused	-	-	-	-	yes (13 passed)
+shell_mitres	its Lofts are built as before (loft_anew_inside false at all 1137 entries)	not taken	-	-	-	-	-	-
+# arm sampled (walls not held): taken 0 times in all of the above.
+# Rows where the arm wrote a figure: 2; holding: 2; not holding: 0. Arrangement: the arm stands (not S).

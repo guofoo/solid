@@ -1,0 +1,54 @@
+group	class	baseIn	baseOut	baseRef	headIn	headOut	headRef
+matrix	total	394	6	728	1060	6	62
+matrix	bevel below tolerance	0	0	2	0	0	2
+matrix	boss bevel gone	0	0	6	6	0	0
+matrix	concurrent apex	0	0	1	1	0	0
+matrix	existing build	394	6	0	394	6	0
+matrix	flush filled	0	0	30	30	0	0
+matrix	flush split	0	0	29	29	0	0
+matrix	group fills	0	0	60	60	0	0
+matrix	island fills	0	0	60	60	0	0
+matrix	one-axis slope and filled boss	0	0	12	12	0	0
+matrix	opening closes	0	0	60	0	0	60
+matrix	partly filled group	0	0	189	189	0	0
+matrix	pockets meet	0	0	99	99	0	0
+matrix	pockets meet + rib fills	0	0	60	60	0	0
+matrix	rib or bosses fill	0	0	120	120	0	0
+item2	total	14	0	16	30	0	0
+item2	boss bevel gone	0	0	1	1	0	0
+item2	existing build	14	0	0	14	0	0
+item2	flush split	0	0	1	1	0	0
+item2	island fills	0	0	3	3	0	0
+item2	one-axis slope and filled boss	0	0	2	2	0	0
+item2	partly filled group	0	0	3	3	0	0
+item2	pockets meet	0	0	4	4	0	0
+item2	rib or bosses fill	0	0	2	2	0	0
+item4	total	54	0	36	90	0	0
+item4	arms fill after bevel	0	0	18	18	0	0
+item4	existing build	54	0	0	54	0	0
+item4	local bevel gone	0	0	3	3	0	0
+item4	one-axis slope and filled boss	0	0	6	6	0	0
+item4	rib or bosses fill	0	0	6	6	0	0
+item4	sloping rib fills	0	0	3	3	0	0
+notch_extra	total	30	0	6	36	0	0
+notch_extra	existing build	30	0	0	30	0	0
+notch_extra	notch separates	0	0	6	6	0	0
+all	total	492	6	786	1216	6	62
+all	arms fill after bevel	0	0	18	18	0	0
+all	bevel below tolerance	0	0	2	0	0	2
+all	boss bevel gone	0	0	7	7	0	0
+all	concurrent apex	0	0	1	1	0	0
+all	existing build	492	6	0	492	6	0
+all	flush filled	0	0	30	30	0	0
+all	flush split	0	0	30	30	0	0
+all	group fills	0	0	60	60	0	0
+all	island fills	0	0	63	63	0	0
+all	local bevel gone	0	0	3	3	0	0
+all	notch separates	0	0	6	6	0	0
+all	one-axis slope and filled boss	0	0	20	20	0	0
+all	opening closes	0	0	60	0	0	60
+all	partly filled group	0	0	192	192	0	0
+all	pockets meet	0	0	103	103	0	0
+all	pockets meet + rib fills	0	0	60	60	0	0
+all	rib or bosses fill	0	0	128	128	0	0
+all	sloping rib fills	0	0	3	3	0	0

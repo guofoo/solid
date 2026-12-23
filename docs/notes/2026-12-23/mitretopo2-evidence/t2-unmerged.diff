@@ -1,0 +1,48 @@
+diff --git a/crates/engine/src/shell.rs b/crates/engine/src/shell.rs
+index 4d8d57fb2..db6bd1e8c 100644
+--- a/crates/engine/src/shell.rs
++++ b/crates/engine/src/shell.rs
+@@ -373,8 +373,21 @@ pub(super) fn exact_shell(
+             let offset = mitres::cutter(mesh, t, &opened, stop);
+             // A distant placement can round a zero-width section into
+             // a pair of faces. Decide the contact before that placement.
+-            if offset.is_none() || (stock_rounding > EPS && matches!(offset, Some(mitres::Offset::Section(_)))) {
+-                if let Some(node) = mitres::placed(graph, evaluator, source, mesh, open, t, stop) {
++            // A false surviving edge can fool even the original three-plane
++            // solver. Only replace it if a section is proved on the intact
++            // stock. Each endpoint can round by at most stock_rounding.
++            let fragile = match &offset {
++                Some(mitres::Offset::Cavity(m)) if stock_rounding > EPS => {
++                    m.triangles.iter().any(|tri| (0..3).any(|i| {
++                        let a = m.vertices[tri[i] as usize];
++                        let b = m.vertices[tri[(i + 1) % 3] as usize];
++                        a.distance(b) <= 2. * stock_rounding
++                    }))
++                }
++                _ => false,
++            };
++            if fragile || offset.is_none() || (stock_rounding > EPS && matches!(offset, Some(mitres::Offset::Section(_)))) {
++                if let Some(node) = mitres::placed(graph, evaluator, source, mesh, open, t, fragile, stop) {
+                     return Ok(Construction::Difference(node));
+                 }
+             }
+diff --git a/crates/engine/src/shell/mitres/placed.rs b/crates/engine/src/shell/mitres/placed.rs
+index 98e5fca3d..950dda076 100644
+--- a/crates/engine/src/shell/mitres/placed.rs
++++ b/crates/engine/src/shell/mitres/placed.rs
+@@ -17,6 +17,7 @@ pub(in crate::shell) fn placed(
+     mesh: &TriMesh,
+     open: &[(usize, FacePick)],
+     t: f64,
++    require_section: bool,
+     stop: &dyn Fn() -> bool,
+ ) -> Option<NodeId> {
+     let mut moves = vec![];
+@@ -54,6 +55,7 @@ pub(in crate::shell) fn placed(
+         opened.extend(aperture::island(&stock, seed, pick, EPS).0);
+     }
+     let out = match cutter(&stock, t, &opened, stop)? {
++        Offset::Cavity(_) if require_section => return None,
+         Offset::Cavity(m) | Offset::Section(m) => m,
+         Offset::Erode => return None,
+     };

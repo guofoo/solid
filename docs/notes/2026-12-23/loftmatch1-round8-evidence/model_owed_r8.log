@@ -1,0 +1,123 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyB/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyB/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 8.36s
+     Running tests/loft_shells.rs (target/release/build/solid-model/28de359d87a1031f/out/loft_shells-28de359d87a1031f)
+
+running 13 tests
+test a_shell_on_a_square_turned_a_millionth_of_a_degree_is_within_its_doubt ... ok
+test every_large_shell_on_a_loft_of_ls_is_refused_or_right ... ok
+test a_large_shell_on_a_square_turned_a_millionth_of_a_degree_is_refused_or_right has been running for over 60 seconds
+test every_large_shell_on_a_loft_in_and_out_is_refused_or_right has been running for over 60 seconds
+test every_large_shell_on_a_narrowing_deepening_loft_is_refused_or_right has been running for over 60 seconds
+test every_large_shell_on_a_loft_in_and_out_is_refused_or_right ... ok
+test every_large_shell_on_a_narrowing_deepening_loft_is_refused_or_right ... ok
+test every_large_shell_on_the_loft_with_an_extra_point_is_refused_or_right has been running for over 60 seconds
+test a_large_shell_on_a_square_turned_a_millionth_of_a_degree_is_refused_or_right ... ok
+test every_large_shell_on_the_loft_with_an_extra_point_is_refused_or_right ... ok
+test every_shell_on_a_loft_of_ls_writes_its_figure_within_its_step ... ok
+test every_shell_on_a_loft_in_and_out_writes_its_hand_figure ... ok
+test every_large_shell_on_the_reviewers_loft_is_refused_or_right has been running for over 60 seconds
+test every_shell_on_a_narrowing_deepening_loft_writes_its_hand_figure ... ok
+test hand_is_the_reviewers ... ok
+test every_shell_on_the_loft_with_an_extra_point_writes_its_hand_figure ... ok
+test every_large_shell_on_the_reviewers_loft_is_refused_or_right ... ok
+test every_shell_on_the_reviewers_loft_writes_its_hand_figure ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 166.27s
+
+     Running tests/shell_corners.rs (target/release/build/solid-model/cb2a69271a3375d1/out/shell_corners-cb2a69271a3375d1)
+
+running 7 tests
+test hand_figures_hold_worked_examples ... ok
+test cross_corners has been running for over 60 seconds
+test l_corners has been running for over 60 seconds
+test neck_corners has been running for over 60 seconds
+test stepped_corners has been running for over 60 seconds
+test cross_corners ... ok
+test l_corners ... ok
+test neck_corners ... ok
+test stepped_corners ... ok
+test t_corners has been running for over 60 seconds
+test u_corners has been running for over 60 seconds
+test t_corners ... ok
+test u_corners ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 192.04s
+
+     Running tests/shell_documents/main.rs (target/release/build/solid-model/948bbb671cdf35d5/out/shell_documents-948bbb671cdf35d5)
+
+running 30 tests
+test cover::equal_l_lofts_open_at_the_top ... ok
+test cover::stock_and_shell_each_pay_for_the_trip_even_on_reuse ... ok
+test cover::unclosed_loft_and_closed_short_arm_have_distinct_refusals ... ok
+test drafted_document_has_a_centred_cavity ... ok
+test mirrored_chamfers_keep_their_insets ... ok
+test chevrons::sharp_mitres_are_material ... ok
+test moves::a_moved_exact_body_pays_for_its_move_and_not_for_its_size ... ok
+test cover::openings_by_stock_and_wall has been running for over 60 seconds
+test cover::signed_placements_and_weld_transitions has been running for over 60 seconds
+test moves::bodies_put_elsewhere_are_written_within_their_step_where_they_land has been running for over 60 seconds
+test round_trips::a_box_drilled_out_there_and_brought_back_is_written_within_its_step has been running for over 60 seconds
+test cover::openings_by_stock_and_wall ... ok
+test moves::bodies_put_elsewhere_are_written_within_their_step_where_they_land ... ok
+test round_trips::a_box_rounded_out_there_and_brought_back_is_written_within_its_step ... ok
+test round_trips::a_hole_far_out_pays_for_its_cutters_move_as_a_placed_cylinder_does ... ok
+test round_trips::a_revolve_about_a_far_line_pays_for_its_move_as_a_placed_does ... ok
+test round_trips::a_ring_revolved_about_a_far_line_and_brought_back_is_written_within_its_step ... ok
+test round_trips::a_cylinder_hollowed_out_there_and_brought_back_is_written_within_its_step has been running for over 60 seconds
+test round_trips::bodies_patterned_out_and_back_are_written_within_their_step has been running for over 60 seconds
+test round_trips::bodies_patterned_out_and_back_are_written_within_their_step ... ok
+test round_trips::a_box_drilled_out_there_and_brought_back_is_written_within_its_step ... ok
+test round_trips::bodies_taken_to_the_stock_frame_and_back_are_written_within_their_step ... ok
+test round_trips::every_step_of_the_class_has_rows ... ok
+test cover::signed_placements_and_weld_transitions ... ok
+test round_trips::review_de_documents_are_written_within_their_step ... ok
+test shell_of_a_drafted_tube ... ok
+test round_trips::bodies_placed_and_mirrored_out_and_back_are_written_within_their_step has been running for over 60 seconds
+test steps::step_walls_meet_the_shoulder_at_their_own_planes ... ok
+test table::fallback_at_a_lip_must_leave_the_cavity ... ok
+test table::flat_plane_controls_including_vanishing_partners ... ok
+test table::flat_stocks_by_wall_bevel_and_openings ... ok
+test table::rounded_lip_6630_must_leave_the_cavity ... ok
+test table::solid_stock_1390_and_partly_hollow_1139 ... ok
+test table::through_prisms_keep_the_whole_section_at_large_sizes ... ok
+test round_trips::features_repeated_out_and_back_are_written_within_their_step has been running for over 60 seconds
+test round_trips::bodies_placed_and_mirrored_out_and_back_are_written_within_their_step ... ok
+test round_trips::features_repeated_out_and_back_are_written_within_their_step ... ok
+test round_trips::a_cylinder_hollowed_out_there_and_brought_back_is_written_within_its_step ... ok
+
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 382.42s
+
+     Running tests/shell_mitres/main.rs (target/release/build/solid-model/7c6e92a884c3d5b9/out/shell_mitres-7c6e92a884c3d5b9)
+
+running 5 tests
+test outward ... ok
+test inward ... ok
+test reviewed_corners ... ok
+test square_stock_keeps_a_filled_rib ... ok
+test loft_and_wedge ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 46.32s
+
+     Running tests/shell_walls.rs (target/release/build/solid-model/45f39c7ecf261189/out/shell_walls-45f39c7ecf261189)
+
+running 3 tests
+test large_blocks_keep_both_skins ... ok
+test thin_slabs_stay_parallel ... ok
+test four_chamfers_survive_save_and_reopen ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/sketch_file_roundtrip.rs (target/release/build/solid-model/e60df2d8786097b2/out/sketch_file_roundtrip-e60df2d8786097b2)
+
+running 7 tests
+test a_hand_edited_dimension_repairs_once_and_reports_the_movement ... ok
+test a_same_version_save_and_an_undone_edit_keep_the_original_spelling ... ok
+test a_typed_revolve_profile_with_a_diameter_and_a_point_ring_stays_put ... ok
+test a_face_rebuild_and_an_unrelated_sketch_edit_leave_the_free_ear_where_it_was ... ok
+test the_channel_keeps_the_first_saved_pose_of_its_row ... ok
+test a_note_added_after_the_record_is_held_to_its_own_text ... ok
+test every_tracked_part_round_trips ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.19s
+

@@ -1,0 +1,33 @@
+== r8_stackbound 04:34:20
+exit 0 seconds 90
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 84.55s
+== r8_wallshold 04:35:50
+exit 0 seconds 91
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 83.49s
+== r8_sheet 04:37:21
+exit 0 seconds 88
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 80.43s
+== r8_keptwhole 04:38:49
+exit 0 seconds 74
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 69.84s
+== r8_deepair 04:40:03
+exit 0 seconds 81
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 78.57s
+== r8_sampledback 04:41:25
+exit 0 seconds 104
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 76.22s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.70s
+== r8_nocutter 04:43:10
+exit 0 seconds 791
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 768.79s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.63s
+== r8_nocutter_nowallshold 04:56:21
+exit 101 seconds 78
+thread 'every_shell_on_a_loft_of_ls_writes_its_figure_within_its_step' (343584743) panicked at crates/model/tests/loft_shells.rs:293:5:
+thread 'every_large_shell_on_a_loft_of_ls_is_refused_or_right' (343584457) panicked at crates/model/tests/loft_shells.rs:530:5:
+test result: FAILED. 11 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 70.74s
+== r8_nocutter_refuse 04:57:39
+exit 101 seconds 82
+thread 'every_shell_on_a_loft_of_ls_writes_its_figure_within_its_step' (343598425) panicked at crates/model/tests/loft_shells.rs:293:5:
+test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 59.58s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.65s

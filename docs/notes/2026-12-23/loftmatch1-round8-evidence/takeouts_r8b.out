@@ -1,0 +1,128 @@
+== r8_stackbound 04:34:20
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyB/crates/engine)
+warning: unused variable: `area`
+  --> crates/engine/src/shell.rs:89:10
+   |
+89 |     let (area, size) = (total_area(&result), result.bounding_box().size().length());
+   |          ^^^^ help: if this is intentional, prefix it with an underscore: `_area`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `size`
+  --> crates/engine/src/shell.rs:89:16
+   |
+89 |     let (area, size) = (total_area(&result), result.bounding_box().size().length());
+   |                ^^^^ help: if this is intentional, prefix it with an underscore: `_size`
+
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyB/crates/model)
+warning: `solid-engine` (lib) generated 2 warnings (run `cargo fix --lib -p solid-engine` to apply 2 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.48s
+     Running tests/loft_shells.rs (target/release/build/solid-model/28de359d87a1031f/out/loft_shells-28de359d87a1031f)
+exit 0 seconds 90
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 84.55s
+test a_shell_on_a_square_turned_a_millionth_of_a_degree_is_within_its_doubt ... ok
+test every_shell_on_a_loft_of_ls_writes_its_figure_within_its_step ... ok
+== r8_wallshold 04:35:50
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyB/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyB/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.61s
+     Running tests/loft_shells.rs (target/release/build/solid-model/28de359d87a1031f/out/loft_shells-28de359d87a1031f)
+exit 0 seconds 91
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 83.49s
+test a_shell_on_a_square_turned_a_millionth_of_a_degree_is_within_its_doubt ... ok
+test every_shell_on_a_loft_of_ls_writes_its_figure_within_its_step ... ok
+== r8_sheet 04:37:21
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyB/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyB/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.67s
+     Running tests/loft_shells.rs (target/release/build/solid-model/28de359d87a1031f/out/loft_shells-28de359d87a1031f)
+exit 0 seconds 88
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 80.43s
+test a_shell_on_a_square_turned_a_millionth_of_a_degree_is_within_its_doubt ... ok
+test every_shell_on_a_loft_of_ls_writes_its_figure_within_its_step ... ok
+== r8_keptwhole 04:38:49
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyB/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyB/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.10s
+     Running tests/loft_shells.rs (target/release/build/solid-model/28de359d87a1031f/out/loft_shells-28de359d87a1031f)
+exit 0 seconds 74
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 69.84s
+test a_shell_on_a_square_turned_a_millionth_of_a_degree_is_within_its_doubt ... ok
+test every_shell_on_a_loft_of_ls_writes_its_figure_within_its_step ... ok
+== r8_deepair 04:40:03
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyB/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyB/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.21s
+     Running tests/loft_shells.rs (target/release/build/solid-model/28de359d87a1031f/out/loft_shells-28de359d87a1031f)
+exit 0 seconds 81
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 78.57s
+test a_shell_on_a_square_turned_a_millionth_of_a_degree_is_within_its_doubt ... ok
+test every_shell_on_a_loft_of_ls_writes_its_figure_within_its_step ... ok
+== r8_sampledback 04:41:25
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyB/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyB/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.44s
+     Running tests/loft_shells.rs (target/release/build/solid-model/28de359d87a1031f/out/loft_shells-28de359d87a1031f)
+     Running tests/loftcopies.rs (target/release/build/solid-model/80252ac39124420e/out/loftcopies-80252ac39124420e)
+exit 0 seconds 104
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 76.22s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.70s
+test a_shell_on_a_square_turned_a_millionth_of_a_degree_is_within_its_doubt ... ok
+test every_shell_on_a_loft_of_ls_writes_its_figure_within_its_step ... ok
+== r8_nocutter 04:43:10
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyB/crates/engine)
+warning: unnecessary parentheses around `match` scrutinee expression
+   --> crates/engine/src/shell.rs:514:31
+    |
+514 |             let inner = match (if loft.is_some() { None } else { mitres::cutter(mesh, t, &opened, stop) }) {
+    |                               ^                                                                          ^
+    |
+    = note: `#[warn(unused_parens)]` (part of `#[warn(unused)]`) on by default
+help: remove these parentheses
+    |
+514 -             let inner = match (if loft.is_some() { None } else { mitres::cutter(mesh, t, &opened, stop) }) {
+514 +             let inner = match if loft.is_some() { None } else { mitres::cutter(mesh, t, &opened, stop) } {
+    |
+
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyB/crates/model)
+warning: `solid-engine` (lib) generated 1 warning (run `cargo fix --lib -p solid-engine` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.66s
+     Running tests/loft_shells.rs (target/release/build/solid-model/28de359d87a1031f/out/loft_shells-28de359d87a1031f)
+     Running tests/loftcopies.rs (target/release/build/solid-model/80252ac39124420e/out/loftcopies-80252ac39124420e)
+exit 0 seconds 791
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 768.79s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.63s
+test a_shell_on_a_square_turned_a_millionth_of_a_degree_is_within_its_doubt ... ok
+test every_shell_on_a_loft_of_ls_writes_its_figure_within_its_step ... ok
+== r8_nocutter_nowallshold 04:56:21
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyB/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyB/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.79s
+     Running tests/loft_shells.rs (target/release/build/solid-model/28de359d87a1031f/out/loft_shells-28de359d87a1031f)
+error: test failed, to rerun pass `-p solid-model --test loft_shells`
+exit 101 seconds 78
+test every_shell_on_a_loft_of_ls_writes_its_figure_within_its_step ... FAILED
+test every_large_shell_on_a_loft_of_ls_is_refused_or_right ... FAILED
+thread 'every_shell_on_a_loft_of_ls_writes_its_figure_within_its_step' (343584743) panicked at crates/model/tests/loft_shells.rs:293:5:
+thread 'every_large_shell_on_a_loft_of_ls_is_refused_or_right' (343584457) panicked at crates/model/tests/loft_shells.rs:530:5:
+test result: FAILED. 11 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 70.74s
+test a_shell_on_a_square_turned_a_millionth_of_a_degree_is_within_its_doubt ... ok
+test every_shell_on_a_loft_of_ls_writes_its_figure_within_its_step ... FAILED
+---- every_shell_on_a_loft_of_ls_writes_its_figure_within_its_step stdout ----
+== r8_nocutter_refuse 04:57:39
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyB/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyB/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.59s
+     Running tests/loft_shells.rs (target/release/build/solid-model/28de359d87a1031f/out/loft_shells-28de359d87a1031f)
+error: test failed, to rerun pass `-p solid-model --test loft_shells`
+     Running tests/loftcopies.rs (target/release/build/solid-model/80252ac39124420e/out/loftcopies-80252ac39124420e)
+error: 1 target failed:
+    `-p solid-model --test loft_shells`
+exit 101 seconds 82
+test every_shell_on_a_loft_of_ls_writes_its_figure_within_its_step ... FAILED
+thread 'every_shell_on_a_loft_of_ls_writes_its_figure_within_its_step' (343598425) panicked at crates/model/tests/loft_shells.rs:293:5:
+test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 59.58s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.65s
+test a_shell_on_a_square_turned_a_millionth_of_a_degree_is_within_its_doubt ... ok
+test every_shell_on_a_loft_of_ls_writes_its_figure_within_its_step ... FAILED
+---- every_shell_on_a_loft_of_ls_writes_its_figure_within_its_step stdout ----

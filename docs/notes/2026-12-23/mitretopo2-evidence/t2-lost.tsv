@@ -1,0 +1,731 @@
+remove	group	name	entry	class	result	sentence
+A	item2	draft-15_island_4	cmd	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	item2	draft-30_neck_3.95	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	item2	draft-5_touch_4.05	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	item2	draft15_four_2.95	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	item2	draft30_island_4.05	new	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	item2	draft5_neck_2.05	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	item2	f3_2.5	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	item2	f4_in_6	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	item2	f5_2.5	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	item2	f6_2	cmd	boss bevel gone	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	item2	loft_island_4	mesh	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	item2	loft_neck_2.05	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	item2	wedge_four_2.95	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	item2	wedge_one_4.05	new	one-axis slope and filled boss	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	item2	wedge_touch_4	cmd	one-axis slope and filled boss	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	item4	loft_boss_w4.5	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	item4	loft_boss_w4.5	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	item4	loft_boss_w4.5	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	item4	mirror_draft_boss_w4.5	cmd	one-axis slope and filled boss	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	item4	mirror_draft_boss_w4.5	mesh	one-axis slope and filled boss	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	item4	mirror_draft_boss_w4.5	new	one-axis slope and filled boss	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	item4	pattern_draft_bosses_w4.5	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	item4	pattern_draft_bosses_w4.5	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	item4	pattern_draft_bosses_w4.5	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	item4	plate_pocket_sloping_rib_w4.5	cmd	sloping rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	item4	plate_pocket_sloping_rib_w4.5	mesh	sloping rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	item4	plate_pocket_sloping_rib_w4.5	new	sloping rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	item4	stepped_one_draft_w4.5	cmd	one-axis slope and filled boss	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	item4	stepped_one_draft_w4.5	mesh	one-axis slope and filled boss	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	item4	stepped_one_draft_w4.5	new	one-axis slope and filled boss	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_four_2	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_four_2	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_four_2	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_four_2.05	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_four_2.05	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_four_2.05	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_four_2.95	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_four_2.95	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_four_2.95	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_four_3	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_four_3	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_four_3	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_four_3.05	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_four_3.05	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_four_3.05	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_four_3.95	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_four_3.95	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_four_3.95	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_four_4	cmd	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_four_4	mesh	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_four_4	new	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_four_4.05	cmd	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_four_4.05	mesh	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_four_4.05	new	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_island_4	cmd	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_island_4	mesh	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_island_4	new	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_island_4.05	cmd	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_island_4.05	mesh	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_island_4.05	new	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_neck_2	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_neck_2	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_neck_2	new	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_neck_2.05	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_neck_2.05	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_neck_2.05	new	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_neck_3.95	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_neck_3.95	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_neck_3.95	new	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_neck_4	cmd	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_neck_4	mesh	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_neck_4	new	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_neck_4.05	cmd	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_neck_4.05	mesh	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_neck_4.05	new	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_one_4	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_one_4	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_one_4	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_one_4.05	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_one_4.05	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_one_4.05	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_touch_4	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_touch_4	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_touch_4	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_touch_4.05	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_touch_4.05	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-15_touch_4.05	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_four_2	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_four_2	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_four_2	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_four_2.05	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_four_2.05	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_four_2.05	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_four_2.95	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_four_2.95	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_four_2.95	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_four_3	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_four_3	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_four_3	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_four_3.05	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_four_3.05	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_four_3.05	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_four_3.95	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_four_3.95	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_four_3.95	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_four_4	cmd	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_four_4	mesh	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_four_4	new	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_four_4.05	cmd	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_four_4.05	mesh	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_four_4.05	new	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_island_4	cmd	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_island_4	mesh	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_island_4	new	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_island_4.05	cmd	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_island_4.05	mesh	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_island_4.05	new	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_neck_2	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_neck_2	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_neck_2	new	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_neck_2.05	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_neck_2.05	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_neck_2.05	new	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_neck_3.95	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_neck_3.95	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_neck_3.95	new	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_neck_4	cmd	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_neck_4	mesh	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_neck_4	new	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_neck_4.05	cmd	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_neck_4.05	mesh	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_neck_4.05	new	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_one_4	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_one_4	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_one_4	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_one_4.05	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_one_4.05	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_one_4.05	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_touch_4	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_touch_4	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_touch_4	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_touch_4.05	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_touch_4.05	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-2_touch_4.05	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_four_2	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_four_2	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_four_2	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_four_2.05	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_four_2.05	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_four_2.05	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_four_2.95	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_four_2.95	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_four_2.95	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_four_3	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_four_3	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_four_3	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_four_3.05	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_four_3.05	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_four_3.05	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_four_3.95	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_four_3.95	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_four_3.95	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_four_4	cmd	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_four_4	mesh	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_four_4	new	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_four_4.05	cmd	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_four_4.05	mesh	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_four_4.05	new	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_island_4	cmd	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_island_4	mesh	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_island_4	new	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_island_4.05	cmd	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_island_4.05	mesh	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_island_4.05	new	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_neck_2	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_neck_2	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_neck_2	new	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_neck_2.05	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_neck_2.05	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_neck_2.05	new	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_neck_3.95	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_neck_3.95	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_neck_3.95	new	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_neck_4	cmd	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_neck_4	mesh	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_neck_4	new	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_neck_4.05	cmd	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_neck_4.05	mesh	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_neck_4.05	new	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_one_4	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_one_4	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_one_4	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_one_4.05	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_one_4.05	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_one_4.05	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_touch_4	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_touch_4	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_touch_4	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_touch_4.05	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_touch_4.05	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-30_touch_4.05	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_four_2	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_four_2	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_four_2	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_four_2.05	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_four_2.05	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_four_2.05	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_four_2.95	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_four_2.95	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_four_2.95	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_four_3	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_four_3	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_four_3	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_four_3.05	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_four_3.05	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_four_3.05	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_four_3.95	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_four_3.95	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_four_3.95	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_four_4	cmd	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_four_4	mesh	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_four_4	new	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_four_4.05	cmd	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_four_4.05	mesh	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_four_4.05	new	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_island_4	cmd	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_island_4	mesh	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_island_4	new	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_island_4.05	cmd	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_island_4.05	mesh	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_island_4.05	new	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_neck_2	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_neck_2	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_neck_2	new	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_neck_2.05	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_neck_2.05	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_neck_2.05	new	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_neck_3.95	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_neck_3.95	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_neck_3.95	new	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_neck_4	cmd	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_neck_4	mesh	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_neck_4	new	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_neck_4.05	cmd	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_neck_4.05	mesh	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_neck_4.05	new	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_one_4	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_one_4	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_one_4	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_one_4.05	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_one_4.05	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_one_4.05	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_touch_4	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_touch_4	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_touch_4	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_touch_4.05	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_touch_4.05	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft-5_touch_4.05	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_four_2	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_four_2	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_four_2	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_four_2.05	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_four_2.05	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_four_2.05	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_four_2.95	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_four_2.95	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_four_2.95	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_four_3	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_four_3	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_four_3	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_four_3.05	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_four_3.05	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_four_3.05	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_four_3.95	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_four_3.95	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_four_3.95	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_four_4	cmd	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_four_4	mesh	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_four_4	new	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_four_4.05	cmd	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_four_4.05	mesh	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_four_4.05	new	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_island_4	cmd	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_island_4	mesh	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_island_4	new	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_island_4.05	cmd	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_island_4.05	mesh	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_island_4.05	new	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_neck_2	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_neck_2	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_neck_2	new	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_neck_2.05	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_neck_2.05	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_neck_2.05	new	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_neck_3.95	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_neck_3.95	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_neck_3.95	new	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_neck_4	cmd	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_neck_4	mesh	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_neck_4	new	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_neck_4.05	cmd	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_neck_4.05	mesh	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_neck_4.05	new	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_one_4	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_one_4	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_one_4	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_one_4.05	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_one_4.05	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_one_4.05	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_touch_4	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_touch_4	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_touch_4	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_touch_4.05	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_touch_4.05	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft15_touch_4.05	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_four_2	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_four_2	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_four_2	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_four_2.05	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_four_2.05	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_four_2.05	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_four_2.95	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_four_2.95	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_four_2.95	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_four_3	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_four_3	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_four_3	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_four_3.05	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_four_3.05	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_four_3.05	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_four_3.95	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_four_3.95	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_four_3.95	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_four_4	cmd	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_four_4	mesh	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_four_4	new	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_four_4.05	cmd	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_four_4.05	mesh	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_four_4.05	new	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_island_4	cmd	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_island_4	mesh	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_island_4	new	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_island_4.05	cmd	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_island_4.05	mesh	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_island_4.05	new	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_neck_2	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_neck_2	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_neck_2	new	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_neck_2.05	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_neck_2.05	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_neck_2.05	new	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_neck_3.95	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_neck_3.95	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_neck_3.95	new	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_neck_4	cmd	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_neck_4	mesh	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_neck_4	new	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_neck_4.05	cmd	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_neck_4.05	mesh	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_neck_4.05	new	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_one_4	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_one_4	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_one_4	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_one_4.05	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_one_4.05	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_one_4.05	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_touch_4	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_touch_4	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_touch_4	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_touch_4.05	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_touch_4.05	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft2_touch_4.05	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_four_2	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_four_2	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_four_2	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_four_2.05	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_four_2.05	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_four_2.05	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_four_2.95	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_four_2.95	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_four_2.95	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_four_3	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_four_3	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_four_3	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_four_3.05	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_four_3.05	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_four_3.05	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_four_3.95	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_four_3.95	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_four_3.95	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_four_4	cmd	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_four_4	mesh	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_four_4	new	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_four_4.05	cmd	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_four_4.05	mesh	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_four_4.05	new	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_island_4	cmd	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_island_4	mesh	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_island_4	new	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_island_4.05	cmd	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_island_4.05	mesh	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_island_4.05	new	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_neck_2	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_neck_2	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_neck_2	new	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_neck_2.05	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_neck_2.05	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_neck_2.05	new	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_neck_3.95	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_neck_3.95	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_neck_3.95	new	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_neck_4	cmd	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_neck_4	mesh	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_neck_4	new	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_neck_4.05	cmd	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_neck_4.05	mesh	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_neck_4.05	new	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_one_4	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_one_4	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_one_4	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_one_4.05	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_one_4.05	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_one_4.05	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_touch_4	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_touch_4	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_touch_4	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_touch_4.05	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_touch_4.05	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft30_touch_4.05	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_four_2	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_four_2	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_four_2	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_four_2.05	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_four_2.05	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_four_2.05	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_four_2.95	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_four_2.95	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_four_2.95	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_four_3	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_four_3	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_four_3	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_four_3.05	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_four_3.05	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_four_3.05	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_four_3.95	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_four_3.95	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_four_3.95	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_four_4	cmd	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_four_4	mesh	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_four_4	new	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_four_4.05	cmd	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_four_4.05	mesh	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_four_4.05	new	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_island_4	cmd	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_island_4	mesh	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_island_4	new	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_island_4.05	cmd	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_island_4.05	mesh	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_island_4.05	new	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_neck_2	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_neck_2	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_neck_2	new	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_neck_2.05	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_neck_2.05	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_neck_2.05	new	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_neck_3.95	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_neck_3.95	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_neck_3.95	new	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_neck_4	cmd	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_neck_4	mesh	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_neck_4	new	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_neck_4.05	cmd	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_neck_4.05	mesh	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_neck_4.05	new	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_one_4	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_one_4	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_one_4	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_one_4.05	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_one_4.05	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_one_4.05	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_touch_4	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_touch_4	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_touch_4	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_touch_4.05	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_touch_4.05	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	draft5_touch_4.05	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f3_2	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f3_2	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f3_2	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f3_2.5	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f3_2.5	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f3_2.5	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f3_3	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f3_3	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f3_3	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f4_in_6	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f4_in_6	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f4_in_6	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f4_out_6	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f4_out_6	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f4_out_6	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f4_out_6.5	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f4_out_6.5	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f4_out_6.5	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f4_out_8	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f4_out_8	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f4_out_8	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f5_2	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f5_2	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f5_2	new	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f5_2.5	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f5_2.5	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f5_2.5	new	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f5_3	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f5_3	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f5_3	new	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f6_2	cmd	boss bevel gone	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f6_2	mesh	boss bevel gone	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f6_2	new	boss bevel gone	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f6_3	cmd	boss bevel gone	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f6_3	mesh	boss bevel gone	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	f6_3	new	boss bevel gone	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_four_2	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_four_2	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_four_2	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_four_2.05	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_four_2.05	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_four_2.05	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_four_2.95	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_four_2.95	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_four_2.95	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_four_3	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_four_3	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_four_3	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_four_3.05	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_four_3.05	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_four_3.05	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_four_3.95	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_four_3.95	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_four_3.95	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_four_4	cmd	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_four_4	mesh	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_four_4	new	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_four_4.05	cmd	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_four_4.05	mesh	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_four_4.05	new	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_island_4	cmd	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_island_4	mesh	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_island_4	new	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_island_4.05	cmd	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_island_4.05	mesh	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_island_4.05	new	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_neck_2	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_neck_2	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_neck_2	new	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_neck_2.05	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_neck_2.05	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_neck_2.05	new	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_neck_3.95	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_neck_3.95	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_neck_3.95	new	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_neck_4	cmd	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_neck_4	mesh	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_neck_4	new	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_neck_4.05	cmd	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_neck_4.05	mesh	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_neck_4.05	new	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_one_4	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_one_4	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_one_4	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_one_4.05	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_one_4.05	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_one_4.05	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_touch_4	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_touch_4	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_touch_4	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_touch_4.05	cmd	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_touch_4.05	mesh	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	loft_touch_4.05	new	rib or bosses fill	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_four_2	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_four_2	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_four_2	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_four_2.05	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_four_2.05	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_four_2.05	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_four_2.95	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_four_2.95	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_four_2.95	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_four_3	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_four_3	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_four_3	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_four_3.05	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_four_3.05	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_four_3.05	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_four_3.95	cmd	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_four_3.95	mesh	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_four_3.95	new	partly filled group	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_four_4	cmd	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_four_4	mesh	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_four_4	new	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_four_4.05	cmd	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_four_4.05	mesh	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_four_4.05	new	group fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_island_4	cmd	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_island_4	mesh	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_island_4	new	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_island_4.05	cmd	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_island_4.05	mesh	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_island_4.05	new	island fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_neck_2	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_neck_2	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_neck_2	new	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_neck_2.05	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_neck_2.05	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_neck_2.05	new	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_neck_3.95	cmd	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_neck_3.95	mesh	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_neck_3.95	new	pockets meet	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_neck_4	cmd	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_neck_4	mesh	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_neck_4	new	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_neck_4.05	cmd	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_neck_4.05	mesh	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_neck_4.05	new	pockets meet + rib fills	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_one_4	cmd	one-axis slope and filled boss	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_one_4	mesh	one-axis slope and filled boss	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_one_4	new	one-axis slope and filled boss	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_one_4.05	cmd	one-axis slope and filled boss	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_one_4.05	mesh	one-axis slope and filled boss	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_one_4.05	new	one-axis slope and filled boss	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_touch_4	cmd	one-axis slope and filled boss	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_touch_4	mesh	one-axis slope and filled boss	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_touch_4	new	one-axis slope and filled boss	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_touch_4.05	cmd	one-axis slope and filled boss	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_touch_4.05	mesh	one-axis slope and filled boss	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+A	matrix	wedge_touch_4.05	new	one-axis slope and filled boss	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	item2	draft30_flush_3.95	mesh	flush split	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft15_flush_0.05	cmd	flush split	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft15_flush_0.05	mesh	flush split	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft15_flush_0.05	new	flush split	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft15_flush_3.95	cmd	flush split	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft15_flush_3.95	mesh	flush split	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft15_flush_3.95	new	flush split	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft15_flush_4	cmd	flush filled	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft15_flush_4	mesh	flush filled	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft15_flush_4	new	flush filled	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft15_flush_4.05	cmd	flush filled	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft15_flush_4.05	mesh	flush filled	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft15_flush_4.05	new	flush filled	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft2_flush_0.05	cmd	flush split	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft2_flush_0.05	mesh	flush split	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft2_flush_0.05	new	flush split	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft2_flush_3.95	cmd	flush split	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft2_flush_3.95	mesh	flush split	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft2_flush_3.95	new	flush split	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft2_flush_4	cmd	flush filled	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft2_flush_4	mesh	flush filled	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft2_flush_4	new	flush filled	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft2_flush_4.05	cmd	flush filled	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft2_flush_4.05	mesh	flush filled	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft2_flush_4.05	new	flush filled	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft30_flush_0.05	cmd	flush split	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft30_flush_0.05	mesh	flush split	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft30_flush_0.05	new	flush split	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft30_flush_3.95	cmd	flush split	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft30_flush_3.95	mesh	flush split	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft30_flush_3.95	new	flush split	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft30_flush_4	cmd	flush filled	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft30_flush_4	mesh	flush filled	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft30_flush_4	new	flush filled	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft30_flush_4.05	cmd	flush filled	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft30_flush_4.05	mesh	flush filled	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft30_flush_4.05	new	flush filled	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft5_flush_0.05	cmd	flush split	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft5_flush_0.05	mesh	flush split	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft5_flush_0.05	new	flush split	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft5_flush_3.95	cmd	flush split	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft5_flush_3.95	mesh	flush split	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft5_flush_3.95	new	flush split	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft5_flush_4	cmd	flush filled	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft5_flush_4	mesh	flush filled	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft5_flush_4	new	flush filled	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft5_flush_4.05	cmd	flush filled	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft5_flush_4.05	mesh	flush filled	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	draft5_flush_4.05	new	flush filled	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	f8_flush_1	cmd	flush split	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	f8_flush_1	mesh	flush split	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	f8_flush_1	new	flush split	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	f8_pyramid_1	mesh	concurrent apex	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	wedge_flush_0.05	mesh	flush split	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	wedge_flush_3.95	mesh	flush split	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	wedge_flush_4	cmd	flush filled	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	wedge_flush_4	mesh	flush filled	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	wedge_flush_4	new	flush filled	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	wedge_flush_4.05	cmd	flush filled	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	wedge_flush_4.05	mesh	flush filled	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+B	matrix	wedge_flush_4.05	new	flush filled	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+C	item4	L_1chamfer_w8.5	cmd	arms fill after bevel	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+C	item4	L_1chamfer_w8.5	mesh	arms fill after bevel	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+C	item4	L_1chamfer_w8.5	new	arms fill after bevel	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+C	item4	L_2chamfers_w8.5	cmd	arms fill after bevel	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+C	item4	L_2chamfers_w8.5	mesh	arms fill after bevel	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+C	item4	L_2chamfers_w8.5	new	arms fill after bevel	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+C	item4	T_1chamfer_w8.5	cmd	arms fill after bevel	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+C	item4	T_1chamfer_w8.5	mesh	arms fill after bevel	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+C	item4	T_1chamfer_w8.5	new	arms fill after bevel	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+C	item4	T_2chamfers_w8.5	cmd	arms fill after bevel	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+C	item4	T_2chamfers_w8.5	mesh	arms fill after bevel	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+C	item4	T_2chamfers_w8.5	new	arms fill after bevel	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+C	item4	U_1chamfer_w4	cmd	local bevel gone	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+C	item4	U_1chamfer_w4	mesh	local bevel gone	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+C	item4	U_1chamfer_w4	new	local bevel gone	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+C	item4	U_1chamfer_w8.5	cmd	arms fill after bevel	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+C	item4	U_1chamfer_w8.5	mesh	arms fill after bevel	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+C	item4	U_1chamfer_w8.5	new	arms fill after bevel	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+C	item4	U_2chamfers_w8.5	cmd	arms fill after bevel	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+C	item4	U_2chamfers_w8.5	mesh	arms fill after bevel	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+C	item4	U_2chamfers_w8.5	new	arms fill after bevel	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+C	notch_extra	notch10_w4_cap1	mesh	notch separates	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+C	notch_extra	notch10_w4_cap1	new	notch separates	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+C	notch_extra	notch10_w4_cap2	mesh	notch separates	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+C	notch_extra	notch10_w4_cap2	new	notch separates	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+C	notch_extra	notch10_w4_side	mesh	notch separates	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+C	notch_extra	notch10_w4_side	new	notch separates	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+D	item4	U_1chamfer_w4	cmd	local bevel gone	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+D	item4	U_1chamfer_w4	mesh	local bevel gone	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+D	item4	U_1chamfer_w4	new	local bevel gone	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+D	item4	U_1chamfer_w8.5	cmd	arms fill after bevel	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+D	item4	U_1chamfer_w8.5	mesh	arms fill after bevel	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+D	item4	U_1chamfer_w8.5	new	arms fill after bevel	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.

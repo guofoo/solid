@@ -1,0 +1,2 @@
+Only the tables the report names are copied here (those over 300 KB as .gz, those over 6 MB left out); the engineer's folder holds 239 files of stage 2 and a gigabyte in all, and a reboot clears it. Left out or not found:
+./t2-all.tsv, ./t2-replays.tsv, ./t2-final.tsv, ./t2-pairs.tsv, ./t2-alternate-paired.tsv (the whole sweeps: 10 to 31 MB each)

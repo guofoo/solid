@@ -1,0 +1,1806 @@
+family	F0 n2 lean0 Top k1 far98765432.1 wall scaled 0.9	direct,direct
+family	F0 n2 lean0 Top k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean0 Top k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean0 Top k10 far98765432.1 wall scaled 17	direct,direct
+family	F0 n2 lean0 Top k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean0 Top k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean0 Top k100 far98765432.1 wall scaled 260	direct,direct
+family	F0 n2 lean0 Top k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean0 Top k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean0 Top k1000 far98765432.1 wall scaled 600	direct,direct
+family	F0 n2 lean0 Top k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean0 Top k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean0 Top k10000 far98765432.1 wall scaled 9000	direct,direct
+family	F0 n2 lean0 Top k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean0 Top k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean0 Top k100000 far98765432.1 wall scaled 170000	
+family	F0 n2 lean0 Top k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean0 Top k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean0 Top k1000000 far98765432.1 wall scaled 2600000	
+family	F0 n2 lean0 Top k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean0 Top k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean0 Bottom k1 far98765432.1 wall scaled 0.6	direct
+family	F0 n2 lean0 Bottom k1 far98765432.1 wall 0.05 0.05	direct
+family	F0 n2 lean0 Bottom k1 far98765432.1 wall 0.5 0.5	direct
+family	F0 n2 lean0 Bottom k10 far98765432.1 wall scaled 9	direct
+family	F0 n2 lean0 Bottom k10 far98765432.1 wall 0.05 0.05	direct
+family	F0 n2 lean0 Bottom k10 far98765432.1 wall 0.5 0.5	direct
+family	F0 n2 lean0 Bottom k100 far98765432.1 wall scaled 170	direct
+family	F0 n2 lean0 Bottom k100 far98765432.1 wall 0.05 0.05	direct
+family	F0 n2 lean0 Bottom k100 far98765432.1 wall 0.5 0.5	direct
+family	F0 n2 lean0 Bottom k1000 far98765432.1 wall scaled 2600	direct
+family	F0 n2 lean0 Bottom k1000 far98765432.1 wall 0.05 0.05	direct
+family	F0 n2 lean0 Bottom k1000 far98765432.1 wall 0.5 0.5	direct
+family	F0 n2 lean0 Bottom k10000 far98765432.1 wall scaled 6000	direct,direct
+family	F0 n2 lean0 Bottom k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean0 Bottom k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean0 Bottom k100000 far98765432.1 wall scaled 90000	direct,direct
+family	F0 n2 lean0 Bottom k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean0 Bottom k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean0 Bottom k1000000 far98765432.1 wall scaled 1700000	
+family	F0 n2 lean0 Bottom k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean0 Bottom k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean0 Both k1 far98765432.1 wall scaled 2.6	direct,direct
+family	F0 n2 lean0 Both k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean0 Both k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean0 Both k10 far98765432.1 wall scaled 6	direct,direct
+family	F0 n2 lean0 Both k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean0 Both k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean0 Both k100 far98765432.1 wall scaled 90	direct,direct
+family	F0 n2 lean0 Both k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean0 Both k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean0 Both k1000 far98765432.1 wall scaled 1700	direct,direct
+family	F0 n2 lean0 Both k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean0 Both k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean0 Both k10000 far98765432.1 wall scaled 26000	direct,direct
+family	F0 n2 lean0 Both k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean0 Both k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean0 Both k100000 far98765432.1 wall scaled 60000	direct,direct
+family	F0 n2 lean0 Both k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean0 Both k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean0 Both k1000000 far98765432.1 wall scaled 900000	
+family	F0 n2 lean0 Both k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean0 Both k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean0 Right k1 far98765432.1 wall scaled 1.7	direct,direct
+family	F0 n2 lean0 Right k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean0 Right k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean0 Right k10 far98765432.1 wall scaled 26	direct,direct
+family	F0 n2 lean0 Right k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean0 Right k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean0 Right k100 far98765432.1 wall scaled 60	direct,direct
+family	F0 n2 lean0 Right k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean0 Right k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean0 Right k1000 far98765432.1 wall scaled 900	direct,direct
+family	F0 n2 lean0 Right k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean0 Right k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean0 Right k10000 far98765432.1 wall scaled 17000	direct,direct
+family	F0 n2 lean0 Right k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean0 Right k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean0 Right k100000 far98765432.1 wall scaled 260000	
+family	F0 n2 lean0 Right k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean0 Right k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean0 Right k1000000 far98765432.1 wall scaled 600000	
+family	F0 n2 lean0 Right k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean0 Right k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean10 Top k1 far98765432.1 wall scaled 0.9	direct,direct
+family	F0 n2 lean10 Top k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean10 Top k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean10 Top k10 far98765432.1 wall scaled 17	direct,direct
+family	F0 n2 lean10 Top k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean10 Top k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean10 Top k100 far98765432.1 wall scaled 260	direct,direct
+family	F0 n2 lean10 Top k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean10 Top k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean10 Top k1000 far98765432.1 wall scaled 600	direct,direct
+family	F0 n2 lean10 Top k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean10 Top k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean10 Top k10000 far98765432.1 wall scaled 9000	direct,direct
+family	F0 n2 lean10 Top k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean10 Top k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean10 Top k100000 far98765432.1 wall scaled 170000	
+family	F0 n2 lean10 Top k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean10 Top k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean10 Top k1000000 far98765432.1 wall scaled 2600000	
+family	F0 n2 lean10 Top k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean10 Top k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean10 Bottom k1 far98765432.1 wall scaled 0.6	direct,direct
+family	F0 n2 lean10 Bottom k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean10 Bottom k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean10 Bottom k10 far98765432.1 wall scaled 9	direct,direct
+family	F0 n2 lean10 Bottom k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean10 Bottom k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean10 Bottom k100 far98765432.1 wall scaled 170	direct,direct
+family	F0 n2 lean10 Bottom k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean10 Bottom k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean10 Bottom k1000 far98765432.1 wall scaled 2600	direct,direct
+family	F0 n2 lean10 Bottom k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean10 Bottom k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean10 Bottom k10000 far98765432.1 wall scaled 6000	direct,direct
+family	F0 n2 lean10 Bottom k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean10 Bottom k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean10 Bottom k100000 far98765432.1 wall scaled 90000	direct,direct
+family	F0 n2 lean10 Bottom k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean10 Bottom k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean10 Bottom k1000000 far98765432.1 wall scaled 1700000	
+family	F0 n2 lean10 Bottom k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean10 Bottom k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean10 Both k1 far98765432.1 wall scaled 2.6	direct,direct
+family	F0 n2 lean10 Both k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean10 Both k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean10 Both k10 far98765432.1 wall scaled 6	direct,direct
+family	F0 n2 lean10 Both k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean10 Both k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean10 Both k100 far98765432.1 wall scaled 90	direct,direct
+family	F0 n2 lean10 Both k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean10 Both k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean10 Both k1000 far98765432.1 wall scaled 1700	direct,direct
+family	F0 n2 lean10 Both k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean10 Both k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean10 Both k10000 far98765432.1 wall scaled 26000	direct,direct
+family	F0 n2 lean10 Both k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean10 Both k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean10 Both k100000 far98765432.1 wall scaled 60000	direct,direct
+family	F0 n2 lean10 Both k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean10 Both k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean10 Both k1000000 far98765432.1 wall scaled 900000	
+family	F0 n2 lean10 Both k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean10 Both k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean10 Right k1 far98765432.1 wall scaled 1.7	direct,direct
+family	F0 n2 lean10 Right k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean10 Right k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean10 Right k10 far98765432.1 wall scaled 26	direct,direct
+family	F0 n2 lean10 Right k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean10 Right k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean10 Right k100 far98765432.1 wall scaled 60	direct,direct
+family	F0 n2 lean10 Right k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean10 Right k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean10 Right k1000 far98765432.1 wall scaled 900	direct,direct
+family	F0 n2 lean10 Right k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean10 Right k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean10 Right k10000 far98765432.1 wall scaled 17000	direct,direct
+family	F0 n2 lean10 Right k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean10 Right k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean10 Right k100000 far98765432.1 wall scaled 260000	
+family	F0 n2 lean10 Right k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean10 Right k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n2 lean10 Right k1000000 far98765432.1 wall scaled 600000	
+family	F0 n2 lean10 Right k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n2 lean10 Right k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean0 Top k1 far98765432.1 wall scaled 0.9	direct,direct
+family	F0 n3 lean0 Top k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean0 Top k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean0 Top k10 far98765432.1 wall scaled 17	direct,direct
+family	F0 n3 lean0 Top k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean0 Top k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean0 Top k100 far98765432.1 wall scaled 260	direct,direct
+family	F0 n3 lean0 Top k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean0 Top k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean0 Top k1000 far98765432.1 wall scaled 600	direct,direct
+family	F0 n3 lean0 Top k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean0 Top k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean0 Top k10000 far98765432.1 wall scaled 9000	direct,direct
+family	F0 n3 lean0 Top k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean0 Top k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean0 Top k100000 far98765432.1 wall scaled 170000	
+family	F0 n3 lean0 Top k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean0 Top k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean0 Top k1000000 far98765432.1 wall scaled 2600000	
+family	F0 n3 lean0 Top k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean0 Top k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean0 Bottom k1 far98765432.1 wall scaled 0.6	direct,direct
+family	F0 n3 lean0 Bottom k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean0 Bottom k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean0 Bottom k10 far98765432.1 wall scaled 9	direct,direct
+family	F0 n3 lean0 Bottom k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean0 Bottom k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean0 Bottom k100 far98765432.1 wall scaled 170	direct,direct
+family	F0 n3 lean0 Bottom k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean0 Bottom k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean0 Bottom k1000 far98765432.1 wall scaled 2600	direct,direct
+family	F0 n3 lean0 Bottom k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean0 Bottom k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean0 Bottom k10000 far98765432.1 wall scaled 6000	direct,direct
+family	F0 n3 lean0 Bottom k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean0 Bottom k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean0 Bottom k100000 far98765432.1 wall scaled 90000	direct,direct
+family	F0 n3 lean0 Bottom k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean0 Bottom k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean0 Bottom k1000000 far98765432.1 wall scaled 1700000	
+family	F0 n3 lean0 Bottom k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean0 Bottom k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean0 Both k1 far98765432.1 wall scaled 2.6	direct,direct
+family	F0 n3 lean0 Both k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean0 Both k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean0 Both k10 far98765432.1 wall scaled 6	direct,direct
+family	F0 n3 lean0 Both k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean0 Both k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean0 Both k100 far98765432.1 wall scaled 90	direct,direct
+family	F0 n3 lean0 Both k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean0 Both k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean0 Both k1000 far98765432.1 wall scaled 1700	direct,direct
+family	F0 n3 lean0 Both k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean0 Both k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean0 Both k10000 far98765432.1 wall scaled 26000	direct,direct
+family	F0 n3 lean0 Both k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean0 Both k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean0 Both k100000 far98765432.1 wall scaled 60000	direct,direct
+family	F0 n3 lean0 Both k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean0 Both k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean0 Both k1000000 far98765432.1 wall scaled 900000	
+family	F0 n3 lean0 Both k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean0 Both k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean10 Top k1 far98765432.1 wall scaled 1.7	direct,direct
+family	F0 n3 lean10 Top k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean10 Top k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean10 Top k10 far98765432.1 wall scaled 26	direct,direct
+family	F0 n3 lean10 Top k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean10 Top k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean10 Top k100 far98765432.1 wall scaled 60	direct,direct
+family	F0 n3 lean10 Top k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean10 Top k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean10 Top k1000 far98765432.1 wall scaled 900	direct,direct
+family	F0 n3 lean10 Top k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean10 Top k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean10 Top k10000 far98765432.1 wall scaled 17000	direct,direct
+family	F0 n3 lean10 Top k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean10 Top k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean10 Top k100000 far98765432.1 wall scaled 260000	
+family	F0 n3 lean10 Top k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean10 Top k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean10 Top k1000000 far98765432.1 wall scaled 600000	
+family	F0 n3 lean10 Top k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean10 Top k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean10 Bottom k1 far98765432.1 wall scaled 0.9	direct,direct
+family	F0 n3 lean10 Bottom k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean10 Bottom k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean10 Bottom k10 far98765432.1 wall scaled 17	direct,direct
+family	F0 n3 lean10 Bottom k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean10 Bottom k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean10 Bottom k100 far98765432.1 wall scaled 260	direct,direct
+family	F0 n3 lean10 Bottom k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean10 Bottom k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean10 Bottom k1000 far98765432.1 wall scaled 600	direct,direct
+family	F0 n3 lean10 Bottom k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean10 Bottom k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean10 Bottom k10000 far98765432.1 wall scaled 9000	direct,direct
+family	F0 n3 lean10 Bottom k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean10 Bottom k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean10 Bottom k100000 far98765432.1 wall scaled 170000	
+family	F0 n3 lean10 Bottom k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean10 Bottom k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean10 Bottom k1000000 far98765432.1 wall scaled 2600000	
+family	F0 n3 lean10 Bottom k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean10 Bottom k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean10 Both k1 far98765432.1 wall scaled 0.6	direct,direct
+family	F0 n3 lean10 Both k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean10 Both k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean10 Both k10 far98765432.1 wall scaled 9	direct,direct
+family	F0 n3 lean10 Both k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean10 Both k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean10 Both k100 far98765432.1 wall scaled 170	direct,direct
+family	F0 n3 lean10 Both k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean10 Both k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean10 Both k1000 far98765432.1 wall scaled 2600	direct,direct
+family	F0 n3 lean10 Both k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean10 Both k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean10 Both k10000 far98765432.1 wall scaled 6000	direct,direct
+family	F0 n3 lean10 Both k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean10 Both k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean10 Both k100000 far98765432.1 wall scaled 90000	direct,direct
+family	F0 n3 lean10 Both k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean10 Both k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n3 lean10 Both k1000000 far98765432.1 wall scaled 1700000	
+family	F0 n3 lean10 Both k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F0 n3 lean10 Both k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F0 n4 lean0 Top k1 far98765432.1 wall scaled 2.6	stacked,stacked
+family	F0 n4 lean0 Top k1 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean0 Top k1 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean0 Top k10 far98765432.1 wall scaled 6	stacked,stacked
+family	F0 n4 lean0 Top k10 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean0 Top k10 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean0 Top k100 far98765432.1 wall scaled 90	stacked,stacked
+family	F0 n4 lean0 Top k100 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean0 Top k100 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean0 Top k1000 far98765432.1 wall scaled 1700	stacked,stacked
+family	F0 n4 lean0 Top k1000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean0 Top k1000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean0 Top k10000 far98765432.1 wall scaled 26000	stacked,stacked
+family	F0 n4 lean0 Top k10000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean0 Top k10000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean0 Top k100000 far98765432.1 wall scaled 60000	stacked,stacked
+family	F0 n4 lean0 Top k100000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean0 Top k100000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean0 Top k1000000 far98765432.1 wall scaled 900000	
+family	F0 n4 lean0 Top k1000000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean0 Top k1000000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean0 Bottom k1 far98765432.1 wall scaled 1.7	stacked,stacked
+family	F0 n4 lean0 Bottom k1 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean0 Bottom k1 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean0 Bottom k10 far98765432.1 wall scaled 26	stacked,stacked
+family	F0 n4 lean0 Bottom k10 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean0 Bottom k10 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean0 Bottom k100 far98765432.1 wall scaled 60	stacked,stacked
+family	F0 n4 lean0 Bottom k100 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean0 Bottom k100 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean0 Bottom k1000 far98765432.1 wall scaled 900	stacked,stacked
+family	F0 n4 lean0 Bottom k1000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean0 Bottom k1000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean0 Bottom k10000 far98765432.1 wall scaled 17000	stacked,stacked
+family	F0 n4 lean0 Bottom k10000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean0 Bottom k10000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean0 Bottom k100000 far98765432.1 wall scaled 260000	
+family	F0 n4 lean0 Bottom k100000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean0 Bottom k100000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean0 Bottom k1000000 far98765432.1 wall scaled 600000	
+family	F0 n4 lean0 Bottom k1000000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean0 Bottom k1000000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean0 Both k1 far98765432.1 wall scaled 0.9	stacked,stacked
+family	F0 n4 lean0 Both k1 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean0 Both k1 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean0 Both k10 far98765432.1 wall scaled 17	stacked,stacked
+family	F0 n4 lean0 Both k10 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean0 Both k10 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean0 Both k100 far98765432.1 wall scaled 260	stacked,stacked
+family	F0 n4 lean0 Both k100 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean0 Both k100 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean0 Both k1000 far98765432.1 wall scaled 600	stacked,stacked
+family	F0 n4 lean0 Both k1000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean0 Both k1000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean0 Both k10000 far98765432.1 wall scaled 9000	stacked,stacked
+family	F0 n4 lean0 Both k10000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean0 Both k10000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean0 Both k100000 far98765432.1 wall scaled 170000	
+family	F0 n4 lean0 Both k100000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean0 Both k100000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean0 Both k1000000 far98765432.1 wall scaled 2600000	
+family	F0 n4 lean0 Both k1000000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean0 Both k1000000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean10 Top k1 far98765432.1 wall scaled 0.6	stacked,stacked
+family	F0 n4 lean10 Top k1 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean10 Top k1 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean10 Top k10 far98765432.1 wall scaled 9	stacked,stacked
+family	F0 n4 lean10 Top k10 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean10 Top k10 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean10 Top k100 far98765432.1 wall scaled 170	stacked,stacked
+family	F0 n4 lean10 Top k100 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean10 Top k100 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean10 Top k1000 far98765432.1 wall scaled 2600	stacked,stacked
+family	F0 n4 lean10 Top k1000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean10 Top k1000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean10 Top k10000 far98765432.1 wall scaled 6000	stacked,stacked
+family	F0 n4 lean10 Top k10000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean10 Top k10000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean10 Top k100000 far98765432.1 wall scaled 90000	stacked,stacked
+family	F0 n4 lean10 Top k100000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean10 Top k100000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean10 Top k1000000 far98765432.1 wall scaled 1700000	
+family	F0 n4 lean10 Top k1000000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean10 Top k1000000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean10 Bottom k1 far98765432.1 wall scaled 2.6	stacked,stacked
+family	F0 n4 lean10 Bottom k1 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean10 Bottom k1 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean10 Bottom k10 far98765432.1 wall scaled 6	stacked,stacked
+family	F0 n4 lean10 Bottom k10 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean10 Bottom k10 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean10 Bottom k100 far98765432.1 wall scaled 90	stacked,stacked
+family	F0 n4 lean10 Bottom k100 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean10 Bottom k100 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean10 Bottom k1000 far98765432.1 wall scaled 1700	stacked,stacked
+family	F0 n4 lean10 Bottom k1000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean10 Bottom k1000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean10 Bottom k10000 far98765432.1 wall scaled 26000	stacked,stacked
+family	F0 n4 lean10 Bottom k10000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean10 Bottom k10000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean10 Bottom k100000 far98765432.1 wall scaled 60000	stacked,stacked
+family	F0 n4 lean10 Bottom k100000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean10 Bottom k100000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean10 Bottom k1000000 far98765432.1 wall scaled 900000	
+family	F0 n4 lean10 Bottom k1000000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean10 Bottom k1000000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean10 Both k1 far98765432.1 wall scaled 1.7	stacked,stacked
+family	F0 n4 lean10 Both k1 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean10 Both k1 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean10 Both k10 far98765432.1 wall scaled 26	stacked,stacked
+family	F0 n4 lean10 Both k10 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean10 Both k10 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean10 Both k100 far98765432.1 wall scaled 60	stacked,stacked
+family	F0 n4 lean10 Both k100 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean10 Both k100 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean10 Both k1000 far98765432.1 wall scaled 900	stacked,stacked
+family	F0 n4 lean10 Both k1000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean10 Both k1000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean10 Both k10000 far98765432.1 wall scaled 17000	stacked,stacked
+family	F0 n4 lean10 Both k10000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean10 Both k10000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean10 Both k100000 far98765432.1 wall scaled 260000	
+family	F0 n4 lean10 Both k100000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean10 Both k100000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F0 n4 lean10 Both k1000000 far98765432.1 wall scaled 600000	
+family	F0 n4 lean10 Both k1000000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F0 n4 lean10 Both k1000000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n2 lean0 Top k1 far98765432.1 wall scaled 1.7	direct,direct
+family	F1 n2 lean0 Top k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean0 Top k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean0 Top k10 far98765432.1 wall scaled 26	direct,direct
+family	F1 n2 lean0 Top k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean0 Top k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean0 Top k100 far98765432.1 wall scaled 60	direct,direct
+family	F1 n2 lean0 Top k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean0 Top k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean0 Top k1000 far98765432.1 wall scaled 900	direct,direct
+family	F1 n2 lean0 Top k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean0 Top k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean0 Top k10000 far98765432.1 wall scaled 17000	direct,direct
+family	F1 n2 lean0 Top k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean0 Top k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean0 Top k100000 far98765432.1 wall scaled 260000	
+family	F1 n2 lean0 Top k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean0 Top k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean0 Top k1000000 far98765432.1 wall scaled 600000	
+family	F1 n2 lean0 Top k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean0 Top k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean0 Bottom k1 far98765432.1 wall scaled 0.9	direct,direct
+family	F1 n2 lean0 Bottom k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean0 Bottom k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean0 Bottom k10 far98765432.1 wall scaled 17	direct,direct
+family	F1 n2 lean0 Bottom k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean0 Bottom k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean0 Bottom k100 far98765432.1 wall scaled 260	direct,direct
+family	F1 n2 lean0 Bottom k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean0 Bottom k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean0 Bottom k1000 far98765432.1 wall scaled 600	direct,direct
+family	F1 n2 lean0 Bottom k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean0 Bottom k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean0 Bottom k10000 far98765432.1 wall scaled 9000	direct,direct
+family	F1 n2 lean0 Bottom k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean0 Bottom k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean0 Bottom k100000 far98765432.1 wall scaled 170000	
+family	F1 n2 lean0 Bottom k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean0 Bottom k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean0 Bottom k1000000 far98765432.1 wall scaled 2600000	
+family	F1 n2 lean0 Bottom k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean0 Bottom k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean0 Both k1 far98765432.1 wall scaled 0.6	direct,direct
+family	F1 n2 lean0 Both k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean0 Both k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean0 Both k10 far98765432.1 wall scaled 9	direct,direct
+family	F1 n2 lean0 Both k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean0 Both k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean0 Both k100 far98765432.1 wall scaled 170	direct,direct
+family	F1 n2 lean0 Both k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean0 Both k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean0 Both k1000 far98765432.1 wall scaled 2600	direct,direct
+family	F1 n2 lean0 Both k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean0 Both k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean0 Both k10000 far98765432.1 wall scaled 6000	direct,direct
+family	F1 n2 lean0 Both k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean0 Both k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean0 Both k100000 far98765432.1 wall scaled 90000	direct,direct
+family	F1 n2 lean0 Both k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean0 Both k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean0 Both k1000000 far98765432.1 wall scaled 1700000	
+family	F1 n2 lean0 Both k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean0 Both k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean0 Right k1 far98765432.1 wall scaled 2.6	direct,direct
+family	F1 n2 lean0 Right k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean0 Right k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean0 Right k10 far98765432.1 wall scaled 6	direct,direct
+family	F1 n2 lean0 Right k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean0 Right k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean0 Right k100 far98765432.1 wall scaled 90	direct,direct
+family	F1 n2 lean0 Right k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean0 Right k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean0 Right k1000 far98765432.1 wall scaled 1700	direct,direct
+family	F1 n2 lean0 Right k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean0 Right k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean0 Right k10000 far98765432.1 wall scaled 26000	direct,direct
+family	F1 n2 lean0 Right k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean0 Right k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean0 Right k100000 far98765432.1 wall scaled 60000	direct,direct
+family	F1 n2 lean0 Right k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean0 Right k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean0 Right k1000000 far98765432.1 wall scaled 900000	
+family	F1 n2 lean0 Right k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean0 Right k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean10 Top k1 far98765432.1 wall scaled 1.7	direct,direct
+family	F1 n2 lean10 Top k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean10 Top k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean10 Top k10 far98765432.1 wall scaled 26	direct,direct
+family	F1 n2 lean10 Top k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean10 Top k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean10 Top k100 far98765432.1 wall scaled 60	direct,direct
+family	F1 n2 lean10 Top k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean10 Top k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean10 Top k1000 far98765432.1 wall scaled 900	direct,direct
+family	F1 n2 lean10 Top k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean10 Top k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean10 Top k10000 far98765432.1 wall scaled 17000	direct,direct
+family	F1 n2 lean10 Top k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean10 Top k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean10 Top k100000 far98765432.1 wall scaled 260000	
+family	F1 n2 lean10 Top k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean10 Top k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean10 Top k1000000 far98765432.1 wall scaled 600000	
+family	F1 n2 lean10 Top k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean10 Top k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean10 Bottom k1 far98765432.1 wall scaled 0.9	direct,direct
+family	F1 n2 lean10 Bottom k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean10 Bottom k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean10 Bottom k10 far98765432.1 wall scaled 17	direct,direct
+family	F1 n2 lean10 Bottom k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean10 Bottom k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean10 Bottom k100 far98765432.1 wall scaled 260	direct,direct
+family	F1 n2 lean10 Bottom k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean10 Bottom k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean10 Bottom k1000 far98765432.1 wall scaled 600	direct,direct
+family	F1 n2 lean10 Bottom k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean10 Bottom k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean10 Bottom k10000 far98765432.1 wall scaled 9000	direct,direct
+family	F1 n2 lean10 Bottom k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean10 Bottom k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean10 Bottom k100000 far98765432.1 wall scaled 170000	
+family	F1 n2 lean10 Bottom k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean10 Bottom k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean10 Bottom k1000000 far98765432.1 wall scaled 2600000	
+family	F1 n2 lean10 Bottom k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean10 Bottom k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean10 Both k1 far98765432.1 wall scaled 0.6	direct,direct
+family	F1 n2 lean10 Both k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean10 Both k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean10 Both k10 far98765432.1 wall scaled 9	direct,direct
+family	F1 n2 lean10 Both k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean10 Both k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean10 Both k100 far98765432.1 wall scaled 170	direct,direct
+family	F1 n2 lean10 Both k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean10 Both k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean10 Both k1000 far98765432.1 wall scaled 2600	direct,direct
+family	F1 n2 lean10 Both k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean10 Both k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean10 Both k10000 far98765432.1 wall scaled 6000	direct,direct
+family	F1 n2 lean10 Both k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean10 Both k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean10 Both k100000 far98765432.1 wall scaled 90000	direct,direct
+family	F1 n2 lean10 Both k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean10 Both k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean10 Both k1000000 far98765432.1 wall scaled 1700000	
+family	F1 n2 lean10 Both k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean10 Both k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean10 Right k1 far98765432.1 wall scaled 2.6	direct,direct
+family	F1 n2 lean10 Right k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean10 Right k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean10 Right k10 far98765432.1 wall scaled 6	direct,direct
+family	F1 n2 lean10 Right k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean10 Right k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean10 Right k100 far98765432.1 wall scaled 90	direct,direct
+family	F1 n2 lean10 Right k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean10 Right k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean10 Right k1000 far98765432.1 wall scaled 1700	direct,direct
+family	F1 n2 lean10 Right k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean10 Right k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean10 Right k10000 far98765432.1 wall scaled 26000	direct,direct
+family	F1 n2 lean10 Right k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean10 Right k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean10 Right k100000 far98765432.1 wall scaled 60000	direct,direct
+family	F1 n2 lean10 Right k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean10 Right k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n2 lean10 Right k1000000 far98765432.1 wall scaled 900000	
+family	F1 n2 lean10 Right k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F1 n2 lean10 Right k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F1 n3 lean0 Top k1 far98765432.1 wall scaled 1.7	stacked,stacked
+family	F1 n3 lean0 Top k1 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean0 Top k1 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean0 Top k10 far98765432.1 wall scaled 26	stacked,stacked
+family	F1 n3 lean0 Top k10 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean0 Top k10 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean0 Top k100 far98765432.1 wall scaled 60	stacked,stacked
+family	F1 n3 lean0 Top k100 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean0 Top k100 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean0 Top k1000 far98765432.1 wall scaled 900	stacked,stacked
+family	F1 n3 lean0 Top k1000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean0 Top k1000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean0 Top k10000 far98765432.1 wall scaled 17000	stacked,stacked
+family	F1 n3 lean0 Top k10000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean0 Top k10000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean0 Top k100000 far98765432.1 wall scaled 260000	
+family	F1 n3 lean0 Top k100000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean0 Top k100000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean0 Top k1000000 far98765432.1 wall scaled 600000	
+family	F1 n3 lean0 Top k1000000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean0 Top k1000000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean0 Bottom k1 far98765432.1 wall scaled 0.9	stacked,stacked
+family	F1 n3 lean0 Bottom k1 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean0 Bottom k1 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean0 Bottom k10 far98765432.1 wall scaled 17	stacked,stacked
+family	F1 n3 lean0 Bottom k10 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean0 Bottom k10 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean0 Bottom k100 far98765432.1 wall scaled 260	stacked,stacked
+family	F1 n3 lean0 Bottom k100 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean0 Bottom k100 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean0 Bottom k1000 far98765432.1 wall scaled 600	stacked,stacked
+family	F1 n3 lean0 Bottom k1000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean0 Bottom k1000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean0 Bottom k10000 far98765432.1 wall scaled 9000	stacked,stacked
+family	F1 n3 lean0 Bottom k10000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean0 Bottom k10000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean0 Bottom k100000 far98765432.1 wall scaled 170000	
+family	F1 n3 lean0 Bottom k100000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean0 Bottom k100000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean0 Bottom k1000000 far98765432.1 wall scaled 2600000	
+family	F1 n3 lean0 Bottom k1000000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean0 Bottom k1000000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean0 Both k1 far98765432.1 wall scaled 0.6	stacked,stacked
+family	F1 n3 lean0 Both k1 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean0 Both k1 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean0 Both k10 far98765432.1 wall scaled 9	stacked,stacked
+family	F1 n3 lean0 Both k10 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean0 Both k10 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean0 Both k100 far98765432.1 wall scaled 170	stacked,stacked
+family	F1 n3 lean0 Both k100 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean0 Both k100 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean0 Both k1000 far98765432.1 wall scaled 2600	stacked,stacked
+family	F1 n3 lean0 Both k1000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean0 Both k1000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean0 Both k10000 far98765432.1 wall scaled 6000	stacked,stacked
+family	F1 n3 lean0 Both k10000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean0 Both k10000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean0 Both k100000 far98765432.1 wall scaled 90000	stacked,stacked
+family	F1 n3 lean0 Both k100000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean0 Both k100000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean0 Both k1000000 far98765432.1 wall scaled 1700000	
+family	F1 n3 lean0 Both k1000000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean0 Both k1000000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean10 Top k1 far98765432.1 wall scaled 2.6	stacked,stacked
+family	F1 n3 lean10 Top k1 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean10 Top k1 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean10 Top k10 far98765432.1 wall scaled 6	stacked,stacked
+family	F1 n3 lean10 Top k10 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean10 Top k10 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean10 Top k100 far98765432.1 wall scaled 90	stacked,stacked
+family	F1 n3 lean10 Top k100 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean10 Top k100 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean10 Top k1000 far98765432.1 wall scaled 1700	stacked,stacked
+family	F1 n3 lean10 Top k1000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean10 Top k1000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean10 Top k10000 far98765432.1 wall scaled 26000	stacked,stacked
+family	F1 n3 lean10 Top k10000 far98765432.1 wall 0.05 0.05	arm erosion,arm held,arm erosion,arm held
+family	F1 n3 lean10 Top k10000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean10 Top k100000 far98765432.1 wall scaled 60000	stacked,stacked
+family	F1 n3 lean10 Top k100000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean10 Top k100000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean10 Top k1000000 far98765432.1 wall scaled 900000	
+family	F1 n3 lean10 Top k1000000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean10 Top k1000000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean10 Bottom k1 far98765432.1 wall scaled 1.7	stacked,stacked
+family	F1 n3 lean10 Bottom k1 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean10 Bottom k1 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean10 Bottom k10 far98765432.1 wall scaled 26	stacked,stacked
+family	F1 n3 lean10 Bottom k10 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean10 Bottom k10 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean10 Bottom k100 far98765432.1 wall scaled 60	stacked,stacked
+family	F1 n3 lean10 Bottom k100 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean10 Bottom k100 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean10 Bottom k1000 far98765432.1 wall scaled 900	stacked,stacked
+family	F1 n3 lean10 Bottom k1000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean10 Bottom k1000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean10 Bottom k10000 far98765432.1 wall scaled 17000	stacked,stacked
+family	F1 n3 lean10 Bottom k10000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean10 Bottom k10000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean10 Bottom k100000 far98765432.1 wall scaled 260000	
+family	F1 n3 lean10 Bottom k100000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean10 Bottom k100000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean10 Bottom k1000000 far98765432.1 wall scaled 600000	
+family	F1 n3 lean10 Bottom k1000000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean10 Bottom k1000000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean10 Both k1 far98765432.1 wall scaled 0.9	stacked,stacked
+family	F1 n3 lean10 Both k1 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean10 Both k1 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean10 Both k10 far98765432.1 wall scaled 17	stacked,stacked
+family	F1 n3 lean10 Both k10 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean10 Both k10 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean10 Both k100 far98765432.1 wall scaled 260	stacked,stacked
+family	F1 n3 lean10 Both k100 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean10 Both k100 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean10 Both k1000 far98765432.1 wall scaled 600	stacked,stacked
+family	F1 n3 lean10 Both k1000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean10 Both k1000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean10 Both k10000 far98765432.1 wall scaled 9000	stacked,stacked
+family	F1 n3 lean10 Both k10000 far98765432.1 wall 0.05 0.05	arm erosion,arm held,arm erosion,arm held
+family	F1 n3 lean10 Both k10000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean10 Both k100000 far98765432.1 wall scaled 170000	
+family	F1 n3 lean10 Both k100000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean10 Both k100000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n3 lean10 Both k1000000 far98765432.1 wall scaled 2600000	
+family	F1 n3 lean10 Both k1000000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n3 lean10 Both k1000000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean0 Top k1 far98765432.1 wall scaled 0.6	stacked,stacked
+family	F1 n4 lean0 Top k1 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean0 Top k1 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean0 Top k10 far98765432.1 wall scaled 9	stacked,stacked
+family	F1 n4 lean0 Top k10 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean0 Top k10 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean0 Top k100 far98765432.1 wall scaled 170	stacked,stacked
+family	F1 n4 lean0 Top k100 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean0 Top k100 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean0 Top k1000 far98765432.1 wall scaled 2600	stacked,stacked
+family	F1 n4 lean0 Top k1000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean0 Top k1000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean0 Top k10000 far98765432.1 wall scaled 6000	stacked,stacked
+family	F1 n4 lean0 Top k10000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean0 Top k10000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean0 Top k100000 far98765432.1 wall scaled 90000	stacked,stacked
+family	F1 n4 lean0 Top k100000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean0 Top k100000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean0 Top k1000000 far98765432.1 wall scaled 1700000	
+family	F1 n4 lean0 Top k1000000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean0 Top k1000000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean0 Bottom k1 far98765432.1 wall scaled 2.6	stacked,stacked
+family	F1 n4 lean0 Bottom k1 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean0 Bottom k1 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean0 Bottom k10 far98765432.1 wall scaled 6	stacked,stacked
+family	F1 n4 lean0 Bottom k10 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean0 Bottom k10 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean0 Bottom k100 far98765432.1 wall scaled 90	stacked,stacked
+family	F1 n4 lean0 Bottom k100 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean0 Bottom k100 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean0 Bottom k1000 far98765432.1 wall scaled 1700	stacked,stacked
+family	F1 n4 lean0 Bottom k1000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean0 Bottom k1000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean0 Bottom k10000 far98765432.1 wall scaled 26000	stacked,stacked
+family	F1 n4 lean0 Bottom k10000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean0 Bottom k10000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean0 Bottom k100000 far98765432.1 wall scaled 60000	stacked,stacked
+family	F1 n4 lean0 Bottom k100000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean0 Bottom k100000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean0 Bottom k1000000 far98765432.1 wall scaled 900000	
+family	F1 n4 lean0 Bottom k1000000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean0 Bottom k1000000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean0 Both k1 far98765432.1 wall scaled 1.7	stacked,stacked
+family	F1 n4 lean0 Both k1 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean0 Both k1 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean0 Both k10 far98765432.1 wall scaled 26	stacked,stacked
+family	F1 n4 lean0 Both k10 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean0 Both k10 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean0 Both k100 far98765432.1 wall scaled 60	stacked,stacked
+family	F1 n4 lean0 Both k100 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean0 Both k100 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean0 Both k1000 far98765432.1 wall scaled 900	stacked,stacked
+family	F1 n4 lean0 Both k1000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean0 Both k1000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean0 Both k10000 far98765432.1 wall scaled 17000	stacked,stacked
+family	F1 n4 lean0 Both k10000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean0 Both k10000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean0 Both k100000 far98765432.1 wall scaled 260000	
+family	F1 n4 lean0 Both k100000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean0 Both k100000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean0 Both k1000000 far98765432.1 wall scaled 600000	
+family	F1 n4 lean0 Both k1000000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean0 Both k1000000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean10 Top k1 far98765432.1 wall scaled 0.9	stacked,stacked
+family	F1 n4 lean10 Top k1 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean10 Top k1 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean10 Top k10 far98765432.1 wall scaled 17	stacked,stacked
+family	F1 n4 lean10 Top k10 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean10 Top k10 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean10 Top k100 far98765432.1 wall scaled 260	stacked,stacked
+family	F1 n4 lean10 Top k100 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean10 Top k100 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean10 Top k1000 far98765432.1 wall scaled 600	stacked,stacked
+family	F1 n4 lean10 Top k1000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean10 Top k1000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean10 Top k10000 far98765432.1 wall scaled 9000	stacked,stacked
+family	F1 n4 lean10 Top k10000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean10 Top k10000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean10 Top k100000 far98765432.1 wall scaled 170000	
+family	F1 n4 lean10 Top k100000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean10 Top k100000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean10 Top k1000000 far98765432.1 wall scaled 2600000	
+family	F1 n4 lean10 Top k1000000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean10 Top k1000000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean10 Bottom k1 far98765432.1 wall scaled 0.6	stacked,stacked
+family	F1 n4 lean10 Bottom k1 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean10 Bottom k1 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean10 Bottom k10 far98765432.1 wall scaled 9	stacked,stacked
+family	F1 n4 lean10 Bottom k10 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean10 Bottom k10 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean10 Bottom k100 far98765432.1 wall scaled 170	stacked,stacked
+family	F1 n4 lean10 Bottom k100 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean10 Bottom k100 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean10 Bottom k1000 far98765432.1 wall scaled 2600	stacked,stacked
+family	F1 n4 lean10 Bottom k1000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean10 Bottom k1000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean10 Bottom k10000 far98765432.1 wall scaled 6000	stacked,stacked
+family	F1 n4 lean10 Bottom k10000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean10 Bottom k10000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean10 Bottom k100000 far98765432.1 wall scaled 90000	stacked,stacked
+family	F1 n4 lean10 Bottom k100000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean10 Bottom k100000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean10 Bottom k1000000 far98765432.1 wall scaled 1700000	
+family	F1 n4 lean10 Bottom k1000000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean10 Bottom k1000000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean10 Both k1 far98765432.1 wall scaled 2.6	stacked,stacked
+family	F1 n4 lean10 Both k1 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean10 Both k1 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean10 Both k10 far98765432.1 wall scaled 6	stacked,stacked
+family	F1 n4 lean10 Both k10 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean10 Both k10 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean10 Both k100 far98765432.1 wall scaled 90	stacked,stacked
+family	F1 n4 lean10 Both k100 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean10 Both k100 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean10 Both k1000 far98765432.1 wall scaled 1700	stacked,stacked
+family	F1 n4 lean10 Both k1000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean10 Both k1000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean10 Both k10000 far98765432.1 wall scaled 26000	stacked,stacked
+family	F1 n4 lean10 Both k10000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean10 Both k10000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean10 Both k100000 far98765432.1 wall scaled 60000	stacked,stacked
+family	F1 n4 lean10 Both k100000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean10 Both k100000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F1 n4 lean10 Both k1000000 far98765432.1 wall scaled 900000	
+family	F1 n4 lean10 Both k1000000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F1 n4 lean10 Both k1000000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n2 lean0 Top k1 far98765432.1 wall scaled 2.6	direct
+family	F2 n2 lean0 Top k1 far98765432.1 wall 0.05 0.05	direct
+family	F2 n2 lean0 Top k1 far98765432.1 wall 0.5 0.5	direct
+family	F2 n2 lean0 Top k10 far98765432.1 wall scaled 6	direct
+family	F2 n2 lean0 Top k10 far98765432.1 wall 0.05 0.05	direct
+family	F2 n2 lean0 Top k10 far98765432.1 wall 0.5 0.5	direct
+family	F2 n2 lean0 Top k100 far98765432.1 wall scaled 90	direct
+family	F2 n2 lean0 Top k100 far98765432.1 wall 0.05 0.05	direct
+family	F2 n2 lean0 Top k100 far98765432.1 wall 0.5 0.5	direct
+family	F2 n2 lean0 Top k1000 far98765432.1 wall scaled 1700	direct
+family	F2 n2 lean0 Top k1000 far98765432.1 wall 0.05 0.05	direct
+family	F2 n2 lean0 Top k1000 far98765432.1 wall 0.5 0.5	direct
+family	F2 n2 lean0 Top k10000 far98765432.1 wall scaled 26000	direct,direct
+family	F2 n2 lean0 Top k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean0 Top k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean0 Top k100000 far98765432.1 wall scaled 60000	direct,direct
+family	F2 n2 lean0 Top k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean0 Top k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean0 Top k1000000 far98765432.1 wall scaled 900000	
+family	F2 n2 lean0 Top k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean0 Top k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean0 Bottom k1 far98765432.1 wall scaled 1.7	direct,direct
+family	F2 n2 lean0 Bottom k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean0 Bottom k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean0 Bottom k10 far98765432.1 wall scaled 26	direct,direct
+family	F2 n2 lean0 Bottom k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean0 Bottom k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean0 Bottom k100 far98765432.1 wall scaled 60	direct,direct
+family	F2 n2 lean0 Bottom k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean0 Bottom k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean0 Bottom k1000 far98765432.1 wall scaled 900	direct,direct
+family	F2 n2 lean0 Bottom k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean0 Bottom k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean0 Bottom k10000 far98765432.1 wall scaled 17000	direct,direct
+family	F2 n2 lean0 Bottom k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean0 Bottom k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean0 Bottom k100000 far98765432.1 wall scaled 260000	
+family	F2 n2 lean0 Bottom k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean0 Bottom k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean0 Bottom k1000000 far98765432.1 wall scaled 600000	
+family	F2 n2 lean0 Bottom k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean0 Bottom k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean0 Both k1 far98765432.1 wall scaled 0.9	direct,direct
+family	F2 n2 lean0 Both k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean0 Both k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean0 Both k10 far98765432.1 wall scaled 17	direct,direct
+family	F2 n2 lean0 Both k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean0 Both k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean0 Both k100 far98765432.1 wall scaled 260	direct,direct
+family	F2 n2 lean0 Both k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean0 Both k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean0 Both k1000 far98765432.1 wall scaled 600	direct,direct
+family	F2 n2 lean0 Both k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean0 Both k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean0 Both k10000 far98765432.1 wall scaled 9000	direct,direct
+family	F2 n2 lean0 Both k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean0 Both k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean0 Both k100000 far98765432.1 wall scaled 170000	
+family	F2 n2 lean0 Both k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean0 Both k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean0 Both k1000000 far98765432.1 wall scaled 2600000	
+family	F2 n2 lean0 Both k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean0 Both k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean0 Right k1 far98765432.1 wall scaled 0.6	direct,direct
+family	F2 n2 lean0 Right k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean0 Right k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean0 Right k10 far98765432.1 wall scaled 9	direct,direct
+family	F2 n2 lean0 Right k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean0 Right k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean0 Right k100 far98765432.1 wall scaled 170	direct,direct
+family	F2 n2 lean0 Right k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean0 Right k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean0 Right k1000 far98765432.1 wall scaled 2600	direct,direct
+family	F2 n2 lean0 Right k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean0 Right k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean0 Right k10000 far98765432.1 wall scaled 6000	direct,direct
+family	F2 n2 lean0 Right k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean0 Right k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean0 Right k100000 far98765432.1 wall scaled 90000	direct,direct
+family	F2 n2 lean0 Right k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean0 Right k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean0 Right k1000000 far98765432.1 wall scaled 1700000	
+family	F2 n2 lean0 Right k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean0 Right k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean10 Top k1 far98765432.1 wall scaled 2.6	direct,direct
+family	F2 n2 lean10 Top k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean10 Top k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean10 Top k10 far98765432.1 wall scaled 6	direct,direct
+family	F2 n2 lean10 Top k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean10 Top k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean10 Top k100 far98765432.1 wall scaled 90	direct,direct
+family	F2 n2 lean10 Top k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean10 Top k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean10 Top k1000 far98765432.1 wall scaled 1700	direct,direct
+family	F2 n2 lean10 Top k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean10 Top k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean10 Top k10000 far98765432.1 wall scaled 26000	direct,direct
+family	F2 n2 lean10 Top k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean10 Top k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean10 Top k100000 far98765432.1 wall scaled 60000	direct,direct
+family	F2 n2 lean10 Top k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean10 Top k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean10 Top k1000000 far98765432.1 wall scaled 900000	
+family	F2 n2 lean10 Top k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean10 Top k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean10 Bottom k1 far98765432.1 wall scaled 1.7	direct,direct
+family	F2 n2 lean10 Bottom k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean10 Bottom k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean10 Bottom k10 far98765432.1 wall scaled 26	direct,direct
+family	F2 n2 lean10 Bottom k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean10 Bottom k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean10 Bottom k100 far98765432.1 wall scaled 60	direct,direct
+family	F2 n2 lean10 Bottom k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean10 Bottom k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean10 Bottom k1000 far98765432.1 wall scaled 900	direct,direct
+family	F2 n2 lean10 Bottom k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean10 Bottom k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean10 Bottom k10000 far98765432.1 wall scaled 17000	direct,direct
+family	F2 n2 lean10 Bottom k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean10 Bottom k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean10 Bottom k100000 far98765432.1 wall scaled 260000	
+family	F2 n2 lean10 Bottom k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean10 Bottom k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean10 Bottom k1000000 far98765432.1 wall scaled 600000	
+family	F2 n2 lean10 Bottom k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean10 Bottom k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean10 Both k1 far98765432.1 wall scaled 0.9	direct,direct
+family	F2 n2 lean10 Both k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean10 Both k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean10 Both k10 far98765432.1 wall scaled 17	direct,direct
+family	F2 n2 lean10 Both k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean10 Both k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean10 Both k100 far98765432.1 wall scaled 260	direct,direct
+family	F2 n2 lean10 Both k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean10 Both k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean10 Both k1000 far98765432.1 wall scaled 600	direct,direct
+family	F2 n2 lean10 Both k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean10 Both k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean10 Both k10000 far98765432.1 wall scaled 9000	direct,direct
+family	F2 n2 lean10 Both k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean10 Both k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean10 Both k100000 far98765432.1 wall scaled 170000	
+family	F2 n2 lean10 Both k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean10 Both k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean10 Both k1000000 far98765432.1 wall scaled 2600000	
+family	F2 n2 lean10 Both k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean10 Both k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean10 Right k1 far98765432.1 wall scaled 0.6	direct,direct
+family	F2 n2 lean10 Right k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean10 Right k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean10 Right k10 far98765432.1 wall scaled 9	direct,direct
+family	F2 n2 lean10 Right k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean10 Right k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean10 Right k100 far98765432.1 wall scaled 170	direct,direct
+family	F2 n2 lean10 Right k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean10 Right k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean10 Right k1000 far98765432.1 wall scaled 2600	direct,direct
+family	F2 n2 lean10 Right k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean10 Right k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean10 Right k10000 far98765432.1 wall scaled 6000	direct,direct
+family	F2 n2 lean10 Right k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean10 Right k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean10 Right k100000 far98765432.1 wall scaled 90000	direct,direct
+family	F2 n2 lean10 Right k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean10 Right k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n2 lean10 Right k1000000 far98765432.1 wall scaled 1700000	
+family	F2 n2 lean10 Right k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n2 lean10 Right k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean0 Top k1 far98765432.1 wall scaled 2.6	direct,direct
+family	F2 n3 lean0 Top k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean0 Top k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean0 Top k10 far98765432.1 wall scaled 6	direct,direct
+family	F2 n3 lean0 Top k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean0 Top k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean0 Top k100 far98765432.1 wall scaled 90	direct,direct
+family	F2 n3 lean0 Top k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean0 Top k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean0 Top k1000 far98765432.1 wall scaled 1700	direct,direct
+family	F2 n3 lean0 Top k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean0 Top k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean0 Top k10000 far98765432.1 wall scaled 26000	direct,direct
+family	F2 n3 lean0 Top k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean0 Top k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean0 Top k100000 far98765432.1 wall scaled 60000	direct,direct
+family	F2 n3 lean0 Top k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean0 Top k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean0 Top k1000000 far98765432.1 wall scaled 900000	
+family	F2 n3 lean0 Top k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean0 Top k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean0 Bottom k1 far98765432.1 wall scaled 1.7	direct,direct
+family	F2 n3 lean0 Bottom k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean0 Bottom k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean0 Bottom k10 far98765432.1 wall scaled 26	direct,direct
+family	F2 n3 lean0 Bottom k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean0 Bottom k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean0 Bottom k100 far98765432.1 wall scaled 60	direct,direct
+family	F2 n3 lean0 Bottom k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean0 Bottom k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean0 Bottom k1000 far98765432.1 wall scaled 900	direct,direct
+family	F2 n3 lean0 Bottom k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean0 Bottom k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean0 Bottom k10000 far98765432.1 wall scaled 17000	direct,direct
+family	F2 n3 lean0 Bottom k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean0 Bottom k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean0 Bottom k100000 far98765432.1 wall scaled 260000	
+family	F2 n3 lean0 Bottom k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean0 Bottom k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean0 Bottom k1000000 far98765432.1 wall scaled 600000	
+family	F2 n3 lean0 Bottom k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean0 Bottom k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean0 Both k1 far98765432.1 wall scaled 0.9	direct,direct
+family	F2 n3 lean0 Both k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean0 Both k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean0 Both k10 far98765432.1 wall scaled 17	direct,direct
+family	F2 n3 lean0 Both k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean0 Both k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean0 Both k100 far98765432.1 wall scaled 260	direct,direct
+family	F2 n3 lean0 Both k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean0 Both k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean0 Both k1000 far98765432.1 wall scaled 600	direct,direct
+family	F2 n3 lean0 Both k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean0 Both k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean0 Both k10000 far98765432.1 wall scaled 9000	direct,direct
+family	F2 n3 lean0 Both k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean0 Both k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean0 Both k100000 far98765432.1 wall scaled 170000	
+family	F2 n3 lean0 Both k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean0 Both k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean0 Both k1000000 far98765432.1 wall scaled 2600000	
+family	F2 n3 lean0 Both k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean0 Both k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean10 Top k1 far98765432.1 wall scaled 0.6	direct,direct
+family	F2 n3 lean10 Top k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean10 Top k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean10 Top k10 far98765432.1 wall scaled 9	direct,direct
+family	F2 n3 lean10 Top k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean10 Top k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean10 Top k100 far98765432.1 wall scaled 170	direct,direct
+family	F2 n3 lean10 Top k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean10 Top k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean10 Top k1000 far98765432.1 wall scaled 2600	direct,direct
+family	F2 n3 lean10 Top k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean10 Top k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean10 Top k10000 far98765432.1 wall scaled 6000	direct,direct
+family	F2 n3 lean10 Top k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean10 Top k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean10 Top k100000 far98765432.1 wall scaled 90000	direct,direct
+family	F2 n3 lean10 Top k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean10 Top k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean10 Top k1000000 far98765432.1 wall scaled 1700000	
+family	F2 n3 lean10 Top k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean10 Top k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean10 Bottom k1 far98765432.1 wall scaled 2.6	direct,direct
+family	F2 n3 lean10 Bottom k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean10 Bottom k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean10 Bottom k10 far98765432.1 wall scaled 6	direct,direct
+family	F2 n3 lean10 Bottom k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean10 Bottom k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean10 Bottom k100 far98765432.1 wall scaled 90	direct,direct
+family	F2 n3 lean10 Bottom k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean10 Bottom k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean10 Bottom k1000 far98765432.1 wall scaled 1700	direct,direct
+family	F2 n3 lean10 Bottom k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean10 Bottom k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean10 Bottom k10000 far98765432.1 wall scaled 26000	direct,direct
+family	F2 n3 lean10 Bottom k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean10 Bottom k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean10 Bottom k100000 far98765432.1 wall scaled 60000	direct,direct
+family	F2 n3 lean10 Bottom k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean10 Bottom k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean10 Bottom k1000000 far98765432.1 wall scaled 900000	
+family	F2 n3 lean10 Bottom k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean10 Bottom k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean10 Both k1 far98765432.1 wall scaled 1.7	direct,direct
+family	F2 n3 lean10 Both k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean10 Both k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean10 Both k10 far98765432.1 wall scaled 26	direct,direct
+family	F2 n3 lean10 Both k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean10 Both k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean10 Both k100 far98765432.1 wall scaled 60	direct,direct
+family	F2 n3 lean10 Both k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean10 Both k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean10 Both k1000 far98765432.1 wall scaled 900	direct,direct
+family	F2 n3 lean10 Both k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean10 Both k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean10 Both k10000 far98765432.1 wall scaled 17000	direct,direct
+family	F2 n3 lean10 Both k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean10 Both k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean10 Both k100000 far98765432.1 wall scaled 260000	
+family	F2 n3 lean10 Both k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean10 Both k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n3 lean10 Both k1000000 far98765432.1 wall scaled 600000	
+family	F2 n3 lean10 Both k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F2 n3 lean10 Both k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F2 n4 lean0 Top k1 far98765432.1 wall scaled 0.9	stacked,stacked
+family	F2 n4 lean0 Top k1 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean0 Top k1 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean0 Top k10 far98765432.1 wall scaled 17	stacked,stacked
+family	F2 n4 lean0 Top k10 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean0 Top k10 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean0 Top k100 far98765432.1 wall scaled 260	stacked,stacked
+family	F2 n4 lean0 Top k100 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean0 Top k100 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean0 Top k1000 far98765432.1 wall scaled 600	stacked,stacked
+family	F2 n4 lean0 Top k1000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean0 Top k1000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean0 Top k10000 far98765432.1 wall scaled 9000	stacked,stacked
+family	F2 n4 lean0 Top k10000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean0 Top k10000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean0 Top k100000 far98765432.1 wall scaled 170000	
+family	F2 n4 lean0 Top k100000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean0 Top k100000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean0 Top k1000000 far98765432.1 wall scaled 2600000	
+family	F2 n4 lean0 Top k1000000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean0 Top k1000000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean0 Bottom k1 far98765432.1 wall scaled 0.6	stacked,stacked
+family	F2 n4 lean0 Bottom k1 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean0 Bottom k1 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean0 Bottom k10 far98765432.1 wall scaled 9	stacked,stacked
+family	F2 n4 lean0 Bottom k10 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean0 Bottom k10 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean0 Bottom k100 far98765432.1 wall scaled 170	stacked,stacked
+family	F2 n4 lean0 Bottom k100 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean0 Bottom k100 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean0 Bottom k1000 far98765432.1 wall scaled 2600	stacked,stacked
+family	F2 n4 lean0 Bottom k1000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean0 Bottom k1000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean0 Bottom k10000 far98765432.1 wall scaled 6000	stacked,stacked
+family	F2 n4 lean0 Bottom k10000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean0 Bottom k10000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean0 Bottom k100000 far98765432.1 wall scaled 90000	stacked,stacked
+family	F2 n4 lean0 Bottom k100000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean0 Bottom k100000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean0 Bottom k1000000 far98765432.1 wall scaled 1700000	
+family	F2 n4 lean0 Bottom k1000000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean0 Bottom k1000000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean0 Both k1 far98765432.1 wall scaled 2.6	stacked,stacked
+family	F2 n4 lean0 Both k1 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean0 Both k1 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean0 Both k10 far98765432.1 wall scaled 6	stacked,stacked
+family	F2 n4 lean0 Both k10 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean0 Both k10 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean0 Both k100 far98765432.1 wall scaled 90	stacked,stacked
+family	F2 n4 lean0 Both k100 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean0 Both k100 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean0 Both k1000 far98765432.1 wall scaled 1700	stacked,stacked
+family	F2 n4 lean0 Both k1000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean0 Both k1000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean0 Both k10000 far98765432.1 wall scaled 26000	stacked,stacked
+family	F2 n4 lean0 Both k10000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean0 Both k10000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean0 Both k100000 far98765432.1 wall scaled 60000	stacked,stacked
+family	F2 n4 lean0 Both k100000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean0 Both k100000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean0 Both k1000000 far98765432.1 wall scaled 900000	
+family	F2 n4 lean0 Both k1000000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean0 Both k1000000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean10 Top k1 far98765432.1 wall scaled 1.7	stacked,stacked
+family	F2 n4 lean10 Top k1 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean10 Top k1 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean10 Top k10 far98765432.1 wall scaled 26	stacked,stacked
+family	F2 n4 lean10 Top k10 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean10 Top k10 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean10 Top k100 far98765432.1 wall scaled 60	stacked,stacked
+family	F2 n4 lean10 Top k100 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean10 Top k100 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean10 Top k1000 far98765432.1 wall scaled 900	stacked,stacked
+family	F2 n4 lean10 Top k1000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean10 Top k1000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean10 Top k10000 far98765432.1 wall scaled 17000	stacked,stacked
+family	F2 n4 lean10 Top k10000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean10 Top k10000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean10 Top k100000 far98765432.1 wall scaled 260000	
+family	F2 n4 lean10 Top k100000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean10 Top k100000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean10 Top k1000000 far98765432.1 wall scaled 600000	
+family	F2 n4 lean10 Top k1000000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean10 Top k1000000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean10 Bottom k1 far98765432.1 wall scaled 0.9	stacked,stacked
+family	F2 n4 lean10 Bottom k1 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean10 Bottom k1 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean10 Bottom k10 far98765432.1 wall scaled 17	stacked,stacked
+family	F2 n4 lean10 Bottom k10 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean10 Bottom k10 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean10 Bottom k100 far98765432.1 wall scaled 260	stacked,stacked
+family	F2 n4 lean10 Bottom k100 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean10 Bottom k100 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean10 Bottom k1000 far98765432.1 wall scaled 600	stacked,stacked
+family	F2 n4 lean10 Bottom k1000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean10 Bottom k1000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean10 Bottom k10000 far98765432.1 wall scaled 9000	stacked,stacked
+family	F2 n4 lean10 Bottom k10000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean10 Bottom k10000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean10 Bottom k100000 far98765432.1 wall scaled 170000	
+family	F2 n4 lean10 Bottom k100000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean10 Bottom k100000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean10 Bottom k1000000 far98765432.1 wall scaled 2600000	
+family	F2 n4 lean10 Bottom k1000000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean10 Bottom k1000000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean10 Both k1 far98765432.1 wall scaled 0.6	stacked,stacked
+family	F2 n4 lean10 Both k1 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean10 Both k1 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean10 Both k10 far98765432.1 wall scaled 9	stacked,stacked
+family	F2 n4 lean10 Both k10 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean10 Both k10 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean10 Both k100 far98765432.1 wall scaled 170	stacked,stacked
+family	F2 n4 lean10 Both k100 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean10 Both k100 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean10 Both k1000 far98765432.1 wall scaled 2600	stacked,stacked
+family	F2 n4 lean10 Both k1000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean10 Both k1000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean10 Both k10000 far98765432.1 wall scaled 6000	stacked,stacked
+family	F2 n4 lean10 Both k10000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean10 Both k10000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean10 Both k100000 far98765432.1 wall scaled 90000	stacked,stacked
+family	F2 n4 lean10 Both k100000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean10 Both k100000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F2 n4 lean10 Both k1000000 far98765432.1 wall scaled 1700000	
+family	F2 n4 lean10 Both k1000000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F2 n4 lean10 Both k1000000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n2 lean0 Top k1 far98765432.1 wall scaled 0.6	direct,direct
+family	F3 n2 lean0 Top k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean0 Top k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean0 Top k10 far98765432.1 wall scaled 9	direct,direct
+family	F3 n2 lean0 Top k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean0 Top k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean0 Top k100 far98765432.1 wall scaled 170	direct,direct
+family	F3 n2 lean0 Top k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean0 Top k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean0 Top k1000 far98765432.1 wall scaled 2600	direct,direct
+family	F3 n2 lean0 Top k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean0 Top k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean0 Top k10000 far98765432.1 wall scaled 6000	direct,direct
+family	F3 n2 lean0 Top k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean0 Top k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean0 Top k100000 far98765432.1 wall scaled 90000	direct,direct
+family	F3 n2 lean0 Top k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean0 Top k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean0 Top k1000000 far98765432.1 wall scaled 1700000	
+family	F3 n2 lean0 Top k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean0 Top k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean0 Bottom k1 far98765432.1 wall scaled 2.6	direct,direct
+family	F3 n2 lean0 Bottom k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean0 Bottom k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean0 Bottom k10 far98765432.1 wall scaled 6	direct,direct
+family	F3 n2 lean0 Bottom k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean0 Bottom k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean0 Bottom k100 far98765432.1 wall scaled 90	direct,direct
+family	F3 n2 lean0 Bottom k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean0 Bottom k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean0 Bottom k1000 far98765432.1 wall scaled 1700	direct,direct
+family	F3 n2 lean0 Bottom k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean0 Bottom k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean0 Bottom k10000 far98765432.1 wall scaled 26000	direct,direct
+family	F3 n2 lean0 Bottom k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean0 Bottom k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean0 Bottom k100000 far98765432.1 wall scaled 60000	direct,direct
+family	F3 n2 lean0 Bottom k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean0 Bottom k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean0 Bottom k1000000 far98765432.1 wall scaled 900000	
+family	F3 n2 lean0 Bottom k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean0 Bottom k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean0 Both k1 far98765432.1 wall scaled 1.7	direct,direct
+family	F3 n2 lean0 Both k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean0 Both k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean0 Both k10 far98765432.1 wall scaled 26	direct,direct
+family	F3 n2 lean0 Both k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean0 Both k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean0 Both k100 far98765432.1 wall scaled 60	direct,direct
+family	F3 n2 lean0 Both k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean0 Both k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean0 Both k1000 far98765432.1 wall scaled 900	direct,direct
+family	F3 n2 lean0 Both k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean0 Both k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean0 Both k10000 far98765432.1 wall scaled 17000	direct,direct
+family	F3 n2 lean0 Both k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean0 Both k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean0 Both k100000 far98765432.1 wall scaled 260000	
+family	F3 n2 lean0 Both k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean0 Both k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean0 Both k1000000 far98765432.1 wall scaled 600000	
+family	F3 n2 lean0 Both k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean0 Both k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean0 Right k1 far98765432.1 wall scaled 0.9	direct,direct
+family	F3 n2 lean0 Right k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean0 Right k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean0 Right k10 far98765432.1 wall scaled 17	direct,direct
+family	F3 n2 lean0 Right k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean0 Right k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean0 Right k100 far98765432.1 wall scaled 260	direct,direct
+family	F3 n2 lean0 Right k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean0 Right k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean0 Right k1000 far98765432.1 wall scaled 600	direct,direct
+family	F3 n2 lean0 Right k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean0 Right k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean0 Right k10000 far98765432.1 wall scaled 9000	direct,direct
+family	F3 n2 lean0 Right k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean0 Right k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean0 Right k100000 far98765432.1 wall scaled 170000	
+family	F3 n2 lean0 Right k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean0 Right k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean0 Right k1000000 far98765432.1 wall scaled 2600000	
+family	F3 n2 lean0 Right k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean0 Right k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean10 Top k1 far98765432.1 wall scaled 0.6	direct,direct
+family	F3 n2 lean10 Top k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean10 Top k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean10 Top k10 far98765432.1 wall scaled 9	direct,direct
+family	F3 n2 lean10 Top k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean10 Top k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean10 Top k100 far98765432.1 wall scaled 170	direct,direct
+family	F3 n2 lean10 Top k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean10 Top k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean10 Top k1000 far98765432.1 wall scaled 2600	direct,direct
+family	F3 n2 lean10 Top k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean10 Top k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean10 Top k10000 far98765432.1 wall scaled 6000	direct,direct
+family	F3 n2 lean10 Top k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean10 Top k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean10 Top k100000 far98765432.1 wall scaled 90000	direct,direct
+family	F3 n2 lean10 Top k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean10 Top k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean10 Top k1000000 far98765432.1 wall scaled 1700000	
+family	F3 n2 lean10 Top k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean10 Top k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean10 Bottom k1 far98765432.1 wall scaled 2.6	direct,direct
+family	F3 n2 lean10 Bottom k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean10 Bottom k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean10 Bottom k10 far98765432.1 wall scaled 6	direct,direct
+family	F3 n2 lean10 Bottom k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean10 Bottom k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean10 Bottom k100 far98765432.1 wall scaled 90	direct,direct
+family	F3 n2 lean10 Bottom k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean10 Bottom k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean10 Bottom k1000 far98765432.1 wall scaled 1700	direct,direct
+family	F3 n2 lean10 Bottom k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean10 Bottom k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean10 Bottom k10000 far98765432.1 wall scaled 26000	direct,direct
+family	F3 n2 lean10 Bottom k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean10 Bottom k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean10 Bottom k100000 far98765432.1 wall scaled 60000	direct,direct
+family	F3 n2 lean10 Bottom k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean10 Bottom k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean10 Bottom k1000000 far98765432.1 wall scaled 900000	
+family	F3 n2 lean10 Bottom k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean10 Bottom k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean10 Both k1 far98765432.1 wall scaled 1.7	direct,direct
+family	F3 n2 lean10 Both k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean10 Both k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean10 Both k10 far98765432.1 wall scaled 26	direct,direct
+family	F3 n2 lean10 Both k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean10 Both k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean10 Both k100 far98765432.1 wall scaled 60	direct,direct
+family	F3 n2 lean10 Both k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean10 Both k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean10 Both k1000 far98765432.1 wall scaled 900	direct,direct
+family	F3 n2 lean10 Both k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean10 Both k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean10 Both k10000 far98765432.1 wall scaled 17000	direct,direct
+family	F3 n2 lean10 Both k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean10 Both k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean10 Both k100000 far98765432.1 wall scaled 260000	
+family	F3 n2 lean10 Both k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean10 Both k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean10 Both k1000000 far98765432.1 wall scaled 600000	
+family	F3 n2 lean10 Both k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean10 Both k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean10 Right k1 far98765432.1 wall scaled 0.9	direct,direct
+family	F3 n2 lean10 Right k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean10 Right k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean10 Right k10 far98765432.1 wall scaled 17	direct,direct
+family	F3 n2 lean10 Right k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean10 Right k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean10 Right k100 far98765432.1 wall scaled 260	direct,direct
+family	F3 n2 lean10 Right k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean10 Right k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean10 Right k1000 far98765432.1 wall scaled 600	direct,direct
+family	F3 n2 lean10 Right k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean10 Right k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean10 Right k10000 far98765432.1 wall scaled 9000	direct,direct
+family	F3 n2 lean10 Right k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean10 Right k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean10 Right k100000 far98765432.1 wall scaled 170000	
+family	F3 n2 lean10 Right k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean10 Right k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n2 lean10 Right k1000000 far98765432.1 wall scaled 2600000	
+family	F3 n2 lean10 Right k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n2 lean10 Right k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean0 Top k1 far98765432.1 wall scaled 0.6	direct,direct
+family	F3 n3 lean0 Top k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean0 Top k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean0 Top k10 far98765432.1 wall scaled 9	direct,direct
+family	F3 n3 lean0 Top k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean0 Top k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean0 Top k100 far98765432.1 wall scaled 170	direct,direct
+family	F3 n3 lean0 Top k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean0 Top k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean0 Top k1000 far98765432.1 wall scaled 2600	direct,direct
+family	F3 n3 lean0 Top k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean0 Top k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean0 Top k10000 far98765432.1 wall scaled 6000	direct,direct
+family	F3 n3 lean0 Top k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean0 Top k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean0 Top k100000 far98765432.1 wall scaled 90000	direct,direct
+family	F3 n3 lean0 Top k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean0 Top k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean0 Top k1000000 far98765432.1 wall scaled 1700000	
+family	F3 n3 lean0 Top k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean0 Top k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean0 Bottom k1 far98765432.1 wall scaled 2.6	direct,direct
+family	F3 n3 lean0 Bottom k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean0 Bottom k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean0 Bottom k10 far98765432.1 wall scaled 6	direct,direct
+family	F3 n3 lean0 Bottom k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean0 Bottom k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean0 Bottom k100 far98765432.1 wall scaled 90	direct,direct
+family	F3 n3 lean0 Bottom k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean0 Bottom k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean0 Bottom k1000 far98765432.1 wall scaled 1700	direct,direct
+family	F3 n3 lean0 Bottom k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean0 Bottom k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean0 Bottom k10000 far98765432.1 wall scaled 26000	direct,direct
+family	F3 n3 lean0 Bottom k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean0 Bottom k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean0 Bottom k100000 far98765432.1 wall scaled 60000	direct,direct
+family	F3 n3 lean0 Bottom k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean0 Bottom k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean0 Bottom k1000000 far98765432.1 wall scaled 900000	
+family	F3 n3 lean0 Bottom k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean0 Bottom k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean0 Both k1 far98765432.1 wall scaled 1.7	direct,direct
+family	F3 n3 lean0 Both k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean0 Both k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean0 Both k10 far98765432.1 wall scaled 26	direct,direct
+family	F3 n3 lean0 Both k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean0 Both k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean0 Both k100 far98765432.1 wall scaled 60	direct,direct
+family	F3 n3 lean0 Both k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean0 Both k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean0 Both k1000 far98765432.1 wall scaled 900	direct,direct
+family	F3 n3 lean0 Both k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean0 Both k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean0 Both k10000 far98765432.1 wall scaled 17000	direct,direct
+family	F3 n3 lean0 Both k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean0 Both k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean0 Both k100000 far98765432.1 wall scaled 260000	
+family	F3 n3 lean0 Both k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean0 Both k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean0 Both k1000000 far98765432.1 wall scaled 600000	
+family	F3 n3 lean0 Both k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean0 Both k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean10 Top k1 far98765432.1 wall scaled 0.9	direct,direct
+family	F3 n3 lean10 Top k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean10 Top k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean10 Top k10 far98765432.1 wall scaled 17	direct,direct
+family	F3 n3 lean10 Top k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean10 Top k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean10 Top k100 far98765432.1 wall scaled 260	direct,direct
+family	F3 n3 lean10 Top k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean10 Top k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean10 Top k1000 far98765432.1 wall scaled 600	direct,direct
+family	F3 n3 lean10 Top k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean10 Top k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean10 Top k10000 far98765432.1 wall scaled 9000	direct,direct
+family	F3 n3 lean10 Top k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean10 Top k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean10 Top k100000 far98765432.1 wall scaled 170000	
+family	F3 n3 lean10 Top k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean10 Top k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean10 Top k1000000 far98765432.1 wall scaled 2600000	
+family	F3 n3 lean10 Top k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean10 Top k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean10 Bottom k1 far98765432.1 wall scaled 0.6	direct,direct
+family	F3 n3 lean10 Bottom k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean10 Bottom k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean10 Bottom k10 far98765432.1 wall scaled 9	direct,direct
+family	F3 n3 lean10 Bottom k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean10 Bottom k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean10 Bottom k100 far98765432.1 wall scaled 170	direct,direct
+family	F3 n3 lean10 Bottom k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean10 Bottom k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean10 Bottom k1000 far98765432.1 wall scaled 2600	direct,direct
+family	F3 n3 lean10 Bottom k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean10 Bottom k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean10 Bottom k10000 far98765432.1 wall scaled 6000	direct,direct
+family	F3 n3 lean10 Bottom k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean10 Bottom k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean10 Bottom k100000 far98765432.1 wall scaled 90000	direct,direct
+family	F3 n3 lean10 Bottom k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean10 Bottom k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean10 Bottom k1000000 far98765432.1 wall scaled 1700000	
+family	F3 n3 lean10 Bottom k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean10 Bottom k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean10 Both k1 far98765432.1 wall scaled 2.6	direct,direct
+family	F3 n3 lean10 Both k1 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean10 Both k1 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean10 Both k10 far98765432.1 wall scaled 6	direct,direct
+family	F3 n3 lean10 Both k10 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean10 Both k10 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean10 Both k100 far98765432.1 wall scaled 90	direct,direct
+family	F3 n3 lean10 Both k100 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean10 Both k100 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean10 Both k1000 far98765432.1 wall scaled 1700	direct,direct
+family	F3 n3 lean10 Both k1000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean10 Both k1000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean10 Both k10000 far98765432.1 wall scaled 26000	direct,direct
+family	F3 n3 lean10 Both k10000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean10 Both k10000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean10 Both k100000 far98765432.1 wall scaled 60000	direct,direct
+family	F3 n3 lean10 Both k100000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean10 Both k100000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n3 lean10 Both k1000000 far98765432.1 wall scaled 900000	
+family	F3 n3 lean10 Both k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+family	F3 n3 lean10 Both k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+family	F3 n4 lean0 Top k1 far98765432.1 wall scaled 1.7	stacked,stacked
+family	F3 n4 lean0 Top k1 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean0 Top k1 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean0 Top k10 far98765432.1 wall scaled 26	stacked,stacked
+family	F3 n4 lean0 Top k10 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean0 Top k10 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean0 Top k100 far98765432.1 wall scaled 60	stacked,stacked
+family	F3 n4 lean0 Top k100 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean0 Top k100 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean0 Top k1000 far98765432.1 wall scaled 900	stacked,stacked
+family	F3 n4 lean0 Top k1000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean0 Top k1000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean0 Top k10000 far98765432.1 wall scaled 17000	stacked,stacked
+family	F3 n4 lean0 Top k10000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean0 Top k10000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean0 Top k100000 far98765432.1 wall scaled 260000	
+family	F3 n4 lean0 Top k100000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean0 Top k100000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean0 Top k1000000 far98765432.1 wall scaled 600000	
+family	F3 n4 lean0 Top k1000000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean0 Top k1000000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean0 Bottom k1 far98765432.1 wall scaled 0.9	stacked,stacked
+family	F3 n4 lean0 Bottom k1 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean0 Bottom k1 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean0 Bottom k10 far98765432.1 wall scaled 17	stacked,stacked
+family	F3 n4 lean0 Bottom k10 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean0 Bottom k10 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean0 Bottom k100 far98765432.1 wall scaled 260	stacked,stacked
+family	F3 n4 lean0 Bottom k100 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean0 Bottom k100 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean0 Bottom k1000 far98765432.1 wall scaled 600	stacked,stacked
+family	F3 n4 lean0 Bottom k1000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean0 Bottom k1000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean0 Bottom k10000 far98765432.1 wall scaled 9000	stacked,stacked
+family	F3 n4 lean0 Bottom k10000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean0 Bottom k10000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean0 Bottom k100000 far98765432.1 wall scaled 170000	
+family	F3 n4 lean0 Bottom k100000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean0 Bottom k100000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean0 Bottom k1000000 far98765432.1 wall scaled 2600000	
+family	F3 n4 lean0 Bottom k1000000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean0 Bottom k1000000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean0 Both k1 far98765432.1 wall scaled 0.6	stacked,stacked
+family	F3 n4 lean0 Both k1 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean0 Both k1 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean0 Both k10 far98765432.1 wall scaled 9	stacked,stacked
+family	F3 n4 lean0 Both k10 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean0 Both k10 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean0 Both k100 far98765432.1 wall scaled 170	stacked,stacked
+family	F3 n4 lean0 Both k100 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean0 Both k100 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean0 Both k1000 far98765432.1 wall scaled 2600	stacked,stacked
+family	F3 n4 lean0 Both k1000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean0 Both k1000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean0 Both k10000 far98765432.1 wall scaled 6000	stacked,stacked
+family	F3 n4 lean0 Both k10000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean0 Both k10000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean0 Both k100000 far98765432.1 wall scaled 90000	stacked,stacked
+family	F3 n4 lean0 Both k100000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean0 Both k100000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean0 Both k1000000 far98765432.1 wall scaled 1700000	
+family	F3 n4 lean0 Both k1000000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean0 Both k1000000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean10 Top k1 far98765432.1 wall scaled 2.6	stacked,stacked
+family	F3 n4 lean10 Top k1 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean10 Top k1 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean10 Top k10 far98765432.1 wall scaled 6	stacked,stacked
+family	F3 n4 lean10 Top k10 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean10 Top k10 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean10 Top k100 far98765432.1 wall scaled 90	stacked,stacked
+family	F3 n4 lean10 Top k100 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean10 Top k100 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean10 Top k1000 far98765432.1 wall scaled 1700	stacked,stacked
+family	F3 n4 lean10 Top k1000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean10 Top k1000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean10 Top k10000 far98765432.1 wall scaled 26000	stacked,stacked
+family	F3 n4 lean10 Top k10000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean10 Top k10000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean10 Top k100000 far98765432.1 wall scaled 60000	stacked,stacked
+family	F3 n4 lean10 Top k100000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean10 Top k100000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean10 Top k1000000 far98765432.1 wall scaled 900000	
+family	F3 n4 lean10 Top k1000000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean10 Top k1000000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean10 Bottom k1 far98765432.1 wall scaled 1.7	stacked,stacked
+family	F3 n4 lean10 Bottom k1 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean10 Bottom k1 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean10 Bottom k10 far98765432.1 wall scaled 26	stacked,stacked
+family	F3 n4 lean10 Bottom k10 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean10 Bottom k10 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean10 Bottom k100 far98765432.1 wall scaled 60	stacked,stacked
+family	F3 n4 lean10 Bottom k100 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean10 Bottom k100 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean10 Bottom k1000 far98765432.1 wall scaled 900	stacked,stacked
+family	F3 n4 lean10 Bottom k1000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean10 Bottom k1000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean10 Bottom k10000 far98765432.1 wall scaled 17000	stacked,stacked
+family	F3 n4 lean10 Bottom k10000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean10 Bottom k10000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean10 Bottom k100000 far98765432.1 wall scaled 260000	
+family	F3 n4 lean10 Bottom k100000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean10 Bottom k100000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean10 Bottom k1000000 far98765432.1 wall scaled 600000	
+family	F3 n4 lean10 Bottom k1000000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean10 Bottom k1000000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean10 Both k1 far98765432.1 wall scaled 0.9	stacked,stacked
+family	F3 n4 lean10 Both k1 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean10 Both k1 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean10 Both k10 far98765432.1 wall scaled 17	stacked,stacked
+family	F3 n4 lean10 Both k10 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean10 Both k10 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean10 Both k100 far98765432.1 wall scaled 260	stacked,stacked
+family	F3 n4 lean10 Both k100 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean10 Both k100 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean10 Both k1000 far98765432.1 wall scaled 600	stacked,stacked
+family	F3 n4 lean10 Both k1000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean10 Both k1000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean10 Both k10000 far98765432.1 wall scaled 9000	stacked,stacked
+family	F3 n4 lean10 Both k10000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean10 Both k10000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean10 Both k100000 far98765432.1 wall scaled 170000	
+family	F3 n4 lean10 Both k100000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean10 Both k100000 far98765432.1 wall 0.5 0.5	stacked,stacked
+family	F3 n4 lean10 Both k1000000 far98765432.1 wall scaled 2600000	
+family	F3 n4 lean10 Both k1000000 far98765432.1 wall 0.05 0.05	stacked,stacked
+family	F3 n4 lean10 Both k1000000 far98765432.1 wall 0.5 0.5	stacked,stacked
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean0 k1 far98765432.1 wall scaled 1.3	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean0 k1 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean0 k1 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean0 k10 far98765432.1 wall scaled 22	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean0 k10 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean0 k10 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean0 k100 far98765432.1 wall scaled 60	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean0 k100 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean0 k100 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean0 k1000 far98765432.1 wall scaled 1300	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean0 k1000 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean0 k1000 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean0 k10000 far98765432.1 wall scaled 22000	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean0 k10000 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean0 k10000 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean0 k100000 far98765432.1 wall scaled 60000	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean0 k100000 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean0 k100000 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean0 k1000000 far98765432.1 wall scaled 1300000	
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean0 k1000000 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean0 k1000000 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean10 k1 far98765432.1 wall scaled 2.2	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean10 k1 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean10 k1 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean10 k10 far98765432.1 wall scaled 6	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean10 k10 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean10 k10 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean10 k100 far98765432.1 wall scaled 130	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean10 k100 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean10 k100 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean10 k1000 far98765432.1 wall scaled 2200	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean10 k1000 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean10 k1000 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean10 k10000 far98765432.1 wall scaled 6000	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean10 k10000 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean10 k10000 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean10 k100000 far98765432.1 wall scaled 130000	
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean10 k100000 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean10 k100000 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean10 k1000000 far98765432.1 wall scaled 2200000	
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean10 k1000000 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[40.0, 30.0, 15.0, 12.0]-[30.0, 24.0, 10.0, 10.0] lean10 k1000000 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean0 k1 far98765432.1 wall scaled 0.6	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean0 k1 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean0 k1 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean0 k10 far98765432.1 wall scaled 13	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean0 k10 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean0 k10 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean0 k100 far98765432.1 wall scaled 220.00000000000003	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean0 k100 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean0 k100 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean0 k1000 far98765432.1 wall scaled 600	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean0 k1000 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean0 k1000 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean0 k10000 far98765432.1 wall scaled 13000	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean0 k10000 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean0 k10000 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean0 k100000 far98765432.1 wall scaled 220000.00000000003	
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean0 k100000 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean0 k100000 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean0 k1000000 far98765432.1 wall scaled 600000	
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean0 k1000000 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean0 k1000000 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean10 k1 far98765432.1 wall scaled 1.3	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean10 k1 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean10 k1 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean10 k10 far98765432.1 wall scaled 22	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean10 k10 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean10 k10 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean10 k100 far98765432.1 wall scaled 60	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean10 k100 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean10 k100 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean10 k1000 far98765432.1 wall scaled 1300	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean10 k1000 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean10 k1000 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean10 k10000 far98765432.1 wall scaled 22000	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean10 k10000 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean10 k10000 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean10 k100000 far98765432.1 wall scaled 60000	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean10 k100000 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean10 k100000 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean10 k1000000 far98765432.1 wall scaled 1300000	
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean10 k1000000 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[36.0, 28.0, 12.0, 10.0]-[28.0, 30.0, 14.0, 8.0] lean10 k1000000 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean0 k1 far98765432.1 wall scaled 2.2	prism
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean0 k1 far98765432.1 wall 0.05 0.05	prism
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean0 k1 far98765432.1 wall 0.5 0.5	prism
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean0 k10 far98765432.1 wall scaled 6	prism
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean0 k10 far98765432.1 wall 0.05 0.05	prism
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean0 k10 far98765432.1 wall 0.5 0.5	prism
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean0 k100 far98765432.1 wall scaled 130	prism
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean0 k100 far98765432.1 wall 0.05 0.05	prism
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean0 k100 far98765432.1 wall 0.5 0.5	prism
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean0 k1000 far98765432.1 wall scaled 2200	prism
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean0 k1000 far98765432.1 wall 0.05 0.05	prism
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean0 k1000 far98765432.1 wall 0.5 0.5	prism
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean0 k10000 far98765432.1 wall scaled 6000	prism,prism
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean0 k10000 far98765432.1 wall 0.05 0.05	prism,prism
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean0 k10000 far98765432.1 wall 0.5 0.5	prism,prism
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean0 k100000 far98765432.1 wall scaled 130000	
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean0 k100000 far98765432.1 wall 0.05 0.05	prism,prism
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean0 k100000 far98765432.1 wall 0.5 0.5	prism,prism
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean0 k1000000 far98765432.1 wall scaled 2200000	
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean0 k1000000 far98765432.1 wall 0.05 0.05	direct,direct
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean0 k1000000 far98765432.1 wall 0.5 0.5	direct,direct
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean10 k1 far98765432.1 wall scaled 0.6	cutter,cutter
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean10 k1 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean10 k1 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean10 k10 far98765432.1 wall scaled 13	cutter,cutter
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean10 k10 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean10 k10 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean10 k100 far98765432.1 wall scaled 220.00000000000003	cutter,cutter
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean10 k100 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean10 k100 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean10 k1000 far98765432.1 wall scaled 600	cutter,cutter
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean10 k1000 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean10 k1000 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean10 k10000 far98765432.1 wall scaled 13000	cutter,cutter
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean10 k10000 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean10 k10000 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean10 k100000 far98765432.1 wall scaled 220000.00000000003	
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean10 k100000 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean10 k100000 far98765432.1 wall 0.5 0.5	cutter,cutter
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean10 k1000000 far98765432.1 wall scaled 600000	
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean10 k1000000 far98765432.1 wall 0.05 0.05	cutter,cutter
+l	[30.0, 30.0, 10.0, 10.0]-[30.0, 30.0, 10.0, 10.0] lean10 k1000000 far98765432.1 wall 0.5 0.5	cutter,cutter
