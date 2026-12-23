@@ -1,0 +1,53 @@
+import difflib,sys
+from pathlib import Path
+d=Path(__file__).parent
+def save(which,changes):
+ v=[]
+ for name,parts in changes.items():
+  p='crates/engine/src/'+name
+  s=r=Path(p).read_text()
+  for a,b in parts:
+   assert r.count(a)==1,(p,a)
+   r=r.replace(a,b)
+  v.extend(difflib.unified_diff(s.splitlines(True),r.splitlines(True),'a/'+p,'b/'+p))
+ (d/(which+'.diff')).write_text(''.join(v))
+a='    push(graph, Op::Boolean { mode: BoolMode::Difference, a: source, b: vec![inner] }).map(Construction::Difference)'
+save('R',{'shell.rs':[(a,'''    let difference = push(graph, Op::Boolean { mode: BoolMode::Difference, a: source, b: vec![inner] })?;
+    // Trial R. A straight Loft may have six supporting planes even when
+    // its triangulation has many intermediate stations. Only retry a
+    // failed boundary, with the original stock, picks and wall.
+    if planar && !supported && stock_rounding <= direct::PLANE_TOLERANCE {
+        let result = evaluator.mesh(graph, difference, Some(stop)).map_err(|e| shell_error(e, t))?;
+        if !closed(&result) {
+            if let Some(mut body) = direct::build(mesh, t, open, stop)? {
+                body.tags = vec![crate::topology::PLANAR; body.triangle_count()];
+                return push(graph, Op::Mesh { mesh: Arc::new(body) }).map(Construction::Direct);
+            }
+            if stop() { return Err(BuildError::cancelled()); }
+        }
+    }
+    Ok(Construction::Difference(difference))''')]})
+a='                        let raw = engine.evaluator.mesh(graph, shell, Some(stop)).map_err(|e| build_error(graph, e))?;'
+s=Path('crates/engine/src/finish.rs').read_text()
+b=s[s.index('pub(super) fn open_shell'):s.index('fn segments(')]
+save('F',{'finish.rs':[(b,b.replace('n: P3, moves:', 'n: P3, cell: Option<f64>, moves:').replace('cell: None','cell'))],
+'mesh_engine.rs':[('crate::finish::open_shell(graph, source, *thickness, p.normal, &mut turns)?','crate::finish::open_shell(graph, source, *thickness, p.normal, None, &mut turns)?'),(a,a.replace('let raw','let mut raw')+'''
+                        // Trial F. Resample an open boundary once, with four
+                        // cells across the wall. Keep the same pick and frame.
+                        if let [(_, pick)] = openings.as_slice() {
+                            if !crate::shell::closed(&raw) {
+                                if stop() { return Err(BuildError::cancelled()); }
+                                let cell = (*thickness / 4.).clamp(0.1, 2.);
+                                let mut retry = Vec::new();
+                                let finer = crate::finish::open_shell(
+                                    graph, source, *thickness, pick.normal, Some(cell), &mut retry,
+                                )?;
+                                if let Ok(body) = engine.evaluator.mesh(graph, finer, Some(stop)) {
+                                    if crate::shell::closed(&body) {
+                                        raw = body;
+                                        turns = retry;
+                                    }
+                                }
+                                if stop() { return Err(BuildError::cancelled()); }
+                            }
+                        }''')]})

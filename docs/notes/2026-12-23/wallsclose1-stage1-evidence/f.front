@@ -1,0 +1,14 @@
+Fvolumes	Wed Dec 23 03:09:41 PST 2026	0	163
+  crates/model/tests/fixtures/knob2.solid | Circular Pattern 1 #13
+  tools/gate/parts/cover-6x4.solid | Mirror 2 #14
+  tools/gate/parts/cover-v1.solid | Mirror 2 #14
+  tools/gate/parts/cover.solid | Mirror 2 #14
+  tools/gate/parts/knob2.solid | Circular Pattern 1 #13
+volumes: 149.7 s of CPU (user and system, the whole test process)
+Fengine	Wed Dec 23 03:12:24 PST 2026	0	1631
+   Doc-tests solid_engine
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

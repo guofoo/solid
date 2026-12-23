@@ -1,0 +1,11 @@
+set -e
+S=$(dirname "$0")
+Q="$S/../notes-walls/review-dq-shellcover1-second-read-evidence"
+prefix=$1
+bash "$S/run" "${prefix}Covered" "$S/class" covered
+bash "$S/run" "${prefix}Tracked" "$S/class" tracked < "$Q/tracked-shells-unique.txt"
+bash "$S/run" "${prefix}Extra" "$S/class" extra < "$S/extra"
+if [ "$1" != main ]; then
+ cat "$S/loftM" "$S/loftN" | bash "$S/run" "${prefix}Loft" "$S/class" extra
+fi
+bash "$S/run" "${prefix}Grid" "$S/class" grid < "$S/gridlist"

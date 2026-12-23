@@ -1,0 +1,13 @@
+set -e
+S=$(dirname "$0")
+test -z "$(git status --short)"
+case "$1" in
+ R) msg="Trial R: retry a flat difference with failed closure or aperture through the direct builders" ;;
+ F) msg="Trial F: resample an unclosed open Shell with four cells across the wall" ;;
+ *) exit 1 ;;
+esac
+git apply "$S/$1.diff"
+git diff --check
+git add -- crates/engine/src
+git commit -m "$msg"
+bash "$S/builddiag" "$1"

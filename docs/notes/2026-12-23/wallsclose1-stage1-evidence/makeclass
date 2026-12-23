@@ -1,0 +1,55 @@
+from pathlib import Path
+import re
+d=Path(__file__).parent
+s=d.parent/'s4'
+r=(s/'replay.rs').read_text()
+r='#![allow(unused)]\n'+(d/'core').read_text()+'#[path="'+str(Path.cwd()/'crates/engine/tests/shell_flat/stocks.rs')+'"]\nmod stocks;\n'+r[r.index('fn stock('):]+(s/'pockets.rs').read_text().split('#[test] ')[1]
+r=r.replace('#[test] fn replay','fn replay').replace('probe(format!("grid {case}"),d.tagged_solid_of(id).unwrap(),false);','probe(format!("grid {k} {o} {t} {x} {y}"),d.tagged_solid_of(id).unwrap(),std::env::args().nth(1).unwrap()=="grid");')
+r=r[:r.index('    let t = 2.0_f64;\n    let r_out')]+'}\n'+r[r.index('fn pockets()'):]
+r+=(d/'main').read_text().split('fn main()')[0]
+r+='''
+fn main(){
+ let cmd=std::env::args().nth(1).unwrap();
+ if cmd=="covered"{replay();pockets();return;}
+ for l in std::io::stdin().lines().take(2400){
+ let row=l.unwrap();
+ if cmd=="tracked"{
+ let d=Document::from_json(&std::fs::read_to_string(&row).unwrap()).unwrap();
+ for i in d.items(){if matches!(i.kind,Kind::Shell{..}){probe(format!("{row} {:?}",i.id),d.tagged_solid_of(i.id).unwrap(),false);}}
+ continue;}
+ let fields:Vec<_>=row.split_whitespace().collect();
+ let num=|i:usize|fields[i].parse::<f64>().unwrap();
+ if cmd=="grid" || cmd=="normal" {check(fields[0],fields[1],num(2),num(3),num(4));continue;}
+ let mesh=fields[1]=="M";
+ let s=match fields[0]{
+ "loft"=>loft(num(2),num(3),num(4),num(5) as usize,num(6),num(7)),
+ "cyl"=>cyl([num(2),num(3),num(4)],num(5)),
+ "sweep"|"draft"=>{
+ let mut d=Document::new();let sweep=fields[0]=="sweep";
+ let id=d.add_sketch(if sweep{Plane::Xz}else{Plane::Xy});
+ d.sketch_add(id,Outline::Rect{center:[0.;2],size:[16.,8.]}).unwrap();
+ let stock=if sweep{
+ let path=d.add_sketch(Plane::Xy);
+ d.sketch_add_path(path,[0.;2],&[Segment::Line{to:[0.,40.]}],&[]).unwrap();
+ d.sweep(id,path).unwrap()
+ }else{let ex=d.extrude(id,40.).unwrap();d.set_extrude_draft(ex,(1_f64/40.).atan().to_degrees()).unwrap();ex};
+ let pick=if sweep{face([1.,40.,1.],1,1.)}else{face([1.,1.,40.],2,1.)};
+ let shell=d.shell(stock,num(2),Some(pick)).unwrap();
+ d.tagged_solid_of(shell).unwrap()
+ }
+ _=>unreachable!()};
+ probe(row,s,mesh);
+ }
+}
+'''
+(d/'class.rs').write_text(r)
+(d/'gridlist').write_text((d.parent/'jobs').read_text()+(d.parent/'bracketkeys').read_text())
+with (d/'extra').open('w') as f:
+ for i in range(5,31):
+  for n in [2,3]:
+   for w,h in [(24,12),(30,15),(20,18)]:
+    if n==3 and w==30:continue
+    print('loft M',1,0,i/10,n,w,h,file=f)
+  for name in ['sweep','draft']:print(name,'M',i/10,file=f)
+p=d/'whole'
+p.write_text(re.sub('suite" (engine|model|round|volumes) ',r'suite" "${1}\1" ',p.read_text()))

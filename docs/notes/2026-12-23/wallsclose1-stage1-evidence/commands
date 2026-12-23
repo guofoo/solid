@@ -1,0 +1,66 @@
+stopOut cargo test --release --offline -p solid-model --test shell_documents stopped_covered_shell
+stopIn cargo test --release --offline -p solid-model --test shell_documents stopped_covered_shell
+paths cargo build --release --offline -p solid-model --message-format=json
+cGrid python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/compile grid
+witness /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/grid
+mainLoft /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/grid
+mainCyl /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/grid
+cClass python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/compile class
+cCuts python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/compile cuts
+erosion /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/cuts L /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/tri/stock.tri
+samples /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/cuts C /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/tri/stock.tri
+mainCovered /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/class covered
+mainTracked /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/class tracked
+mainExtra /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/class extra
+mainGrid /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/class grid
+captureBuild cargo build --release --offline -p solid-model --message-format=json
+captureLink python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/compile grid
+indexLink python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/compile indexed
+dumpL /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/grid
+loftCuts /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/indexed L /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/loft.idx
+dumpC /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/grid
+indexC /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/indexed C /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/cyl.idx
+mainengine cargo test --release --offline -p solid-engine --no-fail-fast
+mainmodel cargo test --release --offline -p solid-model --test shell_documents --test shell_walls --test chamfer_runs --no-fail-fast
+mainround cargo test --release --offline -p solid-model every_tracked_part_round_trips
+mainvolumes tools/gate/volumes.sh
+remaining /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/grid
+cGeo python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/compile geo
+contactsL /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/geo L /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/loft.idx
+contactsC /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/geo C /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/cyl.idx
+loftMin /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/indexed D /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/loft47-8.tri
+cylMin /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/indexed U /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/C0-union.tri
+allCuts /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/indexed C /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/full.idx
+align python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/unique.py
+Rpaths cargo build --release --offline -p solid-model --message-format=json
+Rcompile python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/compile class
+RCovered /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/class covered
+RTracked /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/class tracked
+RLoft /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/class extra
+classBase python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/compare.py main
+RExtra /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/class extra
+Rengine cargo test --release --offline -p solid-engine --no-fail-fast
+resultsR python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/compare.py main R
+Rmodel cargo test --release --offline -p solid-model --test shell_documents --test shell_walls --test chamfer_runs --no-fail-fast
+Rround cargo test --release --offline -p solid-model every_tracked_part_round_trips
+Rvolumes tools/gate/volumes.sh
+Fpaths cargo build --release --offline -p solid-model --message-format=json
+Fcompile python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/compile class
+FCovered /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/class covered
+FTracked /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/class tracked
+FCyl /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/class extra
+FExtra /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/class extra
+Fvolumes tools/gate/volumes.sh
+resultsF python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/compare.py F
+audit python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/finalize.py
+Fengine cargo test --release --offline -p solid-engine --no-fail-fast
+Fmodel cargo test --release --offline -p solid-model --test shell_documents --test shell_walls --test chamfer_runs --no-fail-fast
+history python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/history.py
+Fround cargo test --release --offline -p solid-model every_tracked_part_round_trips
+FGrid /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/class grid
+FLoft /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/class extra
+RelinkR cargo build --release --offline -p solid-model --message-format=json
+ReclassR python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/compile class
+RGrid /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/class grid
+RCyl /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/class extra
+finishTables python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/finishTables

@@ -1,0 +1,6 @@
+F covered Counter({'A picked face i': 251})
+F tracked 55 Counter()
+F measured 365 total 2343 M Counter({'right': 1380, 'right refusal': 254, 'fits': 85}) all Counter({'right': 1968, 'right refusal': 254, 'fits': 121})
+outside Counter({('sweep', 'V', ''): 10})
+M 55 cpu 75.26794799999983 212.500295 Counter({('', ''): 55}) Counter({'A': 55, 'x': 55, 'y': 55, 'z': 55})
+N 21 cpu 65.0798549999999 152.03505500000003 Counter({('', ''): 21}) Counter({'A': 21, 'x': 21, 'y': 21, 'z': 21})

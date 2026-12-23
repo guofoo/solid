@@ -1,0 +1,1 @@
+pair 306 46 134 true true false 6750.654048688509 40 BooleanReport { classes: 2, aliases: 3, refused: 0, cut: [0, 0, 0], refined_open: [2, 0], joined_open: 0, exact: 818, ties: 0, degenerate: 0, label_conflicts: 1, degenerate_walls: 0, unpaired_walls: 1, lone_walls: 0, wall_exact: 78, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }

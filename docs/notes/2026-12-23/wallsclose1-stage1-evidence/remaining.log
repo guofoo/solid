@@ -1,0 +1,5 @@
+CASE	cyl N 0 1000000 0 3
+DUMP 1044
+DUMP 1610
+DUMP 1044
+OUT	refused	0.5227480000000001	The shell walls do not close. Change the thickness or choose another opening.

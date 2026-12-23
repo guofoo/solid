@@ -1,0 +1,64 @@
+--- a/crates/engine/src/finish.rs
++++ b/crates/engine/src/finish.rs
+@@ -130,11 +130,11 @@
+ 
+ /// A Shell open at one flat face: turned so that the face looks up, shelled and turned back. Each
+ /// turn is listed in `moves`, the body it takes and where.
+-pub(super) fn open_shell(g: &mut Graph, source: NodeId, t: f64, n: P3, moves: &mut Vec<Moved>) -> Result<NodeId, BuildError> {
++pub(super) fn open_shell(g: &mut Graph, source: NodeId, t: f64, n: P3, cell: Option<f64>, moves: &mut Vec<Moved>) -> Result<NodeId, BuildError> {
+     if n[1].abs() == 1. && n[0] == 0. && n[2] == 0. {
+         return push(
+             g,
+-            Op::Shell { source, thickness: t, open: if n[1] > 0. { Open::Top } else { Open::Bottom }, cell: None },
++            Op::Shell { source, thickness: t, open: if n[1] > 0. { Open::Top } else { Open::Bottom }, cell },
+         );
+     }
+     // The rows project onto the new basis. Row Y is the picked normal.
+@@ -146,7 +146,7 @@
+     let turn = |source, rotate| Op::Transform { source, rotate, at: [0.; 3], scale: [1.; 3] };
+     let (there, back) = (placement_from_matrix(forward).1, placement_from_matrix(inverse).1);
+     let aligned = push(g, turn(source, there))?;
+-    let shell = push(g, Op::Shell { source: aligned, thickness: t, open: Open::Top, cell: None })?;
++    let shell = push(g, Op::Shell { source: aligned, thickness: t, open: Open::Top, cell })?;
+     moves.push((source, crate::placement_matrix([0.; 3], there), true));
+     moves.push((shell, crate::placement_matrix([0.; 3], back), true));
+     push(g, turn(shell, back))
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -1193,7 +1193,7 @@
+             };
+             let mut turns = Vec::new();
+             let shell = if let [(_, p)] = openings.as_slice() {
+-                crate::finish::open_shell(graph, source, *thickness, p.normal, &mut turns)?
++                crate::finish::open_shell(graph, source, *thickness, p.normal, None, &mut turns)?
+             } else {
+                 push(graph, csg::Op::Shell { source, thickness: *thickness, open: csg::Open::Closed, cell: None })?
+             };
+@@ -1214,7 +1214,26 @@
+                     }
+                     Construction::Sampled => {
+                         if openings.len() > 1 { return Err(BuildError::new("This curved multi-opening shell needs the exact kernel.")); }
+-                        let raw = engine.evaluator.mesh(graph, shell, Some(stop)).map_err(|e| build_error(graph, e))?;
++                        let mut raw = engine.evaluator.mesh(graph, shell, Some(stop)).map_err(|e| build_error(graph, e))?;
++                        // Trial F. Resample an open boundary once, with four
++                        // cells across the wall. Keep the same pick and frame.
++                        if let [(_, pick)] = openings.as_slice() {
++                            if !crate::shell::closed(&raw) {
++                                if stop() { return Err(BuildError::cancelled()); }
++                                let cell = (*thickness / 4.).clamp(0.1, 2.);
++                                let mut retry = Vec::new();
++                                let finer = crate::finish::open_shell(
++                                    graph, source, *thickness, pick.normal, Some(cell), &mut retry,
++                                )?;
++                                if let Ok(body) = engine.evaluator.mesh(graph, finer, Some(stop)) {
++                                    if crate::shell::closed(&body) {
++                                        raw = body;
++                                        turns = retry;
++                                    }
++                                }
++                                if stop() { return Err(BuildError::cancelled()); }
++                            }
++                        }
+                         Arc::new(crate::topology::tag_shell(&input, (*raw).clone(), *thickness, stop)?)
+                     }
+                 };

@@ -1,0 +1,28 @@
+mainengine	Wed Dec 23 01:27:41 PST 2026	0	1653
+   Doc-tests solid_engine
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+mainmodel	Wed Dec 23 01:55:15 PST 2026	0	632
+test large_blocks_keep_both_skins ... ok
+test thin_slabs_stay_parallel ... ok
+test four_chamfers_survive_save_and_reopen ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+mainround	Wed Dec 23 02:05:47 PST 2026	0	147
+     Running tests/worker_snapshots.rs (target/release/build/solid-model/218daf192b4b24ba/out/worker_snapshots-218daf192b4b24ba)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+mainvolumes	Wed Dec 23 02:08:14 PST 2026	0	248
+  tools/gate/parts/enclosure.solid | Chamfer 1 #17
+  tools/gate/parts/flange.solid | Cut 2 #15
+  tools/gate/parts/knob2.solid | Circular Pattern 1 #13
+  tools/gate/parts/pb2.solid | Chamfer 1 #15
+  tools/gate/parts/pillow-v1.solid | Chamfer 1 #15
+volumes: 209.8 s of CPU (user and system, the whole test process)

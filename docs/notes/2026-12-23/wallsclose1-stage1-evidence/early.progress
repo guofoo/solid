@@ -1,0 +1,40 @@
+erosion	Wed Dec 23 01:15:38 PST 2026	0	1
+L3-18 0 44 0 false true false -0 -inf BooleanReport { classes: 0, aliases: 0, refused: 0, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 0, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 0, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+L3-19 0 50 0 false true false -0 -inf BooleanReport { classes: 0, aliases: 0, refused: 0, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 0, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 0, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+L3-20 0 40 0 false true false -0 -inf BooleanReport { classes: 0, aliases: 0, refused: 0, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 0, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 0, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+L3-21 0 46 0 false true false -0 -inf BooleanReport { classes: 0, aliases: 0, refused: 0, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 0, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 0, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+L3-22 0 44 0 false true false -0 -inf BooleanReport { classes: 0, aliases: 0, refused: 0, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 0, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 0, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+L3-diff 26 0 26 true false true 10906.666666666666 40 BooleanReport { classes: 0, aliases: 0, refused: 0, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 0, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 0, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+samples	Wed Dec 23 01:15:39 PST 2026	0	1
+C3-union 53680 1540 47866 true true false 9014.209155434452 13.000000000000002 BooleanReport { classes: 224, aliases: 0, refused: 76, cut: [0, 8, 38], refined_open: [30, 8], joined_open: 24, exact: 7576, ties: 4, degenerate: 0, label_conflicts: 1, degenerate_walls: 0, unpaired_walls: 22, lone_walls: 42, wall_exact: 3278, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 106 }
+C3-diff 1044 47866 49530 true false false 5940.510677137499 12.000000000000002 BooleanReport { classes: 0, aliases: 0, refused: 0, cut: [0, 0, 97], refined_open: [282, 0], joined_open: 2458, exact: 1976, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 1116, wall_exact: 0, ray_tests: 738, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 14 }
+C5-union 53712 1472 50080 true true false 9007.346476048759 13.000000000000002 BooleanReport { classes: 69, aliases: 0, refused: 2, cut: [0, 4, 55], refined_open: [10, 6], joined_open: 23, exact: 8966, ties: 2, degenerate: 0, label_conflicts: 1, degenerate_walls: 0, unpaired_walls: 4, lone_walls: 58, wall_exact: 327, ray_tests: 2, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 357 }
+C5-diff 1610 50080 52186 true false false 7368.430471173419 12.000000000000002 BooleanReport { classes: 0, aliases: 0, refused: 0, cut: [0, 0, 35], refined_open: [42, 0], joined_open: 3463, exact: 2816, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 2537, wall_exact: 0, ray_tests: 1196, joined_nonmanifold: 0, finished_nonmanifold: 6, weld_refused: 110 }
+mainCovered	Wed Dec 23 01:15:41 PST 2026	0	10
+CASE	DQ narrow_boss6 3.5
+OUT	refused	0.03278200000000098	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	Pocket width 32 wall 2
+OUT	refused	0.02738399999999963	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	Pocket width 28 wall 3.5
+OUT	refused	0.03383700000000012	A picked face is still covered. Try a thinner wall or choose another opening.
+mainTracked	Wed Dec 23 01:15:51 PST 2026	0	29
+OUT	exact	0.030517999999998935	28	21311.999999999993	21912	21311.999999999993	0.000000001016056967214866	21912	0.00002191203122151397	0.000000000000013656076603197125	5.932432432432432	0.0000000000000109248612825577	5.932432432432432	0.000000000010488576050453761	-
+CASE	docs/notes/2026-12-03/by-hand-7/tray.solid 3
+EXACT	28	true
+OUT	exact	0.02911300000000061	28	35062.49999999993	28900	35062.49999999993	0.0000000016281877599374528	28900	0.000028900041748430618	0.00000000000002015382909084115	7.867647058823513	0.0000000000000007593023061164661	7.867647058823513	0.000000000011866378520757485	-
+CASE	docs/notes/2026-12-05/review-w-work/parts/shelled-fillet.solid 3
+OUT	exact	15.042919	6440	2337.569250765818	4679.327291709715	2337.569250765818	0.0000006439047778417453	4679.327291709715	0.000004679382880464185	-0.0000000000000068088816769554166	-0.000000000000008415043385307216	0.0000000000000024149529847737292	-0.000000000000008415043385307216	0.00000002122286971511437	-
+mainExtra	Wed Dec 23 01:16:20 PST 2026	0	102
+DIAG	tool	12	true	0	-0	3	0	800	0	0
+DIAG	stock	12	true	2	128	0	0	5120	0	0
+DIAG	diff	40	true	14	108	0	10	4380	0	0
+OUT	tri	0.0007919999999899119	40	4380	3064	4380	0.00000013440056596550527	3064	0.0000001343604292712449	0	19.746575342465754	0	19.746575342465754	0.0000000026891039897997565	-
+CASE	draft M 3.0
+OUT	refused	0.00006099999998809835	A picked face is still covered. Try a thinner wall or choose another opening.
+mainGrid	Wed Dec 23 01:18:02 PST 2026	0	541
+DIAG	sampled	31934	true	295	2774.741648889174	0.000000000000014210854715202004	112	309303.63761503546	0	0
+OUT	tri	0.34993500000007316	31934	309303.6376151351	80284.68300135789	309291.2320186878	16453.719084120592	80285.88658286478	5955.134813656549	-6.104268154312655	-38950400.18039585	31.60277940510488	-38950400.18039585	18.334769001752733	-
+CASE	grid big hi 8 0 -38950399
+DIAG	stock	170	true	40	8136.832968197374	0	0	781135.9649471602	0	0
+DIAG	sampled	31934	true	295	2774.741648889174	0.000000000000014210854715202004	112	309303.63761503546	0	0
+OUT	tri	0.35133299999995415	31934	309303.6376151351	80284.68300135789	309291.2320186878	16453.718982395123	80285.88658286478	5955.134813656377	-6.104268154312655	-38950398.18039585	31.60277940510488	-38950398.18039585	18.334768888397633	-

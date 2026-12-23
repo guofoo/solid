@@ -1,0 +1,4 @@
+shell_flat Counter({'rows': 21953, 'handV': 17742, 'handA': 17742, 'tri': 17330, 'otherRefusal': 4167, 'exact': 412, 'covered': 44})
+outside shell_documents round_trips::bodies_taken_to_the_stock_frame_and_back_are_written_within_their_step-3 V 7677.599999999999 7677.599714042153 3.844483563269426e-08 0.001
+shell_documents Counter({'rows': 7572, 'handV': 6948, 'handA': 6944, 'tri': 6131, 'exact': 834, 'otherRefusal': 563, 'covered': 44, 'outsideV': 1})
+shell_walls Counter({'rows': 257, 'tri': 257, 'handV': 257, 'handA': 257})

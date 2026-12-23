@@ -1,0 +1,502 @@
+CASE	grid L side 2 0 0
+OUT	refused	0.028499999999999998	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 100000 0
+OUT	refused	0.020568999999999997	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 0 100000
+OUT	refused	0.020284999999999997	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 100000 100000
+OUT	refused	0.021224999999999994	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 -100000 0
+OUT	refused	0.02195599999999999	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 0 -100000
+OUT	refused	0.02017400000000001	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 -100000 -100000
+OUT	refused	0.02146300000000001	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 1000000 0
+OUT	refused	0.021610000000000018	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 0 1000000
+OUT	refused	0.021773000000000015	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 1000000 1000000
+OUT	refused	0.021592	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 -1000000 0
+OUT	refused	0.022540000000000004	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 0 -1000000
+OUT	refused	0.021540000000000004	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 -1000000 -1000000
+OUT	refused	0.023538000000000003	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 3500000 0
+OUT	refused	0.020699999999999996	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 0 3500000
+OUT	refused	0.02374599999999999	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 3500000 3500000
+OUT	refused	0.022224999999999995	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 -3500000 0
+OUT	refused	0.021372000000000002	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 0 -3500000
+OUT	refused	0.021637000000000017	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 -3500000 -3500000
+OUT	refused	0.021614000000000022	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 3582578.5 0
+OUT	refused	0.020998000000000017	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 0 3582578.5
+OUT	refused	0.02118199999999998	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 3582578.5 3582578.5
+OUT	refused	0.021763000000000032	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 -3582578.5 0
+OUT	refused	0.020758999999999972	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 0 -3582578.5
+OUT	refused	0.020511999999999975	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 -3582578.5 -3582578.5
+OUT	refused	0.021996000000000016	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 3582579 0
+OUT	refused	0.020531999999999995	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 0 3582579
+OUT	refused	0.02078800000000003	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 3582579 3582579
+OUT	refused	0.02342500000000003	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 -3582579 0
+OUT	refused	0.024959999999999982	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 0 -3582579
+OUT	refused	0.020113999999999965	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 -3582579 -3582579
+OUT	refused	0.022414999999999963	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 10000000 0
+OUT	refused	0.01963300000000001	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 0 10000000
+OUT	refused	0.019357999999999986	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 10000000 10000000
+OUT	refused	0.020365000000000077	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 -10000000 0
+OUT	refused	0.02040200000000003	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 0 -10000000
+OUT	refused	0.01956900000000006	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 -10000000 -10000000
+OUT	refused	0.022764000000000006	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 17000000 0
+OUT	refused	0.022106999999999988	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 0 17000000
+OUT	refused	0.01987799999999995	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 17000000 17000000
+OUT	refused	0.020644000000000107	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 -17000000 0
+OUT	refused	0.01991900000000002	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 0 -17000000
+OUT	refused	0.019809999999999994	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 -17000000 -17000000
+OUT	refused	0.02067399999999997	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 20000000 0
+OUT	refused	0.022121999999999975	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 0 20000000
+OUT	refused	0.0201650000000001	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 20000000 20000000
+OUT	refused	0.020605000000000095	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 -20000000 0
+OUT	refused	0.02004500000000009	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 0 -20000000
+OUT	refused	0.02017000000000002	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 -20000000 -20000000
+OUT	refused	0.02069299999999985	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 50000000 0
+OUT	refused	0.020532999999999912	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 0 50000000
+OUT	refused	0.020127999999999924	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 50000000 50000000
+OUT	refused	0.025096000000000007	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 -50000000 0
+OUT	refused	0.020773999999999848	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 0 -50000000
+OUT	refused	0.02063400000000004	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 -50000000 -50000000
+OUT	refused	0.021978000000000053	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 100000000 0
+OUT	refused	0.02015200000000017	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 0 100000000
+OUT	refused	0.019776000000000016	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 100000000 100000000
+OUT	refused	0.02180099999999996	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 -100000000 0
+OUT	refused	0.020535999999999888	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 0 -100000000
+OUT	refused	0.020400000000000196	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 2 -100000000 -100000000
+OUT	refused	0.021023000000000014	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 0 0
+OUT	refused	0.05400500000000008	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 100000 0
+OUT	refused	0.09730600000000011	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 0 100000
+OUT	refused	0.09145100000000017	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 100000 100000
+OUT	refused	0.09632200000000002	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 -100000 0
+OUT	refused	0.09923400000000004	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 0 -100000
+OUT	refused	0.09224699999999997	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 -100000 -100000
+OUT	refused	0.09838099999999983	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 1000000 0
+OUT	refused	0.10050599999999998	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 0 1000000
+OUT	refused	0.09864099999999976	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 1000000 1000000
+OUT	refused	0.10505500000000012	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 -1000000 0
+OUT	refused	0.09782499999999983	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 0 -1000000
+OUT	refused	0.09166499999999989	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 -1000000 -1000000
+OUT	refused	0.10226500000000005	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 3500000 0
+OUT	refused	0.10609299999999999	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 0 3500000
+OUT	refused	0.09578399999999965	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 3500000 3500000
+OUT	refused	0.09394199999999975	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 -3500000 0
+OUT	refused	0.09589899999999973	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 0 -3500000
+OUT	refused	0.0918070000000002	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 -3500000 -3500000
+OUT	refused	0.09413800000000005	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 3582578.5 0
+OUT	refused	0.09493600000000013	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 0 3582578.5
+OUT	refused	0.09346100000000002	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 3582578.5 3582578.5
+OUT	refused	0.09389899999999995	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 -3582578.5 0
+OUT	refused	0.09414699999999998	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 0 -3582578.5
+OUT	refused	0.09894500000000006	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 -3582578.5 -3582578.5
+OUT	refused	0.10436200000000007	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 3582579 0
+OUT	refused	0.09632799999999975	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 0 3582579
+OUT	refused	0.09612500000000024	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 3582579 3582579
+OUT	refused	0.09752599999999978	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 -3582579 0
+OUT	refused	0.10694499999999962	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 0 -3582579
+OUT	refused	0.09660199999999985	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 -3582579 -3582579
+OUT	refused	0.10651800000000033	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 10000000 0
+OUT	refused	0.1022179999999997	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 0 10000000
+OUT	refused	0.09844799999999942	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 10000000 10000000
+OUT	refused	0.09752700000000036	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 -10000000 0
+OUT	refused	0.37941499999999984	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 0 -10000000
+OUT	refused	0.09066799999999997	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 -10000000 -10000000
+OUT	refused	0.31872900000000026	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 17000000 0
+OUT	refused	0.0972849999999994	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 0 17000000
+OUT	refused	0.09019999999999939	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 17000000 17000000
+OUT	refused	0.09425799999999995	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 -17000000 0
+OUT	refused	0.11048900000000028	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 0 -17000000
+OUT	refused	0.1159650000000001	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 -17000000 -17000000
+OUT	refused	0.11658300000000033	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 20000000 0
+OUT	refused	0.49036100000000005	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 0 20000000
+OUT	refused	0.11390100000000025	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 20000000 20000000
+OUT	refused	0.3612190000000002	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 -20000000 0
+OUT	refused	0.11205599999999993	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 0 -20000000
+OUT	refused	0.10204600000000053	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 -20000000 -20000000
+OUT	refused	0.10711400000000015	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 50000000 0
+OUT	refused	0.11156499999999969	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 0 50000000
+OUT	refused	0.10315100000000044	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 50000000 50000000
+OUT	refused	0.11153599999999919	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 -50000000 0
+OUT	refused	0.11253500000000027	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 0 -50000000
+OUT	refused	0.09718500000000052	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 -50000000 -50000000
+OUT	refused	0.1074149999999996	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 100000000 0
+OUT	refused	0.10719099999999937	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 0 100000000
+OUT	refused	0.1045189999999998	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 100000000 100000000
+OUT	refused	0.10488699999999973	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 -100000000 0
+OUT	refused	0.4753500000000006	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 0 -100000000
+OUT	refused	0.11203899999999933	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo 1 -100000000 -100000000
+OUT	refused	0.12841599999999964	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 8 0 0
+OUT	refused	0.02317899999999895	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side 8 10000000 0
+OUT	refused	0.025708999999999094	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip both 1 0 0
+OUT	refused	0.06015299999999968	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip both 1 10000000 0
+OUT	refused	0.1176970000000015	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2126 lip g1 t5 c15 n1
+OUT	refused	0.004196000000000311	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2127 lip g1 t5 c15 n2
+OUT	refused	0.0037570000000002324	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2154 lip g0.1 t0.5 c1.5 n1
+OUT	refused	0.0034480000000005617	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2155 lip g0.1 t0.5 c1.5 n2
+OUT	refused	0.003355000000000885	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2166 lip g0.1 t1 c0.59 n1
+OUT	refused	0.00352599999999903	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2167 lip g0.1 t1 c0.59 n2
+OUT	refused	0.0034890000000000754	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2168 lip g0.1 t1 c0.6 n1
+OUT	refused	0.00353299999999912	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2169 lip g0.1 t1 c0.6 n2
+OUT	refused	0.0034600000000004627	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2170 lip g0.1 t1 c0.7 n1
+OUT	refused	0.003218999999999639	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2171 lip g0.1 t1 c0.7 n2
+OUT	refused	0.003247	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2172 lip g0.1 t1 c0.8 n1
+OUT	refused	0.0035879999999988144	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2173 lip g0.1 t1 c0.8 n2
+OUT	refused	0.003611000000001141	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2174 lip g0.1 t1 c1 n1
+OUT	refused	0.0032890000000005415	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2175 lip g0.1 t1 c1 n2
+OUT	refused	0.0037050000000000693	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2176 lip g0.1 t1 c1.2 n1
+OUT	refused	0.003638000000000474	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2177 lip g0.1 t1 c1.2 n2
+OUT	refused	0.0034480000000005617	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2178 lip g0.1 t1 c1.5 n1
+OUT	refused	0.0032849999999999824	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2179 lip g0.1 t1 c1.5 n2
+OUT	refused	0.0032290000000010366	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 3525 draft g0.1 t1 c2 n2
+OUT	refused	0.00008300000000005525	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 3533 draft g0.1 t2 c1 n2
+OUT	refused	0.00007499999999893703	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 3535 draft g0.1 t2 c1.1 n2
+OUT	refused	0.000064000000000064	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 3537 draft g0.1 t2 c1.16 n2
+OUT	refused	0.0000649999999993156	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 3539 draft g0.1 t2 c1.18 n2
+OUT	refused	0.00006100000000053285	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 3541 draft g0.1 t2 c1.2 n2
+OUT	refused	0.000064000000000064	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 3543 draft g0.1 t2 c1.4 n2
+OUT	refused	0.00006299999999903605	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 3545 draft g0.1 t2 c1.6 n2
+OUT	refused	0.00006800000000062312	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 3547 draft g0.1 t2 c2 n2
+OUT	refused	0.00006199999999978445	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 3549 draft g0.1 t2 c2.4 n2
+OUT	refused	0.00006199999999978445	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat fallback 2170 lip g0.1 t1 c0.7 n1
+OUT	refused	0.0032980000000009113	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat fallback 2171 lip g0.1 t1 c0.7 n2
+OUT	refused	0.003282999999999703	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat fallback 2126 lip g1 t5 c15 n1
+OUT	refused	0.00354199999999949	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat fallback 2127 lip g1 t5 c15 n2
+OUT	refused	0.0035940000000014294	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat fallback 2154 lip g0.1 t0.5 c1.5 n1
+OUT	refused	0.003306000000000253	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat fallback 2155 lip g0.1 t0.5 c1.5 n2
+OUT	refused	0.0032180000000003872	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat fallback 2166 lip g0.1 t1 c0.59 n1
+OUT	refused	0.0033999999999991815	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat fallback 2167 lip g0.1 t1 c0.59 n2
+OUT	refused	0.003404999999998992	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat fallback 2168 lip g0.1 t1 c0.6 n1
+OUT	refused	0.0035090000000010946	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat fallback 2169 lip g0.1 t1 c0.6 n2
+OUT	refused	0.0034849999999995163	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat fallback 2172 lip g0.1 t1 c0.8 n1
+OUT	refused	0.003470000000000084	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat fallback 2173 lip g0.1 t1 c0.8 n2
+OUT	refused	0.0035570000000006985	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat fallback 2174 lip g0.1 t1 c1 n1
+OUT	refused	0.003211000000000297	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat fallback 2175 lip g0.1 t1 c1 n2
+OUT	refused	0.003382000000000218	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat fallback 2178 lip g0.1 t1 c1.5 n1
+OUT	refused	0.0035260000000008063	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat fallback 2179 lip g0.1 t1 c1.5 n2
+OUT	refused	0.003657999999999717	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2126 lip g1 t5 c15 n1
+OUT	refused	0.0036199999999997345	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2127 lip g1 t5 c15 n2
+OUT	refused	0.0033650000000005065	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2154 lip g0.1 t0.5 c1.5 n1
+OUT	refused	0.0031820000000006843	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2155 lip g0.1 t0.5 c1.5 n2
+OUT	refused	0.003358000000000416	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2166 lip g0.1 t1 c0.59 n1
+OUT	refused	0.0033609999999999474	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2167 lip g0.1 t1 c0.59 n2
+OUT	refused	0.0035229999999994988	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2168 lip g0.1 t1 c0.6 n1
+OUT	refused	0.004364999999999952	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2169 lip g0.1 t1 c0.6 n2
+OUT	refused	0.003581999999999752	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2170 lip g0.1 t1 c0.7 n1
+OUT	refused	0.003287000000000262	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2171 lip g0.1 t1 c0.7 n2
+OUT	refused	0.0032730000000000814	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2172 lip g0.1 t1 c0.8 n1
+OUT	refused	0.0036480000000000956	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2173 lip g0.1 t1 c0.8 n2
+OUT	refused	0.0036709999999988696	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2174 lip g0.1 t1 c1 n1
+OUT	refused	0.0036610000000010245	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2175 lip g0.1 t1 c1 n2
+OUT	refused	0.0038890000000009195	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2176 lip g0.1 t1 c1.2 n1
+OUT	refused	0.003963000000000605	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2177 lip g0.1 t1 c1.2 n2
+OUT	refused	0.0036060000000013304	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2178 lip g0.1 t1 c1.5 n1
+OUT	refused	0.003306000000000253	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2179 lip g0.1 t1 c1.5 n2
+OUT	refused	0.002990999999999744	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 3525 draft g0.1 t1 c2 n2
+OUT	refused	0.0000800000000005241	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 3533 draft g0.1 t2 c1 n2
+OUT	refused	0.00007100000000015427	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 3535 draft g0.1 t2 c1.1 n2
+OUT	refused	0.0000630000000008124	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 3537 draft g0.1 t2 c1.16 n2
+OUT	refused	0.0000630000000008124	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 3539 draft g0.1 t2 c1.18 n2
+OUT	refused	0.0000620000000015608	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 3541 draft g0.1 t2 c1.2 n2
+OUT	refused	0.00006199999999978445	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 3543 draft g0.1 t2 c1.4 n2
+OUT	refused	0.0000620000000015608	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 3545 draft g0.1 t2 c1.6 n2
+OUT	refused	0.0000659999999985672	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 3547 draft g0.1 t2 c2 n2
+OUT	refused	0.00006100000000053285	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 3549 draft g0.1 t2 c2.4 n2
+OUT	refused	0.00006000000000128125	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents fallback 2170 lip g0.1 t1 c0.7 n1
+OUT	refused	0.003021999999999636	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents fallback 2171 lip g0.1 t1 c0.7 n2
+OUT	refused	0.002987000000000961	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents fallback 2126 lip g1 t5 c15 n1
+OUT	refused	0.0032800000000001717	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents fallback 2127 lip g1 t5 c15 n2
+OUT	refused	0.003294999999999604	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents fallback 2154 lip g0.1 t0.5 c1.5 n1
+OUT	refused	0.003038000000000096	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents fallback 2155 lip g0.1 t0.5 c1.5 n2
+OUT	refused	0.003175000000000594	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents fallback 2166 lip g0.1 t1 c0.59 n1
+OUT	refused	0.003303000000000722	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents fallback 2167 lip g0.1 t1 c0.59 n2
+OUT	refused	0.0032359999999993505	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents fallback 2168 lip g0.1 t1 c0.6 n1
+OUT	refused	0.0033239999999992165	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents fallback 2169 lip g0.1 t1 c0.6 n2
+OUT	refused	0.003316999999999126	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents fallback 2172 lip g0.1 t1 c0.8 n1
+OUT	refused	0.003275000000000361	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents fallback 2173 lip g0.1 t1 c0.8 n2
+OUT	refused	0.0035600000000002296	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents fallback 2174 lip g0.1 t1 c1 n1
+OUT	refused	0.003072999999998771	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents fallback 2175 lip g0.1 t1 c1 n2
+OUT	refused	0.0030330000000002855	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents fallback 2178 lip g0.1 t1 c1.5 n1
+OUT	refused	0.0030859999999997	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents fallback 2179 lip g0.1 t1 c1.5 n2
+OUT	refused	0.0031109999999987537	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_2176 mesh=true
+OUT	refused	0.0031689999999997553	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_2176 mesh=false
+OUT	refused	0.05783399999999972	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_2177 mesh=true
+OUT	refused	0.003393999999998343	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_2177 mesh=false
+OUT	refused	0.055011000000000365	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3525 mesh=true
+OUT	refused	0.0002519999999996969	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3525 mesh=false
+OUT	refused	0.0000819999999990273	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3533 mesh=true
+OUT	refused	0.00007399999999968543	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3533 mesh=false
+OUT	refused	0.00006999999999912632	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3535 mesh=true
+OUT	refused	0.00006600000000034356	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3535 mesh=false
+OUT	refused	0.00006600000000034356	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3537 mesh=true
+OUT	refused	0.0000630000000008124	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3537 mesh=false
+OUT	refused	0.00006500000000109196	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3539 mesh=true
+OUT	refused	0.0000630000000008124	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3539 mesh=false
+OUT	refused	0.0000630000000008124	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3541 mesh=true
+OUT	refused	0.00006500000000109196	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3541 mesh=false
+OUT	refused	0.0000649999999993156	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3543 mesh=true
+OUT	refused	0.0000630000000008124	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3543 mesh=false
+OUT	refused	0.00006500000000109196	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3545 mesh=true
+OUT	refused	0.00006999999999912632	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3545 mesh=false
+OUT	refused	0.00006899999999987472	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3547 mesh=true
+OUT	refused	0.0000649999999993156	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3547 mesh=false
+OUT	refused	0.00006099999999875649	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3549 mesh=true
+OUT	refused	0.00006099999999875649	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3549 mesh=false
+OUT	refused	0.000059999999999504894	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ pocket_rim4 2.05
+OUT	refused	0.036728999999999346	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ pocket_rim4 2.5
+OUT	refused	0.03760899999999978	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ pocket_rim4 3
+OUT	refused	0.0373190000000001	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ pocket_floor4 2.05
+OUT	refused	0.03451000000000093	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ pocket_floor4 2.5
+OUT	refused	0.03563600000000022	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ pocket_floor4 3
+OUT	refused	0.03497199999999978	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ thin_lip4 2.05
+OUT	refused	0.028743000000000407	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ thin_lip4 2.2
+OUT	refused	0.026655999999999125	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ thin_lip4 3
+OUT	refused	0.028643999999999892	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ narrow_boss6 3.1
+OUT	refused	0.03403899999999993	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ narrow_boss6 3.5
+OUT	refused	0.03278200000000098	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	Pocket width 32 wall 2
+OUT	refused	0.02738399999999963	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	Pocket width 28 wall 3.5
+OUT	refused	0.03383700000000012	A picked face is still covered. Try a thinner wall or choose another opening.

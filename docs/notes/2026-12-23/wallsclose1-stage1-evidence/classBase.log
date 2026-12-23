@@ -1,0 +1,5 @@
+main tracked 55 Counter()
+main measured 2343 total 2343 M Counter({'right': 1333, 'right refusal': 252, 'fits': 134}) all Counter({'right': 1900, 'right refusal': 252, 'fits': 191})
+outside Counter({('sweep', 'V', ''): 10})
+M 0 cpu 0 0 Counter() Counter()
+N 0 cpu 0 0 Counter() Counter()

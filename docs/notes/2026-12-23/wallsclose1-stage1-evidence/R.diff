@@ -1,0 +1,25 @@
+--- a/crates/engine/src/shell.rs
++++ b/crates/engine/src/shell.rs
+@@ -379,7 +379,21 @@
+     // wall, so that the volume measures it against them (`display::cavity_walls`).
+     let tag = if planar { crate::topology::PLANAR } else { crate::topology::offset_wall_tag(t) };
+     let inner = push(graph, Op::Tag { source: inner, tag })?;
+-    push(graph, Op::Boolean { mode: BoolMode::Difference, a: source, b: vec![inner] }).map(Construction::Difference)
++    let difference = push(graph, Op::Boolean { mode: BoolMode::Difference, a: source, b: vec![inner] })?;
++    // Trial R. A straight Loft may have six supporting planes even when
++    // its triangulation has many intermediate stations. Only retry a
++    // failed boundary or aperture, with the original stock, picks and wall.
++    if planar && !supported && stock_rounding <= direct::PLANE_TOLERANCE {
++        let result = evaluator.mesh(graph, difference, Some(stop)).map_err(|e| shell_error(e, t))?;
++        if !closed(&result) || aperture::check(mesh, &result, open, stop).is_err() {
++            if let Some(mut body) = direct::build(mesh, t, open, stop)? {
++                body.tags = vec![crate::topology::PLANAR; body.triangle_count()];
++                return push(graph, Op::Mesh { mesh: Arc::new(body) }).map(Construction::Direct);
++            }
++            if stop() { return Err(BuildError::cancelled()); }
++        }
++    }
++    Ok(Construction::Difference(difference))
+ }
+ 
+ // Build the cavity from the local mitres if the faces keep their neighbours.

@@ -1,0 +1,35 @@
+captureLink	Wed Dec 23 01:27:09 PST 2026	0	1
+  |                            ^^^^^^ ^^^^^^^^^^ ^^^^^^^^^^^^^^^ ^^^^ ^^^^^ ^^^^^^^^^ ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+indexLink	Wed Dec 23 01:27:10 PST 2026	0	0
+   |    ^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+dumpL	Wed Dec 23 01:27:10 PST 2026	0	5
+DUMP 44
+DUMP 50
+DUMP 40
+DUMP 46
+DUMP 44
+OUT	tri	0.07261600000000001	684	6945.8051948197	4898.015056516322	6945.8051948197	0.00000025594866009268396	4898.015056516322	0.0000002561741560228531	-0.00000000000007145045510887098	22.250902875302554	-0.000000000000011522858979072657	22.250902875302554	0.00000000384718889597644	-
+loftCuts	Wed Dec 23 01:27:15 PST 2026	0	2
+loft60-19 438 44 500 true true true 4034.225043055718 40.00000000000001 BooleanReport { classes: 1, aliases: 0, refused: 0, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 355, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 61, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+loft60-20 500 50 514 true true true 4031.1012386164493 40.00000000000001 BooleanReport { classes: 1, aliases: 0, refused: 0, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 1305, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 83, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+loft60-21 514 40 570 true true true 3965.4864742537243 40.00000000000001 BooleanReport { classes: 0, aliases: 0, refused: 0, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 168, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 13, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+loft60-22 570 46 628 true true true 3960.8614718469635 40.00000000000001 BooleanReport { classes: 1, aliases: 0, refused: 0, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 239, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 36, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+loft60-23 628 44 654 true true true 3960.8614718469635 40.00000000000001 BooleanReport { classes: 1, aliases: 0, refused: 0, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 1617, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 81, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+loft60-diff 26 654 684 true true true 6945.805194819707 40 BooleanReport { classes: 1, aliases: 0, refused: 0, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 202, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 1, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+dumpC	Wed Dec 23 01:27:17 PST 2026	0	8
+OUT	refused	0.2971339999999998	The shell walls do not close. Change the thickness or choose another opening.
+CASE	cyl N 10000000 10000000 10000000 2
+DUMP 1044
+DUMP 1610
+DUMP 1044
+OUT	refused	0.3083790000000004	The shell walls do not close. Change the thickness or choose another opening.

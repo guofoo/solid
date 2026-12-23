@@ -1,0 +1,13 @@
+set -e
+S=$(dirname "$0")
+test -z "$(git status --short)"
+python3 "$S/capture.py"
+git apply "$S/capture.diff"
+bash "$S/run" captureBuild cargo build --release --offline -p solid-model --message-format=json > "$S/capt.progress"
+bash "$S/run" captureLink python3 "$S/compile" grid
+git apply -R "$S/capture.diff"
+test -z "$(git status --short)"
+bash "$S/run" indexLink python3 "$S/compile" indexed
+head -51 "$S/loftM" | DUMP=$S/loft.idx bash "$S/run" dumpL "$S/grid"
+bash "$S/run" loftCuts "$S/indexed" L "$S/loft.idx"
+cat "$S/cylM" "$S/cylN" |awk '$6==2&&($3>=0&&$4>=0&&$5>=0)'|DUMP=$S/cyl.idx bash "$S/run" dumpC "$S/grid"

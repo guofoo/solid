@@ -1,0 +1,43 @@
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -1214,6 +1214,13 @@
+                     }
+                     Construction::Sampled => {
+                         if openings.len() > 1 { return Err(BuildError::new("This curved multi-opening shell needs the exact kernel.")); }
++                        if let Some(&(node,_,_))=turns.get(1) {
++                            if let csg::Op::Shell{source,..}=&graph.node(node).op {
++                                let m=engine.evaluator.mesh(graph,*source,Some(stop)).unwrap();
++                                crate::shell::dump(&m);
++                                return Err(BuildError::new(crate::shell::NOT_CLOSED));
++                            }
++                        }
+                         let raw = engine.evaluator.mesh(graph, shell, Some(stop)).map_err(|e| build_error(graph, e))?;
+                         Arc::new(crate::topology::tag_shell(&input, (*raw).clone(), *thickness, stop)?)
+                     }
+--- a/crates/engine/src/shell.rs
++++ b/crates/engine/src/shell.rs
+@@ -15,6 +15,15 @@
+ pub(crate) mod aperture;
+ mod direct;
+ mod mitres;
++pub(crate) fn dump(m:&TriMesh) {
++ use std::io::{Write,BufWriter};
++ let mut f=BufWriter::new(std::fs::OpenOptions::new().create(true).append(true).open(std::env::var("DUMP").unwrap()).unwrap());
++ writeln!(f,"{} {} {}",m.vertices.len(),m.triangle_count(),m.tags.len()).unwrap();
++ eprintln!("DUMP {}",m.triangle_count());
++ for p in &m.vertices {writeln!(f,"{} {} {}",p.x,p.y,p.z).unwrap();}
++ for t in &m.triangles {writeln!(f,"{} {} {}",t[0],t[1],t[2]).unwrap();}
++ for x in &m.tags {writeln!(f,"{}",x).unwrap();}
++}
+ 
+ fn straight(o: &Outline) -> bool {
+     match o {
+@@ -451,6 +460,8 @@
+         push(graph, Op::Boolean { mode: BoolMode::Difference, a: source, b: tools })
+     };
+     if !nested {
++        dump(mesh);
++        for &tool in &tools {dump(&evaluator.mesh(graph,tool,Some(stop)).unwrap());}
+         return erode(graph, tools);
+     }
+ 

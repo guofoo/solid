@@ -1,0 +1,26 @@
+mode	family	right	refused_rightly	fit
+M	DQ	0	35	0
+M	Loft2-24x12	21	0	5
+M	Loft2-30x15	21	0	5
+M	Loft3-24x12	23	0	3
+M	Loft3-30x15	423	0	36
+M	Pocket	0	2	0
+M	cylinder t1	55	0	0
+M	cylinder t2	0	0	55
+M	cylinder t3	55	0	0
+M	draft	25	1	0
+M	legacy-L	20	63	0
+M	legacy-big	144	0	6
+M	legacy-box	83	0	0
+M	legacy-hole	71	0	6
+M	legacy-lip	0	63	8
+M	legacy-post	143	2	4
+M	legacy-small	144	0	6
+M	legacy-turn	71	0	6
+M	shell_documents	0	44	0
+M	shell_flat	0	44	0
+M	sweep	26	0	0
+N	Loft3-30x15	423	0	36
+N	cylinder t1	55	0	0
+N	cylinder t2	34	0	21
+N	cylinder t3	55	0	0

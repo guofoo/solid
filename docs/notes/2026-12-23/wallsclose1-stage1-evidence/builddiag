@@ -1,0 +1,9 @@
+set -e
+S=$(dirname "$0")
+test -z "$(git status --short)"
+python3 "$S/instrument"
+git apply "$S/diag.diff"
+bash "$S/run" "${1}paths" cargo build --release --offline -p solid-model --message-format=json > "$S/${1}progress"
+bash "$S/run" "${1}compile" python3 "$S/compile" class
+git apply -R "$S/diag.diff"
+test -z "$(git status --short)"

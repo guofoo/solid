@@ -1,0 +1,8 @@
+set -e
+S=$(dirname "$0")
+test -z "$(git status --short)"
+git apply "$S/stop.diff"
+bash "$S/run" stopOut cargo test --release --offline -p solid-model --test shell_documents stopped_covered_shell || true
+git apply -R "$S/stop.diff"
+test -z "$(git status --short)"
+bash "$S/run" stopIn cargo test --release --offline -p solid-model --test shell_documents stopped_covered_shell

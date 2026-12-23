@@ -1,0 +1,12 @@
+set -e
+S=$(dirname "$0")
+Q="$S/../notes-walls/review-dq-shellcover1-second-read-evidence"
+prefix=$1
+bash "$S/run" "${prefix}Covered" "$S/class" covered
+bash "$S/run" "${prefix}Tracked" "$S/class" tracked < "$Q/tracked-shells-unique.txt"
+if [ "$1" = F ]; then
+ cat "$S/cylM" "$S/cylN" | awk '$6==2' | bash "$S/run" FCyl "$S/class" extra
+else
+ cat "$S/loftM" "$S/loftN" | bash "$S/run" RLoft "$S/class" extra
+fi
+grep -v '20 18$' "$S/extra"|bash "$S/run" "${prefix}Extra" "$S/class" extra

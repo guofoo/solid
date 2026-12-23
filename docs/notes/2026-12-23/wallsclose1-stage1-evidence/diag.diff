@@ -1,0 +1,56 @@
+--- a/crates/engine/src/shell/aperture.rs
++++ b/crates/engine/src/shell/aperture.rs
+@@ -180,6 +180,7 @@
+     Ok(())
+ }
+ 
++include!("/private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/diag.rs");
+ #[cfg(test)]
+ mod tests {
+     use super::*;
+--- a/crates/engine/src/shell.rs
++++ b/crates/engine/src/shell.rs
+@@ -378,6 +378,7 @@
+     // A curved body's cavity is the prism of its facets moved in by the wall: tagged with the
+     // wall, so that the volume measures it against them (`display::cavity_walls`).
+     let tag = if planar { crate::topology::PLANAR } else { crate::topology::offset_wall_tag(t) };
++    if let Ok(tool)=evaluator.mesh(graph,inner,Some(stop)){aperture::inspect("tool",&tool,open);}
+     let inner = push(graph, Op::Tag { source: inner, tag })?;
+     let difference = push(graph, Op::Boolean { mode: BoolMode::Difference, a: source, b: vec![inner] })?;
+     // Trial R. A straight Loft may have six supporting planes even when
+@@ -412,12 +413,14 @@
+     stop: &dyn Fn() -> bool,
+ ) -> Result<NodeId, BuildError> {
+     if let Some(cavity) = mitres::cutter(mesh, t, opened, stop) {
++        eprintln!("MODE mitres");
+         return push(graph, Op::Mesh { mesh: Arc::new(cavity) });
+     }
+     if stop() { return Err(BuildError::cancelled()); }
+     // Polar dual: each face of the hull of the unit normals gives one
+     // intersection of the tangent planes. Its outward normal divided by its
+     // distance from the origin is that corner of the unit offset polyhedron.
++    eprintln!("MODE erosion");
+     let mut normals = Vec::new();
+     for i in 0..mesh.triangles.len() {
+         if stop() {
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -1218,6 +1218,8 @@
+                         Arc::new(crate::topology::tag_shell(&input, (*raw).clone(), *thickness, stop)?)
+                     }
+                 };
++                crate::shell::aperture::inspect("stock",&input,&openings);
++                crate::shell::aperture::inspect(match construction {Construction::Direct(_)=>"direct",Construction::Difference(_)=>"diff",Construction::Sampled=>"sampled"},&mesh,&openings);
+                 if !matches!(construction, Construction::Direct(_)) {
+                     crate::shell::verify::fallback(
+                         solid, &input, &mesh, *thickness, &openings, matches!(construction, Construction::Sampled), stop,
+--- a/crates/engine/src/exact/recipe.rs
++++ b/crates/engine/src/exact/recipe.rs
+@@ -585,6 +585,7 @@
+                 let result = worker.mesh_diagnostic(g::eval::brep_steps(graph, shell), CHORD, Some(stop))?;
+                 // A tessellation failure leaves the triangle route available.
+                 // A proved covered pick on a closed shell is a feature refusal.
++                eprintln!("EXACT\t{}\t{}",result.triangle_count(),crate::shell::closed(&result));
+                 if !crate::shell::closed(&result) {
+                     return Err(BuildError::refused(crate::shell::NOT_CLOSED, crate::approximation::Approximation::Triangles));
+                 }

@@ -1,0 +1,24 @@
+from compare import *
+for p in ('R','F'):
+ catalogue(p)
+ for q in ['Grid','Loft','Extra','Cyl']:
+  if not Path(p+q+'.log').exists():continue
+  ref={r['key']:r for r in load('main'+q)}
+  t=load(p+q)
+  print('stable',p,q,len(t),Counter(k for r in t if ref[r['key']]['state']!='refused' for k in ['state','rawV','V','A','dV','dA','dc','words'] if r.get(k)!=ref[r['key']].get(k)))
+for prefix in ['main','R','F']:
+ a=list(csv.DictReader(open(prefix+'-class.tsv'),delimiter='\t'))
+ for r in a:
+  if r['key']=='draft M 3.0':
+   for k in ['handV','handA','handx','handy','handz']:r[k]=''
+  if r['family'] in ['DQ','Pocket']:r['mode']='control'
+  if not r['route']:
+   if r['words'].startswith('This curved'):r['route']='unsupported curved multi'
+   elif r['words'].startswith('A picked'):r['route']='builder refusal'
+  if r['key'].startswith('grid post hi 8'):r['note']='sampled lip through bevel, constant-offset top radius is zero'
+  if r['key'].startswith('grid lip') and r['state']=='tri':r['note']='coarse bevel allowance'
+  if r['outside']:r['note']='outside unrounded error, correct within step'
+ write(prefix+'-class',a)
+ write(prefix+'-carried',[dict(key=r['key'],route=r['route'],closure=r['outClosed']) for r in a if r['measured']=='False']) if prefix!='main' else None
+ print('measured and carry',prefix,Counter((r['measured'],r['family'].split('-')[0])for r in a))
+print('contact samples',len(list(csv.DictReader(open('contacts.tsv'),delimiter='\t'))))

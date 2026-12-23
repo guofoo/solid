@@ -1,0 +1,23 @@
+from pathlib import Path
+import subprocess
+s=Path(__file__).parent
+t=(s/'report.body').read_text()
+desc=dict(stopOut='1 failed',stopIn='1 passed',witness='6',mainLoft='918',mainCyl='330',erosion='51 preliminary',samples='2 preliminary',mainCovered='251',mainTracked='55',mainExtra='182',mainGrid='840',dumpL='51',loftCuts='1224 cuts',dumpC='40',indexC='6 pairs',remaining='1',contactsL='51',contactsC='5',loftMin='1',cylMin='1',allCuts='164 cuts',align='330',classBase='2343 preliminary',resultsR='2 tables',resultsF='1 table',audit='253 pairs + 161 gains',history='29782',finishTables='3 tables')
+t+='\n```text\n'
+for line in sorted((s/'times').read_text().splitlines(),key=lambda l:l.split('\t')[1].split()[3]):
+ name,start,rc,elapsed=line.split('\t')
+ suf=name[1:] if name[0] in ['R','F'] else name.removeprefix('main')
+ d=desc.get(name,dict(engine='556 passed',model='52 passed, 1 failed' if rc=='101' else '53 passed',round='1 passed',volumes='39 matched',Grid='584',Extra='130',Tracked='55',Covered='251',Cyl='110',Loft='918').get(suf,'1 build'))
+ t+=f'{start.split()[3]} {name:13s} {rc:>3s} {elapsed:>4s} {d}\n'
+t+='''```
+
+Only the model test file remains changed. R touched `crates/engine/src/shell.rs`. F touched `crates/engine/src/finish.rs` and `mesh_engine.rs`. Temporary diagnostics also touched `exact/recipe.rs` and `shell/aperture.rs`. No engine test, app or vendor edit. I did not run the app, window, demos or app guards. The reviewer’s guard filters are `tests::seam::`, `tests::clocks::`, `tests::temp_places::`, `tests::sources::`, `tests::new_features::`, `tests::window::` and `tests::demo_lines::`. No sandbox refusals.
+
+`git log --oneline main..HEAD`
+
+```text
+'''+subprocess.check_output(['git','log','--oneline','main..HEAD'],text=True)+'''```
+
+`git status --short` was empty. Nothing of mine is still running.
+'''
+(s.parent/'report5.md').write_text(t)

@@ -1,0 +1,26 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewR/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewR/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewR/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 18.77s
+     Running tests/shell_documents/main.rs (target/release/build/solid-model/948bbb671cdf35d5/out/shell_documents-948bbb671cdf35d5)
+
+running 1 test
+test cover::stopped_covered_shell ... FAILED
+
+failures:
+
+---- cover::stopped_covered_shell stdout ----
+
+thread 'cover::stopped_covered_shell' (341039910) panicked at crates/model/tests/shell_documents/cover.rs:545:13:
+assertion `left == right` failed: convex poll 106 of 126
+  left: "The shell walls do not close. Change the thickness or choose another opening."
+ right: "Build cancelled."
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    cover::stopped_covered_shell
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 30 filtered out; finished in 0.14s
+
+error: test failed, to rerun pass `-p solid-model --test shell_documents`

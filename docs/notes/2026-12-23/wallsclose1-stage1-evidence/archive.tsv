@@ -1,0 +1,42 @@
+suite	test	rows	tri	handV	handA	otherRefusal	covered	exact	outsideV
+shell_flat	places::large_flat_shells_on_the_exact_route_are_written_within_their_step	3456	2039	2039	2039	1417			
+shell_flat	places::shells_at_the_edge_of_the_refusal_on_the_exact_route_scale_1e5	1152	1028	1028	1028	124			
+shell_flat	places::shells_at_the_edge_of_the_refusal_on_the_mesh_route_scale_1	1152	1028	1028	1028	124			
+shell_flat	places::flat_shells_at_every_scale_and_place_are_written_within_their_step	5760	4335	4335	4335	1425			
+shell_flat	places::shells_at_the_edge_of_the_refusal_on_the_mesh_route_scale_1e3	1152	1028	1028	1028	124			
+shell_flat	table::fallback_at_a_lip_must_leave_the_cavity	16					16		
+shell_flat	places::shells_at_the_edge_of_the_refusal_on_the_mesh_route_scale_1e5	1152	1028	1028	1028	124			
+shell_flat	table::flat_stocks_by_wall_bevel_and_openings	4368	3760	3760	3760	580	28		
+shell_flat	table::rounded_lip_6630_must_leave_the_cavity	1				1			
+shell_flat	table::solid_stock_1390_and_partly_hollow_1139	6	2	6	6			4	
+shell_flat	table::through_prisms_keep_the_whole_section_at_large_sizes	10	10	10	10				
+shell_flat	table::flat_plane_controls_including_vanishing_partners	1568	1160	1568	1568			408	
+shell_flat	places::shells_at_the_edge_of_the_refusal_on_the_exact_route_scale_1e3	1080	956	956	956	124			
+shell_flat	places::shells_at_the_edge_of_the_refusal_on_the_exact_route_scale_1	1080	956	956	956	124			
+shell_documents	drafted_document_has_a_centred_cavity	3	3	3	3				
+shell_documents	mirrored_chamfers_keep_their_insets	1	1	1	1				
+shell_documents	chevrons::sharp_mitres_are_material	248	248	248	248				
+shell_documents	moves::a_moved_exact_body_pays_for_its_move_and_not_for_its_size	4		4				4	
+shell_documents	round_trips::a_box_rounded_out_there_and_brought_back_is_written_within_its_step	16	12	16	16			4	
+shell_documents	round_trips::a_hole_far_out_pays_for_its_cutters_move_as_a_placed_cylinder_does	9	9						
+shell_documents	round_trips::a_revolve_about_a_far_line_pays_for_its_move_as_a_placed_does	8	8						
+shell_documents	round_trips::a_ring_revolved_about_a_far_line_and_brought_back_is_written_within_its_step	8	4	8	8			4	
+shell_documents	round_trips::bodies_patterned_out_and_back_are_written_within_their_step	96	60	96	96			36	
+shell_documents	round_trips::a_cylinder_hollowed_out_there_and_brought_back_is_written_within_its_step	16	12	16	16			4	
+shell_documents	round_trips::bodies_taken_to_the_stock_frame_and_back_are_written_within_their_step	32	24	32	32			8	1
+shell_documents	round_trips::a_box_drilled_out_there_and_brought_back_is_written_within_its_step	16	12	16	16			4	
+shell_documents	round_trips::review_de_documents_are_written_within_their_step	12	6	8	8	4		2	
+shell_documents	shell_of_a_drafted_tube	4	4	4	4				
+shell_documents	round_trips::bodies_placed_and_mirrored_out_and_back_are_written_within_their_step	96	54	96	96			42	
+shell_documents	table::fallback_at_a_lip_must_leave_the_cavity	16					16		
+shell_documents	moves::bodies_put_elsewhere_are_written_within_their_step_where_they_land	400	318	400	400			82	
+shell_documents	table::flat_stocks_by_wall_bevel_and_openings	4338	3760	3760	3760	550	28		
+shell_documents	table::rounded_lip_6630_must_leave_the_cavity	1				1			
+shell_documents	table::solid_stock_1390_and_partly_hollow_1139	6	2	6	6			4	
+shell_documents	table::through_prisms_keep_the_whole_section_at_large_sizes	10	10	10	10				
+shell_documents	steps::step_walls_meet_the_shoulder_at_their_own_planes	600	392	600	600			208	
+shell_documents	table::flat_plane_controls_including_vanishing_partners	1568	1160	1568	1568			408	
+shell_documents	round_trips::features_repeated_out_and_back_are_written_within_their_step	64	32	56	56	8		24	
+shell_walls	large_blocks_keep_both_skins	90	90	90	90				
+shell_walls	thin_slabs_stay_parallel	108	108	108	108				
+shell_walls	four_chamfers_survive_save_and_reopen	59	59	59	59				

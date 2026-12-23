@@ -1,0 +1,10 @@
+warning: unused imports: `CombineMode`, `ItemId`, `Kind`, `LooseCurve`, `ShapeKind`, `Shape`, and `SketchPoint::At`
+ --> /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellcover1/s5/grid.rs:2:28
+  |
+2 | use solid_model::{Document,ItemId,LooseCurve,SketchPoint::At,Kind,Shape,ShapeKind,CombineMode};
+  |                            ^^^^^^ ^^^^^^^^^^ ^^^^^^^^^^^^^^^ ^^^^ ^^^^^ ^^^^^^^^^ ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+

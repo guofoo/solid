@@ -1,0 +1,8 @@
+set -e
+S=$(dirname "$0")
+test -z "$(git status --short)"
+bash "$S/run" FGrid "$S/class" grid < "$S/shortgrid"
+cat "$S/loftM" "$S/loftN" | bash "$S/run" FLoft "$S/class" extra
+git revert --no-edit 4747b0cc
+git diff --exit-code 6644041b HEAD
+git status --short

@@ -1,0 +1,12 @@
+--- a/crates/engine/src/shell/direct/mod.rs
++++ b/crates/engine/src/shell/direct/mod.rs
+@@ -29,9 +29,6 @@
+     if covered {
+         // The inset can lose a cap before triangulation finishes.
+         // Neither an interrupted nor a failed pairing proves coverage.
+-        if stop() {
+-            return Err(crate::BuildError::cancelled());
+-        }
+         if !body.as_ref().is_some_and(super::closed) {
+             return Err(crate::BuildError::new(super::NOT_CLOSED));
+         }

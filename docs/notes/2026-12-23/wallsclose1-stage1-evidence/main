@@ -1,0 +1,11 @@
+fn main(){
+ for row in std::io::stdin().lock().lines().take(2500){
+ let row=row.unwrap();let mut it=row.split_whitespace();let name=it.next().unwrap();
+ let mode=it.next().unwrap();let p:Vec<f64>=it.map(|s|s.parse().unwrap()).collect();
+ let solid=match name{
+ "cyl"=>cyl([p[0],p[1],p[2]],p[3]),
+ "loft"=>loft(p[0],p[1],p[2],p[3] as usize,p[4],p[5]),
+ _=>unreachable!()};
+ probe(row.clone(),solid,mode=="M");
+ }
+}

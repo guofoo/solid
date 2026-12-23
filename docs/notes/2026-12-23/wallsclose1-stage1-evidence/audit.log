@@ -1,0 +1,30 @@
+REC R 85 Loft
+V 7.080991053953767e-06 0.01462662494210471
+A 9.995346772484481e-07 0.0053240623630361385
+x 2.0958081530390594e-15 2.654481036262259e-07
+y 9.754517193982792e-09 0.0010030726567718795
+z 2.1164636399001344e-15 1.8129482734614405e-07
+cost centre 2.9524759999999883 1.8990150000000667
+REC F 76 Counter({'5000.0': 76})
+V 6.769948596207541 0.01795259930335374
+A 3.605893485220804 0.006733617321254222
+x 4.0724873542785645e-05 5.437599648324366e-06
+y 1.862645149230957e-09 2.48707850719398e-10
+z 0.001765076071023941 0.00023567988862334958
+cost centre 364.53535 140.34780299999971
+main 253 251
+R 253 251
+F 253 251
+RLoft Counter({('tri', 'tri', 'erosion'): 846, ('refused', 'tri', 'direct'): 72})
+RExtra Counter({('tri', 'tri', 'erosion'): 65, ('tri', 'tri', 'diff'): 26, ('tri', 'tri', 'direct'): 25, ('refused', 'tri', 'direct'): 13, ('refused', 'refused', None): 1})
+FCyl Counter({('refused', 'tri', 'sampled'): 55, ('exact', 'exact', 'sampled'): 34, ('refused', 'tri', 'sampled,sampled'): 21})
+all 110 cpu 203.99177799999956 510.27521600000006
+exact changes Counter()
+FExtra Counter({('tri', 'tri', 'erosion'): 65, ('tri', 'tri', 'diff'): 26, ('tri', 'tri', 'direct'): 25, ('refused', 'refused', 'erosion'): 13, ('refused', 'refused', None): 1})
+M 1 Counter({'tri': 55})
+M 2 Counter({'refused': 55})
+M 3 Counter({'tri': 55})
+N 1 Counter({'exact': 34, 'tri': 21})
+N 2 Counter({'exact': 34, 'refused': 21})
+N 3 Counter({'exact': 33, 'tri': 22})
+history Counter({('tri', 'clear'): 477, ('exact', 'clear'): 222, ('refused', '-'): 141})

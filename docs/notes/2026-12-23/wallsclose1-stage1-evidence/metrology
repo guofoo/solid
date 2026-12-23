@@ -1,0 +1,14 @@
+set -e
+S=$(dirname "$0")
+ulimit -t 3600
+DUMP="$S/remaining.idx" bash "$S/run" remaining "$S/grid" < "$S/missing"
+cat "$S/cyl.idx" "$S/remaining.idx" >"$S/full.idx"
+python3 "$S/contacts.py"
+python3 "$S/unique.py"
+bash "$S/run" cGeo python3 "$S/compile" geo
+bash "$S/run" contactsL "$S/geo" L "$S/loft.idx"
+printf '3 2\n28 2\n3 1\n3 3\n3 2 0.5\n'|GEOM=1 bash "$S/run" contactsC "$S/geo" C "$S/cyl.idx"
+bash "$S/run" loftMin "$S/indexed" D "$S/loft47-8.tri"
+bash "$S/run" cylMin "$S/indexed" U "$S/C0-union.tri"
+bash "$S/run" allCuts "$S/indexed" C "$S/full.idx" <"$S/unique"
+bash "$S/run" align python3 "$S/unique.py"

@@ -1,0 +1,9 @@
+set -e
+S=$(dirname "$0")
+git apply -R "$S/diag.diff"
+test -z "$(git status --short)"
+ulimit -t 3600
+python3 "$S/prepare"
+bash "$S/run" erosion "$S/cuts" L "$S/tri/stock.tri"
+OUTPUT=1 bash "$S/run" samples "$S/cuts" C "$S/tri/stock.tri"
+bash "$S/runclass" main

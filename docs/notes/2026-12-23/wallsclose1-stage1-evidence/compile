@@ -1,0 +1,12 @@
+#!/usr/bin/env python3
+import os,sys,json
+d=os.environ['D']
+args=['rustc','--edition=2021','-O','-C','codegen-units=4',d+'/'+sys.argv[1]+'.rs','-o',d+'/'+sys.argv[1]]
+for line in open(d+'/paths.log'):
+ if not line.startswith('{'):continue
+ a=json.loads(line)
+ if 'filenames' not in a:continue
+ for f in a['filenames']:
+  if f.endswith(('.rlib','.dylib')):
+   args+=['-L','dependency='+os.path.dirname(f),'--extern',a['target']['name']+'='+f]
+os.execvp('rustc',args)

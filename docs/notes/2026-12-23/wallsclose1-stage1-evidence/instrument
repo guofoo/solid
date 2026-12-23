@@ -1,0 +1,19 @@
+import difflib
+from pathlib import Path
+d=Path(__file__).parent
+v=[]
+def change(name,items):
+ p='crates/engine/src/'+name
+ s=r=Path(p).read_text()
+ for a,b in items:
+  assert r.count(a)==1,(p,a)
+  r=r.replace(a,b+a)
+ v.extend(difflib.unified_diff(s.splitlines(True),r.splitlines(True),'a/'+p,'b/'+p))
+change('shell/aperture.rs',[('#[cfg(test)]','include!("'+str(d/'diag.rs')+'");\n')])
+change('shell.rs',[('    let inner = push(graph, Op::Tag { source: inner, tag })?;', '''    if let Ok(tool)=evaluator.mesh(graph,inner,Some(stop)){aperture::inspect("tool",&tool,open);}
+'''),('        return push(graph, Op::Mesh { mesh: Arc::new(cavity) });','        eprintln!("MODE mitres");\n'),('    let mut normals = Vec::new();','    eprintln!("MODE erosion");\n')])
+change('mesh_engine.rs',[('                if !matches!(construction, Construction::Direct(_)) {','''                crate::shell::aperture::inspect("stock",&input,&openings);
+                crate::shell::aperture::inspect(match construction {Construction::Direct(_)=>"direct",Construction::Difference(_)=>"diff",Construction::Sampled=>"sampled"},&mesh,&openings);
+''')])
+change('exact/recipe.rs',[('                if !crate::shell::closed(&result) {','                eprintln!("EXACT\\t{}\\t{}",result.triangle_count(),crate::shell::closed(&result));\n')])
+(d/'diag.diff').write_text(''.join(v))

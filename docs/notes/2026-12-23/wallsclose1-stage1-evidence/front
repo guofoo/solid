@@ -1,0 +1,3 @@
+S=$(dirname "$0")
+bash "$S/suite" Fvolumes tools/gate/volumes.sh
+bash "$S/suite" Fengine cargo test --release --offline -p solid-engine --no-fail-fast

@@ -1,0 +1,28 @@
+Rengine	Wed Dec 23 02:16:10 PST 2026	0	1915
+   Doc-tests solid_engine
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Rmodel	Wed Dec 23 02:48:05 PST 2026	101	607
+test four_chamfers_survive_save_and_reopen ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+error: 1 target failed:
+    `-p solid-model --test shell_documents`
+Rround	Wed Dec 23 02:58:12 PST 2026	0	120
+     Running tests/worker_snapshots.rs (target/release/build/solid-model/218daf192b4b24ba/out/worker_snapshots-218daf192b4b24ba)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+Rvolumes	Wed Dec 23 03:00:12 PST 2026	0	204
+  tools/gate/parts/cover-6x4.solid | Mirror 2 #14
+  tools/gate/parts/cover-v1.solid | Mirror 2 #14
+  tools/gate/parts/cover.solid | Mirror 2 #14
+  tools/gate/parts/flange.solid | Cut 2 #15
+  tools/gate/parts/knob2.solid | Circular Pattern 1 #13
+volumes: 188.2 s of CPU (user and system, the whole test process)

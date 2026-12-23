@@ -1,0 +1,13 @@
+set -e
+S=$(dirname "$0")
+test -z "$(git status --short)"
+git apply "$S/R.diff"
+git diff --exit-code 9358e7f6 -- crates/engine/src
+python3 "$S/instrument"
+git apply "$S/diag.diff"
+bash "$S/run" RelinkR cargo build --release --offline -p solid-model --message-format=json >"$S/Relink.progress"
+bash "$S/run" ReclassR python3 "$S/compile" class
+git apply -R "$S/diag.diff"
+git apply -R "$S/R.diff"
+test -z "$(git status --short)"
+bash "$S/run" RGrid "$S/class" grid < "$S/shortgrid"

@@ -1,0 +1,40 @@
+remaining	Wed Dec 23 02:12:22 PST 2026	0	1
+CASE	cyl N 0 1000000 0 3
+DUMP 1044
+DUMP 1610
+DUMP 1044
+OUT	refused	0.5227480000000001	The shell walls do not close. Change the thickness or choose another opening.
+cGeo	Wed Dec 23 02:12:23 PST 2026	0	1
+   |
+22 | fn transform_mesh(mut out: TriMesh, at: P3, rotate: P3, scale: P3) -> TriMesh {
+   |    ^^^^^^^^^^^^^^
+
+warning: 4 warnings emitted
+
+contactsL	Wed Dec 23 02:12:24 PST 2026	0	1
+loft60-4 148 42 166 true true true 9170.180760422021 40 BooleanReport { classes: 2, aliases: 2, refused: 0, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 444, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 26, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+loft60-5 166 44 214 true true true 8775.174119116446 40 BooleanReport { classes: 0, aliases: 0, refused: 0, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 105, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 1, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+loft60-6 214 40 226 true true true 8679.767920211892 40 BooleanReport { classes: 2, aliases: 2, refused: 0, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 447, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 37, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+loft60-7 226 40 284 true true true 7996.567147276219 40 BooleanReport { classes: 0, aliases: 0, refused: 0, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 232, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 3, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+loft60-8 284 44 288 true true true 7574.282676076982 40 BooleanReport { classes: 2, aliases: 1, refused: 0, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 925, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 63, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+CONTACT	loft60-8	203	251	126	0	55/24 n=0.0000000000,-1.0000000000,0.0000000000 d=-23.0000000000	25/10 side0 -5.6872473982,4.1876484218,1.3549567600 on -11.0455910756,0.0000000000,0.9885375231 to 14.5455910756,20.0000000000,2.7385375231
+contactsC	Wed Dec 23 02:12:25 PST 2026	0	7
+C3-diff 1044 12458 14722 true true true 6637.997920235838 12.000000000000002 BooleanReport { classes: 0, aliases: 0, refused: 0, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 979, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 0, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+CONTACT	C3-diff	0	0	0	0		
+C4-union 54216 1352 50550 true true true 10360.724839809971 13.000000000000002 BooleanReport { classes: 156, aliases: 0, refused: 0, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 3291, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 1119, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 18 }
+CONTACT	C4-union	2380	0	2736	2392	13579/1350 n=-0.6755902076,-0.0000000000,-0.7372773368 d=11.9866751021	13600/330 side1 -8.4969107215,9.0000000000,-8.4697725482 on -8.6093750000,8.7968750000,-8.3470393249 to -8.4839340740,9.0234375000,-8.4839340739
+C4-diff 1044 50550 53418 true true true 4682.844879509253 12.000000000000002 BooleanReport { classes: 0, aliases: 0, refused: 0, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 1120, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 0, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+CONTACT	C4-diff	0	0	0	0		
+loftMin	Wed Dec 23 02:12:32 PST 2026	0	0
+pair 306 46 134 true true false 6750.654048688509 40 BooleanReport { classes: 2, aliases: 3, refused: 0, cut: [0, 0, 0], refined_open: [2, 0], joined_open: 0, exact: 818, ties: 0, degenerate: 0, label_conflicts: 1, degenerate_walls: 0, unpaired_walls: 1, lone_walls: 0, wall_exact: 78, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+cylMin	Wed Dec 23 02:12:32 PST 2026	0	0
+pair 53680 1540 47866 true true false 9014.209155434452 13.000000000000002 BooleanReport { classes: 224, aliases: 0, refused: 76, cut: [0, 8, 38], refined_open: [30, 8], joined_open: 24, exact: 7576, ties: 4, degenerate: 0, label_conflicts: 1, degenerate_walls: 0, unpaired_walls: 22, lone_walls: 42, wall_exact: 3278, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 106 }
+allCuts	Wed Dec 23 02:12:32 PST 2026	0	95
+C79-union 53712 1472 50024 true true false 9007.34647590931 13.000000000000002 BooleanReport { classes: 69, aliases: 0, refused: 1, cut: [0, 4, 52], refined_open: [10, 4], joined_open: 22, exact: 8831, ties: 2, degenerate: 0, label_conflicts: 1, degenerate_walls: 0, unpaired_walls: 4, lone_walls: 54, wall_exact: 346, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 335 }
+C79-diff 1610 50024 45842 true false false 7541.408902721801 12.000000000000002 BooleanReport { classes: 0, aliases: 0, refused: 0, cut: [0, 0, 21], refined_open: [0, 0], joined_open: 501, exact: 2593, ties: 0, degenerate: 0, label_conflicts: 1, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 2092, wall_exact: 0, ray_tests: 236, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+C80-union 265104 3320 242242 true true true 12644.658063356488 13.000000000000002 BooleanReport { classes: 248, aliases: 0, refused: 0, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 8093, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 1751, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 212 }
+C80-diff 1610 242242 247976 true true true 2476.9096430344875 12.000000000000002 BooleanReport { classes: 0, aliases: 0, refused: 0, cut: [5, 0, 1], refined_open: [0, 6], joined_open: 5, exact: 3759, ties: 0, degenerate: 1, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 583, wall_exact: 0, ray_tests: 39, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+C81-union 10376 1088 13514 true true true 8330.354794074365 13 BooleanReport { classes: 0, aliases: 0, refused: 0, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 2907, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 170, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 40 }
+C81-diff 1610 13514 16506 true true true 6639.279963186628 12.000000000000002 BooleanReport { classes: 0, aliases: 0, refused: 0, cut: [0, 0, 0], refined_open: [0, 0], joined_open: 0, exact: 1133, ties: 0, degenerate: 0, label_conflicts: 0, degenerate_walls: 0, unpaired_walls: 0, lone_walls: 0, wall_exact: 0, ray_tests: 0, joined_nonmanifold: 0, finished_nonmanifold: 0, weld_refused: 0 }
+align	Wed Dec 23 02:14:07 PST 2026	0	0
+82 164 330 Counter({('2', 'false', 'false'): 89, ('1', 'true', 'true'): 89, ('3', 'true', 'true'): 88, ('3', 'true,true', 'true,true'): 22, ('2', 'false,false,false', 'false,false,false'): 21, ('1', 'true,true', 'true,true'): 21})
