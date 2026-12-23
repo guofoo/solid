@@ -1,0 +1,43 @@
+run	start	exit	seconds	stdout_lines	command	counts	CPU_s
+t1_base	2026-12-22 22:33:11 PST	0	60	19	cargo test --offline --release -p solid-model --test shell_mitres --test topo_dt --no-fail-fast -- --nocapture	5P/0F + 4P/0F 1128 CELL 156 DT 20 COST 1385 MEAS	92.26
+t1_farprobe	2026-12-22 22:35:31 PST	0	19	6	cargo test --release --offline -p solid-model --test topo_far -- --nocapture	1P/0F 54 MEAS 12 REACHED 54 placements	32.73
+t1_red	2026-12-22 22:36:09 PST	101	10	11	cargo test --release --offline -p solid-model --test topo_far -- --nocapture	0P/1F 1 MEAS	16.05
+t1_green	2026-12-22 22:36:19 PST	0	9	6	cargo test --release --offline -p solid-model --test topo_far -- --nocapture	1P/0F 1 MEAS	14.48
+t1_Aclass	2026-12-22 22:37:38 PST	101	84	33	cargo test --release --offline --no-fail-fast -p solid-model --test shell_mitres --test topo_dt --test topo_far -- --nocapture	1P/4F + 4P/0F + 1P/0F 1128 CELL 156 DT 20 COST 1386 MEAS	137.33
+t1_Amodel	2026-12-22 22:39:02 PST	0	397	2126	cargo test --release --offline --no-fail-fast -p solid-model --test shell_documents --test shell_walls --test chamfer_runs --test topo_tracked -- --nocapture	19P/0F + 25P/0F + 3P/0F + 1P/0F 218 TRACK 10246 MEAS	1361.7
+t1_Aeng	2026-12-22 22:45:39 PST	0	1148	29	cargo test --release --offline --no-fail-fast -p solid-engine --test shell_flat --test shell_far -- --nocapture	1P/0F + 15P/0F 23291 MEAS	2016.4
+t1_Avol	2026-12-22 23:04:47 PST	0	102	21	tools/gate/volumes.sh	volumes: 39 bodies compared, 0 not compared, all as recorded	279.61
+t1_tabA	2026-12-22 23:06:35 PST	0	0	12	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/topotables.py A	1284 rows	0.09
+t1_pairA	2026-12-22 23:06:35 PST	0	1	1	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/topotables.py pairs A	33537 pairs	0.43
+t1_Bclass	2026-12-22 23:06:43 PST	101	56	33	cargo test --release --offline --no-fail-fast -p solid-model --test shell_mitres --test topo_dt --test topo_far -- --nocapture	1P/4F + 4P/0F + 1P/0F 1128 CELL 156 DT 20 COST 1386 MEAS	97.23
+t1_Bmodel	2026-12-22 23:07:39 PST	0	428	2126	cargo test --release --offline --no-fail-fast -p solid-model --test shell_documents --test shell_walls --test chamfer_runs --test topo_tracked -- --nocapture	19P/0F + 25P/0F + 3P/0F + 1P/0F 218 TRACK 10246 MEAS	1347.29
+t1_Beng	2026-12-22 23:14:47 PST	0	969	29	cargo test --release --offline --no-fail-fast -p solid-engine --test shell_flat --test shell_far -- --nocapture	1P/0F + 15P/0F 23291 MEAS	1830.65
+t1_Bvol	2026-12-22 23:30:56 PST	0	81	21	tools/gate/volumes.sh	volumes: 39 bodies compared, 0 not compared, all as recorded	256.04
+t1_tabB	2026-12-22 23:32:25 PST	0	0	15	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/topotables.py A B	1284 rows	0.08
+t1_pairB	2026-12-22 23:32:25 PST	0	1	1	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/topotables.py pairs B	33537 pairs	0.33
+t1_Cclass	2026-12-22 23:32:26 PST	101	58	33	cargo test --release --offline --no-fail-fast -p solid-model --test shell_mitres --test topo_dt --test topo_far -- --nocapture	1P/4F + 4P/0F + 1P/0F 1128 CELL 156 DT 20 COST 1386 MEAS	99.45
+t1_Cmodel	2026-12-22 23:33:24 PST	0	360	2126	cargo test --release --offline --no-fail-fast -p solid-model --test shell_documents --test shell_walls --test chamfer_runs --test topo_tracked -- --nocapture	19P/0F + 25P/0F + 3P/0F + 1P/0F 218 TRACK 10246 MEAS	1251.01
+t1_Ceng	2026-12-22 23:39:24 PST	0	955	29	cargo test --release --offline --no-fail-fast -p solid-engine --test shell_flat --test shell_far -- --nocapture	1P/0F + 15P/0F 23291 MEAS	1823.88
+t1_Cvol	2026-12-22 23:55:19 PST	0	129	22	tools/gate/volumes.sh	volumes: 39 bodies compared, 0 not compared, all as recorded	304.3
+t1_tabC	2026-12-22 23:57:35 PST	1	0	0	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/topotables.py A B C	trace parsing failure	0.03
+t1_pairC	2026-12-22 23:57:35 PST	0	1	1	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/topotables.py pairs C	33537 pairs	0.28
+t1_bodyC	2026-12-22 23:57:36 PST	1	0	0	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/tbody.py	trace parsing failure	0.02
+t1_checkC	2026-12-22 23:57:36 PST	1	0	8	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/tcheck.py A B C	trace parsing failure	0.32
+t1_Dclass	2026-12-22 23:57:36 PST	101	43	34	cargo test --release --offline --no-fail-fast -p solid-model --test shell_mitres --test topo_dt --test topo_far -- --nocapture	1P/4F + 4P/0F + 2P/0F 1128 CELL 156 DT 20 COST 1408 MEAS 22 BEVEL	61.33
+t1_Dmodel	2026-12-22 23:58:20 PST	0	341	2126	cargo test --release --offline --no-fail-fast -p solid-model --test shell_documents --test shell_walls --test chamfer_runs --test topo_tracked -- --nocapture	19P/0F + 25P/0F + 3P/0F + 1P/0F 218 TRACK 10246 MEAS	1248.77
+t1_Deng	2026-12-23 00:04:01 PST	0	980	29	cargo test --release --offline --no-fail-fast -p solid-engine --test shell_flat --test shell_far -- --nocapture	1P/0F + 15P/0F 23291 MEAS	1889.27
+t1_Dvol	2026-12-23 00:20:21 PST	0	180	21	tools/gate/volumes.sh	volumes: 39 bodies compared, 0 not compared, all as recorded	298.51
+t1_join	2026-12-23 00:23:25 PST	0	0	1	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/tjoin.py	1 entry	0.01
+t1_tabD	2026-12-23 00:23:25 PST	0	0	21	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/topotables.py A B C D	1284 rows	0.11
+t1_pairD	2026-12-23 00:23:25 PST	0	0	1	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/topotables.py pairs D	33537 pairs	0.28
+t1_bodyD	2026-12-23 00:23:25 PST	0	1	1	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/tbodyD.py	1224 integrals	0.03
+t1_checkD	2026-12-23 00:23:26 PST	0	0	17	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/tcheck.py A B C D	1284 rows	0.41
+t1_edge	2026-12-23 00:23:26 PST	0	8	6	cargo test --release --offline -p solid-model --test topo_far inspect_bevel -- --nocapture	1P/0F 22 MEAS 22 BEVEL 40 SHORT	7.51
+t1_erosion	2026-12-23 00:23:34 PST	101	88	7	cargo test --release --offline -p solid-model --test shell_mitres -- --nocapture	 840 CELL 841 MEAS signal 24 CPU limit	573.97
+t1_old	2026-12-23 00:25:09 PST	0	0	130	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/tolds.py	396 returns; 127 missing	0.03
+t1_remainder	2026-12-23 00:25:19 PST	101	30	18	cargo test --release --offline -p solid-model --test shell_mitres -- --nocapture	1P/4F 127 CELL 128 MEAS	139.17
+t1_old2	2026-12-23 00:25:54 PST	0	0	3	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/tolds2.py	523 returns	0.03
+t1_summary	2026-12-23 00:25:54 PST	0	0	4	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/tsummary.py	786 declines, 54 far, 22 bevels	0.03
+t1_verify	2026-12-23 00:26:25 PST	0	0	17	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/tverify.py	475 erosion + 4 x 33537 controls	0.51
+t1_audit	2026-12-23 00:27:11 PST	0	0	9	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/tcompare.py	463 protected + 134148 controls	0.81
+t1_ledger	2026-12-23 00:27:28 PST	0	1	0	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/truns.py	see stdout	0.35

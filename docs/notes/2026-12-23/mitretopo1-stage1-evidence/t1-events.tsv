@@ -1,0 +1,787 @@
+source	name	entry	class	line	handV	handA	old_end	solidV	solidA	match	covered	A_end	B_end	C_end	D_end	proposed
+item2	draft-15_island_4	cmd	island fills	L283	227755.92858405318	116237.91248008655	outside	227224.079611	115947.795118	miss	0	inside	inside	inside	inside	inside
+item2	draft-30_neck_3.95	mesh	pockets meet	L283	263267.86525053845	136002.32834936783	refused	-	-	-	0	inside	inside	inside	inside	inside
+item2	draft-5_touch_4.05	mesh	rib or bosses fill	L280	188430.57891503687	95127.5716196587	outside	188414.175834	95218.728447	miss	0	inside	inside	inside	inside	inside
+item2	draft15_four_2.95	mesh	partly filled group	L280	115420.02026960207	80092.91745556582	outside	115316.080291	80028.937255	miss	0	inside	inside	inside	inside	inside
+item2	draft30_flush_3.95	mesh	flush split	L227	127943.68471902248	67488.40799999743	outside	127874.285797	67465.031180	miss	0	refused	inside	inside	inside	inside
+item2	draft30_island_4.05	new	island fills	L280	148575.48865388718	76003.19510030458	outside	147775.954215	75652.684572	miss	0	inside	inside	inside	inside	inside
+item2	draft5_neck_2.05	mesh	pockets meet	L280	90265.22796926054	88988.60934762818	outside	90241.033612	89007.723400	miss	0	inside	inside	inside	inside	inside
+item2	f3_2.5	new	partly filled group	L280	37977.17004232848	31068.508125595556	outside	37973.149918	31066.012532	miss	0	inside	inside	inside	inside	inside
+item2	f4_in_6	cmd	rib or bosses fill	L283	81257.43255943555	28570.287939558893	refused	-	-	-	0	inside	inside	inside	inside	inside
+item2	f5_2.5	mesh	pockets meet	L283	40997.17004232848	33228.50812559556	outside	40984.071915	33218.029624	miss	0	inside	inside	inside	inside	inside
+item2	f6_2	cmd	boss bevel gone	L280	31992.0	32549.627416997973	inside	31983.764502	32542.764502	miss	0	refused	refused	inside	inside	inside
+item2	loft_island_4	mesh	island fills	L283	174271.37864275614	89421.86038854468	outside	173886.182485	89287.704540	miss	0	inside	inside	inside	inside	inside
+item2	loft_neck_2.05	cmd	pockets meet	L283	85249.63262206677	84110.40686199607	refused	-	-	-	0	inside	inside	inside	inside	inside
+item2	wedge_four_2.95	mesh	partly filled group	L280	125627.83775612409	86980.92616753696	outside	125590.865932	86959.206390	miss	0	inside	inside	inside	inside	inside
+item2	wedge_one_4.05	new	one-axis slope and filled boss	L280	165054.87225144077	83782.75956594457	inside	165054.872251	83782.759566	match	0	inside	inside	inside	inside	inside
+item2	wedge_touch_4	cmd	one-axis slope and filled boss	L283	163937.99586587015	84011.46750810808	inside	163937.995866	84011.467508	match	0	inside	inside	inside	inside	inside
+item4	L_1chamfer_w8.5	cmd	arms fill after bevel	L280	53960.5	13349.88225099391	inside	53960.500000	-	match	0	refused	refused	inside	inside	inside
+item4	L_1chamfer_w8.5	mesh	arms fill after bevel	L280	53960.5	13349.88225099391	inside	53960.500000	-	match	0	refused	refused	inside	inside	inside
+item4	L_1chamfer_w8.5	new	arms fill after bevel	L280	53960.5	13349.88225099391	inside	53960.500000	-	match	0	refused	refused	inside	inside	inside
+item4	L_2chamfers_w8.5	cmd	arms fill after bevel	L280	53928.5	13327.137084989849	inside	53928.500000	-	match	0	refused	refused	inside	inside	inside
+item4	L_2chamfers_w8.5	mesh	arms fill after bevel	L280	53928.5	13327.137084989849	refused	-	-	-	0	refused	refused	inside	inside	inside
+item4	L_2chamfers_w8.5	new	arms fill after bevel	L280	53928.5	13327.137084989849	inside	53928.500000	-	match	0	refused	refused	inside	inside	inside
+item4	T_1chamfer_w8.5	cmd	arms fill after bevel	L280	67270.5	16737.88225099391	inside	67270.500000	-	match	0	refused	refused	inside	inside	inside
+item4	T_1chamfer_w8.5	mesh	arms fill after bevel	L280	67270.5	16737.88225099391	inside	67270.500000	-	match	0	refused	refused	inside	inside	inside
+item4	T_1chamfer_w8.5	new	arms fill after bevel	L280	67270.5	16737.88225099391	inside	67270.500000	-	match	0	refused	refused	inside	inside	inside
+item4	T_2chamfers_w8.5	cmd	arms fill after bevel	L280	67222.5	16705.76450198782	inside	67222.500000	-	match	0	refused	refused	inside	inside	inside
+item4	T_2chamfers_w8.5	mesh	arms fill after bevel	L280	67222.5	16705.76450198782	inside	67222.500000	-	match	0	refused	refused	inside	inside	inside
+item4	T_2chamfers_w8.5	new	arms fill after bevel	L280	67222.5	16705.76450198782	inside	67222.500000	-	match	0	refused	refused	inside	inside	inside
+item4	U_1chamfer_w4	cmd	local bevel gone	L280	47200.0	25001.25483399594	refused	-	-	-	0	refused	refused	refused	inside	inside
+item4	U_1chamfer_w4	mesh	local bevel gone	L280	47200.0	25001.25483399594	refused	-	-	-	0	refused	refused	refused	inside	inside
+item4	U_1chamfer_w4	new	local bevel gone	L280	47200.0	25001.25483399594	refused	-	-	-	0	refused	refused	refused	inside	inside
+item4	U_1chamfer_w8.5	cmd	arms fill after bevel	L283	82646.5	19691.25483399594	inside	82646.500000	-	match	0	refused	refused	refused	inside	inside
+item4	U_1chamfer_w8.5	mesh	arms fill after bevel	L283	82646.5	19691.25483399594	inside	82646.500000	-	match	0	refused	refused	refused	inside	inside
+item4	U_1chamfer_w8.5	new	arms fill after bevel	L283	82646.5	19691.25483399594	inside	82646.500000	-	match	0	refused	refused	refused	inside	inside
+item4	U_2chamfers_w8.5	cmd	arms fill after bevel	L283	82614.5	19668.50966799188	inside	82614.500000	-	match	0	refused	refused	inside	inside	inside
+item4	U_2chamfers_w8.5	mesh	arms fill after bevel	L283	82614.5	19668.50966799188	inside	82614.500000	-	match	0	refused	refused	inside	inside	inside
+item4	U_2chamfers_w8.5	new	arms fill after bevel	L283	82614.5	19668.50966799188	inside	82614.500000	-	match	0	refused	refused	inside	inside	inside
+item4	loft_boss_w4.5	cmd	rib or bosses fill	L280	62638.67944413499	29400.187583028317	outside	62628.670291	-	miss	0	inside	inside	inside	inside	inside
+item4	loft_boss_w4.5	mesh	rib or bosses fill	L280	62638.67944413499	29400.187583028317	outside	62628.670291	-	miss	0	inside	inside	inside	inside	inside
+item4	loft_boss_w4.5	new	rib or bosses fill	L280	62638.67944413499	29400.187583028317	outside	62628.670291	-	miss	0	inside	inside	inside	inside	inside
+item4	mirror_draft_boss_w4.5	cmd	one-axis slope and filled boss	L280	58413.87629114695	27204.099441562277	inside	58413.876291	-	match	0	inside	inside	inside	inside	inside
+item4	mirror_draft_boss_w4.5	mesh	one-axis slope and filled boss	L280	58413.87629114695	27204.099441562277	inside	58413.876291	-	match	0	inside	inside	inside	inside	inside
+item4	mirror_draft_boss_w4.5	new	one-axis slope and filled boss	L280	58413.87629114695	27204.099441562277	inside	58413.876291	-	match	0	inside	inside	inside	inside	inside
+item4	pattern_draft_bosses_w4.5	cmd	rib or bosses fill	L280	126669.95007463597	58543.78702243058	refused	-	-	-	0	inside	inside	inside	inside	inside
+item4	pattern_draft_bosses_w4.5	mesh	rib or bosses fill	L280	126669.95007463597	58543.78702243058	refused	-	-	-	0	inside	inside	inside	inside	inside
+item4	pattern_draft_bosses_w4.5	new	rib or bosses fill	L280	126669.95007463597	58543.78702243058	refused	-	-	-	0	inside	inside	inside	inside	inside
+item4	plate_pocket_sloping_rib_w4.5	cmd	sloping rib fills	L280	69664.5	32537.578655376165	inside	69572.128376	-	miss	0	refused	refused	inside	inside	inside
+item4	plate_pocket_sloping_rib_w4.5	mesh	sloping rib fills	L280	69664.5	32537.578655376165	inside	69572.128376	-	miss	0	refused	refused	inside	inside	inside
+item4	plate_pocket_sloping_rib_w4.5	new	sloping rib fills	L280	69664.5	32537.578655376165	inside	69572.128376	-	miss	0	refused	refused	inside	inside	inside
+item4	stepped_one_draft_w4.5	cmd	one-axis slope and filled boss	L280	60034.18814557344	28023.049720781135	inside	60034.188146	-	match	0	inside	inside	inside	inside	inside
+item4	stepped_one_draft_w4.5	mesh	one-axis slope and filled boss	L280	60034.18814557344	28023.049720781135	inside	60034.188146	-	match	0	inside	inside	inside	inside	inside
+item4	stepped_one_draft_w4.5	new	one-axis slope and filled boss	L280	60034.18814557344	28023.049720781135	inside	60034.188146	-	match	0	inside	inside	inside	inside	inside
+matrix	draft-15_equal_open_4	cmd	opening closes	L283	211115.92858405318	107773.91248008655	refused	-	-	-	1	refused	refused	refused	refused	refused
+matrix	draft-15_equal_open_4	mesh	opening closes	L283	211115.92858405318	107773.91248008655	refused	-	-	-	1	refused	refused	refused	refused	refused
+matrix	draft-15_equal_open_4	new	opening closes	L283	211115.92858405318	107773.91248008655	refused	-	-	-	1	refused	refused	refused	refused	refused
+matrix	draft-15_equal_open_4.05	cmd	opening closes	L280	213533.13917657954	107712.54800418207	refused	-	-	-	1	refused	refused	refused	refused	refused
+matrix	draft-15_equal_open_4.05	mesh	opening closes	L280	213533.13917657954	107712.54800418207	refused	-	-	-	1	refused	refused	refused	refused	refused
+matrix	draft-15_equal_open_4.05	new	opening closes	L280	213533.13917657954	107712.54800418207	refused	-	-	-	1	refused	refused	refused	refused	refused
+matrix	draft-15_four_2	cmd	partly filled group	L283	111127.31931176758	112310.47206702895	outside	111067.55493609351	112229.45764239428	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_four_2	mesh	partly filled group	L283	111127.31931176758	112310.47206702895	outside	111067.55493609351	112229.45764239428	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_four_2	new	partly filled group	L283	111127.31931176758	112310.47206702895	outside	111067.55493609351	112229.45764239428	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_four_2.05	cmd	partly filled group	L280	113794.6497543921	112239.86951547753	outside	113732.83459184169	112155.49453034022	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_four_2.05	mesh	partly filled group	L280	113794.6497543921	112239.86951547753	outside	113732.83459184169	112155.49453034022	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_four_2.05	new	partly filled group	L280	113794.6497543921	112239.86951547753	outside	113732.83459184169	112155.49453034022	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_four_2.95	cmd	partly filled group	L280	160949.16419227433	110979.44636094238	outside	160833.58173102417	110847.79704002713	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_four_2.95	mesh	partly filled group	L280	160949.16419227433	110979.44636094238	outside	160833.58173102417	110847.79704002713	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_four_2.95	new	partly filled group	L280	160949.16419227433	110979.44636094238	outside	160833.58173102417	110847.79704002713	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_four_3	cmd	partly filled group	L283	163521.48513753258	110742.00189532326	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-15_four_3	mesh	partly filled group	L283	163521.48513753258	110742.00189532326	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-15_four_3	new	partly filled group	L283	163521.48513753258	110742.00189532326	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-15_four_3.05	cmd	partly filled group	L280	166080.586776842	110678.2183815953	outside	165959.25377927846	110571.92582321631	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_four_3.05	mesh	partly filled group	L280	166080.586776842	110678.2183815953	outside	165959.25377927846	110571.92582321631	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_four_3.05	new	partly filled group	L280	166080.586776842	110678.2183815953	outside	165959.25377927846	110571.92582321631	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_four_3.95	cmd	partly filled group	L280	211348.95107340533	109540.53790788224	outside	211164.44914670067	109368.28875220701	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_four_3.95	mesh	partly filled group	L280	211348.95107340533	109540.53790788224	outside	211164.44914670067	109368.28875220701	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_four_3.95	new	partly filled group	L280	211348.95107340533	109540.53790788224	outside	211164.44914670067	109368.28875220701	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_four_4	cmd	group fills	L283	213819.92858405318	109285.91248008655	outside	213630.74119581806	109167.12591005741	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_four_4	mesh	group fills	L283	213819.92858405318	109285.91248008655	outside	213630.74119581806	109167.12591005741	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_four_4	new	group fills	L283	213819.92858405318	109285.91248008655	outside	213630.74119581806	109167.12591005741	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_four_4.05	cmd	group fills	L280	216276.8291765795	109228.14800418205	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-15_four_4.05	mesh	group fills	L280	216276.8291765795	109228.14800418205	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-15_four_4.05	new	group fills	L280	216276.8291765795	109228.14800418205	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-15_island_4	cmd	island fills	L283	227755.92858405318	116237.91248008655	outside	227224.07961105404	115947.79511757841	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_island_4	mesh	island fills	L283	227755.92858405318	116237.91248008655	outside	227224.07961105404	115947.79511757841	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_island_4	new	island fills	L283	227755.92858405318	116237.91248008655	outside	227224.07961105404	115947.79511757841	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_island_4.05	cmd	island fills	L280	230413.29917657957	116182.94800418204	outside	229870.79055093156	115885.60469956392	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_island_4.05	mesh	island fills	L280	230413.29917657957	116182.94800418204	outside	229870.79055093156	115885.60469956392	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_island_4.05	new	island fills	L280	230413.29917657957	116182.94800418204	outside	229870.79055093156	115885.60469956392	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_neck_2	cmd	pockets meet	L283	111175.31931176758	112102.47206702895	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-15_neck_2	mesh	pockets meet	L283	111175.31931176758	112102.47206702895	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-15_neck_2	new	pockets meet	L283	111175.31931176758	112102.47206702895	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-15_neck_2.05	cmd	pockets meet	L280	113844.3997543921	112037.86951547753	outside	113773.8665605795	111974.23518320471	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_neck_2.05	mesh	pockets meet	L280	113844.3997543921	112037.86951547753	outside	113773.8665605795	111974.23518320471	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_neck_2.05	new	pockets meet	L280	113844.3997543921	112037.86951547753	outside	113773.8665605795	111974.23518320471	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_neck_3.95	cmd	pockets meet	L283	211796.56107340532	109628.13790788228	outside	211574.23100487713	109436.73526266987	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_neck_3.95	mesh	pockets meet	L283	211796.56107340532	109628.13790788228	outside	211574.23100487713	109436.73526266987	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_neck_3.95	new	pockets meet	L283	211796.56107340532	109628.13790788228	outside	211574.23100487713	109436.73526266987	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_neck_4	cmd	pockets meet + rib fills	L283	214283.92858405318	109373.91248008655	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-15_neck_4	mesh	pockets meet + rib fills	L283	214283.92858405318	109373.91248008655	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-15_neck_4	new	pockets meet + rib fills	L283	214283.92858405318	109373.91248008655	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-15_neck_4.05	cmd	pockets meet + rib fills	L280	216757.23917657952	109316.54800418207	outside	216526.2444806667	109173.03873894367	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_neck_4.05	mesh	pockets meet + rib fills	L280	216757.23917657952	109316.54800418207	outside	216526.2444806667	109173.03873894367	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_neck_4.05	new	pockets meet + rib fills	L280	216757.23917657952	109316.54800418207	outside	216526.2444806667	109173.03873894367	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_one_4	cmd	rib or bosses fill	L283	209963.92858405318	107293.91248008655	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-15_one_4	mesh	rib or bosses fill	L283	209963.92858405318	107293.91248008655	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-15_one_4	new	rib or bosses fill	L283	209963.92858405318	107293.91248008655	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-15_one_4.05	cmd	rib or bosses fill	L280	212381.13917657954	107232.54800418207	outside	212332.22624744766	107191.18347505805	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_one_4.05	mesh	rib or bosses fill	L280	212381.13917657954	107232.54800418207	outside	212332.22624744766	107191.18347505805	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_one_4.05	new	rib or bosses fill	L280	212381.13917657954	107232.54800418207	outside	212332.22624744766	107191.18347505805	miss	0	inside	inside	inside	inside	inside
+matrix	draft-15_touch_4	cmd	rib or bosses fill	L283	210731.92858405318	107485.91248008655	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-15_touch_4	mesh	rib or bosses fill	L283	210731.92858405318	107485.91248008655	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-15_touch_4	new	rib or bosses fill	L283	210731.92858405318	107485.91248008655	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-15_touch_4.05	cmd	rib or bosses fill	L280	213149.13917657954	107424.54800418207	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-15_touch_4.05	mesh	rib or bosses fill	L280	213149.13917657954	107424.54800418207	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-15_touch_4.05	new	rib or bosses fill	L280	213149.13917657954	107424.54800418207	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-2_equal_open_4	cmd	opening closes	L283	180371.38804878318	92301.41923739428	refused	-	-	-	1	refused	refused	refused	refused	refused
+matrix	draft-2_equal_open_4	mesh	opening closes	L283	180371.38804878318	92301.41923739428	refused	-	-	-	1	refused	refused	refused	refused	refused
+matrix	draft-2_equal_open_4	new	opening closes	L283	180371.38804878318	92301.41923739428	refused	-	-	-	1	refused	refused	refused	refused	refused
+matrix	draft-2_equal_open_4.05	cmd	opening closes	L280	182440.7505784745	92256.5908196074	outside	182437.92777210745	92315.95875979513	miss	1	refused	refused	refused	refused	refused
+matrix	draft-2_equal_open_4.05	mesh	opening closes	L280	182440.7505784745	92256.5908196074	outside	182437.92777210745	92315.95875979513	miss	1	refused	refused	refused	refused	refused
+matrix	draft-2_equal_open_4.05	new	opening closes	L280	182440.7505784745	92256.5908196074	outside	182437.92777210745	92315.95875979513	miss	1	refused	refused	refused	refused	refused
+matrix	draft-2_four_2	cmd	partly filled group	L283	95023.83806559548	96161.13509542552	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-2_four_2	mesh	partly filled group	L283	95023.83806559548	96161.13509542552	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-2_four_2	new	partly filled group	L283	95023.83806559548	96161.13509542552	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-2_four_2.05	cmd	partly filled group	L280	97307.58784006175	96107.81989000173	outside	97298.75822651212	96103.62845724977	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_four_2.05	mesh	partly filled group	L280	97307.58784006175	96107.81989000173	outside	97298.75822651212	96103.62845724977	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_four_2.05	new	partly filled group	L280	97307.58784006175	96107.81989000173	outside	97298.75822651212	96103.62845724977	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_four_2.95	cmd	partly filled group	L280	137712.79555421614	95155.35720952146	outside	137695.654474039	95143.86016883393	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_four_2.95	mesh	partly filled group	L280	137712.79555421614	95155.35720952146	outside	137695.654474039	95143.86016883393	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_four_2.95	new	partly filled group	L280	137712.79555421614	95155.35720952146	outside	137695.654474039	95143.86016883393	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_four_3	cmd	partly filled group	L283	139918.71025146486	94934.84322822523	unknown	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-2_four_3	mesh	partly filled group	L283	139918.71025146486	94934.84322822523	unknown	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-2_four_3	new	partly filled group	L283	139918.71025146486	94934.84322822523	unknown	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-2_four_3.05	cmd	partly filled group	L280	142112.2994627424	94887.9714166199	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-2_four_3.05	mesh	partly filled group	L280	142112.2994627424	94887.9714166199	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-2_four_3.05	new	partly filled group	L280	142112.2994627424	94887.9714166199	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-2_four_3.95	cmd	partly filled group	L280	180953.13222720043	94051.48982487204	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-2_four_3.95	mesh	partly filled group	L280	180953.13222720043	94051.48982487204	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-2_four_3.95	new	partly filled group	L280	180953.13222720043	94051.48982487204	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-2_four_4	cmd	group fills	L283	183075.38804878318	93813.41923739428	outside	183047.2910521661	93860.86943513161	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_four_4	mesh	group fills	L283	183075.38804878318	93813.41923739428	outside	183047.2910521661	93860.86943513161	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_four_4	new	group fills	L283	183075.38804878318	93813.41923739428	outside	183047.2910521661	93860.86943513161	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_four_4.05	cmd	group fills	L280	185184.44057847443	93772.19081960741	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-2_four_4.05	mesh	group fills	L280	185184.44057847443	93772.19081960741	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-2_four_4.05	new	group fills	L280	185184.44057847443	93772.19081960741	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-2_island_4	cmd	island fills	L283	197011.38804878318	100765.41923739428	outside	196926.11495649713	100784.2813873017	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_island_4	mesh	island fills	L283	197011.38804878318	100765.41923739428	outside	196926.11495649713	100784.2813873017	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_island_4	new	island fills	L283	197011.38804878318	100765.41923739428	outside	196926.11495649713	100784.2813873017	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_island_4.05	cmd	island fills	L280	199320.91057847452	100726.9908196074	outside	199236.06806773972	100722.65160690517	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_island_4.05	mesh	island fills	L280	199320.91057847452	100726.9908196074	outside	199236.06806773972	100722.65160690517	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_island_4.05	new	island fills	L280	199320.91057847452	100726.9908196074	outside	199236.06806773972	100722.65160690517	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_neck_2	cmd	pockets meet	L283	95071.83806559548	95953.13509542552	outside	95061.05003422621	96003.9849403963	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_neck_2	mesh	pockets meet	L283	95071.83806559548	95953.13509542552	outside	95061.05003422621	96003.9849403963	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_neck_2	new	pockets meet	L283	95071.83806559548	95953.13509542552	outside	95061.05003422621	96003.9849403963	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_neck_2.05	cmd	pockets meet	L283	97357.33784006175	95905.81989000173	outside	97348.06832904577	95914.18371866825	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_neck_2.05	mesh	pockets meet	L283	97357.33784006175	95905.81989000173	outside	97348.06832904577	95914.18371866825	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_neck_2.05	new	pockets meet	L283	97357.33784006175	95905.81989000173	outside	97348.06832904577	95914.18371866825	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_neck_3.95	cmd	pockets meet	L283	181400.74222720042	94139.08982487205	outside	181367.03126770063	94120.6531386222	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_neck_3.95	mesh	pockets meet	L283	181400.74222720042	94139.08982487205	outside	181367.03126770063	94120.6531386222	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_neck_3.95	new	pockets meet	L283	181400.74222720042	94139.08982487205	outside	181367.03126770063	94120.6531386222	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_neck_4	cmd	pockets meet + rib fills	L283	183539.38804878318	93901.41923739428	outside	183504.81828667084	93945.63305235801	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_neck_4	mesh	pockets meet + rib fills	L283	183539.38804878318	93901.41923739428	outside	183504.81828667084	93945.63305235801	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_neck_4	new	pockets meet + rib fills	L283	183539.38804878318	93901.41923739428	outside	183504.81828667084	93945.63305235801	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_neck_4.05	cmd	pockets meet + rib fills	L283	185664.85057847446	93860.5908196074	outside	185631.98690587177	93881.92016848922	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_neck_4.05	mesh	pockets meet + rib fills	L283	185664.85057847446	93860.5908196074	outside	185631.98690587177	93881.92016848922	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_neck_4.05	new	pockets meet + rib fills	L283	185664.85057847446	93860.5908196074	outside	185631.98690587177	93881.92016848922	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_one_4	cmd	rib or bosses fill	L283	179219.38804878318	91821.41923739428	outside	179214.92581986042	91882.8197309634	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_one_4	mesh	rib or bosses fill	L283	179219.38804878318	91821.41923739428	outside	179214.92581986042	91882.8197309634	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_one_4	new	rib or bosses fill	L283	179219.38804878318	91821.41923739428	outside	179214.92581986042	91882.8197309634	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_one_4.05	cmd	rib or bosses fill	L280	181288.7505784745	91776.5908196074	outside	181286.86116005245	91815.40266458316	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_one_4.05	mesh	rib or bosses fill	L280	181288.7505784745	91776.5908196074	outside	181286.86116005245	91815.40266458316	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_one_4.05	new	rib or bosses fill	L280	181288.7505784745	91776.5908196074	outside	181286.86116005245	91815.40266458316	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_touch_4	cmd	rib or bosses fill	L283	179987.38804878318	92013.41923739428	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-2_touch_4	mesh	rib or bosses fill	L283	179987.38804878318	92013.41923739428	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-2_touch_4	new	rib or bosses fill	L283	179987.38804878318	92013.41923739428	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-2_touch_4.05	cmd	rib or bosses fill	L280	182056.7505784745	91968.5908196074	outside	182053.0481497988	92046.7640513297	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_touch_4.05	mesh	rib or bosses fill	L280	182056.7505784745	91968.5908196074	outside	182053.0481497988	92046.7640513297	miss	0	inside	inside	inside	inside	inside
+matrix	draft-2_touch_4.05	new	rib or bosses fill	L280	182056.7505784745	91968.5908196074	outside	182053.0481497988	92046.7640513297	miss	0	inside	inside	inside	inside	inside
+matrix	draft-30_equal_open_4	cmd	opening closes	L283	263168.91551050567	134117.5168251408	refused	-	-	-	1	refused	refused	refused	refused	refused
+matrix	draft-30_equal_open_4	mesh	opening closes	L283	263168.91551050567	134117.5168251408	refused	-	-	-	1	refused	refused	refused	refused	refused
+matrix	draft-30_equal_open_4	new	opening closes	L283	263168.91551050567	134117.5168251408	refused	-	-	-	1	refused	refused	refused	refused	refused
+matrix	draft-30_equal_open_4.05	cmd	opening closes	L280	266166.1223101205	134025.6053009137	refused	-	-	-	1	refused	refused	refused	refused	refused
+matrix	draft-30_equal_open_4.05	mesh	opening closes	L280	266166.1223101205	134025.6053009137	refused	-	-	-	1	refused	refused	refused	refused	refused
+matrix	draft-30_equal_open_4.05	new	opening closes	L280	266166.1223101205	134025.6053009137	refused	-	-	-	1	refused	refused	refused	refused	refused
+matrix	draft-30_four_2	cmd	partly filled group	L283	138573.89270372386	139907.9777942234	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-30_four_2	mesh	partly filled group	L283	138573.89270372386	139907.9777942234	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-30_four_2	new	partly filled group	L283	138573.89270372386	139907.9777942234	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-30_four_2.05	cmd	partly filled group	L280	141890.40791742923	139805.26626999635	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-30_four_2.05	mesh	partly filled group	L280	141890.40791742923	139805.26626999635	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-30_four_2.05	new	partly filled group	L280	141890.40791742923	139805.26626999635	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-30_four_2.95	cmd	partly filled group	L280	200429.2300438867	137973.5588339092	outside	200163.6316121065	137545.2274230624	miss	0	inside	inside	inside	inside	inside
+matrix	draft-30_four_2.95	mesh	partly filled group	L280	200429.2300438867	137973.5588339092	outside	200163.6316121065	137545.2274230624	miss	0	inside	inside	inside	inside	inside
+matrix	draft-30_four_2.95	new	partly filled group	L280	200429.2300438867	137973.5588339092	outside	200163.6316121065	137545.2274230624	miss	0	inside	inside	inside	inside	inside
+matrix	draft-30_four_3	cmd	partly filled group	L283	203617.429510899	137704.7473096821	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-30_four_3	mesh	partly filled group	L283	203617.429510899	137704.7473096821	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-30_four_3	new	partly filled group	L283	203617.429510899	137704.7473096821	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-30_four_3.05	cmd	partly filled group	L280	206790.67885089235	137609.63578545506	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-30_four_3.05	mesh	partly filled group	L280	206790.67885089235	137609.63578545506	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-30_four_3.05	new	partly filled group	L280	206790.67885089235	137609.63578545506	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-30_four_3.95	cmd	partly filled group	L280	262820.25525053847	135914.72834936783	outside	262379.7091591545	135362.41385197337	miss	0	inside	inside	inside	inside	inside
+matrix	draft-30_four_3.95	mesh	partly filled group	L280	262820.25525053847	135914.72834936783	outside	262379.7091591545	135362.41385197337	miss	0	inside	inside	inside	inside	inside
+matrix	draft-30_four_3.95	new	partly filled group	L280	262820.25525053847	135914.72834936783	outside	262379.7091591545	135362.41385197337	miss	0	inside	inside	inside	inside	inside
+matrix	draft-30_four_4	cmd	group fills	L283	265872.91551050567	135629.5168251408	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-30_four_4	mesh	group fills	L283	265872.91551050567	135629.5168251408	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-30_four_4	new	group fills	L283	265872.91551050567	135629.5168251408	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-30_four_4.05	cmd	group fills	L280	268909.81231012044	135541.20530091372	outside	268450.6110856047	135019.83818795078	miss	0	inside	inside	inside	inside	inside
+matrix	draft-30_four_4.05	mesh	group fills	L280	268909.81231012044	135541.20530091372	outside	268450.6110856047	135019.83818795078	miss	0	inside	inside	inside	inside	inside
+matrix	draft-30_four_4.05	new	group fills	L280	268909.81231012044	135541.20530091372	outside	268450.6110856047	135019.83818795078	miss	0	inside	inside	inside	inside	inside
+matrix	draft-30_island_4	cmd	island fills	L283	279808.91551050567	142581.5168251408	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-30_island_4	mesh	island fills	L283	279808.91551050567	142581.5168251408	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-30_island_4	new	island fills	L283	279808.91551050567	142581.5168251408	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-30_island_4.05	cmd	island fills	L280	283046.2823101205	142496.0053009137	outside	282054.3561155151	141699.29409270544	miss	0	inside	inside	inside	inside	inside
+matrix	draft-30_island_4.05	mesh	island fills	L280	283046.2823101205	142496.0053009137	outside	282054.3561155151	141699.29409270544	miss	0	inside	inside	inside	inside	inside
+matrix	draft-30_island_4.05	new	island fills	L280	283046.2823101205	142496.0053009137	outside	282054.3561155151	141699.29409270544	miss	0	inside	inside	inside	inside	inside
+matrix	draft-30_neck_2	cmd	pockets meet	L283	138621.89270372386	139699.9777942234	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-30_neck_2	mesh	pockets meet	L283	138621.89270372386	139699.9777942234	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-30_neck_2	new	pockets meet	L283	138621.89270372386	139699.9777942234	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-30_neck_2.05	cmd	pockets meet	L280	141940.15791742923	139603.26626999635	outside	141788.96754980768	139312.07307351913	miss	0	inside	inside	inside	inside	inside
+matrix	draft-30_neck_2.05	mesh	pockets meet	L280	141940.15791742923	139603.26626999635	outside	141788.96754980768	139312.07307351913	miss	0	inside	inside	inside	inside	inside
+matrix	draft-30_neck_2.05	new	pockets meet	L280	141940.15791742923	139603.26626999635	outside	141788.96754980768	139312.07307351913	miss	0	inside	inside	inside	inside	inside
+matrix	draft-30_neck_3.95	cmd	pockets meet	L283	263267.86525053845	136002.32834936783	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-30_neck_3.95	mesh	pockets meet	L283	263267.86525053845	136002.32834936783	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-30_neck_3.95	new	pockets meet	L283	263267.86525053845	136002.32834936783	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-30_neck_4	cmd	pockets meet + rib fills	L283	266336.91551050567	135717.5168251408	outside	265832.2786565166	135164.8914143975	miss	0	inside	inside	inside	inside	inside
+matrix	draft-30_neck_4	mesh	pockets meet + rib fills	L283	266336.91551050567	135717.5168251408	outside	265832.2786565166	135164.8914143975	miss	0	inside	inside	inside	inside	inside
+matrix	draft-30_neck_4	new	pockets meet + rib fills	L283	266336.91551050567	135717.5168251408	outside	265832.2786565166	135164.8914143975	miss	0	inside	inside	inside	inside	inside
+matrix	draft-30_neck_4.05	cmd	pockets meet + rib fills	L280	269390.2223101205	135629.6053009137	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-30_neck_4.05	mesh	pockets meet + rib fills	L280	269390.2223101205	135629.6053009137	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-30_neck_4.05	new	pockets meet + rib fills	L280	269390.2223101205	135629.6053009137	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-30_one_4	cmd	rib or bosses fill	L283	262016.91551050567	133637.5168251408	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-30_one_4	mesh	rib or bosses fill	L283	262016.91551050567	133637.5168251408	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-30_one_4	new	rib or bosses fill	L283	262016.91551050567	133637.5168251408	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-30_one_4.05	cmd	rib or bosses fill	L280	265014.1223101205	133545.6053009137	outside	264772.8711754819	133137.03772837462	miss	0	inside	inside	inside	inside	inside
+matrix	draft-30_one_4.05	mesh	rib or bosses fill	L280	265014.1223101205	133545.6053009137	outside	264772.8711754819	133137.03772837462	miss	0	inside	inside	inside	inside	inside
+matrix	draft-30_one_4.05	new	rib or bosses fill	L280	265014.1223101205	133545.6053009137	outside	264772.8711754819	133137.03772837462	miss	0	inside	inside	inside	inside	inside
+matrix	draft-30_touch_4	cmd	rib or bosses fill	L283	262784.91551050567	133829.5168251408	outside	262506.73979001795	133453.98517843676	miss	0	inside	inside	inside	inside	inside
+matrix	draft-30_touch_4	mesh	rib or bosses fill	L283	262784.91551050567	133829.5168251408	outside	262506.73979001795	133453.98517843676	miss	0	inside	inside	inside	inside	inside
+matrix	draft-30_touch_4	new	rib or bosses fill	L283	262784.91551050567	133829.5168251408	outside	262506.73979001795	133453.98517843676	miss	0	inside	inside	inside	inside	inside
+matrix	draft-30_touch_4.05	cmd	rib or bosses fill	L280	265782.1223101205	133737.6053009137	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-30_touch_4.05	mesh	rib or bosses fill	L280	265782.1223101205	133737.6053009137	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-30_touch_4.05	new	rib or bosses fill	L280	265782.1223101205	133737.6053009137	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-5_equal_open_4	cmd	opening closes	L283	186673.46684840112	95463.6849881024	refused	-	-	-	1	refused	refused	refused	refused	refused
+matrix	draft-5_equal_open_4	mesh	opening closes	L283	186673.46684840112	95463.6849881024	refused	-	-	-	1	refused	refused	refused	refused	refused
+matrix	draft-5_equal_open_4	new	opening closes	L283	186673.46684840112	95463.6849881024	refused	-	-	-	1	refused	refused	refused	refused	refused
+matrix	draft-5_equal_open_4.05	cmd	opening closes	L280	188814.57891503687	95415.5716196587	outside	188801.62338073892	95486.0207383346	miss	1	refused	refused	refused	refused	refused
+matrix	draft-5_equal_open_4.05	mesh	opening closes	L280	188814.57891503687	95415.5716196587	outside	188801.62338073892	95486.0207383346	miss	1	refused	refused	refused	refused	refused
+matrix	draft-5_equal_open_4.05	new	opening closes	L280	188814.57891503687	95415.5716196587	outside	188801.62338073892	95486.0207383346	miss	1	refused	refused	refused	refused	refused
+matrix	draft-5_four_2	cmd	partly filled group	L283	98315.68740676343	99457.71720026495	outside	98294.22563202988	99449.58727850295	miss	0	inside	inside	inside	inside	inside
+matrix	draft-5_four_2	mesh	partly filled group	L283	98315.68740676343	99457.71720026495	outside	98294.22563202988	99449.58727850295	miss	0	inside	inside	inside	inside	inside
+matrix	draft-5_four_2	new	partly filled group	L283	98315.68740676343	99457.71720026495	outside	98294.22563202988	99449.58727850295	miss	0	inside	inside	inside	inside	inside
+matrix	draft-5_four_2.05	cmd	partly filled group	L280	100678.0760223082	99400.97468672787	outside	100656.31083663071	99387.96726350987	miss	0	inside	inside	inside	inside	inside
+matrix	draft-5_four_2.05	mesh	partly filled group	L280	100678.0760223082	99400.97468672787	outside	100656.31083663071	99387.96726350987	miss	0	inside	inside	inside	inside	inside
+matrix	draft-5_four_2.05	new	partly filled group	L280	100678.0760223082	99400.97468672787	outside	100656.31083663071	99387.96726350987	miss	0	inside	inside	inside	inside	inside
+matrix	draft-5_four_2.95	cmd	partly filled group	L280	142468.89494596212	98387.42903833438	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-5_four_2.95	mesh	partly filled group	L280	142468.89494596212	98387.42903833438	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-5_four_2.95	new	partly filled group	L280	142468.89494596212	98387.42903833438	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-5_four_3	cmd	partly filled group	L283	144750.13928069104	98163.55536871662	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-5_four_3	mesh	partly filled group	L283	144750.13928069104	98163.55536871662	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-5_four_3	new	partly filled group	L283	144750.13928069104	98163.55536871662	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-5_four_3.05	cmd	partly filled group	L280	147018.88580465468	98113.32742772624	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-5_four_3.05	mesh	partly filled group	L280	147018.88580465468	98113.32742772624	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-5_four_3.05	new	partly filled group	L280	147018.88580465468	98113.32742772624	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-5_four_3.95	cmd	partly filled group	L280	187183.2928527129	97217.0440851734	outside	187117.63418313462	97175.2342985691	miss	0	inside	inside	inside	inside	inside
+matrix	draft-5_four_3.95	mesh	partly filled group	L280	187183.2928527129	97217.0440851734	outside	187117.63418313462	97175.2342985691	miss	0	inside	inside	inside	inside	inside
+matrix	draft-5_four_3.95	new	partly filled group	L280	187183.2928527129	97217.0440851734	outside	187117.63418313462	97175.2342985691	miss	0	inside	inside	inside	inside	inside
+matrix	draft-5_four_4	cmd	group fills	L283	189377.46684840112	96975.6849881024	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-5_four_4	mesh	group fills	L283	189377.46684840112	96975.6849881024	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-5_four_4	new	group fills	L283	189377.46684840112	96975.6849881024	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-5_four_4.05	cmd	group fills	L280	191558.2689150368	96931.17161965871	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-5_four_4.05	mesh	group fills	L280	191558.2689150368	96931.17161965871	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-5_four_4.05	new	group fills	L280	191558.2689150368	96931.17161965871	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-5_island_4	cmd	island fills	L283	203313.46684840112	103927.68498810237	outside	203110.4292080578	103878.7048178719	miss	0	inside	inside	inside	inside	inside
+matrix	draft-5_island_4	mesh	island fills	L283	203313.46684840112	103927.68498810237	outside	203110.4292080578	103878.7048178719	miss	0	inside	inside	inside	inside	inside
+matrix	draft-5_island_4	new	island fills	L283	203313.46684840112	103927.68498810237	outside	203110.4292080578	103878.7048178719	miss	0	inside	inside	inside	inside	inside
+matrix	draft-5_island_4.05	cmd	island fills	L280	205694.7389150369	103885.9716196587	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-5_island_4.05	mesh	island fills	L280	205694.7389150369	103885.9716196587	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-5_island_4.05	new	island fills	L280	205694.7389150369	103885.9716196587	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-5_neck_2	cmd	pockets meet	L283	98363.68740676343	99249.71720026495	outside	98337.95898349938	99279.4912651769	miss	0	inside	inside	inside	inside	inside
+matrix	draft-5_neck_2	mesh	pockets meet	L283	98363.68740676343	99249.71720026495	outside	98337.95898349938	99279.4912651769	miss	0	inside	inside	inside	inside	inside
+matrix	draft-5_neck_2	new	pockets meet	L283	98363.68740676343	99249.71720026495	outside	98337.95898349938	99279.4912651769	miss	0	inside	inside	inside	inside	inside
+matrix	draft-5_neck_2.05	cmd	pockets meet	L283	100727.8260223082	99198.97468672787	outside	100703.42715031396	99213.3222920955	miss	0	inside	inside	inside	inside	inside
+matrix	draft-5_neck_2.05	mesh	pockets meet	L283	100727.8260223082	99198.97468672787	outside	100703.42715031396	99213.3222920955	miss	0	inside	inside	inside	inside	inside
+matrix	draft-5_neck_2.05	new	pockets meet	L283	100727.8260223082	99198.97468672787	outside	100703.42715031396	99213.3222920955	miss	0	inside	inside	inside	inside	inside
+matrix	draft-5_neck_3.95	cmd	pockets meet	L283	187630.9028527129	97304.64408517341	outside	187550.2628308231	97255.24880396739	miss	0	inside	inside	inside	inside	inside
+matrix	draft-5_neck_3.95	mesh	pockets meet	L283	187630.9028527129	97304.64408517341	outside	187550.2628308231	97255.24880396739	miss	0	inside	inside	inside	inside	inside
+matrix	draft-5_neck_3.95	new	pockets meet	L283	187630.9028527129	97304.64408517341	outside	187550.2628308231	97255.24880396739	miss	0	inside	inside	inside	inside	inside
+matrix	draft-5_neck_4	cmd	pockets meet + rib fills	L283	189841.46684840112	97063.6849881024	outside	189758.7729202356	97074.87667398434	miss	0	inside	inside	inside	inside	inside
+matrix	draft-5_neck_4	mesh	pockets meet + rib fills	L283	189841.46684840112	97063.6849881024	outside	189758.7729202356	97074.87667398434	miss	0	inside	inside	inside	inside	inside
+matrix	draft-5_neck_4	new	pockets meet + rib fills	L283	189841.46684840112	97063.6849881024	outside	189758.7729202356	97074.87667398434	miss	0	inside	inside	inside	inside	inside
+matrix	draft-5_neck_4.05	cmd	pockets meet + rib fills	L283	192038.67891503684	97019.5716196587	outside	191956.73837643806	97021.08630464965	miss	0	inside	inside	inside	inside	inside
+matrix	draft-5_neck_4.05	mesh	pockets meet + rib fills	L283	192038.67891503684	97019.5716196587	outside	191956.73837643806	97021.08630464965	miss	0	inside	inside	inside	inside	inside
+matrix	draft-5_neck_4.05	new	pockets meet + rib fills	L283	192038.67891503684	97019.5716196587	outside	191956.73837643806	97021.08630464965	miss	0	inside	inside	inside	inside	inside
+matrix	draft-5_one_4	cmd	rib or bosses fill	L283	185521.46684840112	94983.6849881024	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-5_one_4	mesh	rib or bosses fill	L283	185521.46684840112	94983.6849881024	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-5_one_4	new	rib or bosses fill	L283	185521.46684840112	94983.6849881024	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-5_one_4.05	cmd	rib or bosses fill	L280	187662.57891503687	94935.5716196587	outside	187653.80556587185	94978.32166865062	miss	0	inside	inside	inside	inside	inside
+matrix	draft-5_one_4.05	mesh	rib or bosses fill	L280	187662.57891503687	94935.5716196587	outside	187653.80556587185	94978.32166865062	miss	0	inside	inside	inside	inside	inside
+matrix	draft-5_one_4.05	new	rib or bosses fill	L280	187662.57891503687	94935.5716196587	outside	187653.80556587185	94978.32166865062	miss	0	inside	inside	inside	inside	inside
+matrix	draft-5_touch_4	cmd	rib or bosses fill	L283	186289.46684840112	95175.6849881024	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-5_touch_4	mesh	rib or bosses fill	L283	186289.46684840112	95175.6849881024	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-5_touch_4	new	rib or bosses fill	L283	186289.46684840112	95175.6849881024	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft-5_touch_4.05	cmd	rib or bosses fill	L280	188430.57891503687	95127.5716196587	outside	188414.17583449502	95218.72844730936	miss	0	inside	inside	inside	inside	inside
+matrix	draft-5_touch_4.05	mesh	rib or bosses fill	L280	188430.57891503687	95127.5716196587	outside	188414.17583449502	95218.72844730936	miss	0	inside	inside	inside	inside	inside
+matrix	draft-5_touch_4.05	new	rib or bosses fill	L280	188430.57891503687	95127.5716196587	outside	188414.17583449502	95218.72844730936	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_equal_open_4	cmd	opening closes	L283	150737.6043401896	77549.24297684478	refused	-	-	-	1	refused	refused	refused	refused	refused
+matrix	draft15_equal_open_4	mesh	opening closes	L283	150737.6043401896	77549.24297684478	refused	-	-	-	1	refused	refused	refused	refused	refused
+matrix	draft15_equal_open_4	new	opening closes	L283	150737.6043401896	77549.24297684478	refused	-	-	-	1	refused	refused	refused	refused	refused
+matrix	draft15_equal_open_4.05	cmd	opening closes	L280	152464.97533825203	77519.02944545787	outside	152422.24471792494	77598.5996697203	miss	1	refused	refused	refused	refused	refused
+matrix	draft15_equal_open_4.05	mesh	opening closes	L280	152464.97533825203	77519.02944545787	outside	152422.24471792494	77598.5996697203	miss	1	refused	refused	refused	refused	refused
+matrix	draft15_equal_open_4.05	new	opening closes	L280	152464.97533825203	77519.02944545787	outside	152422.24471792494	77598.5996697203	miss	1	refused	refused	refused	refused	refused
+matrix	draft15_flush_0.05	cmd	flush split	L227	2006.8898439614568	80306.65001428133	inside	2006.8777897402022	80306.16919163414	miss	0	refused	inside	inside	inside	inside
+matrix	draft15_flush_0.05	mesh	flush split	L227	2006.8898439614568	80306.65001428133	inside	2006.8777897402022	80306.16919163414	miss	0	refused	inside	inside	inside	inside
+matrix	draft15_flush_0.05	new	flush split	L227	2006.8898439614568	80306.65001428133	inside	2006.8777897402022	80306.16919163414	miss	0	refused	inside	inside	inside	inside
+matrix	draft15_flush_3.95	cmd	flush split	L227	148224.57718617795	77491.35671089939	outside	148182.41327353494	77478.48697563303	miss	0	refused	inside	inside	inside	inside
+matrix	draft15_flush_3.95	mesh	flush split	L227	148224.57718617795	77491.35671089939	outside	148182.41327353494	77478.48697563303	miss	0	refused	inside	inside	inside	inside
+matrix	draft15_flush_3.95	new	flush split	L227	148224.57718617795	77491.35671089939	outside	148182.41327353494	77478.48697563303	miss	0	refused	inside	inside	inside	inside
+matrix	draft15_flush_4	cmd	flush filled	L227	149969.6043401896	77165.24297684478	outside	149926.80098576684	77239.1304164893	miss	0	refused	inside	inside	inside	inside
+matrix	draft15_flush_4	mesh	flush filled	L227	149969.6043401896	77165.24297684478	outside	149926.80098576684	77239.1304164893	miss	0	refused	inside	inside	inside	inside
+matrix	draft15_flush_4	new	flush filled	L227	149969.6043401896	77165.24297684478	outside	149926.80098576684	77239.1304164893	miss	0	refused	inside	inside	inside	inside
+matrix	draft15_flush_4.05	cmd	flush filled	L227	151696.97533825203	77135.02944545787	outside	151657.78026392576	77205.47883022043	miss	0	refused	inside	inside	inside	inside
+matrix	draft15_flush_4.05	mesh	flush filled	L227	151696.97533825203	77135.02944545787	outside	151657.78026392576	77205.47883022043	miss	0	refused	inside	inside	inside	inside
+matrix	draft15_flush_4.05	new	flush filled	L227	151696.97533825203	77135.02944545787	outside	151657.78026392576	77205.47883022043	miss	0	refused	inside	inside	inside	inside
+matrix	draft15_four_2	cmd	partly filled group	L283	79638.19257376716	80812.46848370065	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft15_four_2	mesh	partly filled group	L283	79638.19257376716	80812.46848370065	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft15_four_2	new	partly filled group	L283	79638.19257376716	80812.46848370065	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft15_four_2.05	cmd	partly filled group	L280	81552.05000609299	80774.34840346596	outside	81495.9280918736	80737.63161831918	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_four_2.05	mesh	partly filled group	L280	81552.05000609299	80774.34840346596	outside	81495.9280918736	80737.63161831918	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_four_2.05	new	partly filled group	L280	81552.05000609299	80774.34840346596	outside	81495.9280918736	80737.63161831918	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_four_2.95	cmd	partly filled group	L280	115420.02026960207	80092.91745556582	outside	115316.08029102879	80028.93725476062	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_four_2.95	mesh	partly filled group	L280	115420.02026960207	80092.91745556582	outside	115316.08029102879	80028.93725476062	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_four_2.95	new	partly filled group	L280	115420.02026960207	80092.91745556582	outside	115316.08029102879	80028.93725476062	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_four_3	cmd	partly filled group	L283	117269.4261265787	79887.32298603383	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft15_four_3	mesh	partly filled group	L283	117269.4261265787	79887.32298603383	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft15_four_3	new	partly filled group	L283	117269.4261265787	79887.32298603383	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft15_four_3.05	cmd	partly filled group	L280	119107.20434520696	79855.35618022303	outside	118998.29887122498	79818.9218273336	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_four_3.05	mesh	partly filled group	L280	119107.20434520696	79855.35618022303	outside	118998.29887122498	79818.9218273336	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_four_3.05	new	partly filled group	L280	119107.20434520696	79855.35618022303	outside	118998.29887122498	79818.9218273336	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_four_3.95	cmd	partly filled group	L280	151662.02480343566	79284.68417195289	outside	151498.1028554787	79201.68571729332	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_four_3.95	mesh	partly filled group	L280	151662.02480343566	79284.68417195289	outside	151498.1028554787	79201.68571729332	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_four_3.95	new	partly filled group	L280	151662.02480343566	79284.68417195289	outside	151498.1028554787	79201.68571729332	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_four_4	cmd	group fills	L283	153441.6043401896	79061.24297684478	outside	153273.50620416875	79032.76814899112	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_four_4	mesh	group fills	L283	153441.6043401896	79061.24297684478	outside	153273.50620416875	79032.76814899112	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_four_4	new	group fills	L283	153441.6043401896	79061.24297684478	outside	153273.50620416875	79032.76814899112	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_four_4.05	cmd	group fills	L280	155208.66533825197	79034.62944545787	outside	155039.0427423951	79002.12963368981	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_four_4.05	mesh	group fills	L280	155208.66533825197	79034.62944545787	outside	155039.0427423951	79002.12963368981	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_four_4.05	new	group fills	L280	155208.66533825197	79034.62944545787	outside	155039.0427423951	79002.12963368981	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_island_4	cmd	island fills	L283	167377.6043401896	86013.24297684478	outside	166866.84461920496	85813.43735651072	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_island_4	mesh	island fills	L283	167377.6043401896	86013.24297684478	outside	166866.84461920496	85813.43735651072	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_island_4	new	island fills	L283	167377.6043401896	86013.24297684478	outside	166866.84461920496	85813.43735651072	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_island_4.05	cmd	island fills	L280	169345.13533825206	85989.42944545788	outside	168824.23107694753	85783.4572063464	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_island_4.05	mesh	island fills	L280	169345.13533825206	85989.42944545788	outside	168824.23107694753	85783.4572063464	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_island_4.05	new	island fills	L280	169345.13533825206	85989.42944545788	outside	168824.23107694753	85783.4572063464	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_neck_2	cmd	pockets meet	L283	79686.19257376716	80604.46848370065	outside	79622.04087763863	80592.90909006751	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_neck_2	mesh	pockets meet	L283	79686.19257376716	80604.46848370065	outside	79622.04087763863	80592.90909006751	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_neck_2	new	pockets meet	L283	79686.19257376716	80604.46848370065	outside	79622.04087763863	80592.90909006751	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_neck_2.05	cmd	pockets meet	L280	81601.80000609299	80572.34840346596	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft15_neck_2.05	mesh	pockets meet	L280	81601.80000609299	80572.34840346596	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft15_neck_2.05	new	pockets meet	L280	81601.80000609299	80572.34840346596	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft15_neck_3.95	cmd	pockets meet	L283	152109.63480343565	79372.2841719529	outside	151907.88471365525	79270.13222775211	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_neck_3.95	mesh	pockets meet	L283	152109.63480343565	79372.2841719529	outside	151907.88471365525	79270.13222775211	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_neck_3.95	new	pockets meet	L283	152109.63480343565	79372.2841719529	outside	151907.88471365525	79270.13222775211	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_neck_4	cmd	pockets meet + rib fills	L283	153905.6043401896	79149.24297684478	outside	153698.71432660695	79101.37221021933	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_neck_4	mesh	pockets meet + rib fills	L283	153905.6043401896	79149.24297684478	outside	153698.71432660695	79101.37221021933	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_neck_4	new	pockets meet + rib fills	L283	153905.6043401896	79149.24297684478	outside	153698.71432660695	79101.37221021933	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_neck_4.05	cmd	pockets meet + rib fills	L283	155689.075338252	79123.02944545787	outside	155479.68500661387	79070.89124568459	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_neck_4.05	mesh	pockets meet + rib fills	L283	155689.075338252	79123.02944545787	outside	155479.68500661387	79070.89124568459	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_neck_4.05	new	pockets meet + rib fills	L283	155689.075338252	79123.02944545787	outside	155479.68500661387	79070.89124568459	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_one_4	cmd	rib or bosses fill	L283	149585.6043401896	77069.24297684478	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft15_one_4	mesh	rib or bosses fill	L283	149585.6043401896	77069.24297684478	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft15_one_4	new	rib or bosses fill	L283	149585.6043401896	77069.24297684478	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft15_one_4.05	cmd	rib or bosses fill	L280	151312.97533825203	77039.02944545787	outside	151285.6667733829	77089.03598179937	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_one_4.05	mesh	rib or bosses fill	L280	151312.97533825203	77039.02944545787	outside	151285.6667733829	77089.03598179937	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_one_4.05	new	rib or bosses fill	L280	151312.97533825203	77039.02944545787	outside	151285.6667733829	77089.03598179937	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_touch_4	cmd	rib or bosses fill	L283	150353.6043401896	77261.24297684478	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft15_touch_4	mesh	rib or bosses fill	L283	150353.6043401896	77261.24297684478	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft15_touch_4	new	rib or bosses fill	L283	150353.6043401896	77261.24297684478	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft15_touch_4.05	cmd	rib or bosses fill	L280	152080.97533825203	77231.02944545787	outside	152029.8937543857	77321.92167864421	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_touch_4.05	mesh	rib or bosses fill	L280	152080.97533825203	77231.02944545787	outside	152029.8937543857	77321.92167864421	miss	0	inside	inside	inside	inside	inside
+matrix	draft15_touch_4.05	new	rib or bosses fill	L280	152080.97533825203	77231.02944545787	outside	152029.8937543857	77321.92167864421	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_equal_open_4	cmd	opening closes	L283	172552.7227782557	88387.6140190588	refused	-	-	-	1	refused	refused	refused	refused	refused
+matrix	draft2_equal_open_4	mesh	opening closes	L283	172552.7227782557	88387.6140190588	refused	-	-	-	1	refused	refused	refused	refused	refused
+matrix	draft2_equal_open_4	new	opening closes	L283	172552.7227782557	88387.6140190588	refused	-	-	-	1	refused	refused	refused	refused	refused
+matrix	draft2_equal_open_4.05	cmd	opening closes	L280	174532.66767657618	88346.7795987236	outside	174529.89439926692	88407.57248241348	miss	1	refused	refused	refused	refused	refused
+matrix	draft2_equal_open_4.05	mesh	opening closes	L280	174532.66767657618	88346.7795987236	outside	174529.89439926692	88407.57248241348	miss	1	refused	refused	refused	refused	refused
+matrix	draft2_equal_open_4.05	new	opening closes	L280	174532.66767657618	88346.7795987236	outside	174529.89439926692	88407.57248241348	miss	1	refused	refused	refused	refused	refused
+matrix	draft2_flush_0.05	cmd	flush split	L227	2299.6677041040966	92016.72618942073	refused	-	-	-	0	refused	inside	inside	inside	inside
+matrix	draft2_flush_0.05	mesh	flush split	L227	2299.6677041040966	92016.72618942073	refused	-	-	-	0	refused	inside	inside	inside	inside
+matrix	draft2_flush_0.05	new	flush split	L227	2299.6677041040966	92016.72618942073	refused	-	-	-	0	refused	inside	inside	inside	inside
+matrix	draft2_flush_3.95	cmd	flush split	L227	169786.76809291856	88337.79909615274	refused	-	-	-	0	refused	inside	inside	inside	inside
+matrix	draft2_flush_3.95	mesh	flush split	L227	169786.76809291856	88337.79909615274	refused	-	-	-	0	refused	inside	inside	inside	inside
+matrix	draft2_flush_3.95	new	flush split	L227	169786.76809291856	88337.79909615274	refused	-	-	-	0	refused	inside	inside	inside	inside
+matrix	draft2_flush_4	cmd	flush filled	L227	171784.7227782557	88003.6140190588	outside	171778.15130659394	88096.7855090663	miss	0	refused	inside	inside	inside	inside
+matrix	draft2_flush_4	mesh	flush filled	L227	171784.7227782557	88003.6140190588	outside	171778.15130659394	88096.7855090663	miss	0	refused	inside	inside	inside	inside
+matrix	draft2_flush_4	new	flush filled	L227	171784.7227782557	88003.6140190588	outside	171778.15130659394	88096.7855090663	miss	0	refused	inside	inside	inside	inside
+matrix	draft2_flush_4.05	cmd	flush filled	L227	173764.66767657618	87962.7795987236	refused	-	-	-	0	refused	inside	inside	inside	inside
+matrix	draft2_flush_4.05	mesh	flush filled	L227	173764.66767657618	87962.7795987236	refused	-	-	-	0	refused	inside	inside	inside	inside
+matrix	draft2_flush_4.05	new	flush filled	L227	173764.66767657618	87962.7795987236	refused	-	-	-	0	refused	inside	inside	inside	inside
+matrix	draft2_four_2	cmd	partly filled group	L283	90947.9527967252	92084.13168078709	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft2_four_2	mesh	partly filled group	L283	90947.9527967252	92084.13168078709	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft2_four_2	new	partly filled group	L283	90947.9527967252	92084.13168078709	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft2_four_2.05	cmd	partly filled group	L280	93134.12922305195	92034.97819468018	outside	93125.3126566239	92031.52855237653	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_four_2.05	mesh	partly filled group	L280	93134.12922305195	92034.97819468018	outside	93125.3126566239	92031.52855237653	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_four_2.05	new	partly filled group	L280	93134.12922305195	92034.97819468018	outside	93125.3126566239	92031.52855237653	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_four_2.95	cmd	partly filled group	L280	131818.3782924756	91156.70945092957	outside	131801.26389694048	91146.26657507328	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_four_2.95	mesh	partly filled group	L280	131818.3782924756	91156.70945092957	outside	131801.26389694048	91146.26657507328	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_four_2.95	new	partly filled group	L280	131818.3782924756	91156.70945092957	outside	131801.26389694048	91146.26657507328	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_four_3	cmd	partly filled group	L283	133930.63543269027	90940.2775210642	outside	133912.9959597791	90965.0892531108	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_four_3	mesh	partly filled group	L283	133930.63543269027	90940.2775210642	outside	133912.9959597791	90965.0892531108	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_four_3	new	partly filled group	L283	133930.63543269027	90940.2775210642	outside	133912.9959597791	90965.0892531108	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_four_3.05	cmd	partly filled group	L280	136030.77108467917	90897.48356784316	outside	136013.94405232303	90905.2554239808	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_four_3.05	mesh	partly filled group	L280	136030.77108467917	90897.48356784316	outside	136013.94405232303	90905.2554239808	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_four_3.05	new	partly filled group	L280	136030.77108467917	90897.48356784316	outside	136013.94405232303	90905.2554239808	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_four_3.95	cmd	partly filled group	L280	173224.0843927426	90133.6864160383	outside	173196.73257583735	90119.8373947605	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_four_3.95	mesh	partly filled group	L280	173224.0843927426	90133.6864160383	outside	173196.73257583735	90119.8373947605	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_four_3.95	new	partly filled group	L280	173224.0843927426	90133.6864160383	outside	173196.73257583735	90119.8373947605	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_four_4	cmd	group fills	L283	175256.7227782557	89899.6140190588	outside	175228.67412758493	89948.4725695629	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_four_4	mesh	group fills	L283	175256.7227782557	89899.6140190588	outside	175228.67412758493	89948.4725695629	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_four_4	new	group fills	L283	175256.7227782557	89899.6140190588	outside	175228.67412758493	89948.4725695629	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_four_4.05	cmd	group fills	L280	177276.35767657612	89862.37959872361	outside	177250.17912716712	89888.41072872003	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_four_4.05	mesh	group fills	L280	177276.35767657612	89862.37959872361	outside	177250.17912716712	89888.41072872003	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_four_4.05	new	group fills	L280	177276.35767657612	89862.37959872361	outside	177250.17912716712	89888.41072872003	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_island_4	cmd	island fills	L283	189192.7227782557	96851.6140190588	outside	189107.49803196522	96871.88452175456	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_island_4	mesh	island fills	L283	189192.7227782557	96851.6140190588	outside	189107.49803196522	96871.88452175456	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_island_4	new	island fills	L283	189192.7227782557	96851.6140190588	outside	189107.49803196522	96871.88452175456	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_island_4.05	cmd	island fills	L280	191412.8276765762	96817.17959872363	outside	191328.03469538759	96814.2653303146	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_island_4.05	mesh	island fills	L280	191412.8276765762	96817.17959872363	outside	191328.03469538759	96814.2653303146	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_island_4.05	new	island fills	L280	191412.8276765762	96817.17959872363	outside	191328.03469538759	96814.2653303146	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_neck_2	cmd	pockets meet	L283	90995.9527967252	91876.13168078709	outside	90985.17719170265	91927.70572428568	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_neck_2	mesh	pockets meet	L283	90995.9527967252	91876.13168078709	outside	90985.17719170265	91927.70572428568	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_neck_2	new	pockets meet	L283	90995.9527967252	91876.13168078709	outside	90985.17719170265	91927.70572428568	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_neck_2.05	cmd	pockets meet	L283	93183.87922305195	91832.97819468018	outside	93174.62275961445	91842.08381377034	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_neck_2.05	mesh	pockets meet	L283	93183.87922305195	91832.97819468018	outside	93174.62275961445	91842.08381377034	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_neck_2.05	new	pockets meet	L283	93183.87922305195	91832.97819468018	outside	93174.62275961445	91842.08381377034	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_neck_3.95	cmd	pockets meet	L283	173671.6943927426	90221.28641603829	outside	173638.03061760342	90204.24146677955	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_neck_3.95	mesh	pockets meet	L283	173671.6943927426	90221.28641603829	outside	173638.03061760342	90204.24146677955	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_neck_3.95	new	pockets meet	L283	173671.6943927426	90221.28641603829	outside	173638.03061760342	90204.24146677955	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_neck_4	cmd	pockets meet + rib fills	L283	175720.7227782557	89987.6140190588	outside	175686.20136202467	90033.23618679249	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_neck_4	mesh	pockets meet + rib fills	L283	175720.7227782557	89987.6140190588	outside	175686.20136202467	90033.23618679249	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_neck_4	new	pockets meet + rib fills	L283	175720.7227782557	89987.6140190588	outside	175686.20136202467	90033.23618679249	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_neck_4.05	cmd	pockets meet + rib fills	L283	177756.76767657616	89950.7795987236	outside	177723.95353114643	89973.5338911619	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_neck_4.05	mesh	pockets meet + rib fills	L283	177756.76767657616	89950.7795987236	outside	177723.95353114643	89973.5338911619	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_neck_4.05	new	pockets meet + rib fills	L283	177756.76767657616	89950.7795987236	outside	177723.95353114643	89973.5338911619	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_one_4	cmd	rib or bosses fill	L283	171400.7227782557	87907.6140190588	outside	171396.308895224	87970.422865398	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_one_4	mesh	rib or bosses fill	L283	171400.7227782557	87907.6140190588	outside	171396.308895224	87970.422865398	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_one_4	new	rib or bosses fill	L283	171400.7227782557	87907.6140190588	outside	171396.308895224	87970.422865398	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_one_4.05	cmd	rib or bosses fill	L280	173380.66767657618	87866.7795987236	outside	173378.8277853527	87907.01638725589	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_one_4.05	mesh	rib or bosses fill	L280	173380.66767657618	87866.7795987236	outside	173378.8277853527	87907.01638725589	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_one_4.05	new	rib or bosses fill	L280	173380.66767657618	87866.7795987236	outside	173378.8277853527	87907.01638725589	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_touch_4	cmd	rib or bosses fill	L283	172168.7227782557	88099.6140190588	outside	172159.99371819172	88223.14815272862	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_touch_4	mesh	rib or bosses fill	L283	172168.7227782557	88099.6140190588	outside	172159.99371819172	88223.14815272862	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_touch_4	new	rib or bosses fill	L283	172168.7227782557	88099.6140190588	outside	172159.99371819172	88223.14815272862	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_touch_4.05	cmd	rib or bosses fill	L280	174148.66767657618	88058.7795987236	outside	174145.01477517394	88138.37777399964	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_touch_4.05	mesh	rib or bosses fill	L280	174148.66767657618	88058.7795987236	outside	174145.01477517394	88138.37777399964	miss	0	inside	inside	inside	inside	inside
+matrix	draft2_touch_4.05	new	rib or bosses fill	L280	174148.66767657618	88058.7795987236	outside	174145.01477517394	88138.37777399964	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_equal_open_4	cmd	opening closes	L283	130212.22641031805	67553.83894171359	outside	130130.50361684772	67617.27831362527	miss	1	refused	refused	refused	refused	refused
+matrix	draft30_equal_open_4	mesh	opening closes	L283	130212.22641031805	67553.83894171359	outside	130130.50361684772	67617.27831362527	miss	1	refused	refused	refused	refused	refused
+matrix	draft30_equal_open_4	new	opening closes	L283	130212.22641031805	67553.83894171359	outside	130130.50361684772	67617.27831362527	miss	1	refused	refused	refused	refused	refused
+matrix	draft30_equal_open_4.05	cmd	opening closes	L280	131695.3286538872	67532.79510030459	outside	131616.74109823018	67594.76746436545	miss	1	refused	refused	refused	refused	refused
+matrix	draft30_equal_open_4.05	mesh	opening closes	L280	131695.3286538872	67532.79510030459	outside	131616.74109823018	67594.76746436545	miss	1	refused	refused	refused	refused	refused
+matrix	draft30_equal_open_4.05	new	opening closes	L280	131695.3286538872	67532.79510030459	outside	131616.74109823018	67594.76746436545	miss	1	refused	refused	refused	refused	refused
+matrix	draft30_flush_0.05	cmd	flush split	L227	1738.1986184752313	69562.5809731037	refused	-	-	-	0	refused	inside	inside	inside	inside
+matrix	draft30_flush_0.05	mesh	flush split	L227	1738.1986184752313	69562.5809731037	refused	-	-	-	0	refused	inside	inside	inside	inside
+matrix	draft30_flush_0.05	new	flush split	L227	1738.1986184752313	69562.5809731037	refused	-	-	-	0	refused	inside	inside	inside	inside
+matrix	draft30_flush_3.95	cmd	flush split	L227	127943.68471902248	67488.40799999743	outside	127874.28579703793	67465.03118007799	miss	0	refused	inside	inside	inside	inside
+matrix	draft30_flush_3.95	mesh	flush split	L227	127943.68471902248	67488.40799999743	outside	127874.28579703793	67465.03118007799	miss	0	refused	inside	inside	inside	inside
+matrix	draft30_flush_3.95	new	flush split	L227	127943.68471902248	67488.40799999743	outside	127874.28579703793	67465.03118007799	miss	0	refused	inside	inside	inside	inside
+matrix	draft30_flush_4	cmd	flush filled	L227	129444.22641031805	67169.83894171359	refused	-	-	-	0	refused	inside	inside	inside	inside
+matrix	draft30_flush_4	mesh	flush filled	L227	129444.22641031805	67169.83894171359	refused	-	-	-	0	refused	inside	inside	inside	inside
+matrix	draft30_flush_4	new	flush filled	L227	129444.22641031805	67169.83894171359	refused	-	-	-	0	refused	inside	inside	inside	inside
+matrix	draft30_flush_4.05	cmd	flush filled	L227	130927.3286538872	67148.79510030459	refused	-	-	-	0	refused	inside	inside	inside	inside
+matrix	draft30_flush_4.05	mesh	flush filled	L227	130927.3286538872	67148.79510030459	refused	-	-	-	0	refused	inside	inside	inside	inside
+matrix	draft30_flush_4.05	new	flush filled	L227	130927.3286538872	67148.79510030459	refused	-	-	-	0	refused	inside	inside	inside	inside
+matrix	draft30_four_2	cmd	partly filled group	L283	69131.24084090837	70443.99259807449	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft30_four_2	mesh	partly filled group	L283	69131.24084090837	70443.99259807449	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft30_four_2	new	partly filled group	L283	69131.24084090837	70443.99259807449	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft30_four_2.05	cmd	partly filled group	L280	70788.71613293164	70415.34875666547	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft30_four_2.05	mesh	partly filled group	L280	70788.71613293164	70415.34875666547	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft30_four_2.05	new	partly filled group	L280	70788.71613293164	70415.34875666547	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft30_four_2.95	cmd	partly filled group	L280	100093.88035720936	69903.17961130309	outside	99932.02635544566	69805.88260887498	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_four_2.95	mesh	partly filled group	L280	100093.88035720936	69903.17961130309	outside	99932.02635544566	69805.88260887498	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_four_2.95	new	partly filled group	L280	100093.88035720936	69903.17961130309	outside	99932.02635544566	69805.88260887498	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_four_3	cmd	partly filled group	L283	101692.68220121716	69706.91576989403	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft30_four_3	mesh	partly filled group	L283	101692.68220121716	69706.91576989403	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft30_four_3	new	partly filled group	L283	101692.68220121716	69706.91576989403	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft30_four_3.05	cmd	partly filled group	L280	103280.15930234664	69684.27192848502	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft30_four_3.05	mesh	partly filled group	L280	103280.15930234664	69684.27192848502	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft30_four_3.05	new	partly filled group	L280	103280.15930234664	69684.27192848502	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft30_four_3.95	cmd	partly filled group	L280	131381.21609053755	69280.10278312262	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft30_four_3.95	mesh	partly filled group	L280	131381.21609053755	69280.10278312262	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft30_four_3.95	new	partly filled group	L280	131381.21609053755	69280.10278312262	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft30_four_4	cmd	group fills	L283	132916.22641031805	69065.83894171359	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft30_four_4	mesh	group fills	L283	132916.22641031805	69065.83894171359	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft30_four_4	new	group fills	L283	132916.22641031805	69065.83894171359	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft30_four_4.05	cmd	group fills	L280	134439.0186538872	69048.39510030458	outside	134172.20918479463	68973.22866754893	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_four_4.05	mesh	group fills	L280	134439.0186538872	69048.39510030458	outside	134172.20918479463	68973.22866754893	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_four_4.05	new	group fills	L280	134439.0186538872	69048.39510030458	outside	134172.20918479463	68973.22866754893	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_island_4	cmd	island fills	L283	146852.22641031805	76017.83894171359	outside	146070.06048826952	75673.60723237478	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_island_4	mesh	island fills	L283	146852.22641031805	76017.83894171359	outside	146070.06048826952	75673.60723237478	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_island_4	new	island fills	L283	146852.22641031805	76017.83894171359	outside	146070.06048826952	75673.60723237478	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_island_4.05	cmd	island fills	L280	148575.48865388718	76003.19510030458	outside	147775.9542145557	75652.68457228775	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_island_4.05	mesh	island fills	L280	148575.48865388718	76003.19510030458	outside	147775.9542145557	75652.68457228775	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_island_4.05	new	island fills	L280	148575.48865388718	76003.19510030458	outside	147775.9542145557	75652.68457228775	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_neck_2	cmd	pockets meet	L283	69179.24084090837	70235.99259807449	outside	69081.62735801625	70180.97738047763	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_neck_2	mesh	pockets meet	L283	69179.24084090837	70235.99259807449	outside	69081.62735801625	70180.97738047763	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_neck_2	new	pockets meet	L283	69179.24084090837	70235.99259807449	outside	69081.62735801625	70180.97738047763	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_neck_2.05	cmd	pockets meet	L283	70838.46613293164	70213.34875666547	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft30_neck_2.05	mesh	pockets meet	L283	70838.46613293164	70213.34875666547	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft30_neck_2.05	new	pockets meet	L283	70838.46613293164	70213.34875666547	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft30_neck_3.95	cmd	pockets meet	L283	131828.82609053754	69367.70278312263	outside	131519.87055118012	69211.26959871831	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_neck_3.95	mesh	pockets meet	L283	131828.82609053754	69367.70278312263	outside	131519.87055118012	69211.26959871831	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_neck_3.95	new	pockets meet	L283	131828.82609053754	69367.70278312263	outside	131519.87055118012	69211.26959871831	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_neck_4	cmd	pockets meet + rib fills	L283	133380.22641031805	69153.83894171359	outside	133063.399707714	69042.27684209771	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_neck_4	mesh	pockets meet + rib fills	L283	133380.22641031805	69153.83894171359	outside	133063.399707714	69042.27684209771	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_neck_4	new	pockets meet + rib fills	L283	133380.22641031805	69153.83894171359	outside	133063.399707714	69042.27684209771	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_neck_4.05	cmd	pockets meet + rib fills	L280	134919.42865388718	69136.79510030459	outside	134596.9396237443	69021.86255213631	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_neck_4.05	mesh	pockets meet + rib fills	L280	134919.42865388718	69136.79510030459	outside	134596.9396237443	69021.86255213631	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_neck_4.05	new	pockets meet + rib fills	L280	134919.42865388718	69136.79510030459	outside	134596.9396237443	69021.86255213631	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_one_4	cmd	rib or bosses fill	L283	129060.22641031805	67073.83894171359	outside	129009.46417911861	67112.32102336254	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_one_4	mesh	rib or bosses fill	L283	129060.22641031805	67073.83894171359	outside	129009.46417911861	67112.32102336254	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_one_4	new	rib or bosses fill	L283	129060.22641031805	67073.83894171359	outside	129009.46417911861	67112.32102336254	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_one_4.05	cmd	rib or bosses fill	L280	130543.3286538872	67052.79510030459	outside	130494.46927459374	67090.42820797287	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_one_4.05	mesh	rib or bosses fill	L280	130543.3286538872	67052.79510030459	outside	130494.46927459374	67090.42820797287	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_one_4.05	new	rib or bosses fill	L280	130543.3286538872	67052.79510030459	outside	130494.46927459374	67090.42820797287	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_touch_4	cmd	rib or bosses fill	L283	129828.22641031805	67265.83894171359	outside	129737.86084128737	67331.37060613453	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_touch_4	mesh	rib or bosses fill	L283	129828.22641031805	67265.83894171359	outside	129737.86084128737	67331.37060613453	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_touch_4	new	rib or bosses fill	L283	129828.22641031805	67265.83894171359	outside	129737.86084128737	67331.37060613453	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_touch_4.05	cmd	rib or bosses fill	L280	131311.3286538872	67244.79510030459	outside	131224.2068689506	67309.01591053052	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_touch_4.05	mesh	rib or bosses fill	L280	131311.3286538872	67244.79510030459	outside	131224.2068689506	67309.01591053052	miss	0	inside	inside	inside	inside	inside
+matrix	draft30_touch_4.05	new	rib or bosses fill	L280	131311.3286538872	67244.79510030459	outside	131224.2068689506	67309.01591053052	miss	0	inside	inside	inside	inside	inside
+matrix	draft5_equal_open_4	cmd	opening closes	L283	167073.34513693058	85652.38280679808	refused	-	-	-	1	refused	refused	refused	refused	refused
+matrix	draft5_equal_open_4	mesh	opening closes	L283	167073.34513693058	85652.38280679808	refused	-	-	-	1	refused	refused	refused	refused	refused
+matrix	draft5_equal_open_4	new	opening closes	L283	167073.34513693058	85652.38280679808	refused	-	-	-	1	refused	refused	refused	refused	refused
+matrix	draft5_equal_open_4.05	cmd	opening closes	L280	168990.3220990647	85614.2910521614	outside	168978.14286350316	85693.89258082496	miss	1	refused	refused	refused	refused	refused
+matrix	draft5_equal_open_4.05	mesh	opening closes	L280	168990.3220990647	85614.2910521614	outside	168978.14286350316	85693.89258082496	miss	1	refused	refused	refused	refused	refused
+matrix	draft5_equal_open_4.05	new	opening closes	L280	168990.3220990647	85614.2910521614	outside	168978.14286350316	85693.89258082496	miss	1	refused	refused	refused	refused	refused
+matrix	draft5_flush_0.05	cmd	flush split	L227	2225.64715274598	89056.0000522896	refused	-	-	-	0	refused	inside	inside	inside	inside
+matrix	draft5_flush_0.05	mesh	flush split	L227	2225.64715274598	89056.0000522896	refused	-	-	-	0	refused	inside	inside	inside	inside
+matrix	draft5_flush_0.05	new	flush split	L227	2225.64715274598	89056.0000522896	refused	-	-	-	0	refused	inside	inside	inside	inside
+matrix	draft5_flush_3.95	cmd	flush split	L227	164370.4551676032	85600.5265910831	refused	-	-	-	0	refused	inside	inside	inside	inside
+matrix	draft5_flush_3.95	mesh	flush split	L227	164370.4551676032	85600.5265910831	refused	-	-	-	0	refused	inside	inside	inside	inside
+matrix	draft5_flush_3.95	new	flush split	L227	164370.4551676032	85600.5265910831	refused	-	-	-	0	refused	inside	inside	inside	inside
+matrix	draft5_flush_4	cmd	flush filled	L227	166305.34513693058	85268.38280679808	outside	166289.41081807608	85357.20238294847	miss	0	refused	inside	inside	inside	inside
+matrix	draft5_flush_4	mesh	flush filled	L227	166305.34513693058	85268.38280679808	outside	166289.41081807608	85357.20238294847	miss	0	refused	inside	inside	inside	inside
+matrix	draft5_flush_4	new	flush filled	L227	166305.34513693058	85268.38280679808	outside	166289.41081807608	85357.20238294847	miss	0	refused	inside	inside	inside	inside
+matrix	draft5_flush_4.05	cmd	flush filled	L227	168222.3220990647	85230.2910521614	outside	168210.51018290766	85306.39690048358	miss	0	refused	inside	inside	inside	inside
+matrix	draft5_flush_4.05	mesh	flush filled	L227	168222.3220990647	85230.2910521614	outside	168210.51018290766	85306.39690048358	miss	0	refused	inside	inside	inside	inside
+matrix	draft5_flush_4.05	new	flush filled	L227	168222.3220990647	85230.2910521614	outside	168210.51018290766	85306.39690048358	miss	0	refused	inside	inside	inside	inside
+matrix	draft5_four_2	cmd	partly filled group	L283	88097.6892355401	89236.90869764946	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft5_four_2	mesh	partly filled group	L283	88097.6892355401	89236.90869764946	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft5_four_2	new	partly filled group	L283	88097.6892355401	89236.90869764946	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft5_four_2.05	cmd	partly filled group	L280	90215.47796926054	89190.60934762818	outside	90193.91729513992	89182.36837155237	miss	0	inside	inside	inside	inside	inside
+matrix	draft5_four_2.05	mesh	partly filled group	L280	90215.47796926054	89190.60934762818	outside	90193.91729513992	89182.36837155237	miss	0	inside	inside	inside	inside	inside
+matrix	draft5_four_2.05	new	partly filled group	L280	90215.47796926054	89190.60934762818	outside	90193.91729513992	89182.36837155237	miss	0	inside	inside	inside	inside	inside
+matrix	draft5_four_2.95	cmd	partly filled group	L280	127692.23241292476	88363.23851751449	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft5_four_2.95	mesh	partly filled group	L280	127692.23241292476	88363.23851751449	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft5_four_2.95	new	partly filled group	L280	127692.23241292476	88363.23851751449	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft5_four_3	cmd	partly filled group	L283	129738.7027590163	88149.60777530092	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft5_four_3	mesh	partly filled group	L283	129738.7027590163	88149.60777530092	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft5_four_3	new	partly filled group	L283	129738.7027590163	88149.60777530092	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft5_four_3.05	cmd	partly filled group	L280	131773.1871772441	88109.61222297192	outside	131731.4620606019	88111.78432135818	miss	0	inside	inside	inside	inside	inside
+matrix	draft5_four_3.05	mesh	partly filled group	L280	131773.1871772441	88109.61222297192	outside	131731.4620606019	88111.78432135818	miss	0	inside	inside	inside	inside	inside
+matrix	draft5_four_3.05	new	partly filled group	L280	131773.1871772441	88109.61222297192	outside	131731.4620606019	88111.78432135818	miss	0	inside	inside	inside	inside	inside
+matrix	draft5_four_3.95	cmd	partly filled group	L280	167807.80758990278	87395.70975131937	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft5_four_3.95	mesh	partly filled group	L280	167807.80758990278	87395.70975131937	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft5_four_3.95	new	partly filled group	L280	167807.80758990278	87395.70975131937	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft5_four_4	cmd	group fills	L283	169777.34513693058	87164.38280679808	outside	169710.77201941152	87192.30194773455	miss	0	inside	inside	inside	inside	inside
+matrix	draft5_four_4	mesh	group fills	L283	169777.34513693058	87164.38280679808	outside	169710.77201941152	87192.30194773455	miss	0	inside	inside	inside	inside	inside
+matrix	draft5_four_4	new	group fills	L283	169777.34513693058	87164.38280679808	outside	169710.77201941152	87192.30194773455	miss	0	inside	inside	inside	inside	inside
+matrix	draft5_four_4.05	cmd	group fills	L280	171734.01209906465	87129.89105216139	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft5_four_4.05	mesh	group fills	L280	171734.01209906465	87129.89105216139	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft5_four_4.05	new	group fills	L280	171734.01209906465	87129.89105216139	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft5_island_4	cmd	island fills	L283	183713.34513693058	94116.38280679808	outside	183511.06528014698	94076.44857804225	miss	0	inside	inside	inside	inside	inside
+matrix	draft5_island_4	mesh	island fills	L283	183713.34513693058	94116.38280679808	outside	183511.06528014698	94076.44857804225	miss	0	inside	inside	inside	inside	inside
+matrix	draft5_island_4	new	island fills	L283	183713.34513693058	94116.38280679808	outside	183511.06528014698	94076.44857804225	miss	0	inside	inside	inside	inside	inside
+matrix	draft5_island_4.05	cmd	island fills	L280	185870.48209906474	94084.69105216139	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft5_island_4.05	mesh	island fills	L280	185870.48209906474	94084.69105216139	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft5_island_4.05	new	island fills	L280	185870.48209906474	94084.69105216139	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft5_neck_2	cmd	pockets meet	L283	88145.6892355401	89028.90869764946	outside	88120.1556019642	89063.33621708627	miss	0	inside	inside	inside	inside	inside
+matrix	draft5_neck_2	mesh	pockets meet	L283	88145.6892355401	89028.90869764946	outside	88120.1556019642	89063.33621708627	miss	0	inside	inside	inside	inside	inside
+matrix	draft5_neck_2	new	pockets meet	L283	88145.6892355401	89028.90869764946	outside	88120.1556019642	89063.33621708627	miss	0	inside	inside	inside	inside	inside
+matrix	draft5_neck_2.05	cmd	pockets meet	L280	90265.22796926054	88988.60934762818	outside	90241.03361184312	89007.72340008509	miss	0	inside	inside	inside	inside	inside
+matrix	draft5_neck_2.05	mesh	pockets meet	L280	90265.22796926054	88988.60934762818	outside	90241.03361184312	89007.72340008509	miss	0	inside	inside	inside	inside	inside
+matrix	draft5_neck_2.05	new	pockets meet	L280	90265.22796926054	88988.60934762818	outside	90241.03361184312	89007.72340008509	miss	0	inside	inside	inside	inside	inside
+matrix	draft5_neck_3.95	cmd	pockets meet	L283	168255.41758990276	87483.30975131938	outside	168175.51704645832	87442.85377995505	miss	0	inside	inside	inside	inside	inside
+matrix	draft5_neck_3.95	mesh	pockets meet	L283	168255.41758990276	87483.30975131938	outside	168175.51704645832	87442.85377995505	miss	0	inside	inside	inside	inside	inside
+matrix	draft5_neck_3.95	new	pockets meet	L283	168255.41758990276	87483.30975131938	outside	168175.51704645832	87442.85377995505	miss	0	inside	inside	inside	inside	inside
+matrix	draft5_neck_4	cmd	pockets meet + rib fills	L283	170241.34513693058	87252.38280679808	outside	170159.40899225548	87272.62043418526	miss	0	inside	inside	inside	inside	inside
+matrix	draft5_neck_4	mesh	pockets meet + rib fills	L283	170241.34513693058	87252.38280679808	outside	170159.40899225548	87272.62043418526	miss	0	inside	inside	inside	inside	inside
+matrix	draft5_neck_4	new	pockets meet + rib fills	L283	170241.34513693058	87252.38280679808	outside	170159.40899225548	87272.62043418526	miss	0	inside	inside	inside	inside	inside
+matrix	draft5_neck_4.05	cmd	pockets meet + rib fills	L280	172214.4220990647	87218.2910521614	outside	172133.25785907093	87228.95814714808	miss	0	inside	inside	inside	inside	inside
+matrix	draft5_neck_4.05	mesh	pockets meet + rib fills	L280	172214.4220990647	87218.2910521614	outside	172133.25785907093	87228.95814714808	miss	0	inside	inside	inside	inside	inside
+matrix	draft5_neck_4.05	new	pockets meet + rib fills	L280	172214.4220990647	87218.2910521614	outside	172133.25785907093	87228.95814714808	miss	0	inside	inside	inside	inside	inside
+matrix	draft5_one_4	cmd	rib or bosses fill	L283	165921.34513693058	85172.38280679808	outside	165910.5318270662	85233.16003763945	miss	0	inside	inside	inside	inside	inside
+matrix	draft5_one_4	mesh	rib or bosses fill	L283	165921.34513693058	85172.38280679808	outside	165910.5318270662	85233.16003763945	miss	0	inside	inside	inside	inside	inside
+matrix	draft5_one_4	new	rib or bosses fill	L283	165921.34513693058	85172.38280679808	outside	165910.5318270662	85233.16003763945	miss	0	inside	inside	inside	inside	inside
+matrix	draft5_one_4.05	cmd	rib or bosses fill	L280	167838.3220990647	85134.2910521614	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft5_one_4.05	mesh	rib or bosses fill	L280	167838.3220990647	85134.2910521614	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft5_one_4.05	new	rib or bosses fill	L280	167838.3220990647	85134.2910521614	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft5_touch_4	cmd	rib or bosses fill	L283	166689.34513693058	85364.38280679808	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft5_touch_4	mesh	rib or bosses fill	L283	166689.34513693058	85364.38280679808	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft5_touch_4	new	rib or bosses fill	L283	166689.34513693058	85364.38280679808	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	draft5_touch_4.05	cmd	rib or bosses fill	L280	168606.3220990647	85326.2910521614	outside	168590.69531724133	85426.60028981161	miss	0	inside	inside	inside	inside	inside
+matrix	draft5_touch_4.05	mesh	rib or bosses fill	L280	168606.3220990647	85326.2910521614	outside	168590.69531724133	85426.60028981161	miss	0	inside	inside	inside	inside	inside
+matrix	draft5_touch_4.05	new	rib or bosses fill	L280	168606.3220990647	85326.2910521614	outside	168590.69531724133	85426.60028981161	miss	0	inside	inside	inside	inside	inside
+matrix	f3_2	cmd	partly filled group	L283	30890.06432944248	31385.840856816518	outside	30886.786002033023	31399.244831216438	miss	0	inside	inside	inside	inside	inside
+matrix	f3_2	mesh	partly filled group	L283	30890.06432944248	31385.840856816518	outside	30886.786002033023	31399.244831216438	miss	0	inside	inside	inside	inside	inside
+matrix	f3_2	new	partly filled group	L283	30890.06432944248	31385.840856816518	outside	30886.786002033023	31399.244831216438	miss	0	inside	inside	inside	inside	inside
+matrix	f3_2.5	cmd	partly filled group	L280	37977.17004232848	31068.508125595556	outside	37973.14991772949	31066.012532068653	miss	0	inside	inside	inside	inside	inside
+matrix	f3_2.5	mesh	partly filled group	L280	37977.17004232848	31068.508125595556	outside	37973.14991772949	31066.012532068653	miss	0	inside	inside	inside	inside	inside
+matrix	f3_2.5	new	partly filled group	L280	37977.17004232848	31068.508125595556	outside	37973.14991772949	31066.012532068653	miss	0	inside	inside	inside	inside	inside
+matrix	f3_3	cmd	partly filled group	L280	44841.53872644287	30755.000713392816	outside	44836.26851147197	30752.524765566606	miss	0	inside	inside	inside	inside	inside
+matrix	f3_3	mesh	partly filled group	L280	44841.53872644287	30755.000713392816	outside	44836.26851147197	30752.524765566606	miss	0	inside	inside	inside	inside	inside
+matrix	f3_3	new	partly filled group	L280	44841.53872644287	30755.000713392816	outside	44836.26851147197	30752.524765566606	miss	0	inside	inside	inside	inside	inside
+matrix	f4_in_6	cmd	rib or bosses fill	L283	81257.43255943555	28570.287939558893	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	f4_in_6	mesh	rib or bosses fill	L283	81257.43255943555	28570.287939558893	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	f4_in_6	new	rib or bosses fill	L283	81257.43255943555	28570.287939558893	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	f4_out_6	cmd	rib or bosses fill	L283	86652.42147896656	30377.261466528154	outside	86643.76279046368	30472.460417886618	miss	0	inside	inside	inside	inside	inside
+matrix	f4_out_6	mesh	rib or bosses fill	L283	86652.42147896656	30377.261466528154	outside	86643.76279046368	30472.460417886618	miss	0	inside	inside	inside	inside	inside
+matrix	f4_out_6	new	rib or bosses fill	L283	86652.42147896656	30377.261466528154	outside	86643.76279046368	30472.460417886618	miss	0	inside	inside	inside	inside	inside
+matrix	f4_out_6.5	cmd	rib or bosses fill	L280	92324.81935072404	30115.424673940637	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	f4_out_6.5	mesh	rib or bosses fill	L280	92324.81935072404	30115.424673940637	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	f4_out_6.5	new	rib or bosses fill	L280	92324.81935072404	30115.424673940637	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	f4_out_8	cmd	rib or bosses fill	L280	108233.03661417605	29355.027182068767	outside	108232.98998123153	29354.2398780125	miss	0	inside	inside	inside	inside	inside
+matrix	f4_out_8	mesh	rib or bosses fill	L280	108233.03661417605	29355.027182068767	outside	108232.98998123153	29354.2398780125	miss	0	inside	inside	inside	inside	inside
+matrix	f4_out_8	new	rib or bosses fill	L280	108233.03661417605	29355.027182068767	outside	108232.98998123153	29354.2398780125	miss	0	inside	inside	inside	inside	inside
+matrix	f5_2	cmd	pockets meet	L283	33322.06432944248	33497.84085681652	outside	33311.82785775632	33550.18347716207	miss	0	inside	inside	inside	inside	inside
+matrix	f5_2	mesh	pockets meet	L283	33322.06432944248	33497.84085681652	outside	33311.82785775632	33550.18347716207	miss	0	inside	inside	inside	inside	inside
+matrix	f5_2	new	pockets meet	L283	33322.06432944248	33497.84085681652	outside	33311.82785775632	33550.18347716207	miss	0	inside	inside	inside	inside	inside
+matrix	f5_2.5	cmd	pockets meet	L283	40997.17004232848	33228.50812559556	outside	40984.07191511001	33218.02962382172	miss	0	inside	inside	inside	inside	inside
+matrix	f5_2.5	mesh	pockets meet	L283	40997.17004232848	33228.50812559556	outside	40984.07191511001	33218.02962382172	miss	0	inside	inside	inside	inside	inside
+matrix	f5_2.5	new	pockets meet	L283	40997.17004232848	33228.50812559556	outside	40984.07191511001	33218.02962382172	miss	0	inside	inside	inside	inside	inside
+matrix	f5_3	cmd	pockets meet	L280	48473.53872644287	32963.000713392816	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	f5_3	mesh	pockets meet	L280	48473.53872644287	32963.000713392816	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	f5_3	new	pockets meet	L280	48473.53872644287	32963.000713392816	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	f6_2	cmd	boss bevel gone	L280	31992.0	32549.627416997973	inside	31983.764501987258	32542.76450198789	miss	0	refused	refused	inside	inside	inside
+matrix	f6_2	mesh	boss bevel gone	L280	31992.0	32549.627416997973	inside	31983.76450198823	32542.764501987793	miss	0	refused	refused	inside	inside	inside
+matrix	f6_2	new	boss bevel gone	L280	31992.0	32549.627416997973	inside	31983.764501987258	32542.76450198789	miss	0	refused	refused	inside	inside	inside
+matrix	f6_3	cmd	boss bevel gone	L280	46588.0	31893.627416997973	inside	46572.55844122719	31886.42135623733	miss	0	refused	refused	inside	inside	inside
+matrix	f6_3	mesh	boss bevel gone	L280	46588.0	31893.627416997973	inside	46572.55844122667	31886.42135623731	miss	0	refused	refused	inside	inside	inside
+matrix	f6_3	new	boss bevel gone	L280	46588.0	31893.627416997973	inside	46572.55844122719	31886.42135623733	miss	0	refused	refused	inside	inside	inside
+matrix	f7_pocket_1.707106771186548	mesh	bevel below tolerance	L280	27810.0586308442	33058.50043791135	refused	-	-	-	0	refused	refused	inside	inside	refused
+matrix	f7_rib_1.707106771186548	mesh	bevel below tolerance	L280	27202.529632066202	32346.73593784354	refused	-	-	-	0	refused	refused	inside	inside	refused
+matrix	f8_flush_1	cmd	flush split	L227	15971.725616774725	32223.487458173753	refused	-	-	-	0	refused	inside	inside	inside	inside
+matrix	f8_flush_1	mesh	flush split	L227	15971.725616774725	32223.487458173753	refused	-	-	-	0	refused	inside	inside	inside	inside
+matrix	f8_flush_1	new	flush split	L227	15971.725616774725	32223.487458173753	refused	-	-	-	0	refused	inside	inside	inside	inside
+matrix	f8_pyramid_1	mesh	concurrent apex	L227	6373.110626859132	12986.316010800758	refused	-	-	-	0	refused	inside	inside	inside	inside
+matrix	loft_equal_open_4	cmd	opening closes	L283	157631.37864275614	80957.86038854468	outside	157598.903522803	81047.90167137855	miss	1	refused	refused	refused	refused	refused
+matrix	loft_equal_open_4	mesh	opening closes	L283	157631.37864275614	80957.86038854468	outside	157598.903522803	81047.90167137855	miss	1	refused	refused	refused	refused	refused
+matrix	loft_equal_open_4	new	opening closes	L283	157631.37864275614	80957.86038854468	outside	157598.903522803	81047.90167137855	miss	1	refused	refused	refused	refused	refused
+matrix	loft_equal_open_4.05	cmd	opening closes	L280	159439.16916744178	80924.38791999099	outside	159411.02608772487	81007.65009434026	miss	1	refused	refused	refused	refused	refused
+matrix	loft_equal_open_4.05	mesh	opening closes	L280	159439.16916744178	80924.38791999099	outside	159411.02608772487	81007.65009434026	miss	1	refused	refused	refused	refused	refused
+matrix	loft_equal_open_4.05	new	opening closes	L280	159439.16916744178	80924.38791999099	outside	159411.02608772487	81007.65009434026	miss	1	refused	refused	refused	refused	refused
+matrix	loft_four_2	cmd	partly filled group	L283	83199.95509984472	84353.9060074655	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	loft_four_2	mesh	partly filled group	L283	83199.95509984472	84353.9060074655	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	loft_four_2	new	partly filled group	L283	83199.95509984472	84353.9060074655	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	loft_four_2.05	cmd	partly filled group	L280	85199.88262206677	84312.40686199607	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	loft_four_2.05	mesh	partly filled group	L280	85199.88262206677	84312.40686199607	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	loft_four_2.05	new	partly filled group	L280	85199.88262206677	84312.40686199607	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	loft_four_2.95	cmd	partly filled group	L280	120592.68947067531	83570.66628736095	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	loft_four_2.95	mesh	partly filled group	L280	120592.68947067531	83570.66628736095	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	loft_four_2.95	new	partly filled group	L280	120592.68947067531	83570.66628736095	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	loft_four_3	cmd	partly filled group	L283	122525.45872378524	83361.74981342648	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	loft_four_3	mesh	partly filled group	L283	122525.45872378524	83361.74981342648	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	loft_four_3	new	partly filled group	L283	122525.45872378524	83361.74981342648	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	loft_four_3.05	cmd	partly filled group	L280	124446.45901763241	83326.4640064149	outside	124365.22091774309	83307.06152150751	miss	0	inside	inside	inside	inside	inside
+matrix	loft_four_3.05	mesh	partly filled group	L280	124446.45901763241	83326.4640064149	outside	124365.22091774309	83307.06152150751	miss	0	inside	inside	inside	inside	inside
+matrix	loft_four_3.05	new	partly filled group	L280	124446.45901763241	83326.4640064149	outside	124365.22091774309	83307.06152150751	miss	0	inside	inside	inside	inside	inside
+matrix	loft_four_3.95	cmd	partly filled group	L280	158475.24053176865	82696.5635240213	outside	158351.207841395	82633.76216176682	miss	0	inside	inside	inside	inside	inside
+matrix	loft_four_3.95	mesh	partly filled group	L280	158475.24053176865	82696.5635240213	outside	158351.207841395	82633.76216176682	miss	0	inside	inside	inside	inside	inside
+matrix	loft_four_3.95	new	partly filled group	L280	158475.24053176865	82696.5635240213	outside	158351.207841395	82633.76216176682	miss	0	inside	inside	inside	inside	inside
+matrix	loft_four_4	cmd	group fills	L283	160335.37864275614	82469.86038854468	outside	160208.1860103917	82464.70630311873	miss	0	inside	inside	inside	inside	inside
+matrix	loft_four_4	mesh	group fills	L283	160335.37864275614	82469.86038854468	outside	160208.1860103917	82464.70630311873	miss	0	inside	inside	inside	inside	inside
+matrix	loft_four_4	new	group fills	L283	160335.37864275614	82469.86038854468	outside	160208.1860103917	82464.70630311873	miss	0	inside	inside	inside	inside	inside
+matrix	loft_four_4.05	cmd	group fills	L280	162182.85916744173	82439.98791999098	outside	162055.27533497076	82429.5034674896	miss	0	inside	inside	inside	inside	inside
+matrix	loft_four_4.05	mesh	group fills	L280	162182.85916744173	82439.98791999098	outside	162055.27533497076	82429.5034674896	miss	0	inside	inside	inside	inside	inside
+matrix	loft_four_4.05	new	group fills	L280	162182.85916744173	82439.98791999098	outside	162055.27533497076	82429.5034674896	miss	0	inside	inside	inside	inside	inside
+matrix	loft_island_4	cmd	island fills	L283	174271.37864275614	89421.86038854468	outside	173886.1824849549	89287.70454027576	miss	0	inside	inside	inside	inside	inside
+matrix	loft_island_4	mesh	island fills	L283	174271.37864275614	89421.86038854468	outside	173886.1824849549	89287.70454027576	miss	0	inside	inside	inside	inside	inside
+matrix	loft_island_4	new	island fills	L283	174271.37864275614	89421.86038854468	outside	173886.1824849549	89287.70454027576	miss	0	inside	inside	inside	inside	inside
+matrix	loft_island_4.05	cmd	island fills	L280	176319.3291674418	89394.78791999098	outside	175927.25140836101	89253.68918264765	miss	0	inside	inside	inside	inside	inside
+matrix	loft_island_4.05	mesh	island fills	L280	176319.3291674418	89394.78791999098	outside	175927.25140836101	89253.68918264765	miss	0	inside	inside	inside	inside	inside
+matrix	loft_island_4.05	new	island fills	L280	176319.3291674418	89394.78791999098	outside	175927.25140836101	89253.68918264765	miss	0	inside	inside	inside	inside	inside
+matrix	loft_neck_2	cmd	pockets meet	L283	83247.95509984472	84145.9060074655	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	loft_neck_2	mesh	pockets meet	L283	83247.95509984472	84145.9060074655	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	loft_neck_2	new	pockets meet	L283	83247.95509984472	84145.9060074655	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	loft_neck_2.05	cmd	pockets meet	L283	85249.63262206677	84110.40686199607	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	loft_neck_2.05	mesh	pockets meet	L283	85249.63262206677	84110.40686199607	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	loft_neck_2.05	new	pockets meet	L283	85249.63262206677	84110.40686199607	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	loft_neck_3.95	cmd	pockets meet	L283	158922.85053176864	82784.1635240213	outside	158767.90783686005	82705.71152692674	miss	0	inside	inside	inside	inside	inside
+matrix	loft_neck_3.95	mesh	pockets meet	L283	158922.85053176864	82784.1635240213	outside	158767.90783686005	82705.71152692674	miss	0	inside	inside	inside	inside	inside
+matrix	loft_neck_3.95	new	pockets meet	L283	158922.85053176864	82784.1635240213	outside	158767.90783686005	82705.71152692674	miss	0	inside	inside	inside	inside	inside
+matrix	loft_neck_4	cmd	pockets meet + rib fills	L283	160799.37864275614	82557.86038854468	outside	160640.48852199552	82536.85755895993	miss	0	inside	inside	inside	inside	inside
+matrix	loft_neck_4	mesh	pockets meet + rib fills	L283	160799.37864275614	82557.86038854468	outside	160640.48852199552	82536.85755895993	miss	0	inside	inside	inside	inside	inside
+matrix	loft_neck_4	new	pockets meet + rib fills	L283	160799.37864275614	82557.86038854468	outside	160640.48852199552	82536.85755895993	miss	0	inside	inside	inside	inside	inside
+matrix	loft_neck_4.05	cmd	pockets meet + rib fills	L280	162663.26916744176	82528.38791999099	outside	162503.19045671067	82501.85661402869	miss	0	inside	inside	inside	inside	inside
+matrix	loft_neck_4.05	mesh	pockets meet + rib fills	L280	162663.26916744176	82528.38791999099	outside	162503.19045671067	82501.85661402869	miss	0	inside	inside	inside	inside	inside
+matrix	loft_neck_4.05	new	pockets meet + rib fills	L280	162663.26916744176	82528.38791999099	outside	162503.19045671067	82501.85661402869	miss	0	inside	inside	inside	inside	inside
+matrix	loft_one_4	cmd	rib or bosses fill	L283	156479.37864275614	80477.86038854468	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	loft_one_4	mesh	rib or bosses fill	L283	156479.37864275614	80477.86038854468	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	loft_one_4	new	rib or bosses fill	L283	156479.37864275614	80477.86038854468	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	loft_one_4.05	cmd	rib or bosses fill	L280	158287.16916744178	80444.38791999099	outside	158269.0216243403	80497.48797594362	miss	0	inside	inside	inside	inside	inside
+matrix	loft_one_4.05	mesh	rib or bosses fill	L280	158287.16916744178	80444.38791999099	outside	158269.0216243403	80497.48797594362	miss	0	inside	inside	inside	inside	inside
+matrix	loft_one_4.05	new	rib or bosses fill	L280	158287.16916744178	80444.38791999099	outside	158269.0216243403	80497.48797594362	miss	0	inside	inside	inside	inside	inside
+matrix	loft_touch_4	cmd	rib or bosses fill	L283	157247.37864275614	80669.86038854468	outside	157207.79297680772	80776.2597655273	miss	0	inside	inside	inside	inside	inside
+matrix	loft_touch_4	mesh	rib or bosses fill	L283	157247.37864275614	80669.86038854468	outside	157207.79297680772	80776.2597655273	miss	0	inside	inside	inside	inside	inside
+matrix	loft_touch_4	new	rib or bosses fill	L283	157247.37864275614	80669.86038854468	outside	157207.79297680772	80776.2597655273	miss	0	inside	inside	inside	inside	inside
+matrix	loft_touch_4.05	cmd	rib or bosses fill	L280	159055.16916744178	80636.38791999099	outside	159020.71761123088	80735.363851061	miss	0	inside	inside	inside	inside	inside
+matrix	loft_touch_4.05	mesh	rib or bosses fill	L280	159055.16916744178	80636.38791999099	outside	159020.71761123088	80735.363851061	miss	0	inside	inside	inside	inside	inside
+matrix	loft_touch_4.05	new	rib or bosses fill	L280	159055.16916744178	80636.38791999099	outside	159020.71761123088	80735.363851061	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_equal_open_4	cmd	opening closes	L283	164321.99586587015	84299.46750810808	inside	164321.9958657109	84299.46750811231	match	1	refused	refused	refused	refused	refused
+matrix	wedge_equal_open_4	mesh	opening closes	L283	164321.99586587015	84299.46750810808	inside	164321.9958657109	84299.46750811231	match	1	refused	refused	refused	refused	refused
+matrix	wedge_equal_open_4	new	opening closes	L283	164321.99586587015	84299.46750810808	inside	164321.9958657109	84299.46750811231	match	1	refused	refused	refused	refused	refused
+matrix	wedge_equal_open_4.05	cmd	opening closes	L280	166206.87225144077	84262.75956594457	inside	166206.87225151082	84262.7595659425	match	1	refused	refused	refused	refused	refused
+matrix	wedge_equal_open_4.05	mesh	opening closes	L280	166206.87225144077	84262.75956594457	inside	166206.87225151082	84262.7595659425	match	1	refused	refused	refused	refused	refused
+matrix	wedge_equal_open_4.05	new	opening closes	L280	166206.87225144077	84262.75956594457	inside	166206.87225151082	84262.7595659425	match	1	refused	refused	refused	refused	refused
+matrix	wedge_flush_0.05	mesh	flush split	L227	2188.9669880976435	87589.10962419002	inside	2188.9650898401937	87589.03417158569	miss	0	refused	inside	inside	inside	inside
+matrix	wedge_flush_3.95	mesh	flush split	L227	161651.17419048352	84247.93260932388	refused	-	-	-	0	refused	inside	inside	inside	inside
+matrix	wedge_flush_4	cmd	flush filled	L227	163553.99586587015	83915.46750810808	inside	163553.99586590446	83915.46750810667	match	0	refused	inside	inside	inside	inside
+matrix	wedge_flush_4	mesh	flush filled	L227	163553.99586587015	83915.46750810808	inside	163553.99586590446	83915.46750810667	match	0	refused	inside	inside	inside	inside
+matrix	wedge_flush_4	new	flush filled	L227	163553.99586587015	83915.46750810808	inside	163553.99586590446	83915.46750810667	match	0	refused	inside	inside	inside	inside
+matrix	wedge_flush_4.05	cmd	flush filled	L227	165438.87225144077	83878.75956594457	inside	165438.87225144228	83878.7595659444	match	0	refused	inside	inside	inside	inside
+matrix	wedge_flush_4.05	mesh	flush filled	L227	165438.87225144077	83878.75956594457	inside	165438.87225144228	83878.7595659444	match	0	refused	inside	inside	inside	inside
+matrix	wedge_flush_4.05	new	flush filled	L227	165438.87225144077	83878.75956594457	inside	165438.87225144228	83878.7595659444	match	0	refused	inside	inside	inside	inside
+matrix	wedge_four_2	cmd	partly filled group	L283	86676.20987319201	87827.44466077855	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	wedge_four_2	mesh	partly filled group	L283	86676.20987319201	87827.44466077855	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	wedge_four_2	new	partly filled group	L283	86676.20987319201	87827.44466077855	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	wedge_four_2.05	cmd	partly filled group	L280	88759.64864581567	87782.58747636477	outside	88737.85189459461	87776.37191362712	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_four_2.05	mesh	partly filled group	L280	88759.64864581567	87782.58747636477	outside	88737.85189459461	87776.37191362712	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_four_2.05	new	partly filled group	L280	88759.64864581567	87782.58747636477	outside	88737.85189459461	87776.37191362712	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_four_2.95	cmd	partly filled group	L280	125627.83775612409	86980.92616753696	outside	125590.86593180429	86959.2063903066	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_four_2.95	mesh	partly filled group	L280	125627.83775612409	86980.92616753696	outside	125590.86593180429	86959.2063903066	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_four_2.95	new	partly filled group	L280	125627.83775612409	86980.92616753696	outside	125590.86593180429	86959.2063903066	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_four_3	cmd	partly filled group	L283	127641.0365377185	86768.70987319207	outside	127602.97382237569	86743.33472964607	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_four_3	mesh	partly filled group	L283	127641.0365377185	86768.70987319207	outside	127602.97382237569	86743.33472964607	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_four_3	new	partly filled group	L283	127641.0365377185	86768.70987319207	outside	127602.97382237569	86743.33472964607	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_four_3.05	cmd	partly filled group	L280	129642.30565097195	86730.12730990344	outside	129602.96360548124	86704.32924729866	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_four_3.05	mesh	partly filled group	L280	129642.30565097195	86730.12730990344	outside	129602.96360548124	86704.32924729866	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_four_3.05	new	partly filled group	L280	129642.30565097195	86730.12730990344	outside	129602.96360548124	86704.32924729866	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_four_3.95	cmd	partly filled group	L280	165088.61415854306	86041.40918132785	outside	165022.6282123456	86007.99857565785	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_four_3.95	mesh	partly filled group	L280	165088.61415854306	86041.40918132785	outside	165022.6282123456	86007.99857565785	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_four_3.95	new	partly filled group	L280	165088.61415854306	86041.40918132785	outside	165022.6282123456	86007.99857565785	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_four_4	cmd	group fills	L283	167025.99586587015	85811.46750810808	outside	166958.32881641304	85771.48243342945	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_four_4	mesh	group fills	L283	167025.99586587015	85811.46750810808	outside	166958.32881641304	85771.48243342945	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_four_4	new	group fills	L283	167025.99586587015	85811.46750810808	outside	166958.32881641304	85771.48243342945	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_four_4.05	cmd	group fills	L280	168950.56225144072	85778.35956594456	outside	168880.87763799526	85737.64111116923	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_four_4.05	mesh	group fills	L280	168950.56225144072	85778.35956594456	outside	168880.87763799526	85737.64111116923	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_four_4.05	new	group fills	L280	168950.56225144072	85778.35956594456	outside	168880.87763799526	85737.64111116923	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_island_4	cmd	island fills	L283	180961.99586587015	92763.46750810808	outside	180771.29781827316	92661.96693378637	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_island_4	mesh	island fills	L283	180961.99586587015	92763.46750810808	outside	180771.29781827316	92661.96693378637	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_island_4	new	island fills	L283	180961.99586587015	92763.46750810808	outside	180771.29781827316	92661.96693378637	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_island_4.05	cmd	island fills	L280	183087.0322514408	92733.15956594457	outside	182891.22164023286	92630.15666792492	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_island_4.05	mesh	island fills	L280	183087.0322514408	92733.15956594457	outside	182891.22164023286	92630.15666792492	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_island_4.05	new	island fills	L280	183087.0322514408	92733.15956594457	outside	182891.22164023286	92630.15666792492	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_neck_2	cmd	pockets meet	L283	86724.20987319201	87619.44466077855	outside	86696.52789840277	87591.7626860004	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_neck_2	mesh	pockets meet	L283	86724.20987319201	87619.44466077855	outside	86696.52789840277	87591.7626860004	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_neck_2	new	pockets meet	L283	86724.20987319201	87619.44466077855	outside	86696.52789840277	87591.7626860004	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_neck_2.05	cmd	pockets meet	L283	88809.39864581567	87580.58747636477	outside	88780.3153025785	87552.21344891797	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_neck_2.05	mesh	pockets meet	L283	88809.39864581567	87580.58747636477	outside	88780.3153025785	87552.21344891797	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_neck_2.05	new	pockets meet	L283	88809.39864581567	87580.58747636477	outside	88780.3153025785	87552.21344891797	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_neck_3.95	cmd	pockets meet	L283	165536.22415854305	86129.00918132783	outside	165428.24715642832	86074.33728108557	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_neck_3.95	mesh	pockets meet	L283	165536.22415854305	86129.00918132783	outside	165428.24715642832	86074.33728108557	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_neck_3.95	new	pockets meet	L283	165536.22415854305	86129.00918132783	outside	165428.24715642832	86074.33728108557	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_neck_4	cmd	pockets meet + rib fills	L283	167489.99586587015	85899.46750810808	outside	167379.2680128737	85837.95200729105	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_neck_4	mesh	pockets meet + rib fills	L283	167489.99586587015	85899.46750810808	outside	167379.2680128737	85837.95200729105	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_neck_4	new	pockets meet + rib fills	L283	167489.99586587015	85899.46750810808	outside	167379.2680128737	85837.95200729105	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_neck_4.05	cmd	pockets meet + rib fills	L283	169430.97225144075	85866.75956594457	outside	169317.1435393639	85804.24155601737	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_neck_4.05	mesh	pockets meet + rib fills	L283	169430.97225144075	85866.75956594457	outside	169317.1435393639	85804.24155601737	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_neck_4.05	new	pockets meet + rib fills	L283	169430.97225144075	85866.75956594457	outside	169317.1435393639	85804.24155601737	miss	0	inside	inside	inside	inside	inside
+matrix	wedge_one_4	cmd	one-axis slope and filled boss	L283	163169.99586587015	83819.46750810808	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	wedge_one_4	mesh	one-axis slope and filled boss	L283	163169.99586587015	83819.46750810808	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	wedge_one_4	new	one-axis slope and filled boss	L283	163169.99586587015	83819.46750810808	refused	-	-	-	0	inside	inside	inside	inside	inside
+matrix	wedge_one_4.05	cmd	one-axis slope and filled boss	L280	165054.87225144077	83782.75956594457	inside	165054.87225141493	83782.75956594423	match	0	inside	inside	inside	inside	inside
+matrix	wedge_one_4.05	mesh	one-axis slope and filled boss	L280	165054.87225144077	83782.75956594457	inside	165054.87225141493	83782.75956594423	match	0	inside	inside	inside	inside	inside
+matrix	wedge_one_4.05	new	one-axis slope and filled boss	L280	165054.87225144077	83782.75956594457	inside	165054.87225141493	83782.75956594423	match	0	inside	inside	inside	inside	inside
+matrix	wedge_touch_4	cmd	one-axis slope and filled boss	L283	163937.99586587015	84011.46750810808	inside	163937.9958658648	84011.46750810822	match	0	inside	inside	inside	inside	inside
+matrix	wedge_touch_4	mesh	one-axis slope and filled boss	L283	163937.99586587015	84011.46750810808	inside	163937.9958658648	84011.46750810822	match	0	inside	inside	inside	inside	inside
+matrix	wedge_touch_4	new	one-axis slope and filled boss	L283	163937.99586587015	84011.46750810808	inside	163937.9958658648	84011.46750810822	match	0	inside	inside	inside	inside	inside
+matrix	wedge_touch_4.05	cmd	one-axis slope and filled boss	L280	165822.87225144077	83974.75956594457	inside	165822.87225141158	83974.75956594551	match	0	inside	inside	inside	inside	inside
+matrix	wedge_touch_4.05	mesh	one-axis slope and filled boss	L280	165822.87225144077	83974.75956594457	inside	165822.87225141158	83974.75956594551	match	0	inside	inside	inside	inside	inside
+matrix	wedge_touch_4.05	new	one-axis slope and filled boss	L280	165822.87225144077	83974.75956594457	inside	165822.87225141158	83974.75956594551	match	0	inside	inside	inside	inside	inside
+notch_extra	notch10_w4_cap1	mesh	notch separates	L283	45390.42519907963	23302.398479762647	outside	41719.753400	-	miss	0	refused	refused	inside	inside	inside
+notch_extra	notch10_w4_cap1	new	notch separates	L283	45390.42519907963	23302.398479762647	outside	41719.753400	-	miss	0	refused	refused	inside	inside	inside
+notch_extra	notch10_w4_cap2	mesh	notch separates	L283	35953.61913653748	19780.538580238153	outside	31718.228599	-	miss	0	refused	refused	inside	inside	inside
+notch_extra	notch10_w4_cap2	new	notch separates	L283	35953.61913653748	19780.538580238153	outside	31718.228599	-	miss	0	refused	refused	inside	inside	inside
+notch_extra	notch10_w4_side	mesh	notch separates	L283	50403.59225515204	25367.260168048066	outside	47145.278201	-	miss	0	refused	refused	inside	inside	inside
+notch_extra	notch10_w4_side	new	notch separates	L283	50403.59225515204	25367.260168048066	outside	47145.278201	-	miss	0	refused	refused	inside	inside	inside

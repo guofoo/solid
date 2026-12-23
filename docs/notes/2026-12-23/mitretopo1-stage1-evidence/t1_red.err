@@ -1,0 +1,13 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 8.92s
+     Running tests/topo_far.rs (target/release/build/solid-model/3fc67c96ce025817/out/topo_far-3fc67c96ce025817)
+MEAS	far_decline_after_closure	mesh	L280	tri	92324.81936721808	30115.424675026235	92324.820	30115.420	0.01	0.01	0.0006060198104237092	0.0006717005642997703	-
+
+thread 'far_decline_after_closure' (340030680) panicked at crates/model/tests/topo_far.rs:39:19:
+far erosion published at 92324.81936721808 mm³
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+error: test failed, to rerun pass `-p solid-model --test topo_far`
+real 9.82
+user 14.66
+sys 1.39

@@ -1,0 +1,34 @@
+
+running 5 tests
+test reviewed_corners ... FAILED
+test square_stock_keeps_a_filled_rib ... ok
+test outward ... FAILED
+test inward ... FAILED
+test loft_and_wedge ... FAILED
+
+failures:
+
+failures:
+    inward
+    loft_and_wedge
+    outward
+    reviewed_corners
+
+test result: FAILED. 1 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 34.31s
+
+
+running 4 tests
+test probe_item11 ... ok
+test probe_item2 ... ok
+test probe_notch_extra ... ok
+test probe_item4 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.42s
+
+
+running 2 tests
+test inspect_bevel ... ok
+test far_decline_after_closure ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+

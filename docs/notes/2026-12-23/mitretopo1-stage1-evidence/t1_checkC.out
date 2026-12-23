@@ -1,0 +1,8 @@
+A protected Counter({('matrix', 'inside'): 396, ('matrix', 'refused'): 48, ('item2', 'inside'): 9, ('notch_extra', 'refused'): 6, ('item4', 'inside'): 3, ('item2', 'refused'): 1})
+A recovered Counter({'layers': 626})
+A remaining Counter({'opening closes': 60, 'flush split': 30, 'flush filled': 30, 'arms fill after bevel': 21, 'boss bevel gone': 7, 'notch separates': 6, 'sloping rib fills': 3, 'bevel below tolerance': 2, 'concurrent apex': 1})
+A first11 15
+B protected Counter({('matrix', 'inside'): 417, ('matrix', 'refused'): 27, ('item2', 'inside'): 10, ('notch_extra', 'refused'): 6, ('item4', 'inside'): 3})
+B recovered Counter({'layers': 626, 'split': 60, 'concurrent': 1})
+B remaining Counter({'opening closes': 60, 'arms fill after bevel': 21, 'boss bevel gone': 7, 'notch separates': 6, 'sloping rib fills': 3, 'bevel below tolerance': 2})
+B first11 15

@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/topotables.py", line 174, in <module>
+    else:tables(tags)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/topotables.py", line 108, in tables
+    for tag in tags:new[tag],cs[tag]=parse(tag+'class')
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/topotables.py", line 29, in parse
+    assert m[2]==k and m[4]==r[6 if g=='matrix' else 4],(m,r)
+AssertionError: (['MEAS', 'inward', 'new', 'layers', 'tri', '150353.60434018963', '77261.24297684478', '150353.604', '77261.243', '0.001', '0.001', '0.000016926401412394637', '0.000016912774372142757', '-'], ['CELL', 'draft15_touch_4', 'new:5:'])
+real 0.05
+user 0.03
+sys 0.00
