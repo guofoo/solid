@@ -1,0 +1,31 @@
+case	entry	route	rawV	rawA	shownV	shownA	stepV	stepA	refusal	cpu_s
+f1_1	new	tri	16307.987579	32895.982276	16307.988	32895.982	0.001000	0.001000	-	0.0058
+f1_2	mesh	tri	31594.064329	32153.840857	31594.064	32153.841	0.001000	0.001000	-	0.0045
+f2_0.5	cmd	tri	8266.689423	33236.790965	8266.689	33236.791	0.001000	0.001000	-	0.0020
+f2_2	new	tri	31690.064329	32345.840857	31690.064	32345.841	0.001000	0.001000	-	0.0023
+f3_2.5	new	refused	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.	0.0010
+f4_in_6	cmd	refused	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.	0.0003
+f5_2.5	mesh	refused	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.	0.0010
+f6_2	cmd	refused	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.	0.0025
+f8_pyramid_1	new	exact	6373.110627	12986.316011	6373.111	12986.316	0.001000	0.001000	-	0.0026
+draft2_one_3.95	new	tri	169407.594393	88145.286416	169407.594	88145.286	0.001000	0.001000	-	0.0018
+draft5_touch_0.05	cmd	tri	2230.447943	89248.031458	2230.448	89248.031	0.001000	0.001000	-	0.0023
+draft15_equal_open_3.95	cmd	tri	148989.415303	77940.244172	148989.415	77940.244	0.001000	0.001000	-	0.0017
+draft5_neck_2.05	mesh	refused	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.	0.0010
+draft15_four_2.95	mesh	refused	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.	0.0012
+draft30_island_4.05	new	refused	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.	0.0007
+draft30_flush_3.95	mesh	refused	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.	0.0003
+draft-2_one_3.95	cmd	tri	177136.642227	92063.089825	177136.642	92063.090	0.001000	0.001000	-	0.0018
+draft-5_touch_4.05	mesh	refused	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.	0.0009
+draft-15_equal_open_3.95	new	tri	208676.341573	108196.097908	208676.342	108196.098	0.001000	0.001000	-	0.0013
+draft-15_four_1.95	new	tri	108451.667175	112448.335570	108451.667	112448.336	0.001000	0.001000	-	0.0043
+draft-15_island_4	cmd	refused	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.	0.0005
+draft-30_neck_3.95	mesh	refused	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.	0.0008
+draft-30_one_0.05	cmd	tri	3543.776961	141785.727239	3543.777	141785.727	0.001000	0.001000	-	0.0014
+loft_one_3.95	new	exact	154658.750532	80708.163524	154658.751	80708.164	0.001000	0.001000	-	0.0020
+loft_one_3.95	mesh	tri	154658.750532	80708.163524	154658.751	80708.164	0.001000	0.001000	-	0.0009
+loft_neck_2.05	cmd	refused	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.	0.0013
+loft_island_4	mesh	refused	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.	0.0008
+wedge_one_4.05	new	refused	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.	0.0006
+wedge_touch_4	cmd	refused	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.	0.0054
+wedge_four_2.95	mesh	refused	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.	0.0015

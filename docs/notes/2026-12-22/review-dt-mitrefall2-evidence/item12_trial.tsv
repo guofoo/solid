@@ -1,0 +1,19 @@
+label	case	entry	route	rawV	rawA	shownV	shownA	stepV	stepA	refusal
+ex1_f1_1mm	f1_1	new	tri	16307.987579	32895.982276	16307.988	32895.982	0.001000	0.001000	-
+ex1_f1_1mm	f1_1	cmd	tri	16307.987579	32895.982276	16307.988	32895.982	0.001000	0.001000	-
+ex1_f1_1mm	f1_1	mesh	tri	16307.987579	32895.982276	16307.988	32895.982	0.001000	0.001000	-
+ex2_f3_2.5mm	f3_2.5	new	refused	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ex2_f3_2.5mm	f3_2.5	cmd	refused	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ex2_f3_2.5mm	f3_2.5	mesh	refused	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ex3a_wedge_one_4.05	wedge_one_4.05	new	refused	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ex3a_wedge_one_4.05	wedge_one_4.05	cmd	refused	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ex3a_wedge_one_4.05	wedge_one_4.05	mesh	refused	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ex3b_wedge_touch_4	wedge_touch_4	new	refused	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ex3b_wedge_touch_4	wedge_touch_4	cmd	refused	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ex3b_wedge_touch_4	wedge_touch_4	mesh	refused	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ex3c_wedge_touch_4.05	wedge_touch_4.05	new	refused	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ex3c_wedge_touch_4.05	wedge_touch_4.05	cmd	refused	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ex3c_wedge_touch_4.05	wedge_touch_4.05	mesh	refused	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+win_no_thinner_f8_flush	f8_flush_1	new	refused	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+win_no_thinner_f8_flush	f8_flush_1	cmd	refused	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+win_no_thinner_f8_flush	f8_flush_1	mesh	refused	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
