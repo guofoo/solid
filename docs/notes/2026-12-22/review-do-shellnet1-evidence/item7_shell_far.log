@@ -1,0 +1,12 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewRm/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.80s
+     Running tests/shell_far.rs (target/release/build/solid-engine/4df777514ba5afcb/out/shell_far-4df777514ba5afcb)
+
+running 2 tests
+test far_shells_keep_their_route_and_their_figures has been running for over 60 seconds
+test the_stored_bevel_net_keeps_the_far_posts_and_their_walls has been running for over 60 seconds
+test far_shells_keep_their_route_and_their_figures ... ok
+test the_stored_bevel_net_keeps_the_far_posts_and_their_walls ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 101.97s
+
