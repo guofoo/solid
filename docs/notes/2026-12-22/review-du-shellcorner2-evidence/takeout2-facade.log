@@ -1,0 +1,27 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/vendor/csg_brep_model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 8.61s
+     Running unittests src/lib.rs (target/release/build/makepad-csg-brep-model/c7a2a8346f875b34/out/makepad_csg_brep_model-c7a2a8346f875b34)
+
+running 3 tests
+test ops::shell_route_tests::the_scan_names_each_route ... ok
+test ops::shell_route_tests::a_mitre_that_passes_is_the_answer ... ok
+test ops::shell_route_tests::a_refused_mitre_leaves_nothing_for_the_rolling_offset ... FAILED
+
+failures:
+
+---- ops::shell_route_tests::a_refused_mitre_leaves_nothing_for_the_rolling_offset stdout ----
+
+thread '<unnamed>' (339823456) panicked at vendor/csg_brep_model/src/ops.rs:1637:31:
+t 2: the Shell gave Err(Classified { kind: ShellOffset("2 mm"), message: "a wall of 2 mm could not be made in this part (the kernel's inward offset failed: offset::offset_executive::p2::shell_brep: upstream status 1001)" }), the rolling offset Ok(())
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'ops::shell_route_tests::a_refused_mitre_leaves_nothing_for_the_rolling_offset' (339823453) panicked at vendor/csg_brep_model/src/ops.rs:1575:94:
+called `Result::unwrap()` on an `Err` value: Any { .. }
+
+
+failures:
+    ops::shell_route_tests::a_refused_mitre_leaves_nothing_for_the_rolling_offset
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 41 filtered out; finished in 0.46s
+
+error: test failed, to rerun pass `-p makepad-csg-brep-model --lib`

@@ -1,0 +1,4 @@
+name	stock_exact	shell_exact	shell_vol	shell_faces	shell_cpu_s	stock_cpu_s	words
+L1_plate_20_pockets_holes	true	true	55306.147748522	261	57.967028	1.212904	
+L2_late_fail_rounded_u_16h	true	true	37983.008158583	69	1.889172	2.021970	
+L3_staircase_12_holes	true	true	46623.609814201	72	71.806772	1.637082	

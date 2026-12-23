@@ -1,0 +1,217 @@
+file	item_id	item_name	kind	suppressed	exact	raw_vol	shown_vol	vol_step	area	centre_x	centre_y	centre_z	faces	words
+app/src/export/seedfail.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+app/src/export/seedfail.solid	17	Chamfer 1	root	false	refused									Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/fixtures/recheck-border.solid	13	Shell 1	shell	true	exact	166037.622978694	166037.622978694	0.001000	39898.426659458	-48.673576705	5.668723663	-9.605182791	16	
+crates/model/tests/fixtures/recheck-border.solid	17	Hole 3	root	false	exact	163441.273437859	163441.273437859	0.001000	40436.236383958	-47.257648062	5.627952079	-9.637353991	21	
+crates/model/tests/seed_off/enclosure-utn.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/enclosure-utn.solid	17	Chamfer 1	root	false	exact	77973.774294073	77973.774294073	0.001000	53416.500036930	-0.317462509	-6.267100909	0.067466523	73	
+crates/model/tests/seed_off/review_ab/C-m1sup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/C-m1sup.solid	17	Chamfer 1	root	false	refused									Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/C-on.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/C-on.solid	17	Chamfer 1	root	false	refused									Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/C-seedfail.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/C-seedfail.solid	17	Chamfer 1	root	false	refused									Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/C-seedsup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/C-seedsup.solid	17	Chamfer 1	root	false	refused									Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/CM-m1sup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/CM-m1sup.solid	17	Chamfer 1	root	false	exact	78150.488879956	78150.488879956	0.001000	53133.756698107	-0.359707630	-6.237101221	0.083896166	67	
+crates/model/tests/seed_off/review_ab/CM-on.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/CM-on.solid	17	Chamfer 1	root	false	exact	77973.774294073	77973.774294073	0.001000	53416.500036930	-0.317462509	-6.267100909	0.067466523	73	
+crates/model/tests/seed_off/review_ab/CM-seedfail.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/CM-seedfail.solid	17	Chamfer 1	root	false	refused									Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/CM-seedsup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/CM-seedsup.solid	17	Chamfer 1	root	false	exact	78209.393741916	78209.393741916	0.001000	53039.508918500	-0.316506097	-6.227131452	0.067263268	65	
+crates/model/tests/seed_off/review_ab/D6-allsup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/D6-allsup.solid	17	Chamfer 1	root	false	exact	78183.475602495	78183.475602495	0.001000	53031.654936865	-0.316611021	-6.223062946	0.068611583	65	
+crates/model/tests/seed_off/review_ab/D6-seedsup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/D6-seedsup.solid	17	Chamfer 1	root	false	exact	78183.475602495	78183.475602495	0.001000	53031.654936865	-0.316611021	-6.223062946	0.068611583	65	
+crates/model/tests/seed_off/review_ab/F70n-on.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/F70n-on.solid	17	Chamfer 1	root	false	exact	78091.584017995	78091.584017995	0.001000	53228.004477715	-0.316983582	-6.247086031	0.100554157	69	
+crates/model/tests/seed_off/review_ab/F70n-seedsup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/F70n-seedsup.solid	17	Chamfer 1	root	false	exact	78209.393741916	78209.393741916	0.001000	53039.508918500	-0.316506097	-6.227131452	0.067263268	65	
+crates/model/tests/seed_off/review_ab/F70p-on.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/F70p-on.solid	17	Chamfer 1	root	false	exact	78150.488879956	78150.488879956	0.001000	53133.756698107	-0.359707630	-6.237101221	0.083896166	67	
+crates/model/tests/seed_off/review_ab/F70p-seedsup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/F70p-seedsup.solid	17	Chamfer 1	root	false	exact	78209.393741916	78209.393741916	0.001000	53039.508918500	-0.316506097	-6.227131452	0.067263268	65	
+crates/model/tests/seed_off/review_ab/L-m1sup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/L-m1sup.solid	17	Chamfer 1	root	false	refused									Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/L-on.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/L-on.solid	17	Chamfer 1	root	false	refused									Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/L-seedfail.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/L-seedfail.solid	17	Chamfer 1	root	false	refused									Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/L-seedsup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/L-seedsup.solid	17	Chamfer 1	root	false	refused									Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/LL-m1sup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/LL-m1sup.solid	17	Chamfer 1	root	false	exact	78150.488879956	78150.488879956	0.001000	53133.756698107	-0.359707630	-6.237101221	0.083896166	67	
+crates/model/tests/seed_off/review_ab/LL-on.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/LL-on.solid	17	Chamfer 1	root	false	exact	78091.584017995	78091.584017995	0.001000	53228.004477715	-0.402974337	-6.247086031	0.067364743	69	
+crates/model/tests/seed_off/review_ab/LL-seedfail.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/LL-seedfail.solid	17	Chamfer 1	root	false	refused									Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/LL-seedsup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/LL-seedsup.solid	17	Chamfer 1	root	false	exact	78209.393741916	78209.393741916	0.001000	53039.508918500	-0.316506097	-6.227131452	0.067263268	65	
+crates/model/tests/seed_off/review_ab/LM-m1sup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/LM-m1sup.solid	17	Chamfer 1	root	false	exact	78150.488879956	78150.488879956	0.001000	53133.756698107	-0.359707630	-6.237101221	0.083896166	67	
+crates/model/tests/seed_off/review_ab/LM-on.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/LM-on.solid	17	Chamfer 1	root	false	exact	77973.774294073	77973.774294073	0.001000	53416.500036930	-0.317462509	-6.267100909	0.067466523	73	
+crates/model/tests/seed_off/review_ab/LM-seedfail.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/LM-seedfail.solid	17	Chamfer 1	root	false	refused									Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/LM-seedsup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/LM-seedsup.solid	17	Chamfer 1	root	false	exact	78209.393741916	78209.393741916	0.001000	53039.508918500	-0.316506097	-6.227131452	0.067263268	65	
+crates/model/tests/seed_off/review_ab/M-m1sup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/M-m1sup.solid	17	Chamfer 1	root	false	refused									Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/M-on.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/M-on.solid	17	Chamfer 1	root	false	refused									Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/M-seedfail.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/M-seedfail.solid	17	Chamfer 1	root	false	refused									Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/M-seedsup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/M-seedsup.solid	17	Chamfer 1	root	false	refused									Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/ML-m1sup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/ML-m1sup.solid	17	Chamfer 1	root	false	exact	78150.488879956	78150.488879956	0.001000	53133.756698107	-0.359707630	-6.237101221	0.083896166	67	
+crates/model/tests/seed_off/review_ab/ML-on.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/ML-on.solid	17	Chamfer 1	root	false	exact	78091.584017995	78091.584017995	0.001000	53228.004477715	-0.402974337	-6.247086031	0.067364743	69	
+crates/model/tests/seed_off/review_ab/ML-seedfail.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/ML-seedfail.solid	17	Chamfer 1	root	false	refused									Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/ML-seedsup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/ML-seedsup.solid	17	Chamfer 1	root	false	exact	78209.393741916	78209.393741916	0.001000	53039.508918500	-0.316506097	-6.227131452	0.067263268	65	
+crates/model/tests/seed_off/review_ab/MM-m1sup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/MM-m1sup.solid	17	Chamfer 1	root	false	exact	78150.488879956	78150.488879956	0.001000	53133.756698107	-0.359707630	-6.237101221	0.083896166	67	
+crates/model/tests/seed_off/review_ab/MM-on.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/MM-on.solid	17	Chamfer 1	root	false	exact	77973.774294073	77973.774294073	0.001000	53416.500036930	-0.317462509	-6.267100909	0.067466523	73	
+crates/model/tests/seed_off/review_ab/MM-seedfail.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/MM-seedfail.solid	17	Chamfer 1	root	false	refused									Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/MM-seedsup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/MM-seedsup.solid	17	Chamfer 1	root	false	exact	78209.393741916	78209.393741916	0.001000	53039.508918500	-0.316506097	-6.227131452	0.067263268	65	
+crates/model/tests/seed_off/review_ab/RP-on.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/RP-on.solid	17	Chamfer 1	root	false	exact	78091.584017995	78091.584017995	0.001000	53228.004477715	-0.316983582	-6.247086031	0.100554157	69	
+crates/model/tests/seed_off/review_ab/RP-seedsup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/RP-seedsup.solid	17	Chamfer 1	root	false	exact	78209.393741916	78209.393741916	0.001000	53039.508918500	-0.316506097	-6.227131452	0.067263268	65	
+crates/model/tests/seed_off/review_ab/RPxy-on.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/RPxy-on.solid	17	Chamfer 1	root	false	exact	78091.584017995	78091.584017995	0.001000	53228.004477715	-0.402974337	-6.247086031	0.067364743	69	
+crates/model/tests/seed_off/review_ab/RPxy-seedfail.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/RPxy-seedfail.solid	17	Chamfer 1	root	false	refused									Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/RPxy-seedsup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/RPxy-seedsup.solid	17	Chamfer 1	root	false	exact	78209.393741916	78209.393741916	0.001000	53039.508918500	-0.316506097	-6.227131452	0.067263268	65	
+crates/model/tests/seed_off/review_ab/Y-on.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/Y-on.solid	17	Chamfer 1	root	false	exact	78091.584017995	78091.584017995	0.001000	53228.004477715	-0.316983582	-6.247086031	0.100554157	69	
+crates/model/tests/seed_off/review_ab/Y-seedsup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/Y-seedsup.solid	17	Chamfer 1	root	false	exact	78209.393741916	78209.393741916	0.001000	53039.508918500	-0.316506097	-6.227131452	0.067263268	65	
+crates/model/tests/seed_off/review_ab/allsup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/allsup.solid	17	Chamfer 1	root	false	exact	78209.393741916	78209.393741916	0.001000	53039.508918500	-0.316506097	-6.227131452	0.067263268	65	
+crates/model/tests/seed_off/review_ab/none.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+crates/model/tests/seed_off/review_ab/none.solid	17	Chamfer 1	root	false	refused									Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/step_round/tour.solid	13	Shell 1	shell	false	exact	7152.000000000	7152.000000000	0.001000	7432.000000000	-0.000000000	-2.355704698	0.000000000	11	
+crates/model/tests/step_round/tour.solid	19	Hole 1	root	false	exact	71563.157104732	71563.157104732	0.001000	13219.151377819	-5.266244508	12.638957333	0.191488628	22	
+demos/fixtures/history-plate.solid	13	Shell 1	shell	false	exact	20034.230804637	20034.230804637	0.001000	20737.471600758	2.982428004	9.650551398	0.633700205	31	
+docs/notes/2026-12-02/by-hand-4/enclosure.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-02/by-hand-4/enclosure.solid	17	Chamfer 1	root	false	exact	77973.774294073	77973.774294073	0.001000	53416.500036930	-0.317462509	-6.267100909	0.067466523	73	
+docs/notes/2026-12-02/by-hand-5/encl-f9.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-02/by-hand-5/encl-f9.solid	17	Chamfer 1	root	false	exact	77973.774294073	77973.774294073	0.001000	53416.500036930	-0.317462509	-6.267100909	0.067466523	73	
+docs/notes/2026-12-02/by-hand-5/enclosure-utn.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-02/by-hand-5/enclosure-utn.solid	17	Chamfer 1	root	false	exact	77973.774294073	77973.774294073	0.001000	53416.500036930	-0.317462509	-6.267100909	0.067466523	73	
+docs/notes/2026-12-02/by-hand-5/enclosure.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-02/by-hand-5/enclosure.solid	31	Cut 4	root	false	exact	77379.357421141	77379.357421141	0.001000	53199.663808935	-0.112491170	-6.314886452	0.325326877	77	
+docs/notes/2026-12-03/by-hand-7/tray-v1.solid	3	Shell 1	shell	false	exact	21312.000000000	21312.000000000	0.001000	21912.000000000	0.000000000	5.932432432	0.000000000	11	
+docs/notes/2026-12-03/by-hand-7/tray-v1.solid	18	Union 2	root	false	exact	22440.424627279	22440.424627279	0.001000	23282.902543894	0.000000000	5.969618666	-0.413539412	83	
+docs/notes/2026-12-03/by-hand-7/tray.solid	3	Shell 1	shell	false	exact	35062.500000000	35062.500000000	0.001000	28900.000000000	0.000000000	7.867647059	0.000000000	11	
+docs/notes/2026-12-03/by-hand-7/tray.solid	18	Union 2	root	false	exact	35726.924627053	35726.924627053	0.001000	30534.902543891	-0.000000000	7.851119792	-0.321886088	99	
+docs/notes/2026-12-05/review-w-work/parts/shelled-fillet.solid	3	Feature 3	shell	false	exact	2337.569250766	2337.569250766	0.001000	4679.327291710	-0.000000000	-0.000000000	0.000000000	52	
+docs/notes/2026-12-06/by-hand-11/parts/enc.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/by-hand-11/parts/enc.solid	31	Cut 4	root	false	exact	77379.357421141	77379.357421141	0.001000	53199.663808935	-0.112491170	-6.314886452	0.325326877	77	
+docs/notes/2026-12-06/by-hand-12/parts/o-enc.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/by-hand-12/parts/o-enc.solid	31	Cut 4	root	false	exact	77379.357421141	77379.357421141	0.001000	53199.663808935	-0.112491170	-6.314886452	0.325326877	77	
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-m1sup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-m1sup.solid	17	Chamfer 1	root	false	refused									Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-on.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-on.solid	17	Chamfer 1	root	false	refused									Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedfail.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedfail.solid	17	Chamfer 1	root	false	refused									Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedsup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedsup.solid	17	Chamfer 1	root	false	refused									Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-m1sup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-m1sup.solid	17	Chamfer 1	root	false	exact	78150.488879956	78150.488879956	0.001000	53133.756698107	-0.359707630	-6.237101221	0.083896166	67	
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-on.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-on.solid	17	Chamfer 1	root	false	exact	77973.774294073	77973.774294073	0.001000	53416.500036930	-0.317462509	-6.267100909	0.067466523	73	
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedfail.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedfail.solid	17	Chamfer 1	root	false	refused									Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedsup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedsup.solid	17	Chamfer 1	root	false	exact	78209.393741916	78209.393741916	0.001000	53039.508918500	-0.316506097	-6.227131452	0.067263268	65	
+docs/notes/2026-12-06/review-ab-work/parts-v2/D6-allsup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/D6-allsup.solid	17	Chamfer 1	root	false	exact	78183.475602495	78183.475602495	0.001000	53031.654936865	-0.316611021	-6.223062946	0.068611583	65	
+docs/notes/2026-12-06/review-ab-work/parts-v2/D6-seedsup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/D6-seedsup.solid	17	Chamfer 1	root	false	exact	78183.475602495	78183.475602495	0.001000	53031.654936865	-0.316611021	-6.223062946	0.068611583	65	
+docs/notes/2026-12-06/review-ab-work/parts-v2/F70n-on.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/F70n-on.solid	17	Chamfer 1	root	false	exact	78091.584017995	78091.584017995	0.001000	53228.004477715	-0.316983582	-6.247086031	0.100554157	69	
+docs/notes/2026-12-06/review-ab-work/parts-v2/F70n-seedsup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/F70n-seedsup.solid	17	Chamfer 1	root	false	exact	78209.393741916	78209.393741916	0.001000	53039.508918500	-0.316506097	-6.227131452	0.067263268	65	
+docs/notes/2026-12-06/review-ab-work/parts-v2/F70p-on.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/F70p-on.solid	17	Chamfer 1	root	false	exact	78150.488879956	78150.488879956	0.001000	53133.756698107	-0.359707630	-6.237101221	0.083896166	67	
+docs/notes/2026-12-06/review-ab-work/parts-v2/F70p-seedsup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/F70p-seedsup.solid	17	Chamfer 1	root	false	exact	78209.393741916	78209.393741916	0.001000	53039.508918500	-0.316506097	-6.227131452	0.067263268	65	
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-m1sup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-m1sup.solid	17	Chamfer 1	root	false	refused									Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-on.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-on.solid	17	Chamfer 1	root	false	refused									Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedfail.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedfail.solid	17	Chamfer 1	root	false	refused									Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedsup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedsup.solid	17	Chamfer 1	root	false	refused									Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-m1sup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-m1sup.solid	17	Chamfer 1	root	false	exact	78150.488879956	78150.488879956	0.001000	53133.756698107	-0.359707630	-6.237101221	0.083896166	67	
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-on.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-on.solid	17	Chamfer 1	root	false	exact	78091.584017995	78091.584017995	0.001000	53228.004477715	-0.402974337	-6.247086031	0.067364743	69	
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedfail.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedfail.solid	17	Chamfer 1	root	false	refused									Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedsup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedsup.solid	17	Chamfer 1	root	false	exact	78209.393741916	78209.393741916	0.001000	53039.508918500	-0.316506097	-6.227131452	0.067263268	65	
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-m1sup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-m1sup.solid	17	Chamfer 1	root	false	exact	78150.488879956	78150.488879956	0.001000	53133.756698107	-0.359707630	-6.237101221	0.083896166	67	
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-on.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-on.solid	17	Chamfer 1	root	false	exact	77973.774294073	77973.774294073	0.001000	53416.500036930	-0.317462509	-6.267100909	0.067466523	73	
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedfail.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedfail.solid	17	Chamfer 1	root	false	refused									Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedsup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedsup.solid	17	Chamfer 1	root	false	exact	78209.393741916	78209.393741916	0.001000	53039.508918500	-0.316506097	-6.227131452	0.067263268	65	
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-m1sup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-m1sup.solid	17	Chamfer 1	root	false	refused									Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-on.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-on.solid	17	Chamfer 1	root	false	refused									Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedfail.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedfail.solid	17	Chamfer 1	root	false	refused									Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedsup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedsup.solid	17	Chamfer 1	root	false	refused									Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-m1sup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-m1sup.solid	17	Chamfer 1	root	false	exact	78150.488879956	78150.488879956	0.001000	53133.756698107	-0.359707630	-6.237101221	0.083896166	67	
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-on.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-on.solid	17	Chamfer 1	root	false	exact	78091.584017995	78091.584017995	0.001000	53228.004477715	-0.402974337	-6.247086031	0.067364743	69	
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedfail.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedfail.solid	17	Chamfer 1	root	false	refused									Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedsup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedsup.solid	17	Chamfer 1	root	false	exact	78209.393741916	78209.393741916	0.001000	53039.508918500	-0.316506097	-6.227131452	0.067263268	65	
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-m1sup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-m1sup.solid	17	Chamfer 1	root	false	exact	78150.488879956	78150.488879956	0.001000	53133.756698107	-0.359707630	-6.237101221	0.083896166	67	
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-on.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-on.solid	17	Chamfer 1	root	false	exact	77973.774294073	77973.774294073	0.001000	53416.500036930	-0.317462509	-6.267100909	0.067466523	73	
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedfail.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedfail.solid	17	Chamfer 1	root	false	refused									Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedsup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedsup.solid	17	Chamfer 1	root	false	exact	78209.393741916	78209.393741916	0.001000	53039.508918500	-0.316506097	-6.227131452	0.067263268	65	
+docs/notes/2026-12-06/review-ab-work/parts-v2/RP-on.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/RP-on.solid	17	Chamfer 1	root	false	exact	78091.584017995	78091.584017995	0.001000	53228.004477715	-0.316983582	-6.247086031	0.100554157	69	
+docs/notes/2026-12-06/review-ab-work/parts-v2/RP-seedsup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/RP-seedsup.solid	17	Chamfer 1	root	false	exact	78209.393741916	78209.393741916	0.001000	53039.508918500	-0.316506097	-6.227131452	0.067263268	65	
+docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-on.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-on.solid	17	Chamfer 1	root	false	exact	78091.584017995	78091.584017995	0.001000	53228.004477715	-0.402974337	-6.247086031	0.067364743	69	
+docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedfail.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedfail.solid	17	Chamfer 1	root	false	refused									Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedsup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedsup.solid	17	Chamfer 1	root	false	exact	78209.393741916	78209.393741916	0.001000	53039.508918500	-0.316506097	-6.227131452	0.067263268	65	
+docs/notes/2026-12-06/review-ab-work/parts-v2/Y-on.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/Y-on.solid	17	Chamfer 1	root	false	exact	78091.584017995	78091.584017995	0.001000	53228.004477715	-0.316983582	-6.247086031	0.100554157	69	
+docs/notes/2026-12-06/review-ab-work/parts-v2/Y-seedsup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/Y-seedsup.solid	17	Chamfer 1	root	false	exact	78209.393741916	78209.393741916	0.001000	53039.508918500	-0.316506097	-6.227131452	0.067263268	65	
+docs/notes/2026-12-06/review-ab-work/parts-v2/allsup.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/allsup.solid	17	Chamfer 1	root	false	exact	78209.393741916	78209.393741916	0.001000	53039.508918500	-0.316506097	-6.227131452	0.067263268	65	
+docs/notes/2026-12-06/review-ab-work/parts-v2/none.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+docs/notes/2026-12-06/review-ab-work/parts-v2/none.solid	17	Chamfer 1	root	false	refused									Sketch 3: could not verify the side of Extrude 1 along Line 1.
+tools/gate/parts/enclosure.solid	4	Shell 1	shell	false	exact	73737.743068026	73737.743068026	0.001000	50387.592713904	0.000000000	-6.449061305	0.000000000	19	
+tools/gate/parts/enclosure.solid	17	Chamfer 1	root	false	exact	77973.774294073	77973.774294073	0.001000	53416.500036930	-0.317462509	-6.267100909	0.067466523	73	

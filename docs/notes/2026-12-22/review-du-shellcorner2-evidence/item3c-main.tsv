@@ -1,0 +1,3 @@
+name	exact	raw_vol	shown_vol	vol_step	raw_area	area_step	faces	words
+A4c_draft10_wall_exact	exact	13302.089405040	13302.089405040	0.001000	13612.004138870	0.001000	19	
+D4e_L_round_slot_ridge	approx	5402.987437043	5000.000000000	1000.000000	7467.000492626	1000.000000	59	the exact kernel could not verify a normal offset of 1.5 mm on every shell face

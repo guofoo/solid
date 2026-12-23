@@ -1,0 +1,31 @@
+warning: function `twin_kernel` is never used
+   --> vendor/csg_brep_model/src/ops.rs:925:4
+    |
+925 | fn twin_kernel(k: &Kernel) -> Kernel {
+    |    ^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `makepad-csg-brep-model` (lib) generated 1 warning
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.32s
+     Running tests/shell_corners.rs (target/release/build/solid-model/cb2a69271a3375d1/out/shell_corners-cb2a69271a3375d1)
+
+running 7 tests
+test hand_figures_hold_worked_examples ... ok
+test cross_corners has been running for over 60 seconds
+test l_corners has been running for over 60 seconds
+test neck_corners has been running for over 60 seconds
+test stepped_corners has been running for over 60 seconds
+test cross_corners ... ok
+test l_corners ... ok
+test neck_corners ... ok
+test stepped_corners ... ok
+test t_corners has been running for over 60 seconds
+test t_corners ... ok
+test u_corners has been running for over 60 seconds
+test u_corners ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 157.91s
+

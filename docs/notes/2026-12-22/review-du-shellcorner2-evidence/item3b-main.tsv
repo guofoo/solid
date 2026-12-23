@@ -1,0 +1,6 @@
+name	exact	raw_vol	shown_vol	vol_step	raw_area	area_step	faces	words
+A4b_draft10_wall_exact	refused							There is no flat outer face at the picked point. Pick a flat outer face to open.
+B1b_pocket_fillet_plate	exact	8482.645912867	8482.645912867	0.001000	11617.236579674	0.001000	41	
+D4c_L_blind_slot_r5_t1	approx	4098.298690267	4000.000000000	1000.000000	8385.243172587	1000.000000	714	the exact kernel could not verify a normal offset of 1 mm on every shell face
+D4d_plate_blind_slot_r5_t1	approx	4494.855289755	4000.000000000	1000.000000	9162.630798130	1000.000000	1004	the exact kernel could not verify a normal offset of 1 mm on every shell face
+F6b_open_three_outer	exact	4234.088453977	4234.088453977	0.001000	4987.769862954	0.001000	19	
