@@ -1,0 +1,3 @@
+Left out of this copy (in the reviewer's folder r2/, which a reboot clears): files over 300 KB.
+./out/off/hole_5.9.v (2604957 bytes)
+./out/off/hole_11.9.v (1992994 bytes)

@@ -1,0 +1,23 @@
+   Compiling makepad-csg-brep v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/vendor/csg_brep)
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.27s
+     Running tests/shell_corners.rs (target/release/build/solid-model/cb2a69271a3375d1/out/shell_corners-cb2a69271a3375d1)
+
+running 7 tests
+test hand_figures_hold_worked_examples ... ok
+test cross_corners has been running for over 60 seconds
+test l_corners has been running for over 60 seconds
+test neck_corners has been running for over 60 seconds
+test stepped_corners has been running for over 60 seconds
+test cross_corners ... ok
+test l_corners ... ok
+test neck_corners ... ok
+test stepped_corners ... ok
+test t_corners ... ok
+test u_corners has been running for over 60 seconds
+test u_corners ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 147.98s
+

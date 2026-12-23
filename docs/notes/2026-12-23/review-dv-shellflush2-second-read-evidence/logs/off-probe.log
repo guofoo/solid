@@ -1,0 +1,25 @@
+   Compiling makepad-csg-brep v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/vendor/csg_brep)
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 11.54s
+     Running tests/review_dv.rs (target/release/build/solid-model/30781c5b89bc360c/out/review_dv-30781c5b89bc360c)
+
+running 2 tests
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 2 mm chamfer cannot close the corner at (70.000, 0.000, 40.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 2 mm chamfer cannot close the corner at (70.000, 0.000, 40.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 2 mm chamfer cannot close the corner at (70.000, 0.000, 40.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 2 mm chamfer cannot close the corner at (70.000, 0.000, 40.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 2 mm chamfer cannot close the corner at (70.000, 0.000, 40.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 2 mm chamfer cannot close the corner at (70.000, 0.000, 40.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 2 mm chamfer cannot close the corner at (70.000, 0.000, 40.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 2 mm chamfer cannot close the corner at (70.000, 0.000, 40.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 2 mm chamfer cannot close the corner at (70.000, 0.000, 40.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 2 mm chamfer cannot close the corner at (70.000, 0.000, 40.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 2 mm chamfer cannot close the corner at (70.000, 0.000, 40.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 2 mm chamfer cannot close the corner at (70.000, 0.000, 40.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+test review_dv_rows ... ok
+test review_dv_tracked ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 44.86s
+

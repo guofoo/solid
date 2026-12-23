@@ -1,0 +1,90 @@
+name	wall	route	writtenV	handV	stepV	missV_steps	writtenA	handA	stepA	missA_steps	verdict	triV-handV	stockV-hand	corners_nearest_mm	cpu_s	note
+minimum	0.05	exact	2506.013	2500.657897	0.001	5355.10	100055.017	100056.531154	0.001	-1514.15	OUTSIDE	-76.7	0	0.045,1.6e-13	0.084	
+single	0.05	exact	2271.483	2270.272795	0.001	1210.21	90840.551	90841.127086	0.001	-576.09	OUTSIDE	-9.95	0	0.045,1.6e-13,2.1e-13,0.045	0.092	
+single	3.95	exact	167612.562	167612.561861	0.001	0.14	87253.238	87253.238019	0.001	-0.02	within	-494	0	0.1,2.4e-13,4.3e-13,0.1	0.093	
+wedge	0.05	exact	2190.177	2188.966988	0.001	1210.01	87588.534	87589.109624	0.001	-575.62	OUTSIDE	-9.95	-1.16415e-10	0.045,1.6e-13,2.1e-13,0.045	0.089	
+loft	3.95	exact	155037.951	155037.823876	0.001	127.12	80902.633	80902.632510	0.001	0.49	OUTSIDE	-453	-1.16415e-10	0.1,4.5e-13,3e-13,0.1	0.077	
+step	0.05	exact	2428.641	2428.641076	0.001	-0.08	97175.858	97175.858329	0.001	-0.33	within	1.55e-10	1.16415e-10		0.109	
+half	0.05	exact	2347.337	2344.657897	0.001	2679.10	93815.633	93816.531154	0.001	-898.15	OUTSIDE	-10.2	0	0.045,1.6e-13	0.091	
+strip	0.05	exact	2427.483	2426.272795	0.001	1210.21	97079.126	97081.127086	0.001	-2001.09	OUTSIDE	-289	0	0.045,1.6e-13,0.045,1.6e-13	0.106	
+closed	0.05	exact	3387.103	3388.718812	0.001	-1615.81	135549.033	135548.773272	0.001	259.73	OUTSIDE	-0.518	0	2.1e-13,0.045,2.1e-13,0.045	0.101	
+top	0.05	exact	3379.242	3380.858312	0.001	-1616.31	135237.393	135237.133272	0.001	259.73	OUTSIDE	-19.2	0	0.045,1.6e-13,0.045,1.6e-13	0.098	
+both	0.05	exact	2263.622	2262.412295	0.001	1209.71	90528.911	90529.487086	0.001	-576.09	OUTSIDE	-9.95	0	0.045,1.6e-13,2.1e-13,0.045	0.100	
+out0.1	0.05	refused		2270.354909				90844.410857			refused		0		0.087	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+in0.01	0.05	exact	2270.275	2270.274693	0.001	0.31	90841.203	90841.202538	0.001	0.46	within	2.23e-11	0		0.091	
+slope0.5	0.05	exact	2206.857	2204.749684	0.001	2107.32	88220.285	88220.813065	0.001	-528.06	OUTSIDE	-8.97	0	0.043,2.1e-14,4.8e-13,0.043	0.100	
+single	1	exact	44687.988	44670.311911	0.001	17676.09	89939.259	89944.874756	0.001	-5615.76	OUTSIDE	-181	0	0.9,3.8e-13,4.1e-13,0.9	0.095	
+height1	0.05	exact	2241.269	2239.582795	0.001	1686.21	89612.951	89613.527086	0.001	-576.09	OUTSIDE	-9.62	0	0.045,1.6e-13,2.1e-13,0.045	0.096	
+rib	1	exact	44687.988	44670.311911	0.001	17676.09	89939.451	89944.874756	0.001	-5423.76	OUTSIDE	-181	0	0.9,3.8e-13,4.1e-13,0.9	0.098	
+pocket	0.05	refused		2270.386261				90845.633540			refused		0		0.098	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+two	1	exact	44666.001	44649.339156	0.001	16661.84	89897.633	89902.839864	0.001	-5206.86	OUTSIDE	-169	0	0.85,7.9e-13,4.1e-13,0.85	0.102	
+chamfer	0.05	exact	2308.893	2305.661358	0.001	3231.64	92255.981	92256.454309	0.001	-473.31	OUTSIDE	-1.38	-2.32831e-10	3.4e-13,0.041,3.4e-13,0.041	0.134	
+mirrorX	1	exact	44687.988	44670.311911	0.001	17676.09	89939.355	89944.874756	0.001	-5519.76	OUTSIDE	-181	3.49246e-10	4.1e-13,0.9,0.9,3.8e-13	0.100	
+slope0.01	0.05	exact	2348.053	2347.998123	0.001	54.88	93949.281	93949.925276	0.001	-644.28	OUTSIDE	-11	0	0.05,0.00025,5e-13,0.05	0.106	
+slope0.05	0.05	refused		2333.947869				93387.923504			refused		0		0.063	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+draft	0.05	refused		2026.345580				81084.744618			refused		-46.8789		0.000	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+draft	1	refused		39875.113621				80367.937879			refused		-46.8789		0.000	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+twocorner	0.05	refused		2040.737913				81660.438376			refused		-222.877		0.000	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+twocorner	1	refused		40160.216035				80938.320894			refused		-222.877		0.000	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+twocorner	9.9	refused		340066.789327				74766.619726			refused		-222.877		0.000	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+twocorner	5.9	refused		217647.708540				77407.746707			refused		-222.877		0.000	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+riserslope	0.05	exact	2484.687	2479.140925	0.001	5546.08	99194.216	99195.852249	0.001	-1636.25	OUTSIDE	-76.7	2.32831e-10	0.047,1.8e-13	0.081	
+riserslope	1	exact	48898.348	48846.997448	0.001	51350.55	98283.067	98298.231781	0.001	-15164.78	OUTSIDE	-1.51e+03	2.32831e-10	0.93,3.8e-13	0.084	
+riserslope	11.9	refused		486945.072808				89020.612285			refused		2.32831e-10		0.084	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+riserslope	5.9	refused		266479.847592				93895.073275			refused		2.32831e-10		0.080	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	0.05	refused		2582.564809				103331.807619			refused		-2.32831e-10		0.076	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	1	exact	50743.859	50875.110232	0.001	-131251.23	102295.103	102334.463820	0.001	-39360.82	OUTSIDE	-4.13e+03	-2.32831e-10	1.2,3.4e-13	0.081	
+outward	11.9	refused		505567.505461				91897.917167			refused		-2.32831e-10		0.053	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	5.9	refused		277218.439854				97417.499265			refused		-2.32831e-10		0.083	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+cutstep	0.05	refused		2235.684786				89457.606234			refused		-1.16415e-10		0.055	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+cutstep	1	refused		43602.925574				87809.909845			refused		-1.16415e-10		0.053	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+cutstep	9.9	refused		364002.977327				80563.884423			refused		-1.16415e-10		0.046	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+cutstep	5.9	refused		233074.141939				83514.835835			refused		-1.16415e-10		0.050	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+twosteps	0.05	exact	2508.826	2512.653091	0.001	-3827.09	100534.182	100536.338918	0.001	-2156.92	OUTSIDE	-1.2	1.16415e-10	2.1e-13,0.045	0.118	
+twosteps	1	exact	49437.581	49510.430238	0.001	-72849.24	99647.708	99625.111409	0.001	22596.59	OUTSIDE	-20.2	1.16415e-10	4.1e-13,0.9	0.122	
+twosteps	5.9	exact	270189.222	270189.221740	0.001	0.26	95152.977	95152.977236	0.001	-0.24	within	-17.5	1.16415e-10	5.7e-14,0.83	0.109	
+twosteps	2.9	exact	139335.858	139335.858047	0.001	-0.05	97845.705	97845.704630	0.001	0.37	within	-38.2	1.16415e-10	1.8e-13,2.6	0.122	
+chamfercorner	0.05	triangles	withheld	2497.708956	10000	nan	100000.000	99938.573524	1000	nan	withheld	-5.04e-10	-2065.21	4.5e-13,3.2e-13,1.6e-13	0.033	
+chamfercorner	1	triangles	50000.000	49219.523366	10000	0.08	99000.000	99043.297665	1000	-0.04	within	-2.69e-10	-2065.21	8.5e-14,3.4e-13,3.8e-13	0.034	
+chamfercorner	11.9	refused		491212.032515				89703.262049			refused		-2065.21		0.035	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+chamfercorner	5.9	refused		268704.319119				94636.358599			refused		-2065.21		0.033	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+pattern	0.05	exact	2340.859	2337.228998	0.001	3630.00	93517.649	93519.376181	0.001	-1727.18	OUTSIDE	-23.5	0	0.045,1.6e-13,2.1e-13,0.045,0.045,1.6e-13,2.1e-13,0.045,0.045,1.6e-13,2.1e-13,0.045	0.208	
+pattern	1	exact	45970.187	45917.158496	0.001	53028.50	92422.106	92438.952396	0.001	-16846.40	OUTSIDE	-318	0	0.9,3.8e-13,4.1e-13,0.9,0.9,3.8e-13,4.1e-13,0.9,0.9,3.8e-13,4.1e-13,0.9	0.208	
+pattern	3.99	exact	173024.972	173024.972004	0.001	-0.00	89145.702	89145.702197	0.001	-0.20	within	-1.4e+03	0	0.02,4.4e-13,4e-13,0.02,0.02,4.4e-13,4e-13,0.02,0.02,4.4e-13,4e-13,0.02	0.233	
+slopeopen	0.05	refused		2212.077875				88499.450569			refused		0		0.023	Only the outermost face can be opened. The picked plane is at 77.611 mm and the outermost is at 80.522 mm along its normal.
+slopeopen	1	refused		43518.750000				87377.745278			refused		0		0.022	Only the outermost face can be opened. The picked plane is at 77.611 mm and the outermost is at 80.522 mm along its normal.
+slopeopen	11.9	refused		444509.623250				82855.506198			refused		0		0.021	Only the outermost face can be opened. The picked plane is at 77.611 mm and the outermost is at 80.522 mm along its normal.
+slopeopen	5.9	refused		238345.408250				84705.523380			refused		0		0.021	Only the outermost face can be opened. The picked plane is at 77.611 mm and the outermost is at 80.522 mm along its normal.
+twoopen	0.05	exact	2184.623	2179.267647	0.001	5355.35	87204.602	87206.116154	0.001	-1514.15	OUTSIDE	-153	0	0.045,1.6e-13	0.082	
+twoopen	1	exact	43175.607	43074.352597	0.001	101254.40	86824.224	86854.956128	0.001	-30732.13	OUTSIDE	-1.53e+03	0	0.9,3.8e-13	0.091	
+twoopen	11.9	refused		445894.374465				83077.704527			refused		0		0.091	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+twoopen	5.9	refused		238927.021069				85099.601076			refused		0		0.095	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+topopen	0.05	exact	3100.559	3095.203414	0.001	5355.59	123828.624	123830.137340	0.001	-1513.34	OUTSIDE	-1.53	0	2.1e-13,0.045	0.076	
+topopen	1	exact	61092.110	60990.855453	0.001	101254.55	122391.294	122422.026248	0.001	-30732.25	OUTSIDE	-30.1	0	4.1e-13,0.9	0.042	
+topopen	11.9	exact	607736.939	607736.938924	0.001	0.08	107421.318	107421.317523	0.001	0.48	within	-270	0	4.7e-13,11	0.088	
+topopen	5.9	exact	332785.365	332785.364735	0.001	0.26	115415.575	115415.575255	0.001	-0.26	within	-319	0	5.7e-14,5.3	0.091	
+hole	0.05	exact	2554.016	2548.661040	0.001	5354.96	101976.400	101977.913513	0.001	-1513.51	OUTSIDE	-92.2	-2.1141e-07	0.045,1.6e-13	0.545	
+hole	1	exact	50426.040	50324.786136	0.001	101253.86	101248.224	101278.955947	0.001	-30731.95	OUTSIDE	-1.84e+03	-2.1141e-07	0.9,3.8e-13	0.485	
+hole	11.9	triangles	1000000.000	511654.984856	1000000	0.49	100000.000	93474.607574	100000	0.07	within	-1.05e+03	-2.1141e-07	0.38,0.37	5.237	
+hole	5.9	triangles	300000.000	277329.165384	100000	0.23	100000.000	97721.580289	10000	0.23	within	28.5	-2.1141e-07	0.41,0.2	5.441	
+far	0.05	exact	2506.013	2500.657897	0.001	5355.10	100055.017	100056.531154	0.001	-1514.15	OUTSIDE	-153	-1.23167e-07	0.045,2.9e-10	0.092	
+far	1	exact	49373.607	49272.352597	0.001	101254.40	99118.224	99148.956128	0.001	-30732.13	OUTSIDE	-1.52e+03	-1.23167e-07	0.9,5.3e-10	0.093	
+far	11.9	refused		491347.852465				89762.564527			refused		-1.23167e-07		0.087	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+far	5.9	refused		268840.139069				94695.661076			refused		-1.23167e-07		0.084	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+minimum	0.05	exact	2506.013	2500.657897	0.001	5355.10	100055.017	100056.531154	0.001	-1514.15	OUTSIDE	-76.7	0	0.045,1.6e-13	0.080	
+minimum	1	exact	49373.607	49272.352597	0.001	101254.40	99118.224	99148.956128	0.001	-30732.13	OUTSIDE	-1.52e+03	0	0.9,3.8e-13	0.077	
+minimum	11.9	refused		491347.852465				89762.564527			refused		0		0.070	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+minimum	5.9	refused		268840.139069				94695.661076			refused		0		0.078	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+small	0.05	refused		0.000994				0.072452			refused		-3.4383e-06		0.000	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+small	1	refused		0.000994				0.072452			refused		-3.4383e-06		0.000	A 1 mm wall fills the body along a 0.160 mm span.
+large	0.05	refused		2502615434.250000				100104647567.277435			refused		-3.4383e+12		0.000	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+large	1	refused		50051563881.000000				100103732070.241821			refused		-3.4383e+12		0.000	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+large	50	refused		2500657896599.250000				100056531154.391129			refused		-3.4383e+12		0.000	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+large	5000	refused		231162236293733.750000				95484993900.375397			refused		-3.4383e+12		0.000	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+pocket	1	refused		44703.465327				89998.304693			refused		0		0.070	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+pocket	3.99	refused		169644.291099				87504.718140			refused		0		0.058	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft	1	exact	41316.374	41301.831527	0.001	14542.47	83208.004	83213.517205	0.001	-5513.20	OUTSIDE	-166	-1.16415e-10	0.92,1.8e-13,4.4e-13,0.92	0.112	
+mirrorX	0.05	exact	2271.483	2270.272795	0.001	1210.21	90840.726	90841.127086	0.001	-401.09	OUTSIDE	-9.95	3.49246e-10	2.1e-13,0.045,0.045,1.6e-13	0.095	
+two	0.05	exact	2270.246	2269.103319	0.001	1142.68	90793.926	90794.347809	0.001	-421.81	OUTSIDE	-9.17	0	0.043,5.5e-13,2.1e-13,0.043	0.099	
+rib	0.05	exact	2271.483	2270.272795	0.001	1210.21	90840.901	90841.127086	0.001	-226.09	OUTSIDE	-9.95	0	0.045,1.6e-13,2.1e-13,0.045	0.093	
+loft	0.05	exact	2099.787	2098.792753	0.001	994.25	83981.642	83982.229157	0.001	-587.16	OUTSIDE	-9.1	-1.16415e-10	0.046,3.1e-13,7.1e-14,0.046	0.113	

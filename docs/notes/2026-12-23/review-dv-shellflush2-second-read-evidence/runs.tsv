@@ -1,0 +1,15 @@
+app-item1	03:17:04	0	990	187/0/0	/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm
+on-probe	03:34:56	0	39	2/0/0	/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm
+off-probe	03:35:42	0	57	2/0/0	/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm
+off-tests	03:36:39	101	67	4/3/0	/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm
+mitres-on	03:39:02	0	59	1/0/0	/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm
+mitres-off	03:40:06	0	58	1/0/0	/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm
+kernel-off	03:41:31	101	270	2/1/0	/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-dv/kernel
+kernel-noinset	03:46:01	101	268	2/1/0	/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-dv/kernel
+kernel-noop	03:50:29	101	258	2/1/0	/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-dv/kernel
+kernel-restored	03:54:48	0	264	3/0/0	/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-dv/kernel
+corners-record-on	03:59:20	0	179	7/0/0	/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm
+corners-record-off	04:02:19	0	170	7/0/0	/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm
+corners-assert	04:05:09	0	156	7/0/0	/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm
+volumes	04:07:45	0	101	//	/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm
+restored-tests	04:09:26	0	58	7/0/0	/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm

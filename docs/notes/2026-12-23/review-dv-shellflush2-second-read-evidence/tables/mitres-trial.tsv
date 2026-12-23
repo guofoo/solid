@@ -1,0 +1,1129 @@
+table	case	entry	end	writtenV	writtenA	stepV	stepA	planeV	planeA	note
+reviewed	f1_1	new	triangles	16307.988	32895.982	0.001	0.001	16307.987579	32895.982276	
+reviewed	f1_1	cmd	triangles	16307.988	32895.982	0.001	0.001	16307.987579	32895.982276	
+reviewed	f1_1	mesh	triangles	16307.988	32895.982	0.001	0.001	16307.987579	32895.982276	
+reviewed	f1_1.5	new	triangles	24077.308	32522.999	0.001	0.001	24077.308028	32522.998907	
+reviewed	f1_1.5	cmd	triangles	24077.308	32522.999	0.001	0.001	24077.308028	32522.998907	
+reviewed	f1_1.5	mesh	triangles	24077.308	32522.999	0.001	0.001	24077.308028	32522.998907	
+reviewed	f1_2	new	triangles	31594.064	32153.841	0.001	0.001	31594.064329	32153.840857	
+reviewed	f1_2	cmd	triangles	31594.064	32153.841	0.001	0.001	31594.064329	32153.840857	
+reviewed	f1_2	mesh	triangles	31594.064	32153.841	0.001	0.001	31594.064329	32153.840857	
+reviewed	f2_0.5	new	triangles	8266.689	33236.791	0.001	0.001	8266.689423	33236.790965	
+reviewed	f2_0.5	cmd	triangles	8266.689	33236.791	0.001	0.001	8266.689423	33236.790965	
+reviewed	f2_0.5	mesh	triangles	8266.689	33236.791	0.001	0.001	8266.689423	33236.790965	
+reviewed	f2_1	new	triangles	16303.988	32943.982	0.001	0.001	16303.987579	32943.982276	
+reviewed	f2_1	cmd	triangles	16303.988	32943.982	0.001	0.001	16303.987579	32943.982276	
+reviewed	f2_1	mesh	triangles	16303.988	32943.982	0.001	0.001	16303.987579	32943.982276	
+reviewed	f2_2	new	triangles	31690.064	32345.841	0.001	0.001	31690.064329	32345.840857	
+reviewed	f2_2	cmd	triangles	31690.064	32345.841	0.001	0.001	31690.064329	32345.840857	
+reviewed	f2_2	mesh	triangles	31690.064	32345.841	0.001	0.001	31690.064329	32345.840857	
+reviewed	f3_2	new	refused					30890.064329	31385.840857	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f3_2	cmd	refused					30890.064329	31385.840857	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f3_2	mesh	refused					30890.064329	31385.840857	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f3_2.5	new	refused					37977.170042	31068.508126	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f3_2.5	cmd	refused					37977.170042	31068.508126	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f3_2.5	mesh	refused					37977.170042	31068.508126	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f3_3	new	refused					44841.538726	30755.000713	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f3_3	cmd	refused					44841.538726	30755.000713	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f3_3	mesh	refused					44841.538726	30755.000713	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f4_in_6	new	refused					81257.432559	28570.287940	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f4_in_6	cmd	refused					81257.432559	28570.287940	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f4_in_6	mesh	refused					81257.432559	28570.287940	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f4_out_6	new	refused					86652.421479	30377.261467	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f4_out_6	cmd	refused					86652.421479	30377.261467	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f4_out_6	mesh	refused					86652.421479	30377.261467	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f4_out_6.5	new	refused					92324.819351	30115.424674	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f4_out_6.5	cmd	refused					92324.819351	30115.424674	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f4_out_6.5	mesh	refused					92324.819351	30115.424674	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f4_out_8	new	refused					108233.036614	29355.027182	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f4_out_8	cmd	refused					108233.036614	29355.027182	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f4_out_8	mesh	refused					108233.036614	29355.027182	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f5_2	new	refused					33322.064329	33497.840857	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f5_2	cmd	refused					33322.064329	33497.840857	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f5_2	mesh	refused					33322.064329	33497.840857	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f5_2.5	new	refused					40997.170042	33228.508126	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f5_2.5	cmd	refused					40997.170042	33228.508126	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f5_2.5	mesh	refused					40997.170042	33228.508126	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f5_3	new	refused					48473.538726	32963.000713	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f5_3	cmd	refused					48473.538726	32963.000713	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f5_3	mesh	refused					48473.538726	32963.000713	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f6_2	new	refused					31992.000000	32549.627417	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f6_2	cmd	refused					31992.000000	32549.627417	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f6_2	mesh	refused					31992.000000	32549.627417	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f6_3	new	refused					46588.000000	31893.627417	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f6_3	cmd	refused					46588.000000	31893.627417	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f6_3	mesh	refused					46588.000000	31893.627417	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f7_rib_1.707106771186548	new	exact	27202.530	32346.736	0.001	0.001	27202.529632	32346.735938	
+reviewed	f7_rib_1.707106771186548	cmd	exact	27202.530	32346.736	0.001	0.001	27202.529632	32346.735938	
+reviewed	f7_rib_1.707106771186548	mesh	refused					27202.529632	32346.735938	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f7_pocket_1.707106771186548	new	exact	27810.059	33058.500	0.001	0.001	27810.058631	33058.500438	
+reviewed	f7_pocket_1.707106771186548	cmd	exact	27810.059	33058.500	0.001	0.001	27810.058631	33058.500438	
+reviewed	f7_pocket_1.707106771186548	mesh	refused					27810.058631	33058.500438	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f8_flush_1	new	refused					15971.725617	32223.487458	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f8_flush_1	cmd	refused					15971.725617	32223.487458	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f8_flush_1	mesh	refused					15971.725617	32223.487458	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+reviewed	f8_pyramid_1	new	exact	6373.111	12986.316	0.001	0.001	6373.110627	12986.316011	
+reviewed	f8_pyramid_1	cmd	exact	6373.111	12986.316	0.001	0.001	6373.110627	12986.316011	
+reviewed	f8_pyramid_1	mesh	refused					6373.110627	12986.316011	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_one_0.05	new	triangles	2294.868	91824.739	0.001	0.001	2294.868037	91824.739422	
+inward	draft2_one_0.05	cmd	triangles	2294.868	91824.739	0.001	0.001	2294.868037	91824.739422	
+inward	draft2_one_0.05	mesh	triangles	2294.868	91824.739	0.001	0.001	2294.868037	91824.739422	
+inward	draft2_one_3.95	new	triangles	169407.594	88145.286	0.001	0.001	169407.594393	88145.286416	
+inward	draft2_one_3.95	cmd	triangles	169407.594	88145.286	0.001	0.001	169407.594393	88145.286416	
+inward	draft2_one_3.95	mesh	triangles	169407.594	88145.286	0.001	0.001	169407.594393	88145.286416	
+inward	draft2_one_4	new	refused					171400.722778	87907.614019	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_one_4	cmd	refused					171400.722778	87907.614019	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_one_4	mesh	refused					171400.722778	87907.614019	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_one_4.05	new	refused					173380.667677	87866.779599	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_one_4.05	cmd	refused					173380.667677	87866.779599	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_one_4.05	mesh	refused					173380.667677	87866.779599	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_touch_0.05	new	triangles	2304.468	92208.739	0.001	0.001	2304.468037	92208.739422	
+inward	draft2_touch_0.05	cmd	triangles	2304.468	92208.739	0.001	0.001	2304.468037	92208.739422	
+inward	draft2_touch_0.05	mesh	triangles	2304.468	92208.739	0.001	0.001	2304.468037	92208.739422	
+inward	draft2_touch_3.95	new	triangles	170165.994	88529.286	0.001	0.001	170165.994393	88529.286416	
+inward	draft2_touch_3.95	cmd	triangles	170165.994	88529.286	0.001	0.001	170165.994393	88529.286416	
+inward	draft2_touch_3.95	mesh	triangles	170165.994	88529.286	0.001	0.001	170165.994393	88529.286416	
+inward	draft2_touch_4	new	refused					172168.722778	88099.614019	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_touch_4	cmd	refused					172168.722778	88099.614019	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_touch_4	mesh	refused					172168.722778	88099.614019	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_touch_4.05	new	refused					174148.667677	88058.779599	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_touch_4.05	cmd	refused					174148.667677	88058.779599	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_touch_4.05	mesh	refused					174148.667677	88058.779599	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_equal_open_0.05	new	triangles	2312.468	92531.099	0.001	0.001	2312.467537	92531.099422	
+inward	draft2_equal_open_0.05	cmd	triangles	2312.468	92531.099	0.001	0.001	2312.467537	92531.099422	
+inward	draft2_equal_open_0.05	mesh	triangles	2312.468	92531.099	0.001	0.001	2312.467537	92531.099422	
+inward	draft2_equal_open_3.95	new	triangles	170551.475	88789.246	0.001	0.001	170551.474893	88789.246416	
+inward	draft2_equal_open_3.95	cmd	triangles	170551.475	88789.246	0.001	0.001	170551.474893	88789.246416	
+inward	draft2_equal_open_3.95	mesh	triangles	170551.475	88789.246	0.001	0.001	170551.474893	88789.246416	
+inward	draft2_equal_open_4	new	refused					172552.722778	88387.614019	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_equal_open_4	cmd	refused					172552.722778	88387.614019	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_equal_open_4	mesh	refused					172552.722778	88387.614019	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_equal_open_4.05	new	refused					174532.667677	88346.779599	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_equal_open_4.05	cmd	refused					174532.667677	88346.779599	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_equal_open_4.05	mesh	refused					174532.667677	88346.779599	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_neck_0.05	new	triangles	2343.068	93752.739	0.001	0.001	2343.068037	93752.739422	
+inward	draft2_neck_0.05	cmd	triangles	2343.068	93752.739	0.001	0.001	2343.068037	93752.739422	
+inward	draft2_neck_0.05	mesh	triangles	2343.068	93752.739	0.001	0.001	2343.068037	93752.739422	
+inward	draft2_neck_1.95	new	triangles	88788.507	92235.323	0.001	0.001	88788.506881	92235.323144	
+inward	draft2_neck_1.95	cmd	triangles	88788.507	92235.323	0.001	0.001	88788.506881	92235.323144	
+inward	draft2_neck_1.95	mesh	triangles	88788.507	92235.323	0.001	0.001	88788.506881	92235.323144	
+inward	draft2_neck_2	new	refused					90995.952797	91876.131681	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_neck_2	cmd	refused					90995.952797	91876.131681	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_neck_2	mesh	refused					90995.952797	91876.131681	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_neck_2.05	new	refused					93183.879223	91832.978195	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_neck_2.05	cmd	refused					93183.879223	91832.978195	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_neck_2.05	mesh	refused					93183.879223	91832.978195	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_neck_3.95	new	refused					173671.694393	90221.286416	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_neck_3.95	cmd	refused					173671.694393	90221.286416	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_neck_3.95	mesh	refused					173671.694393	90221.286416	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_neck_4	new	refused					175720.722778	89987.614019	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_neck_4	cmd	refused					175720.722778	89987.614019	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_neck_4	mesh	refused					175720.722778	89987.614019	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_neck_4.05	new	refused					177756.767677	89950.779599	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_neck_4.05	cmd	refused					177756.767677	89950.779599	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_neck_4.05	mesh	refused					177756.767677	89950.779599	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_four_0.05	new	triangles	2354.738	94219.539	0.001	0.001	2354.738037	94219.539422	
+inward	draft2_four_0.05	cmd	triangles	2354.738	94219.539	0.001	0.001	2354.738037	94219.539422	
+inward	draft2_four_0.05	mesh	triangles	2354.738	94219.539	0.001	0.001	2354.738037	94219.539422	
+inward	draft2_four_1.95	new	triangles	88754.577	92200.523	0.001	0.001	88754.576881	92200.523144	
+inward	draft2_four_1.95	cmd	triangles	88754.577	92200.523	0.001	0.001	88754.576881	92200.523144	
+inward	draft2_four_1.95	mesh	triangles	88754.577	92200.523	0.001	0.001	88754.576881	92200.523144	
+inward	draft2_four_2	new	refused					90947.952797	92084.131681	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_four_2	cmd	refused					90947.952797	92084.131681	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_four_2	mesh	refused					90947.952797	92084.131681	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_four_2.05	new	refused					93134.129223	92034.978195	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_four_2.05	cmd	refused					93134.129223	92034.978195	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_four_2.05	mesh	refused					93134.129223	92034.978195	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_four_2.95	new	refused					131818.378292	91156.709451	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_four_2.95	cmd	refused					131818.378292	91156.709451	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_four_2.95	mesh	refused					131818.378292	91156.709451	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_four_3	new	refused					133930.635433	90940.277521	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_four_3	cmd	refused					133930.635433	90940.277521	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_four_3	mesh	refused					133930.635433	90940.277521	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_four_3.05	new	refused					136030.771085	90897.483568	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_four_3.05	cmd	refused					136030.771085	90897.483568	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_four_3.05	mesh	refused					136030.771085	90897.483568	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_four_3.95	new	refused					173224.084393	90133.686416	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_four_3.95	cmd	refused					173224.084393	90133.686416	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_four_3.95	mesh	refused					173224.084393	90133.686416	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_four_4	new	refused					175256.722778	89899.614019	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_four_4	cmd	refused					175256.722778	89899.614019	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_four_4	mesh	refused					175256.722778	89899.614019	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_four_4.05	new	refused					177276.357677	89862.379599	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_four_4.05	cmd	refused					177276.357677	89862.379599	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_four_4.05	mesh	refused					177276.357677	89862.379599	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_island_0.05	new	triangles	2502.258	100120.339	0.001	0.001	2502.258037	100120.339422	
+inward	draft2_island_0.05	cmd	triangles	2502.258	100120.339	0.001	0.001	2502.258037	100120.339422	
+inward	draft2_island_0.05	mesh	triangles	2502.258	100120.339	0.001	0.001	2502.258037	100120.339422	
+inward	draft2_island_3.95	new	triangles	186962.184	97033.686	0.001	0.001	186962.184393	97033.686416	
+inward	draft2_island_3.95	cmd	triangles	186962.184	97033.686	0.001	0.001	186962.184393	97033.686416	
+inward	draft2_island_3.95	mesh	triangles	186962.184	97033.686	0.001	0.001	186962.184393	97033.686416	
+inward	draft2_island_4	new	refused					189192.722778	96851.614019	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_island_4	cmd	refused					189192.722778	96851.614019	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_island_4	mesh	refused					189192.722778	96851.614019	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_island_4.05	new	refused					191412.827677	96817.179599	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_island_4.05	cmd	refused					191412.827677	96817.179599	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_island_4.05	mesh	refused					191412.827677	96817.179599	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_flush_0.05	new	refused					2299.667704	92016.726189	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_flush_0.05	cmd	refused					2299.667704	92016.726189	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_flush_0.05	mesh	refused					2299.667704	92016.726189	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_flush_3.95	new	refused					169786.768093	88337.799096	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_flush_3.95	cmd	refused					169786.768093	88337.799096	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_flush_3.95	mesh	refused					169786.768093	88337.799096	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_flush_4	new	refused					171784.722778	88003.614019	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_flush_4	cmd	refused					171784.722778	88003.614019	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_flush_4	mesh	refused					171784.722778	88003.614019	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_flush_4.05	new	refused					173764.667677	87962.779599	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_flush_4.05	cmd	refused					173764.667677	87962.779599	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft2_flush_4.05	mesh	refused					173764.667677	87962.779599	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_one_0.05	new	triangles	2220.848	88864.031	0.001	0.001	2220.847943	88864.031458	
+inward	draft5_one_0.05	cmd	triangles	2220.848	88864.031	0.001	0.001	2220.847943	88864.031458	
+inward	draft5_one_0.05	mesh	triangles	2220.848	88864.031	0.001	0.001	2220.847943	88864.031458	
+inward	draft5_one_3.95	new	triangles	163991.318	85407.310	0.001	0.001	163991.317590	85407.309751	
+inward	draft5_one_3.95	cmd	triangles	163991.318	85407.310	0.001	0.001	163991.317590	85407.309751	
+inward	draft5_one_3.95	mesh	triangles	163991.318	85407.310	0.001	0.001	163991.317590	85407.309751	
+inward	draft5_one_4	new	refused					165921.345137	85172.382807	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_one_4	cmd	refused					165921.345137	85172.382807	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_one_4	mesh	refused					165921.345137	85172.382807	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_one_4.05	new	refused					167838.322099	85134.291052	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_one_4.05	cmd	refused					167838.322099	85134.291052	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_one_4.05	mesh	refused					167838.322099	85134.291052	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_touch_0.05	new	triangles	2230.448	89248.031	0.001	0.001	2230.447943	89248.031458	
+inward	draft5_touch_0.05	cmd	triangles	2230.448	89248.031	0.001	0.001	2230.447943	89248.031458	
+inward	draft5_touch_0.05	mesh	triangles	2230.448	89248.031	0.001	0.001	2230.447943	89248.031458	
+inward	draft5_touch_3.95	new	triangles	164749.718	85791.310	0.001	0.001	164749.717590	85791.309751	
+inward	draft5_touch_3.95	cmd	triangles	164749.718	85791.310	0.001	0.001	164749.717590	85791.309751	
+inward	draft5_touch_3.95	mesh	triangles	164749.718	85791.310	0.001	0.001	164749.717590	85791.309751	
+inward	draft5_touch_4	new	refused					166689.345137	85364.382807	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_touch_4	cmd	refused					166689.345137	85364.382807	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_touch_4	mesh	refused					166689.345137	85364.382807	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_touch_4.05	new	refused					168606.322099	85326.291052	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_touch_4.05	cmd	refused					168606.322099	85326.291052	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_touch_4.05	mesh	refused					168606.322099	85326.291052	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_equal_open_0.05	new	triangles	2238.447	89570.391	0.001	0.001	2238.447443	89570.391458	
+inward	draft5_equal_open_0.05	cmd	triangles	2238.447	89570.391	0.001	0.001	2238.447443	89570.391458	
+inward	draft5_equal_open_0.05	mesh	triangles	2238.447	89570.391	0.001	0.001	2238.447443	89570.391458	
+inward	draft5_equal_open_3.95	new	triangles	165135.198	86051.270	0.001	0.001	165135.198090	86051.269751	
+inward	draft5_equal_open_3.95	cmd	triangles	165135.198	86051.270	0.001	0.001	165135.198090	86051.269751	
+inward	draft5_equal_open_3.95	mesh	triangles	165135.198	86051.270	0.001	0.001	165135.198090	86051.269751	
+inward	draft5_equal_open_4	new	refused					167073.345137	85652.382807	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_equal_open_4	cmd	refused					167073.345137	85652.382807	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_equal_open_4	mesh	refused					167073.345137	85652.382807	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_equal_open_4.05	new	refused					168990.322099	85614.291052	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_equal_open_4.05	cmd	refused					168990.322099	85614.291052	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_equal_open_4.05	mesh	refused					168990.322099	85614.291052	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_neck_0.05	new	triangles	2269.048	90792.031	0.001	0.001	2269.047943	90792.031458	
+inward	draft5_neck_0.05	cmd	triangles	2269.048	90792.031	0.001	0.001	2269.047943	90792.031458	
+inward	draft5_neck_0.05	mesh	triangles	2269.048	90792.031	0.001	0.001	2269.047943	90792.031458	
+inward	draft5_neck_1.95	new	triangles	86006.769	89385.243	0.001	0.001	86006.769231	89385.243238	
+inward	draft5_neck_1.95	cmd	triangles	86006.769	89385.243	0.001	0.001	86006.769231	89385.243238	
+inward	draft5_neck_1.95	mesh	triangles	86006.769	89385.243	0.001	0.001	86006.769231	89385.243238	
+inward	draft5_neck_2	new	refused					88145.689236	89028.908698	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_neck_2	cmd	refused					88145.689236	89028.908698	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_neck_2	mesh	refused					88145.689236	89028.908698	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_neck_2.05	new	refused					90265.227969	88988.609348	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_neck_2.05	cmd	refused					90265.227969	88988.609348	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_neck_2.05	mesh	refused					90265.227969	88988.609348	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_neck_3.95	new	refused					168255.417590	87483.309751	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_neck_3.95	cmd	refused					168255.417590	87483.309751	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_neck_3.95	mesh	refused					168255.417590	87483.309751	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_neck_4	new	refused					170241.345137	87252.382807	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_neck_4	cmd	refused					170241.345137	87252.382807	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_neck_4	mesh	refused					170241.345137	87252.382807	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_neck_4.05	new	refused					172214.422099	87218.291052	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_neck_4.05	cmd	refused					172214.422099	87218.291052	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_neck_4.05	mesh	refused					172214.422099	87218.291052	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_four_0.05	new	triangles	2280.718	91258.831	0.001	0.001	2280.717943	91258.831458	
+inward	draft5_four_0.05	cmd	triangles	2280.718	91258.831	0.001	0.001	2280.717943	91258.831458	
+inward	draft5_four_0.05	mesh	triangles	2280.718	91258.831	0.001	0.001	2280.717943	91258.831458	
+inward	draft5_four_1.95	new	triangles	85972.839	89350.443	0.001	0.001	85972.839231	89350.443238	
+inward	draft5_four_1.95	cmd	triangles	85972.839	89350.443	0.001	0.001	85972.839231	89350.443238	
+inward	draft5_four_1.95	mesh	triangles	85972.839	89350.443	0.001	0.001	85972.839231	89350.443238	
+inward	draft5_four_2	new	refused					88097.689236	89236.908698	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_four_2	cmd	refused					88097.689236	89236.908698	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_four_2	mesh	refused					88097.689236	89236.908698	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_four_2.05	new	refused					90215.477969	89190.609348	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_four_2.05	cmd	refused					90215.477969	89190.609348	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_four_2.05	mesh	refused					90215.477969	89190.609348	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_four_2.95	new	refused					127692.232413	88363.238518	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_four_2.95	cmd	refused					127692.232413	88363.238518	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_four_2.95	mesh	refused					127692.232413	88363.238518	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_four_3	new	refused					129738.702759	88149.607775	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_four_3	cmd	refused					129738.702759	88149.607775	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_four_3	mesh	refused					129738.702759	88149.607775	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_four_3.05	new	refused					131773.187177	88109.612223	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_four_3.05	cmd	refused					131773.187177	88109.612223	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_four_3.05	mesh	refused					131773.187177	88109.612223	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_four_3.95	new	refused					167807.807590	87395.709751	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_four_3.95	cmd	refused					167807.807590	87395.709751	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_four_3.95	mesh	refused					167807.807590	87395.709751	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_four_4	new	refused					169777.345137	87164.382807	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_four_4	cmd	refused					169777.345137	87164.382807	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_four_4	mesh	refused					169777.345137	87164.382807	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_four_4.05	new	refused					171734.012099	87129.891052	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_four_4.05	cmd	refused					171734.012099	87129.891052	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_four_4.05	mesh	refused					171734.012099	87129.891052	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_island_0.05	new	triangles	2428.238	97159.631	0.001	0.001	2428.237943	97159.631458	
+inward	draft5_island_0.05	cmd	triangles	2428.238	97159.631	0.001	0.001	2428.237943	97159.631458	
+inward	draft5_island_0.05	mesh	triangles	2428.238	97159.631	0.001	0.001	2428.237943	97159.631458	
+inward	draft5_island_3.95	new	triangles	181545.908	94295.710	0.001	0.001	181545.907590	94295.709751	
+inward	draft5_island_3.95	cmd	triangles	181545.908	94295.710	0.001	0.001	181545.907590	94295.709751	
+inward	draft5_island_3.95	mesh	triangles	181545.908	94295.710	0.001	0.001	181545.907590	94295.709751	
+inward	draft5_island_4	new	refused					183713.345137	94116.382807	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_island_4	cmd	refused					183713.345137	94116.382807	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_island_4	mesh	refused					183713.345137	94116.382807	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_island_4.05	new	refused					185870.482099	94084.691052	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_island_4.05	cmd	refused					185870.482099	94084.691052	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_island_4.05	mesh	refused					185870.482099	94084.691052	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_flush_0.05	new	refused					2225.647153	89056.000052	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_flush_0.05	cmd	refused					2225.647153	89056.000052	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_flush_0.05	mesh	refused					2225.647153	89056.000052	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_flush_3.95	new	refused					164370.455168	85600.526591	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_flush_3.95	cmd	refused					164370.455168	85600.526591	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_flush_3.95	mesh	refused					164370.455168	85600.526591	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_flush_4	new	refused					166305.345137	85268.382807	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_flush_4	cmd	refused					166305.345137	85268.382807	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_flush_4	mesh	refused					166305.345137	85268.382807	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_flush_4.05	new	refused					168222.322099	85230.291052	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_flush_4.05	cmd	refused					168222.322099	85230.291052	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft5_flush_4.05	mesh	refused					168222.322099	85230.291052	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_one_0.05	new	triangles	2002.092	80114.729	0.001	0.001	2002.091839	80114.729315	
+inward	draft15_one_0.05	cmd	triangles	2002.092	80114.729	0.001	0.001	2002.091839	80114.729315	
+inward	draft15_one_0.05	mesh	triangles	2002.092	80114.729	0.001	0.001	2002.091839	80114.729315	
+inward	draft15_one_3.95	new	triangles	147845.535	77296.284	0.001	0.001	147845.534803	77296.284172	
+inward	draft15_one_3.95	cmd	triangles	147845.535	77296.284	0.001	0.001	147845.534803	77296.284172	
+inward	draft15_one_3.95	mesh	triangles	147845.535	77296.284	0.001	0.001	147845.534803	77296.284172	
+inward	draft15_one_4	new	refused					149585.604340	77069.242977	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_one_4	cmd	refused					149585.604340	77069.242977	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_one_4	mesh	refused					149585.604340	77069.242977	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_one_4.05	new	refused					151312.975338	77039.029445	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_one_4.05	cmd	refused					151312.975338	77039.029445	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_one_4.05	mesh	refused					151312.975338	77039.029445	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_touch_0.05	new	triangles	2011.692	80498.729	0.001	0.001	2011.691839	80498.729315	
+inward	draft15_touch_0.05	cmd	triangles	2011.692	80498.729	0.001	0.001	2011.691839	80498.729315	
+inward	draft15_touch_0.05	mesh	triangles	2011.692	80498.729	0.001	0.001	2011.691839	80498.729315	
+inward	draft15_touch_3.95	new	triangles	148603.935	77680.284	0.001	0.001	148603.934803	77680.284172	
+inward	draft15_touch_3.95	cmd	triangles	148603.935	77680.284	0.001	0.001	148603.934803	77680.284172	
+inward	draft15_touch_3.95	mesh	triangles	148603.935	77680.284	0.001	0.001	148603.934803	77680.284172	
+inward	draft15_touch_4	new	refused					150353.604340	77261.242977	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_touch_4	cmd	refused					150353.604340	77261.242977	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_touch_4	mesh	refused					150353.604340	77261.242977	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_touch_4.05	new	refused					152080.975338	77231.029445	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_touch_4.05	cmd	refused					152080.975338	77231.029445	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_touch_4.05	mesh	refused					152080.975338	77231.029445	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_equal_open_0.05	new	triangles	2019.691	80821.089	0.001	0.001	2019.691339	80821.089315	
+inward	draft15_equal_open_0.05	cmd	triangles	2019.691	80821.089	0.001	0.001	2019.691339	80821.089315	
+inward	draft15_equal_open_0.05	mesh	triangles	2019.691	80821.089	0.001	0.001	2019.691339	80821.089315	
+inward	draft15_equal_open_3.95	new	triangles	148989.415	77940.244	0.001	0.001	148989.415303	77940.244172	
+inward	draft15_equal_open_3.95	cmd	triangles	148989.415	77940.244	0.001	0.001	148989.415303	77940.244172	
+inward	draft15_equal_open_3.95	mesh	triangles	148989.415	77940.244	0.001	0.001	148989.415303	77940.244172	
+inward	draft15_equal_open_4	new	refused					150737.604340	77549.242977	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_equal_open_4	cmd	refused					150737.604340	77549.242977	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_equal_open_4	mesh	refused					150737.604340	77549.242977	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_equal_open_4.05	new	refused					152464.975338	77519.029445	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_equal_open_4.05	cmd	refused					152464.975338	77519.029445	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_equal_open_4.05	mesh	refused					152464.975338	77519.029445	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_neck_0.05	new	triangles	2050.292	82042.729	0.001	0.001	2050.291839	82042.729315	
+inward	draft15_neck_0.05	cmd	triangles	2050.292	82042.729	0.001	0.001	2050.291839	82042.729315	
+inward	draft15_neck_0.05	mesh	triangles	2050.292	82042.729	0.001	0.001	2050.291839	82042.729315	
+inward	draft15_neck_1.95	new	triangles	77751.568	80952.616	0.001	0.001	77751.568403	80952.616228	
+inward	draft15_neck_1.95	cmd	triangles	77751.568	80952.616	0.001	0.001	77751.568403	80952.616228	
+inward	draft15_neck_1.95	mesh	triangles	77751.568	80952.616	0.001	0.001	77751.568403	80952.616228	
+inward	draft15_neck_2	new	refused					79686.192574	80604.468484	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_neck_2	cmd	refused					79686.192574	80604.468484	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_neck_2	mesh	refused					79686.192574	80604.468484	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_neck_2.05	new	refused					81601.800006	80572.348403	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_neck_2.05	cmd	refused					81601.800006	80572.348403	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_neck_2.05	mesh	refused					81601.800006	80572.348403	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_neck_3.95	new	refused					152109.634803	79372.284172	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_neck_3.95	cmd	refused					152109.634803	79372.284172	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_neck_3.95	mesh	refused					152109.634803	79372.284172	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_neck_4	new	refused					153905.604340	79149.242977	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_neck_4	cmd	refused					153905.604340	79149.242977	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_neck_4	mesh	refused					153905.604340	79149.242977	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_neck_4.05	new	refused					155689.075338	79123.029445	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_neck_4.05	cmd	refused					155689.075338	79123.029445	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_neck_4.05	mesh	refused					155689.075338	79123.029445	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_four_0.05	new	triangles	2061.962	82509.529	0.001	0.001	2061.961839	82509.529315	
+inward	draft15_four_0.05	cmd	triangles	2061.962	82509.529	0.001	0.001	2061.961839	82509.529315	
+inward	draft15_four_0.05	mesh	triangles	2061.962	82509.529	0.001	0.001	2061.961839	82509.529315	
+inward	draft15_four_1.95	new	triangles	77717.638	80917.816	0.001	0.001	77717.638403	80917.816228	
+inward	draft15_four_1.95	cmd	triangles	77717.638	80917.816	0.001	0.001	77717.638403	80917.816228	
+inward	draft15_four_1.95	mesh	triangles	77717.638	80917.816	0.001	0.001	77717.638403	80917.816228	
+inward	draft15_four_2	new	refused					79638.192574	80812.468484	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_four_2	cmd	refused					79638.192574	80812.468484	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_four_2	mesh	refused					79638.192574	80812.468484	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_four_2.05	new	refused					81552.050006	80774.348403	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_four_2.05	cmd	refused					81552.050006	80774.348403	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_four_2.05	mesh	refused					81552.050006	80774.348403	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_four_2.95	new	refused					115420.020270	80092.917456	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_four_2.95	cmd	refused					115420.020270	80092.917456	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_four_2.95	mesh	refused					115420.020270	80092.917456	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_four_3	new	refused					117269.426127	79887.322986	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_four_3	cmd	refused					117269.426127	79887.322986	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_four_3	mesh	refused					117269.426127	79887.322986	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_four_3.05	new	refused					119107.204345	79855.356180	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_four_3.05	cmd	refused					119107.204345	79855.356180	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_four_3.05	mesh	refused					119107.204345	79855.356180	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_four_3.95	new	refused					151662.024803	79284.684172	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_four_3.95	cmd	refused					151662.024803	79284.684172	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_four_3.95	mesh	refused					151662.024803	79284.684172	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_four_4	new	refused					153441.604340	79061.242977	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_four_4	cmd	refused					153441.604340	79061.242977	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_four_4	mesh	refused					153441.604340	79061.242977	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_four_4.05	new	refused					155208.665338	79034.629445	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_four_4.05	cmd	refused					155208.665338	79034.629445	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_four_4.05	mesh	refused					155208.665338	79034.629445	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_island_0.05	new	triangles	2209.482	88410.329	0.001	0.001	2209.481839	88410.329315	
+inward	draft15_island_0.05	cmd	triangles	2209.482	88410.329	0.001	0.001	2209.481839	88410.329315	
+inward	draft15_island_0.05	mesh	triangles	2209.482	88410.329	0.001	0.001	2209.481839	88410.329315	
+inward	draft15_island_3.95	new	triangles	165400.125	86184.684	0.001	0.001	165400.124803	86184.684172	
+inward	draft15_island_3.95	cmd	triangles	165400.125	86184.684	0.001	0.001	165400.124803	86184.684172	
+inward	draft15_island_3.95	mesh	triangles	165400.125	86184.684	0.001	0.001	165400.124803	86184.684172	
+inward	draft15_island_4	new	refused					167377.604340	86013.242977	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_island_4	cmd	refused					167377.604340	86013.242977	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_island_4	mesh	refused					167377.604340	86013.242977	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_island_4.05	new	refused					169345.135338	85989.429445	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_island_4.05	cmd	refused					169345.135338	85989.429445	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_island_4.05	mesh	refused					169345.135338	85989.429445	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_flush_0.05	new	refused					2006.889844	80306.650014	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_flush_0.05	cmd	refused					2006.889844	80306.650014	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_flush_0.05	mesh	refused					2006.889844	80306.650014	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_flush_3.95	new	refused					148224.577186	77491.356711	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_flush_3.95	cmd	refused					148224.577186	77491.356711	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_flush_3.95	mesh	refused					148224.577186	77491.356711	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_flush_4	new	refused					149969.604340	77165.242977	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_flush_4	cmd	refused					149969.604340	77165.242977	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_flush_4	mesh	refused					149969.604340	77165.242977	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_flush_4.05	new	refused					151696.975338	77135.029445	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_flush_4.05	cmd	refused					151696.975338	77135.029445	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft15_flush_4.05	mesh	refused					151696.975338	77135.029445	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_one_0.05	new	triangles	1733.402	69370.702	0.001	0.001	1733.401674	69370.702413	
+inward	draft30_one_0.05	cmd	triangles	1733.402	69370.702	0.001	0.001	1733.401674	69370.702413	
+inward	draft30_one_0.05	mesh	triangles	1733.402	69370.702	0.001	0.001	1733.401674	69370.702413	
+inward	draft30_one_3.95	new	triangles	127564.726	67291.703	0.001	0.001	127564.726091	67291.702783	
+inward	draft30_one_3.95	cmd	triangles	127564.726	67291.703	0.001	0.001	127564.726091	67291.702783	
+inward	draft30_one_3.95	mesh	triangles	127564.726	67291.703	0.001	0.001	127564.726091	67291.702783	
+inward	draft30_one_4	new	refused					129060.226410	67073.838942	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_one_4	cmd	refused					129060.226410	67073.838942	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_one_4	mesh	refused					129060.226410	67073.838942	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_one_4.05	new	refused					130543.328654	67052.795100	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_one_4.05	cmd	refused					130543.328654	67052.795100	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_one_4.05	mesh	refused					130543.328654	67052.795100	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_touch_0.05	new	triangles	1743.002	69754.702	0.001	0.001	1743.001674	69754.702413	
+inward	draft30_touch_0.05	cmd	triangles	1743.002	69754.702	0.001	0.001	1743.001674	69754.702413	
+inward	draft30_touch_0.05	mesh	triangles	1743.002	69754.702	0.001	0.001	1743.001674	69754.702413	
+inward	draft30_touch_3.95	new	triangles	128323.126	67675.703	0.001	0.001	128323.126091	67675.702783	
+inward	draft30_touch_3.95	cmd	triangles	128323.126	67675.703	0.001	0.001	128323.126091	67675.702783	
+inward	draft30_touch_3.95	mesh	triangles	128323.126	67675.703	0.001	0.001	128323.126091	67675.702783	
+inward	draft30_touch_4	new	refused					129828.226410	67265.838942	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_touch_4	cmd	refused					129828.226410	67265.838942	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_touch_4	mesh	refused					129828.226410	67265.838942	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_touch_4.05	new	refused					131311.328654	67244.795100	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_touch_4.05	cmd	refused					131311.328654	67244.795100	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_touch_4.05	mesh	refused					131311.328654	67244.795100	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_equal_open_0.05	new	triangles	1751.001	70077.062	0.001	0.001	1751.001174	70077.062413	
+inward	draft30_equal_open_0.05	cmd	triangles	1751.001	70077.062	0.001	0.001	1751.001174	70077.062413	
+inward	draft30_equal_open_0.05	mesh	triangles	1751.001	70077.062	0.001	0.001	1751.001174	70077.062413	
+inward	draft30_equal_open_3.95	new	triangles	128708.607	67935.663	0.001	0.001	128708.606591	67935.662783	
+inward	draft30_equal_open_3.95	cmd	triangles	128708.607	67935.663	0.001	0.001	128708.606591	67935.662783	
+inward	draft30_equal_open_3.95	mesh	triangles	128708.607	67935.663	0.001	0.001	128708.606591	67935.662783	
+inward	draft30_equal_open_4	new	refused					130212.226410	67553.838942	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_equal_open_4	cmd	refused					130212.226410	67553.838942	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_equal_open_4	mesh	refused					130212.226410	67553.838942	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_equal_open_4.05	new	refused					131695.328654	67532.795100	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_equal_open_4.05	cmd	refused					131695.328654	67532.795100	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_equal_open_4.05	mesh	refused					131695.328654	67532.795100	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_neck_0.05	new	triangles	1781.602	71298.702	0.001	0.001	1781.601674	71298.702413	
+inward	draft30_neck_0.05	cmd	triangles	1781.602	71298.702	0.001	0.001	1781.601674	71298.702413	
+inward	draft30_neck_0.05	mesh	triangles	1781.602	71298.702	0.001	0.001	1781.601674	71298.702413	
+inward	draft30_neck_1.95	new	triangles	67501.304	70574.656	0.001	0.001	67501.304139	70574.656439	
+inward	draft30_neck_1.95	cmd	triangles	67501.304	70574.656	0.001	0.001	67501.304139	70574.656439	
+inward	draft30_neck_1.95	mesh	triangles	67501.304	70574.656	0.001	0.001	67501.304139	70574.656439	
+inward	draft30_neck_2	new	refused					69179.240841	70235.992598	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_neck_2	cmd	refused					69179.240841	70235.992598	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_neck_2	mesh	refused					69179.240841	70235.992598	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_neck_2.05	new	refused					70838.466133	70213.348757	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_neck_2.05	cmd	refused					70838.466133	70213.348757	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_neck_2.05	mesh	refused					70838.466133	70213.348757	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_neck_3.95	new	refused					131828.826091	69367.702783	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_neck_3.95	cmd	refused					131828.826091	69367.702783	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_neck_3.95	mesh	refused					131828.826091	69367.702783	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_neck_4	new	refused					133380.226410	69153.838942	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_neck_4	cmd	refused					133380.226410	69153.838942	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_neck_4	mesh	refused					133380.226410	69153.838942	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_neck_4.05	new	refused					134919.428654	69136.795100	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_neck_4.05	cmd	refused					134919.428654	69136.795100	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_neck_4.05	mesh	refused					134919.428654	69136.795100	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_four_0.05	new	triangles	1793.272	71765.502	0.001	0.001	1793.271674	71765.502413	
+inward	draft30_four_0.05	cmd	triangles	1793.272	71765.502	0.001	0.001	1793.271674	71765.502413	
+inward	draft30_four_0.05	mesh	triangles	1793.272	71765.502	0.001	0.001	1793.271674	71765.502413	
+inward	draft30_four_1.95	new	triangles	67467.374	70539.856	0.001	0.001	67467.374139	70539.856439	
+inward	draft30_four_1.95	cmd	triangles	67467.374	70539.856	0.001	0.001	67467.374139	70539.856439	
+inward	draft30_four_1.95	mesh	triangles	67467.374	70539.856	0.001	0.001	67467.374139	70539.856439	
+inward	draft30_four_2	new	refused					69131.240841	70443.992598	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_four_2	cmd	refused					69131.240841	70443.992598	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_four_2	mesh	refused					69131.240841	70443.992598	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_four_2.05	new	refused					70788.716133	70415.348757	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_four_2.05	cmd	refused					70788.716133	70415.348757	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_four_2.05	mesh	refused					70788.716133	70415.348757	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_four_2.95	new	refused					100093.880357	69903.179611	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_four_2.95	cmd	refused					100093.880357	69903.179611	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_four_2.95	mesh	refused					100093.880357	69903.179611	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_four_3	new	refused					101692.682201	69706.915770	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_four_3	cmd	refused					101692.682201	69706.915770	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_four_3	mesh	refused					101692.682201	69706.915770	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_four_3.05	new	refused					103280.159302	69684.271928	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_four_3.05	cmd	refused					103280.159302	69684.271928	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_four_3.05	mesh	refused					103280.159302	69684.271928	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_four_3.95	new	refused					131381.216091	69280.102783	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_four_3.95	cmd	refused					131381.216091	69280.102783	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_four_3.95	mesh	refused					131381.216091	69280.102783	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_four_4	new	refused					132916.226410	69065.838942	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_four_4	cmd	refused					132916.226410	69065.838942	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_four_4	mesh	refused					132916.226410	69065.838942	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_four_4.05	new	refused					134439.018654	69048.395100	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_four_4.05	cmd	refused					134439.018654	69048.395100	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_four_4.05	mesh	refused					134439.018654	69048.395100	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_island_0.05	new	triangles	1940.792	77666.302	0.001	0.001	1940.791674	77666.302413	
+inward	draft30_island_0.05	cmd	triangles	1940.792	77666.302	0.001	0.001	1940.791674	77666.302413	
+inward	draft30_island_0.05	mesh	triangles	1940.792	77666.302	0.001	0.001	1940.791674	77666.302413	
+inward	draft30_island_3.95	new	triangles	145119.316	76180.103	0.001	0.001	145119.316091	76180.102783	
+inward	draft30_island_3.95	cmd	triangles	145119.316	76180.103	0.001	0.001	145119.316091	76180.102783	
+inward	draft30_island_3.95	mesh	triangles	145119.316	76180.103	0.001	0.001	145119.316091	76180.102783	
+inward	draft30_island_4	new	refused					146852.226410	76017.838942	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_island_4	cmd	refused					146852.226410	76017.838942	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_island_4	mesh	refused					146852.226410	76017.838942	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_island_4.05	new	refused					148575.488654	76003.195100	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_island_4.05	cmd	refused					148575.488654	76003.195100	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_island_4.05	mesh	refused					148575.488654	76003.195100	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_flush_0.05	new	refused					1738.198618	69562.580973	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_flush_0.05	cmd	refused					1738.198618	69562.580973	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_flush_0.05	mesh	refused					1738.198618	69562.580973	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_flush_3.95	new	refused					127943.684719	67488.408000	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_flush_3.95	cmd	refused					127943.684719	67488.408000	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_flush_3.95	mesh	refused					127943.684719	67488.408000	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_flush_4	new	refused					129444.226410	67169.838942	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_flush_4	cmd	refused					129444.226410	67169.838942	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_flush_4	mesh	refused					129444.226410	67169.838942	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_flush_4.05	new	refused					130927.328654	67148.795100	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_flush_4.05	cmd	refused					130927.328654	67148.795100	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+inward	draft30_flush_4.05	mesh	refused					130927.328654	67148.795100	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_one_0.05	new	triangles	2400.933	96067.320	0.001	0.001	2400.932546	96067.320466	
+outward	draft-2_one_0.05	cmd	triangles	2400.933	96067.320	0.001	0.001	2400.932546	96067.320466	
+outward	draft-2_one_0.05	mesh	triangles	2400.933	96067.320	0.001	0.001	2400.932546	96067.320466	
+outward	draft-2_one_3.95	new	triangles	177136.642	92063.090	0.001	0.001	177136.642227	92063.089825	
+outward	draft-2_one_3.95	cmd	triangles	177136.642	92063.090	0.001	0.001	177136.642227	92063.089825	
+outward	draft-2_one_3.95	mesh	triangles	177136.642	92063.090	0.001	0.001	177136.642227	92063.089825	
+outward	draft-2_one_4	new	refused					179219.388049	91821.419237	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_one_4	cmd	refused					179219.388049	91821.419237	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_one_4	mesh	refused					179219.388049	91821.419237	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_one_4.05	new	refused					181288.750578	91776.590820	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_one_4.05	cmd	refused					181288.750578	91776.590820	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_one_4.05	mesh	refused					181288.750578	91776.590820	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_touch_0.05	new	triangles	2410.533	96451.320	0.001	0.001	2410.532546	96451.320466	
+outward	draft-2_touch_0.05	cmd	triangles	2410.533	96451.320	0.001	0.001	2410.532546	96451.320466	
+outward	draft-2_touch_0.05	mesh	triangles	2410.533	96451.320	0.001	0.001	2410.532546	96451.320466	
+outward	draft-2_touch_3.95	new	triangles	177895.042	92447.090	0.001	0.001	177895.042227	92447.089825	
+outward	draft-2_touch_3.95	cmd	triangles	177895.042	92447.090	0.001	0.001	177895.042227	92447.089825	
+outward	draft-2_touch_3.95	mesh	triangles	177895.042	92447.090	0.001	0.001	177895.042227	92447.089825	
+outward	draft-2_touch_4	new	refused					179987.388049	92013.419237	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_touch_4	cmd	refused					179987.388049	92013.419237	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_touch_4	mesh	refused					179987.388049	92013.419237	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_touch_4.05	new	refused					182056.750578	91968.590820	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_touch_4.05	cmd	refused					182056.750578	91968.590820	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_touch_4.05	mesh	refused					182056.750578	91968.590820	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_equal_open_0.05	new	triangles	2418.532	96773.680	0.001	0.001	2418.532046	96773.680466	
+outward	draft-2_equal_open_0.05	cmd	triangles	2418.532	96773.680	0.001	0.001	2418.532046	96773.680466	
+outward	draft-2_equal_open_0.05	mesh	triangles	2418.532	96773.680	0.001	0.001	2418.532046	96773.680466	
+outward	draft-2_equal_open_3.95	new	triangles	178280.523	92707.050	0.001	0.001	178280.522727	92707.049825	
+outward	draft-2_equal_open_3.95	cmd	triangles	178280.523	92707.050	0.001	0.001	178280.522727	92707.049825	
+outward	draft-2_equal_open_3.95	mesh	triangles	178280.523	92707.050	0.001	0.001	178280.522727	92707.049825	
+outward	draft-2_equal_open_4	new	refused					180371.388049	92301.419237	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_equal_open_4	cmd	refused					180371.388049	92301.419237	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_equal_open_4	mesh	refused					180371.388049	92301.419237	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_equal_open_4.05	new	refused					182440.750578	92256.590820	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_equal_open_4.05	cmd	refused					182440.750578	92256.590820	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_equal_open_4.05	mesh	refused					182440.750578	92256.590820	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_neck_0.05	new	triangles	2449.133	97995.320	0.001	0.001	2449.132546	97995.320466	
+outward	draft-2_neck_0.05	cmd	triangles	2449.133	97995.320	0.001	0.001	2449.132546	97995.320466	
+outward	draft-2_neck_0.05	mesh	triangles	2449.133	97995.320	0.001	0.001	2449.132546	97995.320466	
+outward	draft-2_neck_1.95	new	triangles	92766.611	96316.492	0.001	0.001	92766.610611	96316.492471	
+outward	draft-2_neck_1.95	cmd	triangles	92766.611	96316.492	0.001	0.001	92766.610611	96316.492471	
+outward	draft-2_neck_1.95	mesh	triangles	92766.611	96316.492	0.001	0.001	92766.610611	96316.492471	
+outward	draft-2_neck_2	new	refused					95071.838066	95953.135095	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_neck_2	cmd	refused					95071.838066	95953.135095	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_neck_2	mesh	refused					95071.838066	95953.135095	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_neck_2.05	new	refused					97357.337840	95905.819890	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_neck_2.05	cmd	refused					97357.337840	95905.819890	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_neck_2.05	mesh	refused					97357.337840	95905.819890	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_neck_3.95	new	refused					181400.742227	94139.089825	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_neck_3.95	cmd	refused					181400.742227	94139.089825	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_neck_3.95	mesh	refused					181400.742227	94139.089825	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_neck_4	new	refused					183539.388049	93901.419237	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_neck_4	cmd	refused					183539.388049	93901.419237	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_neck_4	mesh	refused					183539.388049	93901.419237	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_neck_4.05	new	refused					185664.850578	93860.590820	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_neck_4.05	cmd	refused					185664.850578	93860.590820	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_neck_4.05	mesh	refused					185664.850578	93860.590820	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_four_0.05	new	triangles	2460.803	98462.120	0.001	0.001	2460.802546	98462.120466	
+outward	draft-2_four_0.05	cmd	triangles	2460.803	98462.120	0.001	0.001	2460.802546	98462.120466	
+outward	draft-2_four_0.05	mesh	triangles	2460.803	98462.120	0.001	0.001	2460.802546	98462.120466	
+outward	draft-2_four_1.95	new	triangles	92732.681	96281.692	0.001	0.001	92732.680611	96281.692471	
+outward	draft-2_four_1.95	cmd	triangles	92732.681	96281.692	0.001	0.001	92732.680611	96281.692471	
+outward	draft-2_four_1.95	mesh	triangles	92732.681	96281.692	0.001	0.001	92732.680611	96281.692471	
+outward	draft-2_four_2	new	refused					95023.838066	96161.135095	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_four_2	cmd	refused					95023.838066	96161.135095	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_four_2	mesh	refused					95023.838066	96161.135095	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_four_2.05	new	refused					97307.587840	96107.819890	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_four_2.05	cmd	refused					97307.587840	96107.819890	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_four_2.05	mesh	refused					97307.587840	96107.819890	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_four_2.95	new	refused					137712.795554	95155.357210	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_four_2.95	cmd	refused					137712.795554	95155.357210	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_four_2.95	mesh	refused					137712.795554	95155.357210	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_four_3	new	refused					139918.710251	94934.843228	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_four_3	cmd	refused					139918.710251	94934.843228	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_four_3	mesh	refused					139918.710251	94934.843228	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_four_3.05	new	refused					142112.299463	94887.971417	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_four_3.05	cmd	refused					142112.299463	94887.971417	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_four_3.05	mesh	refused					142112.299463	94887.971417	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_four_3.95	new	refused					180953.132227	94051.489825	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_four_3.95	cmd	refused					180953.132227	94051.489825	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_four_3.95	mesh	refused					180953.132227	94051.489825	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_four_4	new	refused					183075.388049	93813.419237	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_four_4	cmd	refused					183075.388049	93813.419237	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_four_4	mesh	refused					183075.388049	93813.419237	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_four_4.05	new	refused					185184.440578	93772.190820	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_four_4.05	cmd	refused					185184.440578	93772.190820	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_four_4.05	mesh	refused					185184.440578	93772.190820	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_island_0.05	new	triangles	2608.323	104362.920	0.001	0.001	2608.322546	104362.920466	
+outward	draft-2_island_0.05	cmd	triangles	2608.323	104362.920	0.001	0.001	2608.322546	104362.920466	
+outward	draft-2_island_0.05	mesh	triangles	2608.323	104362.920	0.001	0.001	2608.322546	104362.920466	
+outward	draft-2_island_3.95	new	triangles	194691.232	100951.490	0.001	0.001	194691.232227	100951.489825	
+outward	draft-2_island_3.95	cmd	triangles	194691.232	100951.490	0.001	0.001	194691.232227	100951.489825	
+outward	draft-2_island_3.95	mesh	triangles	194691.232	100951.490	0.001	0.001	194691.232227	100951.489825	
+outward	draft-2_island_4	new	refused					197011.388049	100765.419237	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_island_4	cmd	refused					197011.388049	100765.419237	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_island_4	mesh	refused					197011.388049	100765.419237	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_island_4.05	new	refused					199320.910578	100726.990820	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_island_4.05	cmd	refused					199320.910578	100726.990820	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-2_island_4.05	mesh	refused					199320.910578	100726.990820	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_one_0.05	new	triangles	2486.756	99500.344	0.001	0.001	2486.755701	99500.343558	
+outward	draft-5_one_0.05	cmd	triangles	2486.756	99500.344	0.001	0.001	2486.755701	99500.343558	
+outward	draft-5_one_0.05	mesh	triangles	2486.756	99500.344	0.001	0.001	2486.755701	99500.343558	
+outward	draft-5_one_3.95	new	triangles	183366.803	95228.644	0.001	0.001	183366.802853	95228.644085	
+outward	draft-5_one_3.95	cmd	triangles	183366.803	95228.644	0.001	0.001	183366.802853	95228.644085	
+outward	draft-5_one_3.95	mesh	triangles	183366.803	95228.644	0.001	0.001	183366.802853	95228.644085	
+outward	draft-5_one_4	new	refused					185521.466848	94983.684988	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_one_4	cmd	refused					185521.466848	94983.684988	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_one_4	mesh	refused					185521.466848	94983.684988	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_one_4.05	new	refused					187662.578915	94935.571620	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_one_4.05	cmd	refused					187662.578915	94935.571620	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_one_4.05	mesh	refused					187662.578915	94935.571620	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_touch_0.05	new	triangles	2496.356	99884.344	0.001	0.001	2496.355701	99884.343558	
+outward	draft-5_touch_0.05	cmd	triangles	2496.356	99884.344	0.001	0.001	2496.355701	99884.343558	
+outward	draft-5_touch_0.05	mesh	triangles	2496.356	99884.344	0.001	0.001	2496.355701	99884.343558	
+outward	draft-5_touch_3.95	new	triangles	184125.203	95612.644	0.001	0.001	184125.202853	95612.644085	
+outward	draft-5_touch_3.95	cmd	triangles	184125.203	95612.644	0.001	0.001	184125.202853	95612.644085	
+outward	draft-5_touch_3.95	mesh	triangles	184125.203	95612.644	0.001	0.001	184125.202853	95612.644085	
+outward	draft-5_touch_4	new	refused					186289.466848	95175.684988	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_touch_4	cmd	refused					186289.466848	95175.684988	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_touch_4	mesh	refused					186289.466848	95175.684988	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_touch_4.05	new	refused					188430.578915	95127.571620	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_touch_4.05	cmd	refused					188430.578915	95127.571620	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_touch_4.05	mesh	refused					188430.578915	95127.571620	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_equal_open_0.05	new	triangles	2504.355	100206.704	0.001	0.001	2504.355201	100206.703558	
+outward	draft-5_equal_open_0.05	cmd	triangles	2504.355	100206.704	0.001	0.001	2504.355201	100206.703558	
+outward	draft-5_equal_open_0.05	mesh	triangles	2504.355	100206.704	0.001	0.001	2504.355201	100206.703558	
+outward	draft-5_equal_open_3.95	new	triangles	184510.683	95872.604	0.001	0.001	184510.683353	95872.604085	
+outward	draft-5_equal_open_3.95	cmd	triangles	184510.683	95872.604	0.001	0.001	184510.683353	95872.604085	
+outward	draft-5_equal_open_3.95	mesh	triangles	184510.683	95872.604	0.001	0.001	184510.683353	95872.604085	
+outward	draft-5_equal_open_4	new	refused					186673.466848	95463.684988	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_equal_open_4	cmd	refused					186673.466848	95463.684988	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_equal_open_4	mesh	refused					186673.466848	95463.684988	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_equal_open_4.05	new	refused					188814.578915	95415.571620	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_equal_open_4.05	cmd	refused					188814.578915	95415.571620	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_equal_open_4.05	mesh	refused					188814.578915	95415.571620	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_neck_0.05	new	triangles	2534.956	101428.344	0.001	0.001	2534.955701	101428.343558	
+outward	draft-5_neck_0.05	cmd	triangles	2534.956	101428.344	0.001	0.001	2534.955701	101428.343558	
+outward	draft-5_neck_0.05	mesh	triangles	2534.956	101428.344	0.001	0.001	2534.955701	101428.343558	
+outward	draft-5_neck_1.95	new	triangles	95979.645	99616.505	0.001	0.001	95979.645099	99616.505442	
+outward	draft-5_neck_1.95	cmd	triangles	95979.645	99616.505	0.001	0.001	95979.645099	99616.505442	
+outward	draft-5_neck_1.95	mesh	triangles	95979.645	99616.505	0.001	0.001	95979.645099	99616.505442	
+outward	draft-5_neck_2	new	refused					98363.687407	99249.717200	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_neck_2	cmd	refused					98363.687407	99249.717200	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_neck_2	mesh	refused					98363.687407	99249.717200	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_neck_2.05	new	refused					100727.826022	99198.974687	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_neck_2.05	cmd	refused					100727.826022	99198.974687	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_neck_2.05	mesh	refused					100727.826022	99198.974687	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_neck_3.95	new	refused					187630.902853	97304.644085	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_neck_3.95	cmd	refused					187630.902853	97304.644085	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_neck_3.95	mesh	refused					187630.902853	97304.644085	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_neck_4	new	refused					189841.466848	97063.684988	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_neck_4	cmd	refused					189841.466848	97063.684988	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_neck_4	mesh	refused					189841.466848	97063.684988	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_neck_4.05	new	refused					192038.678915	97019.571620	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_neck_4.05	cmd	refused					192038.678915	97019.571620	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_neck_4.05	mesh	refused					192038.678915	97019.571620	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_four_0.05	new	triangles	2546.626	101895.144	0.001	0.001	2546.625701	101895.143558	
+outward	draft-5_four_0.05	cmd	triangles	2546.626	101895.144	0.001	0.001	2546.625701	101895.143558	
+outward	draft-5_four_0.05	mesh	triangles	2546.626	101895.144	0.001	0.001	2546.625701	101895.143558	
+outward	draft-5_four_1.95	new	triangles	95945.715	99581.705	0.001	0.001	95945.715099	99581.705442	
+outward	draft-5_four_1.95	cmd	triangles	95945.715	99581.705	0.001	0.001	95945.715099	99581.705442	
+outward	draft-5_four_1.95	mesh	triangles	95945.715	99581.705	0.001	0.001	95945.715099	99581.705442	
+outward	draft-5_four_2	new	refused					98315.687407	99457.717200	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_four_2	cmd	refused					98315.687407	99457.717200	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_four_2	mesh	refused					98315.687407	99457.717200	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_four_2.05	new	refused					100678.076022	99400.974687	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_four_2.05	cmd	refused					100678.076022	99400.974687	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_four_2.05	mesh	refused					100678.076022	99400.974687	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_four_2.95	new	refused					142468.894946	98387.429038	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_four_2.95	cmd	refused					142468.894946	98387.429038	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_four_2.95	mesh	refused					142468.894946	98387.429038	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_four_3	new	refused					144750.139281	98163.555369	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_four_3	cmd	refused					144750.139281	98163.555369	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_four_3	mesh	refused					144750.139281	98163.555369	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_four_3.05	new	refused					147018.885805	98113.327428	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_four_3.05	cmd	refused					147018.885805	98113.327428	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_four_3.05	mesh	refused					147018.885805	98113.327428	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_four_3.95	new	refused					187183.292853	97217.044085	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_four_3.95	cmd	refused					187183.292853	97217.044085	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_four_3.95	mesh	refused					187183.292853	97217.044085	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_four_4	new	refused					189377.466848	96975.684988	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_four_4	cmd	refused					189377.466848	96975.684988	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_four_4	mesh	refused					189377.466848	96975.684988	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_four_4.05	new	refused					191558.268915	96931.171620	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_four_4.05	cmd	refused					191558.268915	96931.171620	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_four_4.05	mesh	refused					191558.268915	96931.171620	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_island_0.05	new	triangles	2694.146	107795.944	0.001	0.001	2694.145701	107795.943558	
+outward	draft-5_island_0.05	cmd	triangles	2694.146	107795.944	0.001	0.001	2694.145701	107795.943558	
+outward	draft-5_island_0.05	mesh	triangles	2694.146	107795.944	0.001	0.001	2694.145701	107795.943558	
+outward	draft-5_island_3.95	new	triangles	200921.393	104117.044	0.001	0.001	200921.392853	104117.044085	
+outward	draft-5_island_3.95	cmd	triangles	200921.393	104117.044	0.001	0.001	200921.392853	104117.044085	
+outward	draft-5_island_3.95	mesh	triangles	200921.393	104117.044	0.001	0.001	200921.392853	104117.044085	
+outward	draft-5_island_4	new	refused					203313.466848	103927.684988	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_island_4	cmd	refused					203313.466848	103927.684988	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_island_4	mesh	refused					203313.466848	103927.684988	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_island_4.05	new	refused					205694.738915	103885.971620	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_island_4.05	cmd	refused					205694.738915	103885.971620	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-5_island_4.05	mesh	refused					205694.738915	103885.971620	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_one_0.05	new	triangles	2821.861	112905.514	0.001	0.001	2821.861319	112905.514053	
+outward	draft-15_one_0.05	cmd	triangles	2821.861	112905.514	0.001	0.001	2821.861319	112905.514053	
+outward	draft-15_one_0.05	mesh	triangles	2821.861	112905.514	0.001	0.001	2821.861319	112905.514053	
+outward	draft-15_one_3.95	new	triangles	207532.461	107552.138	0.001	0.001	207532.461073	107552.137908	
+outward	draft-15_one_3.95	cmd	triangles	207532.461	107552.138	0.001	0.001	207532.461073	107552.137908	
+outward	draft-15_one_3.95	mesh	triangles	207532.461	107552.138	0.001	0.001	207532.461073	107552.137908	
+outward	draft-15_one_4	new	refused					209963.928584	107293.912480	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_one_4	cmd	refused					209963.928584	107293.912480	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_one_4	mesh	refused					209963.928584	107293.912480	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_one_4.05	new	refused					212381.139177	107232.548004	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_one_4.05	cmd	refused					212381.139177	107232.548004	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_one_4.05	mesh	refused					212381.139177	107232.548004	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_touch_0.05	new	triangles	2831.461	113289.514	0.001	0.001	2831.461319	113289.514053	
+outward	draft-15_touch_0.05	cmd	triangles	2831.461	113289.514	0.001	0.001	2831.461319	113289.514053	
+outward	draft-15_touch_0.05	mesh	triangles	2831.461	113289.514	0.001	0.001	2831.461319	113289.514053	
+outward	draft-15_touch_3.95	new	triangles	208290.861	107936.138	0.001	0.001	208290.861073	107936.137908	
+outward	draft-15_touch_3.95	cmd	triangles	208290.861	107936.138	0.001	0.001	208290.861073	107936.137908	
+outward	draft-15_touch_3.95	mesh	triangles	208290.861	107936.138	0.001	0.001	208290.861073	107936.137908	
+outward	draft-15_touch_4	new	refused					210731.928584	107485.912480	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_touch_4	cmd	refused					210731.928584	107485.912480	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_touch_4	mesh	refused					210731.928584	107485.912480	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_touch_4.05	new	refused					213149.139177	107424.548004	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_touch_4.05	cmd	refused					213149.139177	107424.548004	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_touch_4.05	mesh	refused					213149.139177	107424.548004	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_equal_open_0.05	new	triangles	2839.461	113611.874	0.001	0.001	2839.460819	113611.874053	
+outward	draft-15_equal_open_0.05	cmd	triangles	2839.461	113611.874	0.001	0.001	2839.460819	113611.874053	
+outward	draft-15_equal_open_0.05	mesh	triangles	2839.461	113611.874	0.001	0.001	2839.460819	113611.874053	
+outward	draft-15_equal_open_3.95	new	triangles	208676.342	108196.098	0.001	0.001	208676.341573	108196.097908	
+outward	draft-15_equal_open_3.95	cmd	triangles	208676.342	108196.098	0.001	0.001	208676.341573	108196.097908	
+outward	draft-15_equal_open_3.95	mesh	triangles	208676.342	108196.098	0.001	0.001	208676.341573	108196.097908	
+outward	draft-15_equal_open_4	new	refused					211115.928584	107773.912480	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_equal_open_4	cmd	refused					211115.928584	107773.912480	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_equal_open_4	mesh	refused					211115.928584	107773.912480	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_equal_open_4.05	new	refused					213533.139177	107712.548004	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_equal_open_4.05	cmd	refused					213533.139177	107712.548004	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_equal_open_4.05	mesh	refused					213533.139177	107712.548004	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_neck_0.05	new	triangles	2870.061	114833.514	0.001	0.001	2870.061319	114833.514053	
+outward	draft-15_neck_0.05	cmd	triangles	2870.061	114833.514	0.001	0.001	2870.061319	114833.514053	
+outward	draft-15_neck_0.05	mesh	triangles	2870.061	114833.514	0.001	0.001	2870.061319	114833.514053	
+outward	draft-15_neck_1.95	new	triangles	108485.597	112483.136	0.001	0.001	108485.597175	112483.135570	
+outward	draft-15_neck_1.95	cmd	triangles	108485.597	112483.136	0.001	0.001	108485.597175	112483.135570	
+outward	draft-15_neck_1.95	mesh	triangles	108485.597	112483.136	0.001	0.001	108485.597175	112483.135570	
+outward	draft-15_neck_2	new	refused					111175.319312	112102.472067	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_neck_2	cmd	refused					111175.319312	112102.472067	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_neck_2	mesh	refused					111175.319312	112102.472067	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_neck_2.05	new	refused					113844.399754	112037.869515	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_neck_2.05	cmd	refused					113844.399754	112037.869515	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_neck_2.05	mesh	refused					113844.399754	112037.869515	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_neck_3.95	new	refused					211796.561073	109628.137908	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_neck_3.95	cmd	refused					211796.561073	109628.137908	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_neck_3.95	mesh	refused					211796.561073	109628.137908	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_neck_4	new	refused					214283.928584	109373.912480	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_neck_4	cmd	refused					214283.928584	109373.912480	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_neck_4	mesh	refused					214283.928584	109373.912480	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_neck_4.05	new	refused					216757.239177	109316.548004	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_neck_4.05	cmd	refused					216757.239177	109316.548004	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_neck_4.05	mesh	refused					216757.239177	109316.548004	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_four_0.05	new	triangles	2881.731	115300.314	0.001	0.001	2881.731319	115300.314053	
+outward	draft-15_four_0.05	cmd	triangles	2881.731	115300.314	0.001	0.001	2881.731319	115300.314053	
+outward	draft-15_four_0.05	mesh	triangles	2881.731	115300.314	0.001	0.001	2881.731319	115300.314053	
+outward	draft-15_four_1.95	new	triangles	108451.667	112448.336	0.001	0.001	108451.667175	112448.335570	
+outward	draft-15_four_1.95	cmd	triangles	108451.667	112448.336	0.001	0.001	108451.667175	112448.335570	
+outward	draft-15_four_1.95	mesh	triangles	108451.667	112448.336	0.001	0.001	108451.667175	112448.335570	
+outward	draft-15_four_2	new	refused					111127.319312	112310.472067	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_four_2	cmd	refused					111127.319312	112310.472067	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_four_2	mesh	refused					111127.319312	112310.472067	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_four_2.05	new	refused					113794.649754	112239.869515	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_four_2.05	cmd	refused					113794.649754	112239.869515	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_four_2.05	mesh	refused					113794.649754	112239.869515	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_four_2.95	new	refused					160949.164192	110979.446361	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_four_2.95	cmd	refused					160949.164192	110979.446361	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_four_2.95	mesh	refused					160949.164192	110979.446361	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_four_3	new	refused					163521.485138	110742.001895	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_four_3	cmd	refused					163521.485138	110742.001895	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_four_3	mesh	refused					163521.485138	110742.001895	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_four_3.05	new	refused					166080.586777	110678.218382	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_four_3.05	cmd	refused					166080.586777	110678.218382	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_four_3.05	mesh	refused					166080.586777	110678.218382	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_four_3.95	new	refused					211348.951073	109540.537908	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_four_3.95	cmd	refused					211348.951073	109540.537908	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_four_3.95	mesh	refused					211348.951073	109540.537908	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_four_4	new	refused					213819.928584	109285.912480	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_four_4	cmd	refused					213819.928584	109285.912480	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_four_4	mesh	refused					213819.928584	109285.912480	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_four_4.05	new	refused					216276.829177	109228.148004	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_four_4.05	cmd	refused					216276.829177	109228.148004	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_four_4.05	mesh	refused					216276.829177	109228.148004	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_island_0.05	new	triangles	3029.251	121201.114	0.001	0.001	3029.251319	121201.114053	
+outward	draft-15_island_0.05	cmd	triangles	3029.251	121201.114	0.001	0.001	3029.251319	121201.114053	
+outward	draft-15_island_0.05	mesh	triangles	3029.251	121201.114	0.001	0.001	3029.251319	121201.114053	
+outward	draft-15_island_3.95	new	triangles	225087.051	116440.538	0.001	0.001	225087.051073	116440.537908	
+outward	draft-15_island_3.95	cmd	triangles	225087.051	116440.538	0.001	0.001	225087.051073	116440.537908	
+outward	draft-15_island_3.95	mesh	triangles	225087.051	116440.538	0.001	0.001	225087.051073	116440.537908	
+outward	draft-15_island_4	new	refused					227755.928584	116237.912480	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_island_4	cmd	refused					227755.928584	116237.912480	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_island_4	mesh	refused					227755.928584	116237.912480	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_island_4.05	new	refused					230413.299177	116182.948004	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_island_4.05	cmd	refused					230413.299177	116182.948004	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-15_island_4.05	mesh	refused					230413.299177	116182.948004	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_one_0.05	new	triangles	3543.777	141785.727	0.001	0.001	3543.776961	141785.727239	
+outward	draft-30_one_0.05	cmd	triangles	3543.777	141785.727	0.001	0.001	3543.776961	141785.727239	
+outward	draft-30_one_0.05	mesh	triangles	3543.777	141785.727	0.001	0.001	3543.776961	141785.727239	
+outward	draft-30_one_3.95	new	triangles	259003.765	133926.328	0.001	0.001	259003.765251	133926.328349	
+outward	draft-30_one_3.95	cmd	triangles	259003.765	133926.328	0.001	0.001	259003.765251	133926.328349	
+outward	draft-30_one_3.95	mesh	triangles	259003.765	133926.328	0.001	0.001	259003.765251	133926.328349	
+outward	draft-30_one_4	new	refused					262016.915511	133637.516825	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_one_4	cmd	refused					262016.915511	133637.516825	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_one_4	mesh	refused					262016.915511	133637.516825	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_one_4.05	new	refused					265014.122310	133545.605301	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_one_4.05	cmd	refused					265014.122310	133545.605301	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_one_4.05	mesh	refused					265014.122310	133545.605301	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_touch_0.05	new	triangles	3553.377	142169.727	0.001	0.001	3553.376961	142169.727239	
+outward	draft-30_touch_0.05	cmd	triangles	3553.377	142169.727	0.001	0.001	3553.376961	142169.727239	
+outward	draft-30_touch_0.05	mesh	triangles	3553.377	142169.727	0.001	0.001	3553.376961	142169.727239	
+outward	draft-30_touch_3.95	new	triangles	259762.165	134310.328	0.001	0.001	259762.165251	134310.328349	
+outward	draft-30_touch_3.95	cmd	triangles	259762.165	134310.328	0.001	0.001	259762.165251	134310.328349	
+outward	draft-30_touch_3.95	mesh	triangles	259762.165	134310.328	0.001	0.001	259762.165251	134310.328349	
+outward	draft-30_touch_4	new	refused					262784.915511	133829.516825	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_touch_4	cmd	refused					262784.915511	133829.516825	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_touch_4	mesh	refused					262784.915511	133829.516825	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_touch_4.05	new	refused					265782.122310	133737.605301	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_touch_4.05	cmd	refused					265782.122310	133737.605301	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_touch_4.05	mesh	refused					265782.122310	133737.605301	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_equal_open_0.05	new	triangles	3561.376	142492.087	0.001	0.001	3561.376461	142492.087239	
+outward	draft-30_equal_open_0.05	cmd	triangles	3561.376	142492.087	0.001	0.001	3561.376461	142492.087239	
+outward	draft-30_equal_open_0.05	mesh	triangles	3561.376	142492.087	0.001	0.001	3561.376461	142492.087239	
+outward	draft-30_equal_open_3.95	new	triangles	260147.646	134570.288	0.001	0.001	260147.645751	134570.288349	
+outward	draft-30_equal_open_3.95	cmd	triangles	260147.646	134570.288	0.001	0.001	260147.645751	134570.288349	
+outward	draft-30_equal_open_3.95	mesh	triangles	260147.646	134570.288	0.001	0.001	260147.645751	134570.288349	
+outward	draft-30_equal_open_4	new	refused					263168.915511	134117.516825	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_equal_open_4	cmd	refused					263168.915511	134117.516825	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_equal_open_4	mesh	refused					263168.915511	134117.516825	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_equal_open_4.05	new	refused					266166.122310	134025.605301	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_equal_open_4.05	cmd	refused					266166.122310	134025.605301	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_equal_open_4.05	mesh	refused					266166.122310	134025.605301	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_neck_0.05	new	triangles	3591.977	143713.727	0.001	0.001	3591.976961	143713.727239	
+outward	draft-30_neck_0.05	cmd	triangles	3591.977	143713.727	0.001	0.001	3591.976961	143713.727239	
+outward	draft-30_neck_0.05	mesh	triangles	3591.977	143713.727	0.001	0.001	3591.976961	143713.727239	
+outward	draft-30_neck_1.95	new	triangles	135281.211	140112.789	0.001	0.001	135281.210696	140112.789318	
+outward	draft-30_neck_1.95	cmd	triangles	135281.211	140112.789	0.001	0.001	135281.210696	140112.789318	
+outward	draft-30_neck_1.95	mesh	triangles	135281.211	140112.789	0.001	0.001	135281.210696	140112.789318	
+outward	draft-30_neck_2	new	refused					138621.892704	139699.977794	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_neck_2	cmd	refused					138621.892704	139699.977794	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_neck_2	mesh	refused					138621.892704	139699.977794	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_neck_2.05	new	refused					141940.157917	139603.266270	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_neck_2.05	cmd	refused					141940.157917	139603.266270	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_neck_2.05	mesh	refused					141940.157917	139603.266270	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_neck_3.95	new	refused					263267.865251	136002.328349	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_neck_3.95	cmd	refused					263267.865251	136002.328349	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_neck_3.95	mesh	refused					263267.865251	136002.328349	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_neck_4	new	refused					266336.915511	135717.516825	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_neck_4	cmd	refused					266336.915511	135717.516825	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_neck_4	mesh	refused					266336.915511	135717.516825	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_neck_4.05	new	refused					269390.222310	135629.605301	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_neck_4.05	cmd	refused					269390.222310	135629.605301	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_neck_4.05	mesh	refused					269390.222310	135629.605301	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_four_0.05	new	triangles	3603.647	144180.527	0.001	0.001	3603.646961	144180.527239	
+outward	draft-30_four_0.05	cmd	triangles	3603.647	144180.527	0.001	0.001	3603.646961	144180.527239	
+outward	draft-30_four_0.05	mesh	triangles	3603.647	144180.527	0.001	0.001	3603.646961	144180.527239	
+outward	draft-30_four_1.95	new	triangles	135247.281	140077.989	0.001	0.001	135247.280696	140077.989318	
+outward	draft-30_four_1.95	cmd	triangles	135247.281	140077.989	0.001	0.001	135247.280696	140077.989318	
+outward	draft-30_four_1.95	mesh	triangles	135247.281	140077.989	0.001	0.001	135247.280696	140077.989318	
+outward	draft-30_four_2	new	refused					138573.892704	139907.977794	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_four_2	cmd	refused					138573.892704	139907.977794	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_four_2	mesh	refused					138573.892704	139907.977794	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_four_2.05	new	refused					141890.407917	139805.266270	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_four_2.05	cmd	refused					141890.407917	139805.266270	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_four_2.05	mesh	refused					141890.407917	139805.266270	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_four_2.95	new	refused					200429.230044	137973.558834	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_four_2.95	cmd	refused					200429.230044	137973.558834	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_four_2.95	mesh	refused					200429.230044	137973.558834	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_four_3	new	refused					203617.429511	137704.747310	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_four_3	cmd	refused					203617.429511	137704.747310	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_four_3	mesh	refused					203617.429511	137704.747310	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_four_3.05	new	refused					206790.678851	137609.635785	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_four_3.05	cmd	refused					206790.678851	137609.635785	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_four_3.05	mesh	refused					206790.678851	137609.635785	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_four_3.95	new	refused					262820.255251	135914.728349	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_four_3.95	cmd	refused					262820.255251	135914.728349	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_four_3.95	mesh	refused					262820.255251	135914.728349	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_four_4	new	refused					265872.915511	135629.516825	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_four_4	cmd	refused					265872.915511	135629.516825	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_four_4	mesh	refused					265872.915511	135629.516825	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_four_4.05	new	refused					268909.812310	135541.205301	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_four_4.05	cmd	refused					268909.812310	135541.205301	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_four_4.05	mesh	refused					268909.812310	135541.205301	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_island_0.05	new	triangles	3751.167	150081.327	0.001	0.001	3751.166961	150081.327239	
+outward	draft-30_island_0.05	cmd	triangles	3751.167	150081.327	0.001	0.001	3751.166961	150081.327239	
+outward	draft-30_island_0.05	mesh	triangles	3751.167	150081.327	0.001	0.001	3751.166961	150081.327239	
+outward	draft-30_island_3.95	new	triangles	276558.355	142814.728	0.001	0.001	276558.355251	142814.728349	
+outward	draft-30_island_3.95	cmd	triangles	276558.355	142814.728	0.001	0.001	276558.355251	142814.728349	
+outward	draft-30_island_3.95	mesh	triangles	276558.355	142814.728	0.001	0.001	276558.355251	142814.728349	
+outward	draft-30_island_4	new	refused					279808.915511	142581.516825	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_island_4	cmd	refused					279808.915511	142581.516825	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_island_4	mesh	refused					279808.915511	142581.516825	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_island_4.05	new	refused					283046.282310	142496.005301	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_island_4.05	cmd	refused					283046.282310	142496.005301	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+outward	draft-30_island_4.05	mesh	refused					283046.282310	142496.005301	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_one_0.05	new	exact	2093.994	83790.293	0.001	0.001	2093.994357	83790.292881	
+loft_and_wedge	loft_one_0.05	cmd	exact	2093.994	83790.293	0.001	0.001	2093.994357	83790.292881	
+loft_and_wedge	loft_one_0.05	mesh	triangles	2093.994	83790.293	0.001	0.001	2093.994357	83790.292881	
+loft_and_wedge	loft_one_3.95	new	exact	154658.751	80708.164	0.001	0.001	154658.750532	80708.163524	
+loft_and_wedge	loft_one_3.95	cmd	exact	154658.751	80708.164	0.001	0.001	154658.750532	80708.163524	
+loft_and_wedge	loft_one_3.95	mesh	triangles	154658.751	80708.164	0.001	0.001	154658.750532	80708.163524	
+loft_and_wedge	loft_one_4	new	refused					156479.378643	80477.860389	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_one_4	cmd	refused					156479.378643	80477.860389	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_one_4	mesh	refused					156479.378643	80477.860389	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_one_4.05	new	refused					158287.169167	80444.387920	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_one_4.05	cmd	refused					158287.169167	80444.387920	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_one_4.05	mesh	refused					158287.169167	80444.387920	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_touch_0.05	new	exact	2103.594	84174.293	0.001	0.001	2103.594357	84174.292881	
+loft_and_wedge	loft_touch_0.05	cmd	exact	2103.594	84174.293	0.001	0.001	2103.594357	84174.292881	
+loft_and_wedge	loft_touch_0.05	mesh	triangles	2103.594	84174.293	0.001	0.001	2103.594357	84174.292881	
+loft_and_wedge	loft_touch_3.95	new	exact	155417.151	81092.164	0.001	0.001	155417.150532	81092.163524	
+loft_and_wedge	loft_touch_3.95	cmd	exact	155417.151	81092.164	0.001	0.001	155417.150532	81092.163524	
+loft_and_wedge	loft_touch_3.95	mesh	triangles	155417.151	81092.164	0.001	0.001	155417.150532	81092.163524	
+loft_and_wedge	loft_touch_4	new	refused					157247.378643	80669.860389	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_touch_4	cmd	refused					157247.378643	80669.860389	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_touch_4	mesh	refused					157247.378643	80669.860389	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_touch_4.05	new	refused					159055.169167	80636.387920	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_touch_4.05	cmd	refused					159055.169167	80636.387920	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_touch_4.05	mesh	refused					159055.169167	80636.387920	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_equal_open_0.05	new	exact	2111.594	84496.653	0.001	0.001	2111.593857	84496.652881	
+loft_and_wedge	loft_equal_open_0.05	cmd	exact	2111.594	84496.653	0.001	0.001	2111.593857	84496.652881	
+loft_and_wedge	loft_equal_open_0.05	mesh	triangles	2111.594	84496.653	0.001	0.001	2111.593857	84496.652881	
+loft_and_wedge	loft_equal_open_3.95	new	exact	155802.631	81352.124	0.001	0.001	155802.631032	81352.123524	
+loft_and_wedge	loft_equal_open_3.95	cmd	exact	155802.631	81352.124	0.001	0.001	155802.631032	81352.123524	
+loft_and_wedge	loft_equal_open_3.95	mesh	triangles	155802.631	81352.124	0.001	0.001	155802.631032	81352.123524	
+loft_and_wedge	loft_equal_open_4	new	refused					157631.378643	80957.860389	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_equal_open_4	cmd	refused					157631.378643	80957.860389	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_equal_open_4	mesh	refused					157631.378643	80957.860389	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_equal_open_4.05	new	refused					159439.169167	80924.387920	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_equal_open_4.05	cmd	refused					159439.169167	80924.387920	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_equal_open_4.05	mesh	refused					159439.169167	80924.387920	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_neck_0.05	new	exact	2142.194	85718.293	0.001	0.001	2142.194357	85718.292881	
+loft_and_wedge	loft_neck_0.05	cmd	exact	2142.194	85718.293	0.001	0.001	2142.194357	85718.292881	
+loft_and_wedge	loft_neck_0.05	mesh	triangles	2142.194	85718.293	0.001	0.001	2142.194357	85718.292881	
+loft_and_wedge	loft_neck_1.95	new	exact	81227.117	84497.436	0.001	0.001	81227.117245	84497.435820	
+loft_and_wedge	loft_neck_1.95	cmd	exact	81227.117	84497.436	0.001	0.001	81227.117245	84497.435820	
+loft_and_wedge	loft_neck_1.95	mesh	triangles	81227.117	84497.436	0.001	0.001	81227.117245	84497.435820	
+loft_and_wedge	loft_neck_2	new	refused					83247.955100	84145.906007	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_neck_2	cmd	refused					83247.955100	84145.906007	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_neck_2	mesh	refused					83247.955100	84145.906007	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_neck_2.05	new	refused					85249.632622	84110.406862	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_neck_2.05	cmd	refused					85249.632622	84110.406862	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_neck_2.05	mesh	refused					85249.632622	84110.406862	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_neck_3.95	new	refused					158922.850532	82784.163524	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_neck_3.95	cmd	refused					158922.850532	82784.163524	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_neck_3.95	mesh	refused					158922.850532	82784.163524	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_neck_4	new	refused					160799.378643	82557.860389	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_neck_4	cmd	refused					160799.378643	82557.860389	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_neck_4	mesh	refused					160799.378643	82557.860389	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_neck_4.05	new	refused					162663.269167	82528.387920	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_neck_4.05	cmd	refused					162663.269167	82528.387920	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_neck_4.05	mesh	refused					162663.269167	82528.387920	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_four_0.05	new	exact	2153.864	86185.093	0.001	0.001	2153.864357	86185.092881	
+loft_and_wedge	loft_four_0.05	cmd	exact	2153.864	86185.093	0.001	0.001	2153.864357	86185.092881	
+loft_and_wedge	loft_four_0.05	mesh	triangles	2153.864	86185.093	0.001	0.001	2153.864357	86185.092881	
+loft_and_wedge	loft_four_1.95	new	exact	81193.187	84462.636	0.001	0.001	81193.187245	84462.635820	
+loft_and_wedge	loft_four_1.95	cmd	exact	81193.187	84462.636	0.001	0.001	81193.187245	84462.635820	
+loft_and_wedge	loft_four_1.95	mesh	triangles	81193.187	84462.636	0.001	0.001	81193.187245	84462.635820	
+loft_and_wedge	loft_four_2	new	refused					83199.955100	84353.906007	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_four_2	cmd	refused					83199.955100	84353.906007	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_four_2	mesh	refused					83199.955100	84353.906007	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_four_2.05	new	refused					85199.882622	84312.406862	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_four_2.05	cmd	refused					85199.882622	84312.406862	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_four_2.05	mesh	refused					85199.882622	84312.406862	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_four_2.95	new	refused					120592.689471	83570.666287	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_four_2.95	cmd	refused					120592.689471	83570.666287	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_four_2.95	mesh	refused					120592.689471	83570.666287	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_four_3	new	refused					122525.458724	83361.749813	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_four_3	cmd	refused					122525.458724	83361.749813	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_four_3	mesh	refused					122525.458724	83361.749813	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_four_3.05	new	refused					124446.459018	83326.464006	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_four_3.05	cmd	refused					124446.459018	83326.464006	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_four_3.05	mesh	refused					124446.459018	83326.464006	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_four_3.95	new	refused					158475.240532	82696.563524	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_four_3.95	cmd	refused					158475.240532	82696.563524	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_four_3.95	mesh	refused					158475.240532	82696.563524	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_four_4	new	refused					160335.378643	82469.860389	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_four_4	cmd	refused					160335.378643	82469.860389	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_four_4	mesh	refused					160335.378643	82469.860389	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_four_4.05	new	refused					162182.859167	82439.987920	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_four_4.05	cmd	refused					162182.859167	82439.987920	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_four_4.05	mesh	refused					162182.859167	82439.987920	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_island_0.05	new	exact	2301.384	92085.893	0.001	0.001	2301.384357	92085.892881	
+loft_and_wedge	loft_island_0.05	cmd	exact	2301.384	92085.893	0.001	0.001	2301.384357	92085.892881	
+loft_and_wedge	loft_island_0.05	mesh	triangles	2301.384	92085.893	0.001	0.001	2301.384357	92085.892881	
+loft_and_wedge	loft_island_3.95	new	exact	172213.341	89596.564	0.001	0.001	172213.340532	89596.563524	
+loft_and_wedge	loft_island_3.95	cmd	exact	172213.341	89596.564	0.001	0.001	172213.340532	89596.563524	
+loft_and_wedge	loft_island_3.95	mesh	triangles	172213.341	89596.564	0.001	0.001	172213.340532	89596.563524	
+loft_and_wedge	loft_island_4	new	refused					174271.378643	89421.860389	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_island_4	cmd	refused					174271.378643	89421.860389	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_island_4	mesh	refused					174271.378643	89421.860389	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_island_4.05	new	refused					176319.329167	89394.787920	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_island_4.05	cmd	refused					176319.329167	89394.787920	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_island_4.05	mesh	refused					176319.329167	89394.787920	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	loft_flush_0.05	new	exact	2098.793	83982.229	0.001	0.001	2098.792753	83982.229157	
+loft_and_wedge	loft_flush_0.05	cmd	exact	2098.793	83982.229	0.001	0.001	2098.792753	83982.229157	
+loft_and_wedge	loft_flush_0.05	mesh	triangles	2000.000	80000.000	1000	10000	2098.792753	83982.229157	
+loft_and_wedge	loft_flush_3.95	new	exact	155037.824	80902.633	0.001	0.001	155037.823876	80902.632510	
+loft_and_wedge	loft_flush_3.95	cmd	exact	155037.824	80902.633	0.001	0.001	155037.823876	80902.632510	
+loft_and_wedge	loft_flush_3.95	mesh	triangles	200000.000	80000.000	100000	10000	155037.823876	80902.632510	
+loft_and_wedge	loft_flush_4	new	triangles	200000.000	80000.000	100000	10000	156863.378643	80573.860389	
+loft_and_wedge	loft_flush_4	cmd	triangles	200000.000	80000.000	100000	10000	156863.378643	80573.860389	
+loft_and_wedge	loft_flush_4	mesh	triangles	200000.000	80000.000	100000	10000	156863.378643	80573.860389	
+loft_and_wedge	loft_flush_4.05	new	triangles	200000.000	80000.000	100000	10000	158671.169167	80540.387920	
+loft_and_wedge	loft_flush_4.05	cmd	triangles	200000.000	80000.000	100000	10000	158671.169167	80540.387920	
+loft_and_wedge	loft_flush_4.05	mesh	triangles	200000.000	80000.000	100000	10000	158671.169167	80540.387920	
+loft_and_wedge	wedge_one_0.05	new	exact	2184.169	87397.185	0.001	0.001	2184.168886	87397.185077	
+loft_and_wedge	wedge_one_0.05	cmd	exact	2184.169	87397.185	0.001	0.001	2184.168886	87397.185077	
+loft_and_wedge	wedge_one_0.05	mesh	triangles	2184.169	87397.185	0.001	0.001	2184.168886	87397.185077	
+loft_and_wedge	wedge_one_3.95	new	exact	161272.124	84053.009	0.001	0.001	161272.124159	84053.009181	
+loft_and_wedge	wedge_one_3.95	cmd	exact	161272.124	84053.009	0.001	0.001	161272.124159	84053.009181	
+loft_and_wedge	wedge_one_3.95	mesh	triangles	161272.124	84053.009	0.001	0.001	161272.124159	84053.009181	
+loft_and_wedge	wedge_one_4	new	refused					163169.995866	83819.467508	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_one_4	cmd	refused					163169.995866	83819.467508	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_one_4	mesh	refused					163169.995866	83819.467508	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_one_4.05	new	refused					165054.872251	83782.759566	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_one_4.05	cmd	refused					165054.872251	83782.759566	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_one_4.05	mesh	refused					165054.872251	83782.759566	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_touch_0.05	new	exact	2193.769	87781.185	0.001	0.001	2193.768886	87781.185077	
+loft_and_wedge	wedge_touch_0.05	cmd	exact	2193.769	87781.185	0.001	0.001	2193.768886	87781.185077	
+loft_and_wedge	wedge_touch_0.05	mesh	triangles	2193.769	87781.185	0.001	0.001	2193.768886	87781.185077	
+loft_and_wedge	wedge_touch_3.95	new	exact	162030.524	84437.009	0.001	0.001	162030.524159	84437.009181	
+loft_and_wedge	wedge_touch_3.95	cmd	exact	162030.524	84437.009	0.001	0.001	162030.524159	84437.009181	
+loft_and_wedge	wedge_touch_3.95	mesh	triangles	162030.524	84437.009	0.001	0.001	162030.524159	84437.009181	
+loft_and_wedge	wedge_touch_4	new	refused					163937.995866	84011.467508	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_touch_4	cmd	refused					163937.995866	84011.467508	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_touch_4	mesh	refused					163937.995866	84011.467508	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_touch_4.05	new	refused					165822.872251	83974.759566	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_touch_4.05	cmd	refused					165822.872251	83974.759566	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_touch_4.05	mesh	refused					165822.872251	83974.759566	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_equal_open_0.05	new	exact	2201.768	88103.545	0.001	0.001	2201.768386	88103.545077	
+loft_and_wedge	wedge_equal_open_0.05	cmd	exact	2201.768	88103.545	0.001	0.001	2201.768386	88103.545077	
+loft_and_wedge	wedge_equal_open_0.05	mesh	triangles	2201.768	88103.545	0.001	0.001	2201.768386	88103.545077	
+loft_and_wedge	wedge_equal_open_3.95	new	exact	162416.005	84696.969	0.001	0.001	162416.004659	84696.969181	
+loft_and_wedge	wedge_equal_open_3.95	cmd	exact	162416.005	84696.969	0.001	0.001	162416.004659	84696.969181	
+loft_and_wedge	wedge_equal_open_3.95	mesh	triangles	162416.005	84696.969	0.001	0.001	162416.004659	84696.969181	
+loft_and_wedge	wedge_equal_open_4	new	refused					164321.995866	84299.467508	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_equal_open_4	cmd	refused					164321.995866	84299.467508	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_equal_open_4	mesh	refused					164321.995866	84299.467508	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_equal_open_4.05	new	refused					166206.872251	84262.759566	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_equal_open_4.05	cmd	refused					166206.872251	84262.759566	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_equal_open_4.05	mesh	refused					166206.872251	84262.759566	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_neck_0.05	new	exact	2232.369	89325.185	0.001	0.001	2232.368886	89325.185077	
+loft_and_wedge	wedge_neck_0.05	cmd	exact	2232.369	89325.185	0.001	0.001	2232.368886	89325.185077	
+loft_and_wedge	wedge_neck_0.05	mesh	triangles	2232.369	89325.185	0.001	0.001	2232.368886	89325.185077	
+loft_and_wedge	wedge_neck_1.95	new	exact	84619.697	87974.336	0.001	0.001	84619.697086	87974.335576	
+loft_and_wedge	wedge_neck_1.95	cmd	exact	84619.697	87974.336	0.001	0.001	84619.697086	87974.335576	
+loft_and_wedge	wedge_neck_1.95	mesh	triangles	84619.697	87974.336	0.001	0.001	84619.697086	87974.335576	
+loft_and_wedge	wedge_neck_2	new	refused					86724.209873	87619.444661	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_neck_2	cmd	refused					86724.209873	87619.444661	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_neck_2	mesh	refused					86724.209873	87619.444661	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_neck_2.05	new	refused					88809.398646	87580.587476	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_neck_2.05	cmd	refused					88809.398646	87580.587476	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_neck_2.05	mesh	refused					88809.398646	87580.587476	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_neck_3.95	new	refused					165536.224159	86129.009181	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_neck_3.95	cmd	refused					165536.224159	86129.009181	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_neck_3.95	mesh	refused					165536.224159	86129.009181	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_neck_4	new	refused					167489.995866	85899.467508	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_neck_4	cmd	refused					167489.995866	85899.467508	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_neck_4	mesh	refused					167489.995866	85899.467508	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_neck_4.05	new	refused					169430.972251	85866.759566	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_neck_4.05	cmd	refused					169430.972251	85866.759566	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_neck_4.05	mesh	refused					169430.972251	85866.759566	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_four_0.05	new	exact	2244.039	89791.985	0.001	0.001	2244.038886	89791.985077	
+loft_and_wedge	wedge_four_0.05	cmd	exact	2244.039	89791.985	0.001	0.001	2244.038886	89791.985077	
+loft_and_wedge	wedge_four_0.05	mesh	triangles	2244.039	89791.985	0.001	0.001	2244.038886	89791.985077	
+loft_and_wedge	wedge_four_1.95	new	exact	84585.767	87939.536	0.001	0.001	84585.767086	87939.535576	
+loft_and_wedge	wedge_four_1.95	cmd	exact	84585.767	87939.536	0.001	0.001	84585.767086	87939.535576	
+loft_and_wedge	wedge_four_1.95	mesh	triangles	84585.767	87939.536	0.001	0.001	84585.767086	87939.535576	
+loft_and_wedge	wedge_four_2	new	refused					86676.209873	87827.444661	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_four_2	cmd	refused					86676.209873	87827.444661	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_four_2	mesh	refused					86676.209873	87827.444661	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_four_2.05	new	refused					88759.648646	87782.587476	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_four_2.05	cmd	refused					88759.648646	87782.587476	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_four_2.05	mesh	refused					88759.648646	87782.587476	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_four_2.95	new	refused					125627.837756	86980.926168	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_four_2.95	cmd	refused					125627.837756	86980.926168	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_four_2.95	mesh	refused					125627.837756	86980.926168	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_four_3	new	refused					127641.036538	86768.709873	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_four_3	cmd	refused					127641.036538	86768.709873	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_four_3	mesh	refused					127641.036538	86768.709873	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_four_3.05	new	refused					129642.305651	86730.127310	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_four_3.05	cmd	refused					129642.305651	86730.127310	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_four_3.05	mesh	refused					129642.305651	86730.127310	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_four_3.95	new	refused					165088.614159	86041.409181	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_four_3.95	cmd	refused					165088.614159	86041.409181	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_four_3.95	mesh	refused					165088.614159	86041.409181	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_four_4	new	refused					167025.995866	85811.467508	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_four_4	cmd	refused					167025.995866	85811.467508	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_four_4	mesh	refused					167025.995866	85811.467508	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_four_4.05	new	refused					168950.562251	85778.359566	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_four_4.05	cmd	refused					168950.562251	85778.359566	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_four_4.05	mesh	refused					168950.562251	85778.359566	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_island_0.05	new	exact	2391.559	95692.785	0.001	0.001	2391.558886	95692.785077	
+loft_and_wedge	wedge_island_0.05	cmd	exact	2391.559	95692.785	0.001	0.001	2391.558886	95692.785077	
+loft_and_wedge	wedge_island_0.05	mesh	triangles	2391.559	95692.785	0.001	0.001	2391.558886	95692.785077	
+loft_and_wedge	wedge_island_3.95	new	exact	178826.714	92941.409	0.001	0.001	178826.714159	92941.409181	
+loft_and_wedge	wedge_island_3.95	cmd	exact	178826.714	92941.409	0.001	0.001	178826.714159	92941.409181	
+loft_and_wedge	wedge_island_3.95	mesh	triangles	178826.714	92941.409	0.001	0.001	178826.714159	92941.409181	
+loft_and_wedge	wedge_island_4	new	refused					180961.995866	92763.467508	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_island_4	cmd	refused					180961.995866	92763.467508	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_island_4	mesh	refused					180961.995866	92763.467508	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_island_4.05	new	refused					183087.032251	92733.159566	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_island_4.05	cmd	refused					183087.032251	92733.159566	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_island_4.05	mesh	refused					183087.032251	92733.159566	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_flush_0.05	new	exact	2188.967	87589.110	0.001	0.001	2188.966988	87589.109624	
+loft_and_wedge	wedge_flush_0.05	cmd	exact	2188.967	87589.110	0.001	0.001	2188.966988	87589.109624	
+loft_and_wedge	wedge_flush_0.05	mesh	refused					2188.966988	87589.109624	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_flush_3.95	new	exact	161651.174	84247.933	0.001	0.001	161651.174190	84247.932609	
+loft_and_wedge	wedge_flush_3.95	cmd	exact	161651.174	84247.933	0.001	0.001	161651.174190	84247.932609	
+loft_and_wedge	wedge_flush_3.95	mesh	refused					161651.174190	84247.932609	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_flush_4	new	refused					163553.995866	83915.467508	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_flush_4	cmd	refused					163553.995866	83915.467508	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_flush_4	mesh	refused					163553.995866	83915.467508	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_flush_4.05	new	refused					165438.872251	83878.759566	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_flush_4.05	cmd	refused					165438.872251	83878.759566	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+loft_and_wedge	wedge_flush_4.05	mesh	refused					165438.872251	83878.759566	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.

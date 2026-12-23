@@ -1,0 +1,33 @@
+name	wall	first_trial	now_trial	first_main	now_batch	now_trial_note
+out0.1	0.05	within	within	OUTSIDE	refused	
+pocket	0.05	within	within	OUTSIDE	refused	
+slope0.01	0.05	within	refused	OUTSIDE	OUTSIDE	The shell's inner corners could not be verified. Try a thinn
+draft	0.05	within	refused	within	refused	The shell's inner corners could not be verified. Try a thinn
+twocorner	0.05	within	refused	within	refused	The shell's inner corners could not be verified. Try a thinn
+twocorner	1	within	refused	within	refused	The shell's inner corners could not be verified. Try a thinn
+twocorner	5.9	within	refused	within	refused	The shell's inner corners could not be verified. Try a thinn
+riserslope	11.9	within	within	within	refused	
+riserslope	5.9	within	within	within	refused	
+outward	0.05	within	within	within	refused	
+outward	11.9	within	refused	within	refused	The shell's inner corners could not be verified. Try a thinn
+outward	5.9	within	within	within	refused	
+cutstep	0.05	within	within	within	refused	
+cutstep	1	within	within	within	refused	
+cutstep	9.9	within	refused	within	refused	The shell's inner corners could not be verified. Try a thinn
+cutstep	5.9	within	refused	within	refused	The shell's inner corners could not be verified. Try a thinn
+chamfercorner	0.05	refused	withheld	refused	withheld	
+chamfercorner	11.9	within	refused	within	refused	The shell's inner corners could not be verified. Try a thinn
+chamfercorner	5.9	within	refused	within	refused	The shell's inner corners could not be verified. Try a thinn
+twoopen	11.9	within	within	within	refused	
+twoopen	5.9	within	within	within	refused	
+hole	0.05	OUTSIDE	within	OUTSIDE	OUTSIDE	
+hole	1	OUTSIDE	within	OUTSIDE	OUTSIDE	
+hole	11.9	OUTSIDE	within	OUTSIDE	within	
+hole	5.9	OUTSIDE	within	OUTSIDE	within	
+far	5.9	within	within	within	refused	
+minimum	11.9	within	within	within	refused	
+minimum	5.9	within	within	within	refused	
+large	50	withheld	refused	withheld	refused	The shell's inner corners could not be verified. Try a thinn
+large	5000	within	refused	within	refused	The shell's inner corners could not be verified. Try a thinn
+pocket	1	within	within	OUTSIDE	refused	
+pocket	3.99	within	within	OUTSIDE	refused	

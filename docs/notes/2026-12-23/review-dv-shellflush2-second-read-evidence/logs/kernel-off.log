@@ -1,0 +1,31 @@
+warning: patch `unicode-segmentation v1.12.0 (/Users/edwardtan/git/mp/makepad/libs/unicode/unicode-segmentation)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+   Compiling makepad-csg-brep v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-dv/kernel)
+    Finished `release` profile [optimized] target(s) in 4m 29s
+     Running unittests src/lib.rs (target/release/build/makepad-csg-brep/e08ec297de6d6c22/out/makepad_csg_brep-e08ec297de6d6c22)
+
+running 3 tests
+test offset::offset_executive::inset_mitre::inset_step_has_both_triple_points ... FAILED
+test offset::offset_executive::inset_mitre::inset_fix_leaves_local_operation_alone ... ok
+test offset::offset_executive::inset_mitre::inset_fix_leaves_outward_offset_alone ... ok
+
+failures:
+
+---- offset::offset_executive::inset_mitre::inset_step_has_both_triple_points stdout ----
+
+thread 'offset::offset_executive::inset_mitre::inset_step_has_both_triple_points' (343255947) panicked at src/offset/offset_executive/inset_mitre.rs:112:5:
+assertion `left == right` failed: both triples must bound the new edge
+  left: ([0, 0], 0)
+ right: ([3, 3], 2)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    offset::offset_executive::inset_mitre::inset_step_has_both_triple_points
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.05s
+
+error: test failed, to rerun pass `--lib`
