@@ -130,14 +130,18 @@ a second, and its volume, 103661401.55 mm³, is the figure by hand.
   was left out. Two 20 × 20 mm chambers joined by a 10 × 2 mm neck, extruded 10 mm, with
   a 2 mm Hole through one chamber and a 2 mm Shell open at the top, now read
   4296.002 mm³, the figure by hand, and read back from STEP as the same body.
-- **Still open** (`shellcorner1`, decision N-660) — Around an inside corner of a part
-  (the inner corner of an L, the mouth of a neck) a Shell's cavity is sharp-cornered
-  when every face of the part is flat, and rounded, with the wall thickness as its
-  radius, as soon as the part has one curved face, for instance a Hole anywhere on it.
-  Each reading is right for the body that was built. On the two chambers above without
-  the Hole the cavity stops square at the neck (4104 mm³ by hand, built from
-  triangles); with the Hole it is rounded there (4296.002 mm³, where square corners
-  would give 4298.779). One rule is owed.
+- **One rule for a Shell's inside corners** (`shellcorner2`, decisions N-660,
+  N-702 and N-722) — The cavity's corner between two flat faces is sharp, also
+  when the part has curved faces elsewhere. An L of 40 × 40 × 10 mm with a 2 mm
+  Hole away from the corner and a 2 mm Shell open at the top reads 5026.779 mm³;
+  it read 5019.911 with the corner rounded. **Still rounded, as before:** a
+  corner beside a curved face (a boss's root, a blind hole, a counterbore, two
+  crossing cylinders) and any part that has one of those, a neck closed by the
+  walls (the two chambers above with the Hole: 4296.002 mm³), a rounded end
+  where the sharp body cannot be verified, and a Shell built from triangles. A
+  file saved before with a Fillet or a Chamfer on the rounded strip's own edge
+  opens with that feature failed ("The edge is no longer at the stored point.
+  Pick it again."); picking the edge again repairs it.
 - **Repaired** (`shellcover1`, decisions N-589, N-676 and N-714) — A selected
   opening could stay covered, and the part was shown as built. On an L with a
   20 × 40 × 20 mm leg and a 20 × 3 × 20 mm arm, picking the end of the arm and
@@ -226,14 +230,24 @@ a second, and its volume, 103661401.55 mm³, is the figure by hand.
   with 0.5 mm walls, and the wall at the foot of the Rib was up to 0.015 mm
   thinner than asked. It now reads 8007.189 mm³ and 32168.791 mm², the
   figures worked from the planes alone. One step on such a part is right.
-- **Still open** (`mitrefall1`, decision N-691) — On a part with flat faces, a
-  leaning face and more than one step, a Shell can be a few mm³ off with no
-  word, or refused. A block 80 × 60 × 40 mm drafted inward, with a
-  20 × 12 × 12 mm Rib and a separate 12 × 12 × 12 mm boss on top, shelled
-  1 mm with the bottom open, reads 16306.588 mm³ where the body by hand is
-  16307.988; at 2 mm it is refused though the walls fit. The same happens
-  where one step fills up at the wall asked while another stays hollow, and
-  where four faces meet at one corner. This was so before this version too.
+- **Repaired** (`mitrefall2`, decisions N-706 and N-719) — On a part with flat
+  faces, a leaning face and more than one step, a Shell could be a few mm³ off
+  with no word, or refused though the walls fit. A block 80 × 60 × 40 mm drafted
+  inward, with a 20 × 12 × 12 mm Rib and a separate 12 × 12 × 12 mm boss on top,
+  shelled 1 mm with the bottom open, read 16306.588 mm³ and now reads 16307.988,
+  the body by hand; at 2 mm it now builds. Where the corners of such a Shell
+  cannot be verified it is refused and no figure is written: "The shell's inner
+  corners could not be verified. Try a thinner wall or change the shape near the
+  corners." (the block with a narrow second boss and a wall of 2.5 mm read
+  37973.150 mm³ for 37977.170).
+- **Still open** (`mitretopo2`, decisions N-719 and N-727) — That refusal also
+  takes Shells that were right: a part with a bevel or a draft whose wall fills
+  an arm or a boss. An L with a 16 mm arm, 30 mm high, with a 2 mm Chamfer on a
+  top edge and a wall of 8.5 mm, bottom open, was built from triangles and read
+  about 54000 mm³ for 53960.5 by hand; it is now refused. So are a T and a U of
+  that kind, a block drafted along one axis with a boss that a wall of 4.5 mm
+  fills, and three wedge-shaped Lofts at walls of 4 and 4.05 mm. A thinner wall
+  builds.
 - **Still open, as before this version** — A second Shell on a round
   part still uses the earlier method, which took 40 to 140 times longer
   on smaller copies of the drafted tube above. Whether it can run
