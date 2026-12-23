@@ -1,0 +1,89 @@
+=== ALL MEASURES & THRESHOLDS FOR MINIMUM ===
+k=0.001    route=triangles reason=Some("a sketch detail is smaller than the exact surface tolerance")
+  size=[0.16(+0.000st,ok), 0.14(+0.000st,ok), 0.052(+0.000st,ok)] V=0.001(-0.003st,ok) M=unavail(step=1e-3)g A=0.072(-0.007st,ok)
+  centre=[0(+0.279st,ok), 0(-0.444st,ok), 0.02(-0.311st,ok)] (c_err=1.5194e-3, c_step=1e-2)
+  [tip diag k=0.001] non-planar points with >1 normal bits:
+    pt=(70.000,70.000,40.000) sheets=1 tip=false
+    pt=(70.000,-70.000,40.000) sheets=1 tip=false
+    pt=(80.000,70.000,0.000) sheets=1 tip=false
+    pt=(70.000,0.000,52.000) sheets=1 tip=false
+    pt=(70.000,70.000,52.000) sheets=1 tip=false
+    pt=(70.000,0.000,40.000) sheets=1 tip=false
+    pt=(80.000,-70.000,0.000) sheets=1 tip=false
+k=0.0012   route=triangles reason=Some("a sketch detail is smaller than the exact surface tolerance")
+  size=[0.192(+0.000st,ok), 0.168(+0.000st,ok), 0.062(+0.000st,ok)] V=0.002(-0.004st,ok) M=unavail(step=1e-3)g A=0.104(-0.011st,ok)
+  centre=[0(+0.335st,ok), 0.01(+0.468st,ok), 0.03(+0.227st,ok)] (c_err=1.1799e-3, c_step=1e-2)
+k=0.00125  route=triangles reason=Some("the exact kernel could not verify this shape")
+  size=[0.2(+0.000st,ok), 0.175(+0.000st,ok), 0.065(+0.000st,ok)] V=0.002(-0.007st,ok) M=unavail(step=1e-3)g A=0.113(-0.012st,ok)
+  centre=[0(+0.349st,ok), 0.01(+0.445st,ok), 0.03(+0.112st,ok)] (c_err=1.8993e-3, c_step=1e-2)
+k=0.004    route=triangles reason=Some("the exact kernel could not verify this shape")
+  size=[0.64(+0.000st,ok), 0.56(+0.000st,ok), 0.208(+0.000st,ok)] V=0.063(-0.220st,ok) M=unavail(step=1e-3)g A=1.16(+0.076st,ok)
+  centre=[0(+0.112st,ok), 0(-0.177st,ok), 0.1(+0.076st,ok)] (c_err=6.0777e-3, c_step=1e-1)
+k=0.0042   route=exact     reason=None
+  size=[0.672(+0.000st,ok), 0.588(+0.000st,ok), 0.218(+0.000st,ok)] V=0.074(+0.000st,ok) M=unavail(step=1e-3)g A=1.278(+0.000st,ok)
+  centre=[-0.012(-0.000st,ok), 0.019(-0.000st,ok), 0.097(+0.000st,ok)] (c_err=1.1227e-14, c_step=1e-3)
+k=0.01     route=exact     reason=None
+  size=[1.6(+0.000st,ok), 1.4(+0.000st,ok), 0.52(+0.000st,ok)] V=0.994(-0.000st,ok) M=0.001(-0.000st,ok)g A=7.245(+0.000st,ok)
+  centre=[-0.028(-0.000st,ok), 0.044(-0.000st,ok), 0.231(+0.000st,ok)] (c_err=2.6479e-14, c_step=1e-3)
+k=0.1      route=exact     reason=None
+  size=[16(+0.000st,ok), 14(+0.000st,ok), 5.2(+0.000st,ok)] V=994(-0.000st,ok) M=0.994(-0.000st,ok)g A=724.523(-0.000st,ok)
+  centre=[-0.279(-0.000st,ok), 0.444(-0.000st,ok), 2.311(+0.000st,ok)] (c_err=2.5151e-13, c_step=1e-3)
+k=1        route=exact     reason=None
+  size=[160(+0.000st,ok), 140(+0.000st,ok), 52(+0.000st,ok)] V=994000(+0.000st,ok) M=994(+0.000st,ok)g A=72452.348(+0.000st,ok)
+  centre=[-2.793(-0.000st,ok), 4.437(-0.000st,ok), 23.108(+0.000st,ok)] (c_err=2.5151e-12, c_step=1e-3)
+k=10       route=exact     reason=None
+  size=[1600(+0.000st,ok), 1400(+0.000st,ok), 520(+0.000st,ok)] V=994000000(+0.000st,ok) M=994(+0.000st,ok)kg A=7245234.8(+0.124st,ok)
+  centre=[-27.934(-0.000st,ok), 44.366(-0.000st,ok), 231.08(-0.000st,ok)] (c_err=2.5151e-11, c_step=1e-3)
+k=100      route=exact     reason=None
+  size=[16000(+0.000st,ok), 14000(+0.000st,ok), 5200(+0.000st,ok)] V=994000000000(+0.000st,ok) M=994000(+0.000st,ok)kg A=724523480(+0.124st,ok)
+  centre=[-279.343(-0.000st,ok), 443.662(-0.000st,ok), 2310.798(+0.000st,ok)] (c_err=2.5151e-10, c_step=1e-3)
+k=625      route=exact     reason=None
+  size=[100000(+0.000st,ok), 87500(+0.000st,ok), 32500(+0.000st,ok)] V=242675781250000(+0.000st,ok) M=242675781.25(+0.000st,ok)kg A=28301698400(+0.110st,ok)
+  centre=[-1745.892(-0.000st,ok), 2772.887(-0.000st,ok), 14442.488(+0.000st,ok)] (c_err=1.5719e-9, c_step=1e-3)
+k=714      route=exact     reason=None
+  size=[114240(+0.000st,ok), 99960(+0.000st,ok), 37128(+0.000st,ok)] V=361810377936000(+0.000st,ok) M=361810377.936(+0.000st,ok)kg A=36935917100(-0.377st,ok)
+  centre=[-1994.507(-0.000st,ok), 3167.746(-0.000st,ok), 16499.099(+0.000st,ok)] (c_err=1.7958e-9, c_step=1e-3)
+k=714.28   route=exact     reason=None
+  size=[114284.8(+0.000st,ok), 99999.2(+0.000st,ok), 37142.56(+0.000st,ok)] V=362236204151180(-0.344st,ok) M=362236204.151(+0.000st,ok)kg A=36964892200(+0.352st,ok)
+  centre=[-1995.289(-0.000st,ok), 3168.989(-0.000st,ok), 16505.569(+0.000st,ok)] (c_err=1.8545e-9, c_step=1e-3)
+k=714.3    route=triangles reason=Some("the exact kernel could not verify this shape")
+  size=[114000(-0.288st,ok), 100002(+0.000st,ok), 37000(-0.144st,ok)] V=360000000000000(-0.227st,ok) M=360000000(-0.227st,ok)kg A=37000000000(+0.330st,ok)
+  centre=[0(+0.200st,ok), 0(-0.317st,ok), 20000(+0.349st,ok)] (c_err=1.0853e3, c_step=1e4)
+k=1000     route=triangles reason=Some("the exact kernel could not verify this shape")
+  size=[160000(+0.000st,ok), 140000(+0.000st,ok), 52000(+0.000st,ok)] V=990000000000000(-0.400st,ok) M=990000000(-0.400st,ok)kg A=72400000000(-0.523st,ok)
+  centre=[0(+0.279st,ok), 0(-0.444st,ok), 20000(-0.311st,ok)] (c_err=1.5194e3, c_step=1e4)
+  [tip diag k=1000] non-planar points with >1 normal bits:
+    pt=(80.000,70.000,0.000) sheets=1 tip=false
+    pt=(70.000,-70.000,40.000) sheets=1 tip=false
+    pt=(70.000,70.000,40.000) sheets=1 tip=false
+    pt=(70.000,70.000,52.000) sheets=1 tip=false
+    pt=(70.000,0.000,40.000) sheets=1 tip=false
+    pt=(80.000,-70.000,0.000) sheets=1 tip=false
+    pt=(70.000,0.000,52.000) sheets=1 tip=false
+k=10000    route=triangles reason=Some("the exact kernel could not verify this shape")
+  size=[1600000(+0.000st,ok), 1400000(+0.000st,ok), 520000(+0.000st,ok)] V=990000000000000000(-0.400st,ok) M=990000000000(-0.400st,ok)kg A=7240000000000(-0.523st,ok)
+  centre=[0(+0.279st,ok), 0(-0.444st,ok), 200000(-0.311st,ok)] (c_err=9.8323e3, c_step=1e5)
+  [tip diag k=10000] non-planar points with >1 normal bits:
+    pt=(80.000,-70.000,0.000) sheets=1 tip=false
+    pt=(70.000,0.000,40.000) sheets=1 tip=false
+    pt=(80.000,70.000,0.000) sheets=1 tip=false
+    pt=(70.000,-70.000,40.000) sheets=1 tip=false
+    pt=(70.000,70.000,52.000) sheets=1 tip=false
+    pt=(70.000,0.000,52.000) sheets=1 tip=false
+    pt=(70.000,70.000,40.000) sheets=1 tip=false
+
+=== 100m (100000mm) vs 101m (101000mm) BOUNDARY ===
+box s=0.04    : route=triangles reason=Some("a dimension is outside the exact size range") shiftV=0.000e0 stepV=1e-3
+cyl s=0.04    : route=triangles reason=Some("a dimension is outside the exact size range") rawV-hand=-6.377e-8 shownV-hand=-3.642e-11 stepV=1e-3
+box s=0.05    : route=exact     reason=None shiftV=0.000e0 stepV=1e-3
+cyl s=0.05    : route=triangles reason=Some("a dimension is outside the exact size range") rawV-hand=-1.246e-7 shownV-hand=-7.113e-11 stepV=1e-3
+box s=0.1     : route=exact     reason=None shiftV=0.000e0 stepV=1e-3
+cyl s=0.1     : route=exact     reason=None rawV-hand=5.290e-16 shownV-hand=5.290e-16 stepV=1e-3
+box s=1000    : route=exact     reason=None shiftV=0.000e0 stepV=1e-3
+cyl s=1000    : route=exact     reason=None rawV-hand=5.281e-4 shownV-hand=5.281e-4 stepV=1e0
+box s=10000   : route=exact     reason=None shiftV=0.000e0 stepV=1e-2
+cyl s=10000   : route=exact     reason=None rawV-hand=5.292e-1 shownV-hand=5.292e-1 stepV=1e3
+box s=100000  : route=exact     reason=None shiftV=0.000e0 stepV=1e1
+cyl s=100000  : route=exact     reason=None rawV-hand=5.291e2 shownV-hand=5.291e2 stepV=1e6
+box s=101000  : route=triangles reason=Some("a dimension is outside the exact size range") shiftV=0.000e0 stepV=1e5
+cyl s=101000  : route=triangles reason=Some("a dimension is outside the exact size range") rawV-hand=-1.027e12 shownV-hand=-5.863e8 stepV=1e12

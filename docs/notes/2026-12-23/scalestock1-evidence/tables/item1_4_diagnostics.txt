@@ -1,0 +1,82 @@
+=== k=0.001 ===
+route=triangles reason=Some("a sketch detail is smaller than the exact surface tolerance") tris=26 verts=42 faces=8 nonplanar_faces=["face#2(area=6.612348e-3, mid=[0.07666666666666667, -0.023333333333333338, 0.013333333333333332])"]
+rawV=9.940000000000001e-4 shownV.val=9.905617015561674e-4 diff(shownV-rawV)=-3.438298e-6 shownV.err=3.438298e-6 stepV=1e-3 handV=9.940000000000001e-4
+rawA=7.245234787586474e-2 shownA.val=7.244495869106218e-2 diff(shownA-rawA)=-7.389185e-6 shownA.err=3.497071e-5 stepA=1e-3 handA=7.245234787586473e-2
+  measure    : about 0.16 x 0.14 x 0.052 mm, about 0.001 mm3
+  body_mass  : 
+  mass_note  : about 0.072 mm2, centre (0, 0, 0.02) (approximate)
+  build_state: approximate: a sketch detail is smaller than the exact surface tolerance
+  nonplanar_tri_count=5
+    tri#3 f#2: p0=(70.000,-70.000,40.000) p1=(80.000,70.000,0.000) p2=(70.000,0.000,40.000) n0=(0.9701,-0.0000,0.2425) n1=(0.9701,-0.0000,0.2425) n2=(0.9867,0.0000,0.1628)
+    tri#6 f#2: p0=(70.000,-70.000,40.000) p1=(80.000,-70.000,0.000) p2=(80.000,70.000,0.000) n0=(0.9701,-0.0000,0.2425) n1=(0.9701,-0.0000,0.2425) n2=(0.9701,-0.0000,0.2425)
+    tri#7 f#2: p0=(80.000,70.000,0.000) p1=(70.000,70.000,40.000) p2=(70.000,0.000,40.000) n0=(0.9701,-0.0000,0.2425) n1=(0.9925,-0.0000,0.1222) n2=(0.9867,0.0000,0.1628)
+    tri#14 f#2: p0=(70.000,0.000,40.000) p1=(70.000,70.000,40.000) p2=(70.000,70.000,52.000) n0=(0.9867,0.0000,0.1628) n1=(0.9925,-0.0000,0.1222) n2=(1.0000,0.0000,0.0000)
+    tri#15 f#2: p0=(70.000,0.000,40.000) p1=(70.000,70.000,52.000) p2=(70.000,0.000,52.000) n0=(0.9867,0.0000,0.1628) n1=(1.0000,0.0000,0.0000) n2=(1.0000,0.0000,0.0000)
+=== k=0.01 ===
+route=exact reason=None tris=22 verts=40 faces=9 nonplanar_faces=[]
+rawV=9.940000000000001e-1 shownV.val=9.940000000000001e-1 diff(shownV-rawV)=0.000000e0 shownV.err=6.012760e-15 stepV=1e-3 handV=9.940000000000002e-1
+rawA=7.245234787586472e0 shownA.val=7.245234787586472e0 diff(shownA-rawA)=0.000000e0 shownA.err=7.245242e-9 stepA=1e-3 handA=7.245234787586472e0
+  measure    : 1.6 x 1.4 x 0.52 mm, volume 0.994 mm3
+  body_mass  : Mass 0.001 g
+  mass_note  : area 7.245 mm2, centre (-0.028, 0.044, 0.231)
+  build_state: 
+=== k=0.1 ===
+route=exact reason=None tris=22 verts=40 faces=9 nonplanar_faces=[]
+rawV=9.940000000000001e2 shownV.val=9.940000000000001e2 diff(shownV-rawV)=0.000000e0 shownV.err=5.711117e-12 stepV=1e-3 handV=9.940000000000002e2
+rawA=7.245234787586472e2 shownA.val=7.245234787586472e2 diff(shownA-rawA)=0.000000e0 shownA.err=7.245240e-7 stepA=1e-3 handA=7.245234787586473e2
+  measure    : 16 x 14 x 5.2 mm, volume 994 mm3
+  body_mass  : Mass 0.994 g
+  mass_note  : area 724.523 mm2, centre (-0.279, 0.444, 2.311)
+  build_state: 
+=== k=1 ===
+route=exact reason=None tris=22 verts=40 faces=9 nonplanar_faces=[]
+rawV=9.940000000000000e5 shownV.val=9.940000000000000e5 diff(shownV-rawV)=0.000000e0 shownV.err=5.711117e-9 stepV=1e-3 handV=9.940000000000000e5
+rawA=7.245234787586473e4 shownA.val=7.245234787586473e4 diff(shownA-rawA)=0.000000e0 shownA.err=7.245240e-5 stepA=1e-3 handA=7.245234787586473e4
+  measure    : 160 x 140 x 52 mm, volume 994000 mm3
+  body_mass  : Mass 994 g
+  mass_note  : area 72452.348 mm2, centre (-2.793, 4.437, 23.108)
+  build_state: 
+=== k=10 ===
+route=exact reason=None tris=22 verts=40 faces=9 nonplanar_faces=[]
+rawV=9.940000000000000e8 shownV.val=9.940000000000000e8 diff(shownV-rawV)=0.000000e0 shownV.err=5.711117e-6 stepV=1e-3 handV=9.940000000000000e8
+rawA=7.245234787586471e6 shownA.val=7.245234787586471e6 diff(shownA-rawA)=0.000000e0 shownA.err=7.245240e-3 stepA=1e-1 handA=7.245234787586473e6
+  measure    : 1600 x 1400 x 520 mm, volume 994000000 mm3
+  body_mass  : Mass 994 kg
+  mass_note  : area 7245234.8 mm2, centre (-27.934, 44.366, 231.08)
+  build_state: 
+=== k=100 ===
+route=exact reason=None tris=22 verts=40 faces=9 nonplanar_faces=[]
+rawV=9.940000000000001e11 shownV.val=9.940000000000001e11 diff(shownV-rawV)=0.000000e0 shownV.err=5.711117e-3 stepV=1e-1 handV=9.940000000000000e11
+rawA=7.245234787586472e8 shownA.val=7.245234787586472e8 diff(shownA-rawA)=0.000000e0 shownA.err=7.245240e-1 stepA=1e1 handA=7.245234787586472e8
+  measure    : 16000 x 14000 x 5200 mm, volume 994000000000 mm3
+  body_mass  : Mass 994000 kg
+  mass_note  : area 724523480 mm2, centre (-279.343, 443.662, 2310.798)
+  build_state: 
+=== k=1000 ===
+route=triangles reason=Some("the exact kernel could not verify this shape") tris=26 verts=42 faces=8 nonplanar_faces=["face#2(area=6.612348e9, mid=[76666.66666666667, -23333.333333333336, 13333.333333333332])"]
+rawV=9.940000000000000e14 shownV.val=9.905617015561671e14 diff(shownV-rawV)=-3.438298e12 shownV.err=3.438298e12 stepV=1e13 handV=9.940000000000000e14
+rawA=7.245234787586473e10 shownA.val=7.244495869106216e10 diff(shownA-rawA)=-7.389185e6 shownA.err=3.498657e7 stepA=1e8 handA=7.245234787586473e10
+  measure    : about 160000 x 140000 x 52000 mm, about 990000000000000 mm3
+  body_mass  : Mass about 990000000 kg
+  mass_note  : about 72400000000 mm2, centre (0, 0, 20000) (approximate)
+  build_state: approximate: the exact kernel could not verify this shape
+  nonplanar_tri_count=5
+    tri#5 f#2: p0=(70.000,-70.000,40.000) p1=(80.000,-70.000,0.000) p2=(80.000,70.000,0.000) n0=(0.9701,0.0000,0.2425) n1=(0.9701,0.0000,0.2425) n2=(0.9701,0.0000,0.2425)
+    tri#6 f#2: p0=(70.000,-70.000,40.000) p1=(80.000,70.000,0.000) p2=(70.000,0.000,40.000) n0=(0.9701,0.0000,0.2425) n1=(0.9701,0.0000,0.2425) n2=(0.9867,0.0000,0.1628)
+    tri#7 f#2: p0=(70.000,70.000,40.000) p1=(70.000,0.000,40.000) p2=(80.000,70.000,0.000) n0=(0.9925,0.0000,0.1222) n1=(0.9867,0.0000,0.1628) n2=(0.9701,0.0000,0.2425)
+    tri#14 f#2: p0=(70.000,70.000,40.000) p1=(70.000,70.000,52.000) p2=(70.000,0.000,40.000) n0=(0.9925,0.0000,0.1222) n1=(1.0000,0.0000,0.0000) n2=(0.9867,0.0000,0.1628)
+    tri#15 f#2: p0=(70.000,0.000,40.000) p1=(70.000,70.000,52.000) p2=(70.000,0.000,52.000) n0=(0.9867,0.0000,0.1628) n1=(1.0000,0.0000,0.0000) n2=(1.0000,0.0000,0.0000)
+=== k=10000 ===
+route=triangles reason=Some("the exact kernel could not verify this shape") tris=26 verts=42 faces=8 nonplanar_faces=["face#2(area=6.612348e11, mid=[766666.6666666666, -233333.3333333333, 133333.3333333333])"]
+rawV=9.940000000000000e17 shownV.val=9.917723333987905e17 diff(shownV-rawV)=-2.227667e15 shownV.err=2.227667e15 stepV=1e16 handV=9.940000000000000e17
+rawA=7.245234787586473e12 shownA.val=7.244495869106217e12 diff(shownA-rawA)=-7.389185e8 shownA.err=3.512929e9 stepA=1e10 handA=7.245234787586473e12
+  measure    : about 1600000 x 1400000 x 520000 mm, about 990000000000000000 mm3
+  body_mass  : Mass about 990000000000 kg
+  mass_note  : about 7240000000000 mm2, centre (0, 0, 200000) (approximate)
+  build_state: approximate: the exact kernel could not verify this shape
+  nonplanar_tri_count=5
+    tri#5 f#2: p0=(70.000,-70.000,40.000) p1=(80.000,-70.000,0.000) p2=(80.000,70.000,0.000) n0=(0.9701,0.0000,0.2425) n1=(0.9701,0.0000,0.2425) n2=(0.9701,-0.0000,0.2425)
+    tri#6 f#2: p0=(70.000,-70.000,40.000) p1=(80.000,70.000,0.000) p2=(70.000,0.000,40.000) n0=(0.9701,0.0000,0.2425) n1=(0.9701,-0.0000,0.2425) n2=(0.9867,-0.0000,0.1628)
+    tri#7 f#2: p0=(70.000,70.000,40.000) p1=(70.000,0.000,40.000) p2=(80.000,70.000,0.000) n0=(0.9925,-0.0000,0.1222) n1=(0.9867,-0.0000,0.1628) n2=(0.9701,-0.0000,0.2425)
+    tri#14 f#2: p0=(70.000,70.000,40.000) p1=(70.000,70.000,52.000) p2=(70.000,0.000,40.000) n0=(0.9925,-0.0000,0.1222) n1=(1.0000,-0.0000,0.0000) n2=(0.9867,-0.0000,0.1628)
+    tri#15 f#2: p0=(70.000,0.000,40.000) p1=(70.000,70.000,52.000) p2=(70.000,0.000,52.000) n0=(0.9867,-0.0000,0.1628) n1=(1.0000,-0.0000,0.0000) n2=(1.0000,0.0000,0.0000)
