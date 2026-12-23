@@ -1,0 +1,32 @@
+{
+  "pid": 30106,
+  "edge_click": [
+    683,
+    490
+  ],
+  "base": [
+    "20 x 10 x 200 mm, volume 36600 mm3",
+    "Mass 36.6 g",
+    "area 11744.829 mm2, centre (9.195, 4.799, 100)"
+  ],
+  "chamfer_1.49999": [
+    "20 x 10 x 200 mm, volume 36374.999 mm3",
+    "Mass 36.375 g",
+    "area 11566.843 mm2, centre (9.131, 4.825, 100)"
+  ],
+  "mirror_1.49999": [
+    "40 x 10 x 200 mm, volume 72749.998 mm3",
+    "Mass 72.75 g",
+    "area 19133.685 mm2, centre (0, 4.825, 100)"
+  ],
+  "chamfer_1.50001": [
+    "20 x 10 x 200 mm, volume 36375 mm3",
+    "Mass 36.375 g",
+    "area 11566.844 mm2, centre (9.131, 4.825, 100)"
+  ],
+  "mirror_1.50001": [
+    "40 x 10 x 200 mm, volume 72750 mm3",
+    "Mass 72.75 g",
+    "area 19133.687 mm2, centre (0, 4.825, 100)"
+  ]
+}

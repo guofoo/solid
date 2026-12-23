@@ -1,0 +1,57 @@
+case	route	raw_v	written_v	v_err	v_step	raw_a	written_a	a_err	a_step	centre	c_err	c_step	hand_v	hand_a	hand_c	hold	sentence
+loft_circ_rect s=0.5	about	5715.670804134757	5700.000000000000	25.052743912807	100	1815.632756267207	1800.000000000000	21.699538340694	100	-0.003003689,-0.000013048,9.659383192	0.303026523758	1	-	-	-	-/-/-	a loft between a round and a straight-sided section uses triangles
+loft_circ_rect s=1	about	5709.109158091572	5700.000000000000	31.269765936393	100	1810.659421763468	1800.000000000000	38.409874665427	100	-0.011776016,-0.000044351,9.647984153	0.378673903337	1	-	-	-	-/-/-	a loft between a round and a straight-sided section uses triangles
+loft_circ_rect s=2	about	5682.897230653103	6000.000000000000	56.873589541496	1000	1800.354552221124	2000.000000000000	72.749956673172	1000	-0.045309327,-0.000122299,9.604131659	0.691955268178	10	-	-	-	-/-/-	a loft between a round and a straight-sided section uses triangles
+loft_circ_rect s=5	about	5499.668114827106	6000.000000000000	239.111732073291	1000	1779.795008100439	2000.000000000000	176.312953082123	1000	-0.254247071,-0.000216345,9.324851950	3.005995103094	10	-	-	-	-/-/-	a loft between a round and a straight-sided section uses triangles
+loft_circ_rect s=10	failed	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	The triangle model could not verify the 10 mm chamfer.
+loft_circ_rect s=15	failed	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	The triangle model could not verify the 15 mm chamfer.
+loft_circ_rect s=20	failed	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	The triangle model could not verify the 20 mm chamfer.
+loft_rot45_rect s=0.5	about	5221.773558902171	5000.000000000000	286.898089943879	1000	1739.262882571744	2000.000000000000	57.989881007824	1000	-0.002632695,0.000149519,10.003307592	4.066546353709	10	-	-	-	-/-/-	an exact loft needs the sides of the rectangles to be parallel
+loft_rot45_rect s=1	about	5216.533108332656	5000.000000000000	291.526915105406	1000	1734.765893922156	2000.000000000000	72.906290645101	1000	-0.010299297,0.000538923,10.013010413	4.136658296332	10	-	-	-	-/-/-	an exact loft needs the sides of the rectangles to be parallel
+loft_rot45_rect s=1.99999	about	5195.704248421616	5000.000000000000	311.280374908465	1000	1725.246378802478	2000.000000000000	103.568625230946	1000	-0.039417373,0.001704956,10.050404479	4.428822038913	10	-	-	-	-/-/-	an exact loft needs the sides of the rectangles to be parallel
+loft_rot45_rect s=2	about	5195.703971711261	5000.000000000000	311.280640437744	1000	1725.246280102132	2000.000000000000	103.568937389541	1000	-0.039417750,0.001704969,10.050404968	4.428826050412	10	-	-	-	-/-/-	an exact loft needs the sides of the rectangles to be parallel
+loft_rot45_rect s=2.00001	about	5195.703694999544	5000.000000000000	311.280905968376	1000	1725.246181401715	2000.000000000000	103.569249548247	1000	-0.039418127,0.001704982,10.050405456	4.428830061933	10	-	-	-	-/-/-	an exact loft needs the sides of the rectangles to be parallel
+loft_rot45_rect s=5	about	5052.379307740487	5000.000000000000	442.162309253321	1000	1692.630812050946	2000.000000000000	202.621442665230	1000	-0.216005123,0.003284034,10.289937696	6.461362259681	100	-	-	-	-/-/-	an exact loft needs the sides of the rectangles to be parallel
+loft_rot45_rect s=10	about	4544.176279592753	0.000000000000	912.421673302126	10000	1646.235660181442	2000.000000000000	378.189739543964	1000	-0.705724881,0.003986912,11.067240936	14.809759764634	100	-	-	-	-/-/-	an exact loft needs the sides of the rectangles to be parallel
+loft_thin_rot20 s=1.99995	failed	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	The triangle model could not verify the 1.99995 mm chamfer.
+loft_thin_rot20 s=1.99999	failed	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	The triangle model could not verify the 1.99999 mm chamfer.
+loft_thin_rot20 s=2	failed	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	The triangle model could not verify the 2 mm chamfer.
+loft_thin_rot20 s=2.00001	failed	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	The triangle model could not verify the 2.00001 mm chamfer.
+loft_thin_rot20 s=2.00005	failed	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	The triangle model could not verify the 2.00005 mm chamfer.
+loft_thin_rot20 s=2.5	failed	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	The triangle model could not verify the 2.5 mm chamfer.
+cyl_r10_h2_s1	exact	597.949801733579	597.949801733579	0.000000202992	0.001	715.874899196231	715.874899196231	0.000000715875	0.001	-0.000000000,-0.033712785,-0.000000000	0.000000019252	0.001	-	-	-	-/-/-	-
+cyl_r10_h2_s1.99995	exact	511.038059787964	511.038059787964	0.000000191449	0.001	675.167081519365	675.167081519365	0.000000675167	0.001	-0.000000000,-0.073770085,-0.000000000	0.000000021245	0.001	-	-	-	-/-/-	-
+cyl_r10_h2_s1.99999	exact	511.030394362311	511.000000000000	0.007540013830	0.1	675.164772755621	675.200000000000	0.047921214155	0.1	-0.000000000,-0.073764716,0.000000000	0.000836726301	0.01	-	-	-	-/-/-	-
+cyl_r10_h2_s2	exact	511.032404984123	511.032404984123	0.000000191448	0.001	675.164980962198	675.164980962198	0.000000675165	0.001	0.000000000,-0.073770492,-0.000000000	0.000000021245	0.001	-	-	-	-/-/-	-
+cyl_r10_h2_s2.00001	exact	511.031860441605	511.000000000000	0.007540013828	0.1	675.164789309771	675.200000000000	0.047604397313	0.1	-0.000000000,-0.073770898,0.000000000	0.000836723921	0.01	-	-	-	-/-/-	-
+cyl_r10_h2_s2.00005	failed	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	The wall of Cylinder 1 is 2 mm high beside this edge. A 2.00005 mm chamfer needs 2.00005 mm.
+cyl_r10_h2_s2.5	failed	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	The wall of Cylinder 1 is 2 mm high beside this edge. A 2.5 mm chamfer needs 2.5 mm.
+cyl_r2_h20_s1.99995	exact	234.572879788233	234.572879788233	0.000000053322	0.001	256.533201741180	256.533201741180	0.000000256533	0.001	-0.000000000,-0.660689302,0.000000000	0.000000009449	0.001	-	-	-	-/-/-	-
+cyl_r2_h20_s1.99999	about	234.521179083025	200.000000000000	16.788783632322	100	256.689721810824	300.000000000000	37.884855621631	100	0.000000000,-0.650558526,0.000000000	2.972016415791	10	-	-	-	-/-/-	The exact kernel reports that the 1.99999 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+cyl_r2_h20_s2	failed	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	The triangle model could not verify the 2 mm chamfer.
+cyl_r2_h20_s2.00001	failed	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	The triangle model could not verify the 2.00001 mm chamfer.
+cyl_r2_h20_s2.5	failed	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	The triangle model could not verify the 2.5 mm chamfer.
+cone_h2_s1	exact	493.477754945967	493.477754945967	0.000000189057	0.001	666.732450408063	666.732450408063	0.000000666732	0.001	-0.000000000,-0.103369910,0.000000000	0.000000021726	0.001	-	-	-	-/-/-	-
+cone_h2_s1.99999	exact	441.682016520649	441.682016520649	0.000000186224	0.001	656.739894565396	656.739894565396	0.000000656740	0.001	-0.000000000,-0.164535048,0.000000000	0.000000023910	0.001	-	-	-	-/-/-	-
+cone_h2_s2	exact	441.681331686831	441.681331686831	0.000000186224	0.001	656.739786838173	656.739786838173	0.000000656740	0.001	-0.000000000,-0.164535676,-0.000000000	0.000000023910	0.001	-	-	-	-/-/-	-
+cone_h2_s2.00001	exact	441.680646849720	441.680646849720	0.000000186224	0.001	656.739679110794	656.739679110794	0.000000656740	0.001	-0.000000000,-0.164536305,-0.000000000	0.000000023910	0.001	-	-	-	-/-/-	-
+cone_h2_s2.5	exact	403.349108313137	403.349108313137	0.000000184641	0.001	651.158405172311	651.158405172311	0.000000651158	0.001	-0.000000000,-0.192921156,-0.000000000	0.000000025960	0.001	-	-	-	-/-/-	-
+dshape_s1	exact	528.442183999742	528.440000000000	0.001184098644	0.01	848.652413919256	848.652413919256	0.000119245227	0.001	0.000005478,0.811097458,10.166933451	0.000127071579	0.001	-	-	-	-/-/-	-
+dshape_s1.99995	exact	505.394049623467	505.390000000000	0.004590086338	0.01	821.718052132915	821.718052132915	0.000459817258	0.001	0.000004767,0.817308929,10.591332204	0.000515049240	0.01	-	-	-	-/-/-	-
+dshape_s1.99999	exact	505.392997238062	505.390000000000	0.004603420783	0.01	821.716436423804	821.716436423804	0.000461150701	0.001	0.000004726,0.817309022,10.591351933	0.000516546561	0.01	-	-	-	-/-/-	-
+dshape_s2	failed	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	The exact kernel reports that the 2 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+dshape_s2.00001	failed	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	The exact kernel reports that the 2.00001 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+dshape_s2.00005	failed	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	The exact kernel reports that the 2.00005 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+dshape_s2.5	failed	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	The exact kernel reports that the 2.5 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+tri_over_s2.00001	failed	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	The exact kernel reports that the 2.00001 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+tri_over_s2.00003	failed	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	The exact kernel reports that the 2.00003 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+tri_over_s2.00005	failed	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	The exact kernel reports that the 2.00005 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+tri_over_s2.0001	failed	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	The exact kernel reports that the 2.0001 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+tri_over_s2.5	failed	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	The exact kernel reports that the 2.5 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).
+ring_wall2_s1	exact	2231.577981597481	2231.577981597481	0.000000848742	0.001	2450.034043981099	2450.034043981099	0.000002450056	0.001	0.000000000,-0.131511028,0.000000000	0.000000026350	0.001	-	-	-	-/-/-	-
+ring_wall2_s1.99995	exact	2144.666239651781	2144.666239651781	0.000000834640	0.001	2409.325826302138	2409.325826302138	0.000002409349	0.001	-0.000000000,-0.509740648,0.000000000	0.000000026963	0.001	-	-	-	-/-/-	-
+ring_wall2_s1.99999	exact	2144.661715818671	2144.700000000000	0.024882248500	0.1	2409.324042685645	2409.000000000000	0.151399514898	1	-0.000000000,-0.509760630,-0.000000000	0.000803806368	0.01	-	-	-	-/-/-	-
+ring_wall2_s2	exact	2144.660584847836	2144.660584847836	0.000000834640	0.001	2409.324125747465	2409.324125747465	0.000002409347	0.001	-0.000000000,-0.509765625,0.000000000	0.000000026963	0.001	-	-	-	-/-/-	-
+ring_wall2_s2.00001	exact	2144.659453871962	2144.700000000000	0.024882248500	0.1	2409.324208289759	2409.000000000000	0.151399510020	1	0.000000000,-0.509770620,-0.000000000	0.000803807216	0.01	-	-	-	-/-/-	-
+ring_wall2_s2.00005	failed	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	The face of Cylinder 1 is 2 mm wide beside this edge. A 2.00005 mm chamfer needs 2.00005 mm.
+ring_wall2_s2.5	failed	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	The face of Cylinder 1 is 2 mm wide beside this edge. A 2.5 mm chamfer needs 2.5 mm.

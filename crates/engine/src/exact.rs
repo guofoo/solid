@@ -1025,6 +1025,13 @@ fn moved_through(steps: &[makepad_csg_graph::BrepStep], [lo, hi]: [[f64; 3]; 2])
             let axes = std::array::from_fn(|k| turn || at[k] != 0.);
             (axes != [false; 3]).then(|| Move { far: at.map(f64::abs), axes, turn, mirror: None })
         }
+        // An offset works out new corners where the stock stands, even
+        // when the sketch itself was drawn there (no Place in the history).
+        // One landing, with no travel. This also follows the exact stock
+        // through triangles_moved when a later cut uses its facets.
+        BrepOp::Shell { .. } => Some(Move {
+            far: [0.; 3], axes: [true; 3], turn: false, mirror: None,
+        }),
         BrepOp::Mirror { plane, center, .. } => {
             let k = match plane {
                 makepad_csg_graph::MirrorPlane::Yz => 0,

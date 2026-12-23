@@ -70,7 +70,7 @@ fn flat_stocks_by_wall_bevel_and_openings() {
     // overlapping finishes. Check every success, and guard against new refusals.
     for (kind, small) in SHAPES
         .into_iter()
-        .zip([69, 68, 68, 68, 61, 52, 38, 84, 82, 80, 76, 58, 58])
+        .zip([69, 68, 68, 68, 61, 52, 36, 84, 82, 80, 66, 58, 58])
     {
         for scale in [1., 0.1, 10.] {
             let mut built = 0;
@@ -93,7 +93,17 @@ fn flat_stocks_by_wall_bevel_and_openings() {
                             id += 1;
                             continue;
                         };
+                        // The lip loses its lower opening. On the draft the second
+                        // opening vanishes even though the first still reaches air.
+                        let covered = matches!(id, 2176 | 2177 | 3525)
+                            || ((3533..=3549).contains(&id) && id % 2 == 1);
                         match engine.build(&stock) {
+                            Ok(_) if covered => panic!("{case} built a covered opening"),
+                            Err(e) if covered => assert_eq!(
+                                e.message,
+                                "A picked face is still covered. Try a thinner wall or choose another opening.",
+                                "{case}"
+                            ),
                             Ok(mesh) => {
                                 check(&mesh, hand::figures(kind, scale, t, c, n), &case);
                                 built += 1;
@@ -152,7 +162,12 @@ fn refused(stock: Solid, id: usize) {
         panic!("cell {id} returned a body")
     };
     assert_eq!(
-        e.message, "The shell did not leave the requested walls and cavity. Try another thickness.",
+        e.message,
+        if id == 6630 {
+            "The shell did not leave the requested walls and cavity. Try another thickness."
+        } else {
+            "A picked face is still covered. Try a thinner wall or choose another opening."
+        },
         "cell {id}"
     );
 }
