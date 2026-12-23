@@ -1,0 +1,113 @@
+== item3_4: rows 112 (round 5 trial 112), differ from round 5 trial: 14, missing: []
+  3A_rect30_linX_free_1e-7
+    main: OK	-6.283185	(3.407477,-2.098076,5.000000)	exact=true
+    r5:   OK	-6.283185	(3.407477,-2.098076,5.000000)	exact=true
+    r6:   FAIL	-	-	Hole 1: the side of Extrude 1 along Line 2 is gone. The saved pick needs a replacement.
+  3A_rect30_linX_free_2e-8
+    main: OK	-6.283185	(3.407477,-2.098076,5.000000)	exact=true
+    r5:   OK	-6.283185	(3.407477,-2.098076,5.000000)	exact=true
+    r6:   FAIL	-	-	Hole 1: the side of Extrude 1 along Line 2 is gone. The saved pick needs a replacement.
+  3A_rect30_linX_free_1e-8
+    main: OK	-6.283185	(3.407477,-2.098076,5.000000)	exact=true
+    r5:   OK	-6.283185	(3.407477,-2.098076,5.000000)	exact=true
+    r6:   FAIL	-	-	Hole 1: the side of Extrude 1 along Line 2 is gone. The saved pick needs a replacement.
+  3A_rect30_linX_plate_1e-6
+    main: OK	-6.283185	(3.407477,-2.098076,7.000000)	exact=true
+    r5:   OK	-6.283185	(3.407477,-2.098076,7.000000)	exact=true
+    r6:   FAIL	-	-	Hole 1: the side of Extrude 2 along Line 2 is gone. The saved pick needs a replacement.
+  3A_rect30_linX_plate_1e-7
+    main: OK	-6.283185	(3.407477,-2.098076,7.000000)	exact=true
+    r5:   OK	-6.283185	(3.407477,-2.098076,7.000000)	exact=true
+    r6:   FAIL	-	-	Hole 1: the side of Extrude 2 along Line 2 is gone. The saved pick needs a replacement.
+  3A_rect30_linX_plate_2e-8
+    main: OK	-6.283185	(3.407477,-2.098076,7.000000)	exact=true
+    r5:   OK	-6.283185	(3.407477,-2.098076,7.000000)	exact=true
+    r6:   FAIL	-	-	Hole 1: the side of Extrude 2 along Line 2 is gone. The saved pick needs a replacement.
+  3A_cyl_circ6_plate_1e-8
+    main: OK	-9.345839	(13.487543,-0.000000,7.000000)	exact=true
+    r5:   FAIL	-	-	Pick the cylinder again.
+    r6:   OK	-9.345839	(13.487543,-0.000000,7.000000)	exact=true
+  3A_rect30_linX_plate_1e-8
+    main: OK	-6.283185	(3.407477,-2.098076,7.000000)	exact=true
+    r5:   OK	-6.283185	(3.407477,-2.098076,7.000000)	exact=true
+    r6:   FAIL	-	-	Hole 1: the side of Extrude 2 along Line 2 is gone. The saved pick needs a replacement.
+  3A_cyl_circ6_plate_1e-10
+    main: OK	-9.345839	(13.487543,-0.000000,7.000000)	exact=true
+    r5:   FAIL	-	-	Pick the cylinder again.
+    r6:   OK	-9.345839	(13.487543,-0.000000,7.000000)	exact=true
+  3C_cancel_orig:after
+    main: OK	-6.283185	(2.182821,0.000000,8.731283)	exact=true
+    r5:   OK	-6.283185	(2.182821,0.000000,8.731283)	exact=true
+    r6:   FAIL	-	-	Hole 1: the end of Extrude 1 is gone. The saved pick needs a replacement.
+  3C_cancel_joined_c2:after
+    main: FAIL	-	-	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+    r5:   OK	-6.283185	(2.182821,10.000000,8.731283)	exact=true
+    r6:   FAIL	-	-	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+  3D_cut2.5_fe5:after(hand z=5, jump would be z=7.5)
+    main: OK	-9.345839	(-3.487543,0.000000,7.500000)	exact=true
+    r5:   OK	-9.345839	(-3.487543,0.000000,7.500000)	exact=true
+    r6:   FAIL	-	-	Hole 1: the side of Extrude 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical f
+  3D_cut3.0_fe4.5:after(hand z=4.5, jump would be z=7.5)
+    main: OK	-9.345839	(-3.487543,0.000000,7.500000)	exact=true
+    r5:   OK	-9.345839	(-3.487543,0.000000,7.500000)	exact=true
+    r6:   FAIL	-	-	Hole 1: the side of Extrude 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical f
+  3D_joinedZ_cut2.5_fe5:after(hand z=5, jump=7.5)
+    main: OK	-9.345839	(-3.487543,-0.000000,7.500000)	exact=true
+    r5:   OK	-9.345839	(-3.487543,-0.000000,7.500000)	exact=true
+    r6:   FAIL	-	-	Hole 1: the side of Extrude 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical f
+== item3_4b: rows 35 (round 5 trial 35), differ from round 5 trial: 10, missing: []
+  3D_mir_copy:after(hand z=15 or FAIL, jump=12.5)
+    main: FAIL	-	-	Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click
+    r5:   OK	-9.345839	(-3.487543,0.000000,15.000000)	exact=true
+    r6:   FAIL	-	-	Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click
+  3A_cyl_h100_plate_5e-8
+    main: OK	-9.345843	(13.487544,0.000000,10.000009)	exact=true
+    r5:   FAIL	-	-	Pick the cylinder again.
+    r6:   OK	-9.345843	(13.487544,0.000000,10.000009)	exact=true
+  3A_cyl_h1000_plate_5e-7
+    main: OK	-9.345888	(13.487552,0.000001,10.001285)	exact=true
+    r5:   FAIL	-	-	Pick the cylinder again.
+    r6:   OK	-9.345888	(13.487552,0.000001,10.001285)	exact=true
+  3A_rect30_edit_to_1e-7
+    main: OK	-6.283185	(3.407477,-2.098076,5.000000)	exact=true
+    r5:   OK	-6.283185	(3.407477,-2.098076,5.000000)	exact=true
+    r6:   FAIL	-	-	Hole 1: the side of Extrude 1 along Line 2 is gone. The saved pick needs a replacement.
+  3A_rect30_edit_to_2e-8
+    main: OK	-6.283185	(3.407477,-2.098076,5.000000)	exact=true
+    r5:   OK	-6.283185	(3.407477,-2.098076,5.000000)	exact=true
+    r6:   FAIL	-	-	Hole 1: the side of Extrude 1 along Line 2 is gone. The saved pick needs a replacement.
+  3A_rect30_edit_to_1e-8
+    main: OK	-6.283185	(3.407477,-2.098076,5.000000)	exact=true
+    r5:   OK	-6.283185	(3.407477,-2.098076,5.000000)	exact=true
+    r6:   FAIL	-	-	Hole 1: the side of Extrude 1 along Line 2 is gone. The saved pick needs a replacement.
+  3E_tilt_mir_radial_box_overlap_apart_trimmed
+    main: OK	-9.345821	(-0.020299,0.000000,6.939926)	exact=true
+    r5:   FAIL	-	-	Pick the cylinder again.
+    r6:   OK	-9.345821	(-0.020299,0.000000,6.939926)	exact=true
+  3E_tilt_mir_centre_box_overlap_apart_trimmed
+    main: FAIL	-	-	hole None
+    r5:   OK	-6.283185	(4.334936,0.000000,7.889528)	exact=true
+    r6:   FAIL	-	-	hole None
+  3E_circX_radial_tight_y10.5_trim
+    main: OK	-9.345839	(3.487543,10.500000,6.000000)	exact=true
+    r5:   FAIL	-	-	Pick the cylinder again.
+    r6:   OK	-9.345839	(3.487543,10.500000,6.000000)	exact=true
+  3E_circX_centre_tight_y10.5_trim
+    main: FAIL	-	-	hole None
+    r5:   OK	-6.283185	(0.000025,10.636745,9.000000)	exact=true
+    r6:   FAIL	-	-	hole None
+== item3_4c: rows 24 (round 5 trial 24), differ from round 5 trial: 3, missing: []
+  3D_mir_copy_uf:after(hand z=15 or FAIL, jump=12.5)
+    main: FAIL	-	-	Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click
+    r5:   OK	-9.345839	(-3.487543,0.000000,12.500000)	exact=true
+    r6:   FAIL	-	-	Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click
+  3E_mir30_cross_trim_radial
+    main: OK	-9.345825	(-0.020299,0.000000,6.939925)	exact=true
+    r5:   FAIL	-	-	Pick the cylinder again.
+    r6:   OK	-9.345825	(-0.020299,0.000000,6.939925)	exact=true
+  3E_circX_edit_centre:after(y=10.5)
+    main: OK	-6.283185	(0.000025,10.636745,9.000000)	exact=true
+    r5:   OK	-6.283185	(0.000025,10.636745,9.000000)	exact=true
+    r6:   FAIL	-	-	Hole 1: the end of Extrude 1 is gone. The saved pick needs a replacement.
+== item4_oct: rows 6 (round 5 trial 6), differ from round 5 trial: 0, missing: []
+== item6: rows 18 (round 5 trial 18), differ from round 5 trial: 0, missing: []

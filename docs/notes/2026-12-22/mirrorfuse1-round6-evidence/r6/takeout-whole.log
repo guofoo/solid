@@ -1,0 +1,23 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.88s
+     Running tests/copy_frames.rs (target/release/build/solid-model/c2a7ee8511033239/out/copy_frames-c2a7ee8511033239)
+
+running 1 test
+test class::a_whole_side_of_a_notched_octagon_keeps_its_centred_hole_on_both_copies ... FAILED
+
+failures:
+
+---- class::a_whole_side_of_a_notched_octagon_keeps_its_centred_hole_on_both_copies stdout ----
+
+thread 'class::a_whole_side_of_a_notched_octagon_keeps_its_centred_hole_on_both_copies' (339529780) panicked at crates/model/tests/copy_frames.rs:12:9:
+row 4 failed: Some("Hole 1: the side of Extrude 1 along Line 8 is gone. The saved pick needs a replacement.")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    class::a_whole_side_of_a_notched_octagon_keeps_its_centred_hole_on_both_copies
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.09s
+
+error: test failed, to rerun pass `-p solid-model --test copy_frames`

@@ -1,0 +1,40 @@
+# item3_4c mode=r6
+## 3D_mir_copy_from_cut_end
+3D_mir_copy_uf:before(exp z=15)	OK	-9.345839	(-3.487543,-0.000000,15.000000)	exact=true
+3D_mir_copy_uf:after(hand z=15 or FAIL, jump=12.5)	FAIL	-	-	Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+## 3E_fresh
+  mir30_apart_whole: mir_vol=1570.796 (apart=1570.796)
+3E_mir30_apart_whole_radial	OK	-9.345821	(-0.020299,0.000000,6.939926)	exact=true
+3E_mir30_apart_whole_centre	OK	-6.283185	(4.500000,0.000000,7.794229)	exact=true
+  mir30_apart_trim: mir_vol=1570.796 (apart=1570.796)
+3E_mir30_apart_trim_radial	OK	-9.345821	(-0.020299,0.000000,6.939926)	exact=true
+3E_mir30_apart_trim_centre	OK	-6.283185	(4.500000,0.000000,7.794229)	exact=true
+  mir30_45_boxov_whole: mir_vol=1570.796 (apart=1570.796)
+3E_mir30_45_boxov_whole_radial	OK	-9.345821	(-0.014353,-0.014353,6.939926)	exact=true
+3E_mir30_45_boxov_whole_centre	OK	-6.283185	(3.181981,3.181981,7.794229)	exact=true
+  mir30_45_boxov_trim: mir_vol=1570.796 (apart=1570.796)
+3E_mir30_45_boxov_trim_radial	OK	-9.345821	(-0.014353,-0.014353,6.939926)	exact=true
+3E_mir30_45_boxov_trim_centre	OK	-6.283185	(3.181981,3.181981,7.794229)	exact=true
+  mir30_cross_whole: mir_vol=1105.706 (apart=1570.796)
+3E_mir30_cross_whole_radial	OK	-9.345821	(-0.020299,0.000000,6.939926)	exact=true
+3E_mir30_cross_whole_centre	FAIL	-	-	no face at [4.999999999999999, 0.0, 8.660254037844387] n=[0.49999999999999994, 0.0, 0.8660254037844387]
+  mir30_cross_trim: mir_vol=1105.706 (apart=1570.796)
+3E_mir30_cross_trim_radial	OK	-9.345825	(-0.020299,0.000000,6.939925)	exact=true
+3E_mir30_cross_trim_centre	FAIL	-	-	no face at [4.999999999999999, 0.0, 8.660254037844387] n=[0.49999999999999994, 0.0, 0.8660254037844387]
+3E_circX_edit_radial:before(y=14)	OK	-9.345839	(3.487543,14.000000,6.000000)	exact=true
+3E_circX_edit_radial:after(y=10.5)	OK	-9.345839	(3.487543,10.500000,6.000000)	exact=true
+3E_circX_edit_centre:before(y=14)	OK	-6.283185	(-0.000000,14.000000,9.000000)	exact=true
+3E_circX_edit_centre:after(y=10.5)	FAIL	-	-	Hole 1: the end of Extrude 1 is gone. The saved pick needs a replacement.
+## 4_sweep_apart_U
+  u_mir_30_30_x8.5: vol=835.213 (apart=928.000)
+4_u_mir_30_30_x8.5	OK	-3.534292	(-7.062178,-4.464102,3.767949)	exact=true
+  u_mir_30_30_x9: vol=866.709 (apart=928.000)
+4_u_mir_30_30_x9	OK	-3.534292	(-7.062178,-4.464102,3.767949)	exact=true
+  u_mir_30_30_x9.5: vol=893.434 (apart=928.000)
+4_u_mir_30_30_x9.5	OK	-3.534292	(-7.062178,-4.464102,3.767949)	exact=true
+  u_mir_30_30_x10: vol=912.250 (apart=928.000)
+4_u_mir_30_30_x10	OK	-3.534292	(-7.062178,-4.464102,3.767949)	exact=true
+  u_mir_30_30_x10.5: vol=922.700 (apart=928.000)
+4_u_mir_30_30_x10.5	OK	-3.534292	(-7.062178,-4.464102,3.767949)	exact=true
+  u_mir_30_30_x11: vol=927.058 (apart=928.000)
+4_u_mir_30_30_x11	OK	-3.534292	(-7.062178,-4.464102,3.767949)	exact=true

@@ -1,0 +1,5 @@
+On the head of mirrorfuse1 round 6:
+
+- A Hole made before the repeat: its pick names the seed's own face with no copy reference, and it is read on the original as main reads it; the repeat's copies are counted only where they cross the face, and then the Hole stays only where every end of its measure is the seed's own, a copy's (given back) or a feature's that holds beyond it, and otherwise fails in main's words.
+- A file saved by an older version without a copy reference opens and builds as on main: the same pick on the original, at the same place where its face is whole or crossed by nothing, and in main's words where a crossing copy leaves an end of the measure unaccounted for.
+- A copy that covers part of the picked face: the Hole keeps the place measured on the face without what the copies took, where each end of the measure is accounted for (the seed's end, a copy's trim given back, an earlier feature's trim, or a later feature whose convex tool takes all of the face beyond the end), and otherwise fails in main's words ("... is gone. ..."); it is never moved by what a copy took.
