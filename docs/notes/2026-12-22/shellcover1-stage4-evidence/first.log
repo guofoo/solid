@@ -1,0 +1,16 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewR/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewR/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.04s
+     Running tests/shell_documents/main.rs (target/release/build/solid-model/948bbb671cdf35d5/out/shell_documents-948bbb671cdf35d5)
+
+running 7 tests
+test table::fallback_at_a_lip_must_leave_the_cavity ... ok
+test cover::unclosed_loft_and_closed_short_arm_have_distinct_refusals ... ok
+test table::solid_stock_1390_and_partly_hollow_1139 ... ok
+test table::through_prisms_keep_the_whole_section_at_large_sizes ... ok
+test table::rounded_lip_6630_must_leave_the_cavity ... ok
+test table::flat_plane_controls_including_vanishing_partners ... ok
+test table::flat_stocks_by_wall_bevel_and_openings ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 23 filtered out; finished in 4.36s
+

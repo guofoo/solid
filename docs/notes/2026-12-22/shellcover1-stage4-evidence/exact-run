@@ -1,0 +1,27 @@
+set -e
+S=$(dirname "$0")
+p=crates/engine/tests/dq_exact.rs
+test -z "$(git status --short)"
+python3 - "$S" <<'PY'
+import sys,difflib
+from pathlib import Path
+p='crates/engine/src/exact/recipe.rs'
+s=Path(p).read_text()
+a='                if !crate::shell::closed(&result) {'
+b='''                let mut result = (*result).clone();
+                println!("CLOSED {} {}",result.triangle_count(),crate::shell::closed(&result));
+                result.triangles.pop();
+                println!("BROKEN {} {}",result.triangle_count(),crate::shell::closed(&result));
+'''+a
+Path(sys.argv[1]+'/missing.diff').write_text(''.join(difflib.unified_diff(s.splitlines(True),s.replace(a,b).splitlines(True),'a/'+p,'b/'+p)))
+PY
+git apply "$S/missing.diff"
+cp "$S/exact.rs" "$p"
+BREAK_EXACT=1 bash "$S/run" missing cargo test --release --offline -p solid-engine --test dq_exact -- --nocapture || true
+mv "$p" "$S/missing.rs"
+git apply -R "$S/missing.diff"
+test -z "$(git status --short)"
+cp "$S/exact.rs" "$p"
+bash "$S/run" intact cargo test --release --offline -p solid-engine --test dq_exact -- --nocapture || true
+mv "$p" "$S/intact.rs"
+git status --short

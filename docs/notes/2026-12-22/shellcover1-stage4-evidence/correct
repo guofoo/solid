@@ -1,0 +1,9 @@
+set -e
+S=$(dirname "$0")
+for tag in repaired old original; do
+ case $tag in
+  repaired) bash "$S/replay" "$tag";;
+  old) bash "$S/replay2" "$tag";;
+  original) bash "$S/replay2" "$tag";;
+ esac
+done

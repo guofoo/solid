@@ -1,0 +1,14 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewR/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewR/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 17.42s
+     Running tests/dq_replay.rs (target/release/build/solid-model/0f6352e02e551325/out/dq_replay-0f6352e02e551325)
+
+running 1 test
+CASE	Pocket width 32 wall 2
+OUT	tri 13983.999999999918
+CASE	Pocket width 28 wall 3.5
+OUT	tri 20893.000000000004
+test pockets ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+

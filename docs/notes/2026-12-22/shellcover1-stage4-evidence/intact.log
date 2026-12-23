@@ -1,0 +1,10 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewR/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.77s
+     Running tests/dq_exact.rs (target/release/build/solid-engine/1e153d45c7256211/out/dq_exact-1e153d45c7256211)
+
+running 1 test
+EXACT true None 14752.000000000011
+test check_diagnostic ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+

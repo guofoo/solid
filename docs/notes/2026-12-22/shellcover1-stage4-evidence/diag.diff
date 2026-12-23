@@ -1,0 +1,39 @@
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -1223,6 +1223,7 @@
+                         solid, &input, &mesh, *thickness, &openings, matches!(construction, Construction::Sampled), stop,
+                     )?;
+                 }
++                eprintln!("BODY {} {} {} closed={} check={:?}",match construction {Construction::Direct(_)=>"direct",Construction::Difference(_)=>"difference",Construction::Sampled=>"sampled"},input.triangle_count(),mesh.triangle_count(),crate::shell::closed(&mesh),crate::shell::check_volume(&input,&mesh).map_err(|e|e.message));
+                 crate::shell::aperture::check(&input, &mesh, &openings, stop)?;
+                 crate::shell::check_volume(&input, &mesh)?;
+                 let placed = match construction {
+--- a/crates/engine/src/shell/aperture.rs
++++ b/crates/engine/src/shell/aperture.rs
+@@ -147,6 +147,9 @@
+             .filter(|&i| direct::on_cap(result, i, pick, eps))
+             .map(|i| project(result, i))
+             .collect();
++        let area=|ts:&[Triangle]|ts.iter().map(|&[[a,b],[c,d],[e,f]]|((c-a)*(f-b)-(d-b)*(e-a)).abs()*0.5).sum::<f64>();
++        eprintln!("APERTURE {} {} area={} cap={} reach={} eps={}",face.len(),cap.len(),area(&face),area(&cap),reach,eps);
++        let mut gap=0_f64;
+         let mut levels: Vec<_> = face.iter().chain(&cap).flatten().map(|p| p[1]).collect();
+         levels.sort_unstable_by(f64::total_cmp);
+         levels.dedup();
+@@ -164,6 +167,7 @@
+                     let end = right.min(lo);
+                     if end - left > 2. * eps {
+                         let p: Vec3d = at + u * ((left + end) * 0.5) + v * y;
++                        gap=gap.max(end-left);
+                         if clear(p) {
+                             continue 'pick;
+                         }
+@@ -175,7 +179,7 @@
+                 }
+             }
+         }
+-        return Err(covered());
++        eprintln!("NO OPENING gap={gap}"); return Err(covered());
+     }
+     Ok(())
+ }

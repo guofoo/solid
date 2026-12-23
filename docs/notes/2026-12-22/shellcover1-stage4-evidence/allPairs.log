@@ -1,0 +1,14 @@
+('DQ', 'covered', 'tri') 35
+('DQ', 'unclosed', 'The shell walls do not close. Change the thickness or choose another opening.') 2
+('Pocket', 'covered', 'tri') 2
+('grid', 'covered', 'The body could not be hollowed with 1 mm walls. Try a thinner wall.') 21
+('grid', 'covered', 'The shell did not leave the requested walls and cavity. Try another thickness.') 52
+('grid', 'covered', 'The shell walls do not close. Change the thickness or choose another opening.') 1
+('grid', 'covered', 'tri') 52
+('shell_documents', 'covered', 'The shell did not leave the requested walls and cavity. Try another thickness.') 32
+('shell_documents', 'covered', 'tri') 12
+('shell_flat', 'covered', 'The shell did not leave the requested walls and cavity. Try another thickness.') 32
+('shell_flat', 'covered', 'tri') 12
+Base Counter({'The shell did not leave the requested walls and cavity. Try another thickness.': 116, 'tri': 113, 'The body could not be hollowed with 1 mm walls. Try a thinner wall.': 21, 'The shell walls do not close. Change the thickness or choose another opening.': 3})
+Now Counter({'A picked face is still covered. Try a thinner wall or choose another opening.': 251, 'The shell walls do not close. Change the thickness or choose another opening.': 2})
+checked 253 pairs including pockets

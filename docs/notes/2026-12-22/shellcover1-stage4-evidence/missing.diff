@@ -1,0 +1,13 @@
+--- a/crates/engine/src/exact/recipe.rs
++++ b/crates/engine/src/exact/recipe.rs
+@@ -585,6 +585,10 @@
+                 let result = worker.mesh_diagnostic(g::eval::brep_steps(graph, shell), CHORD, Some(stop))?;
+                 // A tessellation failure leaves the triangle route available.
+                 // A proved covered pick on a closed shell is a feature refusal.
++                let mut result = (*result).clone();
++                println!("CLOSED {} {}",result.triangle_count(),crate::shell::closed(&result));
++                result.triangles.pop();
++                println!("BROKEN {} {}",result.triangle_count(),crate::shell::closed(&result));
+                 if !crate::shell::closed(&result) {
+                     return Err(BuildError::refused(crate::shell::NOT_CLOSED, crate::approximation::Approximation::Triangles));
+                 }

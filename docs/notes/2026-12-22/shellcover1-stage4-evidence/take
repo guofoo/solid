@@ -1,0 +1,9 @@
+set -e
+S=$(dirname "$0")
+check_clean(){ git status --short; test -z "$(git status --short)"; }
+check_clean
+git apply -R "$S/take.diff"
+bash "$S/run" out cargo test --offline --release -p solid-model --test shell_documents unclosed_loft || true
+git apply "$S/take.diff"
+check_clean
+bash "$S/run" restored cargo test --offline --release -p solid-model --test shell_documents unclosed_loft

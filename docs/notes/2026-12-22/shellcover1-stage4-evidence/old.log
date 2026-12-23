@@ -1,0 +1,512 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewR/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewR/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.62s
+     Running tests/dq_replay.rs (target/release/build/solid-model/0f6352e02e551325/out/dq_replay-0f6352e02e551325)
+
+running 1 test
+CASE	grid L side wall 2 at (0,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (100000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (0,100000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (100000,100000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (-100000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (0,-100000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (-100000,-100000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (1000000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (0,1000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (1000000,1000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (-1000000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (0,-1000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (-1000000,-1000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (3500000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (0,3500000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (3500000,3500000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (-3500000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (0,-3500000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (-3500000,-3500000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (3582578.5,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (0,3582578.5)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (3582578.5,3582578.5)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (-3582578.5,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (0,-3582578.5)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (-3582578.5,-3582578.5)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (3582579,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (0,3582579)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (3582579,3582579)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (-3582579,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (0,-3582579)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (-3582579,-3582579)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (10000000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (0,10000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (10000000,10000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (-10000000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (0,-10000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (-10000000,-10000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (17000000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (0,17000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (17000000,17000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (-17000000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (0,-17000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (-17000000,-17000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (20000000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (0,20000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (20000000,20000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (-20000000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (0,-20000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (-20000000,-20000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (50000000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (0,50000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (50000000,50000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (-50000000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (0,-50000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (-50000000,-50000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (100000000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (0,100000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (100000000,100000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (-100000000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (0,-100000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 2 at (-100000000,-100000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (0,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (100000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (0,100000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (100000,100000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (-100000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (0,-100000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (-100000,-100000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (1000000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (0,1000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (1000000,1000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (-1000000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (0,-1000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (-1000000,-1000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (3500000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (0,3500000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (3500000,3500000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (-3500000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (0,-3500000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (-3500000,-3500000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (3582578.5,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (0,3582578.5)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (3582578.5,3582578.5)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (-3582578.5,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (0,-3582578.5)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (-3582578.5,-3582578.5)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (3582579,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (0,3582579)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (3582579,3582579)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (-3582579,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (0,-3582579)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (-3582579,-3582579)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (10000000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (0,10000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (10000000,10000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (-10000000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (0,-10000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (-10000000,-10000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (17000000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (0,17000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (17000000,17000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (-17000000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (0,-17000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (-17000000,-17000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (20000000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (0,20000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (20000000,20000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (-20000000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (0,-20000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (-20000000,-20000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (50000000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (0,50000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (50000000,50000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (-50000000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (0,-50000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (-50000000,-50000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (100000000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (0,100000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (100000000,100000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (-100000000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (0,-100000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip lo wall 1 at (-100000000,-100000000)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 8 at (0,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid L side wall 8 at (10000000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip both wall 1 at (0,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	grid lip both wall 1 at (10000000,0)
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2126 lip g1 t5 c15 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2127 lip g1 t5 c15 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2154 lip g0.1 t0.5 c1.5 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2155 lip g0.1 t0.5 c1.5 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2166 lip g0.1 t1 c0.59 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2167 lip g0.1 t1 c0.59 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2168 lip g0.1 t1 c0.6 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2169 lip g0.1 t1 c0.6 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2170 lip g0.1 t1 c0.7 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2171 lip g0.1 t1 c0.7 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2172 lip g0.1 t1 c0.8 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2173 lip g0.1 t1 c0.8 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2174 lip g0.1 t1 c1 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2175 lip g0.1 t1 c1 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2176 lip g0.1 t1 c1.2 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2177 lip g0.1 t1 c1.2 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2178 lip g0.1 t1 c1.5 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 2179 lip g0.1 t1 c1.5 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 3525 draft g0.1 t1 c2 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 3533 draft g0.1 t2 c1 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 3535 draft g0.1 t2 c1.1 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 3537 draft g0.1 t2 c1.16 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 3539 draft g0.1 t2 c1.18 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 3541 draft g0.1 t2 c1.2 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 3543 draft g0.1 t2 c1.4 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 3545 draft g0.1 t2 c1.6 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 3547 draft g0.1 t2 c2 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat generated 3549 draft g0.1 t2 c2.4 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat fallback 2170 lip g0.1 t1 c0.7 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat fallback 2171 lip g0.1 t1 c0.7 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat fallback 2126 lip g1 t5 c15 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat fallback 2127 lip g1 t5 c15 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat fallback 2154 lip g0.1 t0.5 c1.5 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat fallback 2155 lip g0.1 t0.5 c1.5 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat fallback 2166 lip g0.1 t1 c0.59 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat fallback 2167 lip g0.1 t1 c0.59 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat fallback 2168 lip g0.1 t1 c0.6 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat fallback 2169 lip g0.1 t1 c0.6 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat fallback 2172 lip g0.1 t1 c0.8 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat fallback 2173 lip g0.1 t1 c0.8 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat fallback 2174 lip g0.1 t1 c1 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat fallback 2175 lip g0.1 t1 c1 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat fallback 2178 lip g0.1 t1 c1.5 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_flat fallback 2179 lip g0.1 t1 c1.5 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2126 lip g1 t5 c15 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2127 lip g1 t5 c15 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2154 lip g0.1 t0.5 c1.5 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2155 lip g0.1 t0.5 c1.5 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2166 lip g0.1 t1 c0.59 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2167 lip g0.1 t1 c0.59 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2168 lip g0.1 t1 c0.6 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2169 lip g0.1 t1 c0.6 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2170 lip g0.1 t1 c0.7 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2171 lip g0.1 t1 c0.7 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2172 lip g0.1 t1 c0.8 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2173 lip g0.1 t1 c0.8 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2174 lip g0.1 t1 c1 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2175 lip g0.1 t1 c1 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2176 lip g0.1 t1 c1.2 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2177 lip g0.1 t1 c1.2 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2178 lip g0.1 t1 c1.5 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 2179 lip g0.1 t1 c1.5 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 3525 draft g0.1 t1 c2 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 3533 draft g0.1 t2 c1 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 3535 draft g0.1 t2 c1.1 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 3537 draft g0.1 t2 c1.16 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 3539 draft g0.1 t2 c1.18 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 3541 draft g0.1 t2 c1.2 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 3543 draft g0.1 t2 c1.4 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 3545 draft g0.1 t2 c1.6 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 3547 draft g0.1 t2 c2 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents generated 3549 draft g0.1 t2 c2.4 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents fallback 2170 lip g0.1 t1 c0.7 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents fallback 2171 lip g0.1 t1 c0.7 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents fallback 2126 lip g1 t5 c15 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents fallback 2127 lip g1 t5 c15 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents fallback 2154 lip g0.1 t0.5 c1.5 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents fallback 2155 lip g0.1 t0.5 c1.5 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents fallback 2166 lip g0.1 t1 c0.59 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents fallback 2167 lip g0.1 t1 c0.59 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents fallback 2168 lip g0.1 t1 c0.6 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents fallback 2169 lip g0.1 t1 c0.6 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents fallback 2172 lip g0.1 t1 c0.8 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents fallback 2173 lip g0.1 t1 c0.8 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents fallback 2174 lip g0.1 t1 c1 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents fallback 2175 lip g0.1 t1 c1 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents fallback 2178 lip g0.1 t1 c1.5 n1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	shell_documents fallback 2179 lip g0.1 t1 c1.5 n2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_2176 mesh=true
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_2176 mesh=false
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_2177 mesh=true
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_2177 mesh=false
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3525 mesh=true
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3525 mesh=false
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3533 mesh=true
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3533 mesh=false
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3535 mesh=true
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3535 mesh=false
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3537 mesh=true
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3537 mesh=false
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3539 mesh=true
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3539 mesh=false
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3541 mesh=true
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3541 mesh=false
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3543 mesh=true
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3543 mesh=false
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3545 mesh=true
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3545 mesh=false
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3547 mesh=true
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3547 mesh=false
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3549 mesh=true
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cell_3549 mesh=false
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ pocket_rim4 2.05
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ pocket_rim4 2.5
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ pocket_rim4 3
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ pocket_floor4 2.05
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ pocket_floor4 2.5
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ pocket_floor4 3
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ thin_lip4 2.05
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ thin_lip4 2.2
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ thin_lip4 3
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ narrow_boss6 3.1
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ narrow_boss6 3.5
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cyl_diagPPP_1e6
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+CASE	DQ cyl_diagNPN_1e6
+OUT	A picked face is still covered. Try a thinner wall or choose another opening.
+test replay ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.86s
+

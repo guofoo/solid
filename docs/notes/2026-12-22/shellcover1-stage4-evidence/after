@@ -1,0 +1,10 @@
+set -e
+S=$(dirname "$0")
+test -z "$(git status --short)"
+cp "$S/sweep.rs" crates/model/tests/dq_meas.rs
+rc=0
+bash "$S/run" after cargo test --offline --release -p solid-model --test dq_meas -- --nocapture || rc=$?
+mv crates/model/tests/dq_meas.rs "$S/after.rs"
+test "$rc" = 0
+test -z "$(git status --short)"
+bash "$S/whole"
