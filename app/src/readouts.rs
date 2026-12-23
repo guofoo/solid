@@ -17,7 +17,8 @@ const BASE_STATE_H: f64 = 74.0;
 const BASE_STATE_FAILED_H: f64 = 158.0;
 const DEFAULT_ROW_STEP: f64 = 19.2;
 const REBUILD_SPACING: f64 = 4.0;
-const DEFAULT_REBUILD_WIDTH: f64 = 64.0;
+const REBUILD_PADDING_X: f64 = 12.0;
+const DEFAULT_REBUILD_WIDTH: f64 = 58.2;
 
 script_mod! {
     use mod.prelude.widgets.*
@@ -47,7 +48,10 @@ pub struct ReadoutBox {
     hold: Option<Hold>,
     #[rust]
     rebuild_width: f64,
-    #[rust([3.0, 6.0, 0.0, 3.0])]
+    // `measure`, `mass_note` and `build_state` live inside `ScrollBars` slots and draw at the
+    // full slot width (inset 0); `body_mass` sits directly in `ReadoutBox` (inset 6). Starting
+    // with the drawn insets means Frame 1 counts the same rows as every later frame (propsrows1).
+    #[rust([0.0, 6.0, 0.0, 0.0])]
     insets: [f64; 4],
 }
 
@@ -59,6 +63,24 @@ impl ReadoutBox {
             self.item = item;
             self.hold = None;
         }
+    }
+
+    fn rebuild_width_now(&self, cx: &mut Cx) -> f64 {
+        if self.rebuild_width > 0.0 {
+            return self.rebuild_width;
+        }
+        let button = self.view.button(cx, ids!(rebuild));
+        let measured = button.borrow().map(|inner| {
+            let scale = inner.draw_text.font_scale as f64;
+            let text_w = inner
+                .draw_text
+                .layout(cx, 0., 0., None, false, Align::default(), inner.text.as_ref())
+                .size_in_lpxs
+                .width as f64
+                * scale;
+            text_w + REBUILD_PADDING_X
+        });
+        measured.filter(|&w| w > 0.0).unwrap_or(DEFAULT_REBUILD_WIDTH)
     }
 
     fn row_step(&self, cx: &mut Cx) -> f64 {
@@ -124,19 +146,17 @@ impl Widget for ReadoutBox {
         let measure_vis = size_vis && self.view.widget(cx, ids!(measure)).visible();
         let note_vis = note_slot_vis && self.view.widget(cx, ids!(mass_note)).visible();
         let rebuild_vis = self.view.widget(cx, ids!(rebuild)).visible();
-        if rebuild_vis {
+        let used_rb = if rebuild_vis {
             let measured_rb = self.view.widget(cx, ids!(rebuild)).area().rect(cx).size.x;
             if measured_rb > 0.0 {
                 self.rebuild_width = measured_rb;
             }
-        }
+            self.rebuild_width_now(cx)
+        } else {
+            0.0
+        };
         let rebuild_reserve = if rebuild_vis {
-            let w = if self.rebuild_width > 0.0 {
-                self.rebuild_width
-            } else {
-                DEFAULT_REBUILD_WIDTH
-            };
-            w + REBUILD_SPACING
+            used_rb + REBUILD_SPACING
         } else {
             0.0
         };
@@ -230,9 +250,11 @@ impl Widget for ReadoutBox {
         let mut need_redraw = false;
         if rebuild_vis {
             let actual_rb = self.view.widget(cx, ids!(rebuild)).area().rect(cx).size.x;
-            if actual_rb > 0.0 && (actual_rb - self.rebuild_width).abs() > 0.5 {
+            if actual_rb > 0.0 {
                 self.rebuild_width = actual_rb;
-                need_redraw = true;
+                if (actual_rb - used_rb).abs() > 0.5 {
+                    need_redraw = true;
+                }
             }
         }
         let actual_state_slot_w = if rebuild_vis && self.rebuild_width > 0.0 {
