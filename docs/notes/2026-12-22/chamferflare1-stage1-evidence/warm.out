@@ -1,0 +1,4 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 11.98s
+  Executable tests/volumes.rs (target/release/build/solid-model/78d4da52c11ce859/out/volumes-78d4da52c11ce859)
