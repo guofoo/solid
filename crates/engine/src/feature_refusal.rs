@@ -4,6 +4,7 @@ use crate::{BuildError, BuildErrorKind};
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub enum FeatureRefusal {
+    ShellCovered,
     FinishWidth,
     CountersinkAngle,
     RecessDiameter,
@@ -25,6 +26,7 @@ pub enum FeatureRefusal {
 impl FeatureRefusal {
     pub fn message(self) -> &'static str {
         match self {
+            Self::ShellCovered => "A picked face is still covered. Try a thinner wall or choose another opening.",
             Self::FinishWidth => "The finish needs more room on the adjoining face.",
             Self::CountersinkAngle => "The countersink included angle must be between 0 and 180 degrees.",
             Self::RecessDiameter => "The recess diameter must be larger than the drill diameter.",

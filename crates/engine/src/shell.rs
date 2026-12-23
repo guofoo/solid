@@ -12,6 +12,7 @@ use std::sync::Arc;
 
 const EPS: f64 = 1e-8; // millimetres, in a frame centred on the source
 
+pub(crate) mod aperture;
 mod direct;
 mod mitres;
 
@@ -309,12 +310,22 @@ pub(super) enum Construction {
     Sampled,
 }
 
+pub(super) fn check_resolution(solid: &Solid, mesh: &TriMesh, t: f64) -> Result<f64, BuildError> {
+    let rounding = direct::rounding(mesh);
+    // An L at 5e14 with a 0.05 mm wall lost 36 percent of its area on placement.
+    if known_planar(solid) && !direct::resolved(rounding, t) {
+        return Err(BuildError::new(format!("The body could not be hollowed with {t} mm walls. Try a thinner wall.")));
+    }
+    Ok(rounding)
+}
+
 pub(super) fn exact_shell(
     graph: &mut Graph,
     evaluator: &mut Evaluator,
     source: NodeId,
     solid: &Solid,
     mesh: &TriMesh,
+    stock_rounding: f64,
     t: f64,
     open: &[(usize, FacePick)],
     stop: &dyn Fn() -> bool,
@@ -326,16 +337,18 @@ pub(super) fn exact_shell(
     let planar = supported
         || (open.len() > 1 && display_mesh(mesh)?.face_info.iter().all(|f| f.normal.is_some()));
     if supported {
-        // Far enough out, the doubles at the body's place are coarser than the wall: an L
-        // 5e14 mm out with a 0.05 mm wall came back with 36 per cent of its area missing.
-        if !direct::resolved(mesh, t) {
-            return Err(BuildError::new(format!("The body could not be hollowed with {t} mm walls. Try a thinner wall.")));
-        }
-        if let Some(mut body) = direct::build(mesh, t, open, stop) {
+        if let Some(mut body) = direct::build(mesh, t, open, stop)? {
             body.tags = vec![crate::topology::PLANAR; body.triangle_count()];
             return push(graph, Op::Mesh { mesh: Arc::new(body) }).map(Construction::Direct);
         }
         if stop() { return Err(BuildError::cancelled()); }
+        // A displaced stock may already have lost coplanarity before
+        // translation (e.g. the many facets of one straight bevel). If the
+        // plane and cell builders cannot establish the stock, a local weld
+        // cannot recover digits the fallback needs for its plane tests.
+        if stock_rounding > direct::PLANE_TOLERANCE {
+            return Err(verify::failure());
+        }
     }
     let prism_tool = if open.len() <= 1 || planar {
         prism(mesh, open, t, stop)?
@@ -349,38 +362,9 @@ pub(super) fn exact_shell(
         let mut split_cap = false;
         for &(seed, pick) in open {
             if opened.contains(&seed) { return Err(BuildError::new("The same shell opening was picked twice.")); }
-            let previous = opened.len();
-            // Coincident supporting planes can have disjoint islands. Flood only over
-            // shared triangle edges on that plane, including across vertex seams.
-            use crate::topology::{edge_key, weld_key};
-            let mut neighbors = vec![Vec::new(); mesh.triangles.len()];
-            let mut edges = std::collections::HashMap::new();
-            let mut coplanar = 0;
-            for (i, tri) in mesh.triangles.iter().enumerate() {
-                let n = mesh.triangle_normal(i);
-                let a = mesh.vertices[tri[0] as usize];
-                if dot(pick.normal, [n.x, n.y, n.z]) < 1. - 1e-10
-                    || dot(pick.normal, sub(pick.point, [a.x, a.y, a.z])).abs() > EPS { continue; }
-                coplanar += 1;
-                let corners = tri.map(|k| {
-                    let v = mesh.vertices[k as usize];
-                    weld_key([v.x, v.y, v.z])
-                });
-                for k in 0..3 {
-                    let key = edge_key([corners[k], corners[(k + 1) % 3]]);
-                    if key[0] != key[1] {
-                        if let Some(j) = edges.insert(key, i) {
-                            neighbors[i].push(j);
-                            neighbors[j].push(i);
-                        }
-                    }
-                }
-            }
-            let mut pending = vec![seed];
-            while let Some(i) = pending.pop() {
-                if opened.insert(i) { pending.extend_from_slice(&neighbors[i]); }
-            }
-            split_cap |= opened.len() - previous != coplanar;
+            let (patch, coplanar) = aperture::island(mesh, seed, pick, EPS);
+            split_cap |= patch.len() != coplanar;
+            opened.extend(patch);
         }
         if planar || (open.len() <= 1 && display_mesh(mesh)?.face_info.iter().all(|f| f.normal.is_some())) {
             let nested = supported && solid.any_node(|s| matches!(s, Solid::Shell { .. }));
@@ -558,10 +542,12 @@ fn volume(mesh: &TriMesh, origin: makepad_csg_math::Vec3d) -> f64 {
     total / 6.
 }
 
+pub(super) const NOT_CLOSED: &str =
+    "The shell walls do not close. Change the thickness or choose another opening.";
+
+// Only after closure and the opening check. A closed, covered shell
+// may still have removed material in a sealed cavity.
 pub(super) fn check_volume(source: &TriMesh, shell: &TriMesh) -> Result<(), BuildError> {
-    if !closed(shell) {
-        return Err(BuildError::new("The shell walls do not close. Change the thickness or choose another opening."));
-    }
     let origin = source.bounding_box().min;
     let stock = volume(source, origin);
     let material = volume(shell, origin);

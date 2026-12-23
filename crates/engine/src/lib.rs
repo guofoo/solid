@@ -617,13 +617,13 @@ impl BuildError {
     pub fn one_of_each_kind() -> Vec<Self> {
         use BuildErrorKind::*;
         use FeatureRefusal::*;
-        let refusals = [FinishWidth, CountersinkAngle, RecessDiameter, RecessDepth, CountersinkOpensIntoFace,
+        let refusals = [ShellCovered, FinishWidth, CountersinkAngle, RecessDiameter, RecessDepth, CountersinkOpensIntoFace,
             RibEndsDoNotEnclose, RibCrossesMaterial, RibOpenSide, RibThickness, RibOpenChain, RibStraightLines,
             RibZeroLength, RibPlaneMissesStock, RibWallsChange, RibFirstEndOpen, RibLastEndOpen];
         for refusal in &refusals {
             // A refusal added to the type and not to the list above stops the build here.
             match refusal {
-                FinishWidth | CountersinkAngle | RecessDiameter | RecessDepth | CountersinkOpensIntoFace
+                ShellCovered | FinishWidth | CountersinkAngle | RecessDiameter | RecessDepth | CountersinkOpensIntoFace
                 | RibEndsDoNotEnclose | RibCrossesMaterial | RibOpenSide | RibThickness | RibOpenChain
                 | RibStraightLines | RibZeroLength | RibPlaneMissesStock | RibWallsChange | RibFirstEndOpen
                 | RibLastEndOpen => {}

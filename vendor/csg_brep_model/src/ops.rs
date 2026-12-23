@@ -5,6 +5,8 @@
 //! sketch u the radius and v the height.
 
 mod shell_check;
+mod weld;
+pub use weld::ChamferWeld;
 pub(crate) mod shell_round;
 use crate::guard::{BrepError, DiagnosticKind};
 use crate::profile::{sketch_curves, Frame};
@@ -727,6 +729,10 @@ pub fn chamfer(k: &mut Kernel, b: &mut Body, edges: &[EdgeId], size: f64) -> Res
 /// fully measured (decision N-511 (d3): unmeasured targets do not refuse; only positive
 /// evidence of a measured rail off Size or a curved face across the bevel refuses).
 pub fn chamfer_measured(k: &mut Kernel, b: &mut Body, edges: &[EdgeId], size: f64) -> Result<usize, BrepError> {
+    chamfer_with_weld(k, b, edges, size).map(|(unmeasured, _)| unmeasured)
+}
+
+pub(crate) fn chamfer_with_weld(k: &mut Kernel, b: &mut Body, edges: &[EdgeId], size: f64) -> Result<(usize, ChamferWeld), BrepError> {
     if size <= 0.0 {
         return Err(input("a chamfer needs a positive size"));
     }
@@ -737,15 +743,15 @@ pub fn chamfer_measured(k: &mut Kernel, b: &mut Body, edges: &[EdgeId], size: f6
     // queries (`get_or_create_uv_trim_curve`, `face_internal_point`: UV trim curves, gap
     // caches, tolerance growth) never perturb `blend` or subsequent volume integration of
     // unrelated faces on `b` (decisions N-522, N-529).
-    let (radii, snap) = {
+    let (radii, snap, mut pre) = {
         let mut pre = b.clone();
         let (radii, targets) = chamfer_prepare(k, &mut pre, edges, size)?;
         let snap = crate::tess::snapshot_chamfer_faces(k, &mut pre, targets)?;
-        (radii, snap)
+        (radii, snap, pre)
     };
     blend(k, b, edges, &radii, size, FilletSurfaceGeneratorType::Linear, true)?;
     check_solid(b, "chamfer")?;
-    verify_chamfer_rails(k, &mut b.clone(), &snap, size)
+    verify_chamfer_rails(k, &mut b.clone(), &snap, size, &mut pre, edges)
 }
 
 /// The angles inside the part along the edges of a Chamfer built by [`chamfer_as_before`],
@@ -840,9 +846,13 @@ fn verify_chamfer_rails(
     b: &mut Body,
     snap: &crate::tess::ChamferSnapshot,
     size: f64,
-) -> Result<usize, BrepError> {
-    let stats = crate::tess::measure_chamfer_rails(k, b, snap, size, CHAMFER_RAIL_TOL)?;
-    evaluate_chamfer_rail_stats(&stats, size)
+    stock: &mut Body,
+    edges: &[EdgeId],
+) -> Result<(usize, ChamferWeld), BrepError> {
+    let (stats, surviving) = crate::tess::measure_chamfer_rails(k, b, snap, size, CHAMFER_RAIL_TOL)?;
+    let count = evaluate_chamfer_rail_stats(&stats, size)?;
+    let weld = weld::measure(k, stock, b, edges, size, snap, &surviving)?;
+    Ok((count, weld))
 }
 
 /// Intersect offset planes at a re-entrant corner of flat stock (an L or

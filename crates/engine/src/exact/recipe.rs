@@ -557,6 +557,7 @@ pub(super) fn lower(
             };
             let normals = open.iter().copied().map(crate::finish::normal).collect::<Result<Vec<_>, _>>()?;
             crate::shell::check_spans(&mesh, thickness, normals.iter().copied())?;
+            let mut picks = Vec::with_capacity(open.len());
             let openings = if open.is_empty() {
                 g::Open::Closed
             } else {
@@ -564,7 +565,8 @@ pub(super) fn lower(
                 let mut names = Vec::with_capacity(open.len());
                 for (pick, n) in open.iter().zip(normals) {
                     check_cancelled(stop)?;
-                    let (tri, _) = crate::finish::outer_face(&mesh, pick.point, n)?;
+                    let (tri, cap) = crate::finish::outer_face(&mesh, pick.point, n)?;
+                    picks.push((tri, cap));
                     let face = faces.iter().find(|f| f.id == mesh.tag(tri)).ok_or_else(unsupported)?;
                     let name = face.names.iter().find(|name| {
                         faces.iter().filter(|f| f.names.contains(name)).count() == 1
@@ -576,7 +578,19 @@ pub(super) fn lower(
                 }
                 g::Open::Faces(names)
             };
-            node(graph, Op::Shell { thickness, open: openings }, &[source])
+            let shell = node(graph, Op::Shell { thickness, open: openings }, &[source])?;
+            if !picks.is_empty() {
+                // This route can succeed independently of the preview. Check
+                // the kernel's own stock and result before any later operation.
+                let result = worker.mesh_diagnostic(g::eval::brep_steps(graph, shell), CHORD, Some(stop))?;
+                // A tessellation failure leaves the triangle route available.
+                // A proved covered pick on a closed shell is a feature refusal.
+                if !crate::shell::closed(&result) {
+                    return Err(BuildError::refused(crate::shell::NOT_CLOSED, crate::approximation::Approximation::Triangles));
+                }
+                crate::shell::aperture::check(&mesh, &result, &picks, stop)?;
+            }
+            Ok(shell)
         }
         Solid::Rib { solid: ref body, ref path, thickness, flipped, include_stock } => {
             let stock = child(graph, body)?;

@@ -1164,9 +1164,33 @@ fn lower(
             positive("wall thickness", *thickness)?;
             let source = lower(graph, solid, engine, stop, picks)?;
             let input = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
-            let openings = open.iter().map(|&p| {
+            let mut openings = open.iter().map(|&p| {
                 crate::finish::outer_face(&input, p.point, crate::finish::normal(p)?)
             }).collect::<Result<Vec<_>, _>>()?;
+            // Resolve display picks and check the wall at its destination first. Every
+            // construction below (including the sampled opening union) needs the same
+            // local coordinates. A world-sized weld can leave an entire cap in place.
+            let stock_rounding = crate::shell::check_resolution(solid, &input, *thickness)?;
+            let bounds = input.bounding_box();
+            // On a displaced axis use the centre the plane solver itself uses.
+            // Taking a different origin there would round those corners twice.
+            let centre = (bounds.min + bounds.max) * 0.5;
+            let nearest = stock_origin(&input);
+            let origin = std::array::from_fn(|k| {
+                if nearest[k] == 0. { 0. } else { [centre.x, centre.y, centre.z][k] }
+            });
+            let (source, input) = if origin == [0.; 3] {
+                (source, input)
+            } else {
+                let at = origin.map(|x| -x);
+                count_moves(graph, engine, &mut picks.spread, &[(source, placement_matrix(at, [0.; 3]), false)], stop)?;
+                let local = push(graph, csg::Op::Transform { source, at, rotate: [0.; 3], scale: [1.; 3] })?;
+                let body = engine.evaluator.mesh(graph, local, Some(stop)).map_err(|e| build_error(graph, e))?;
+                for (_, pick) in &mut openings {
+                    pick.point = std::array::from_fn(|i| pick.point[i] - origin[i]);
+                }
+                (local, body)
+            };
             let mut turns = Vec::new();
             let shell = if let [(_, p)] = openings.as_slice() {
                 crate::finish::open_shell(graph, source, *thickness, p.normal, &mut turns)?
@@ -1182,7 +1206,7 @@ fn lower(
             } else {
                 use crate::shell::Construction;
                 let construction = crate::shell::exact_shell(
-                    graph, &mut engine.evaluator, source, solid, &input, *thickness, &openings, stop,
+                    graph, &mut engine.evaluator, source, solid, &input, stock_rounding, *thickness, &openings, stop,
                 )?;
                 let mesh = match construction {
                     Construction::Direct(node) | Construction::Difference(node) => {
@@ -1199,6 +1223,12 @@ fn lower(
                         solid, &input, &mesh, *thickness, &openings, matches!(construction, Construction::Sampled), stop,
                     )?;
                 }
+                // A failed difference can leave the entire cap on an open skin.
+                // Only a closed boundary can establish a covered opening.
+                if !crate::shell::closed(&mesh) {
+                    return Err(BuildError::new(crate::shell::NOT_CLOSED));
+                }
+                crate::shell::aperture::check(&input, &mesh, &openings, stop)?;
                 crate::shell::check_volume(&input, &mesh)?;
                 let placed = match construction {
                     Construction::Direct(_) => crate::shell::placement_spread(&mesh),
@@ -1225,7 +1255,11 @@ fn lower(
                 // the straight lip to at most a wall at the rim.
                 picks.spread.volume += band * thickness / 2.;
             }
-            csg::Op::Mesh { mesh }
+            let source = push(graph, csg::Op::Mesh { mesh })?;
+            if origin == [0.; 3] { return Ok(source); }
+            // The cached result is local. Count both translations on cache hits too.
+            count_moves(graph, engine, &mut picks.spread, &[(source, placement_matrix(origin, [0.; 3]), false)], stop)?;
+            csg::Op::Transform { source, at: origin, rotate: [0.; 3], scale: [1.; 3] }
         }
         Solid::Mirror { solid, plane, offset, keep } => {
             finite("mirror offset", *offset)?;
@@ -1311,6 +1345,13 @@ fn lower(
     push(graph, op)
 }
 
+// Nearest point of the stock box to zero. Leave axes already straddling zero alone.
+fn stock_origin(input: &TriMesh) -> P3 {
+    let bounds = input.bounding_box();
+    let nearest = |lo: f64, hi: f64| lo.max(0.) + hi.min(0.);
+    [nearest(bounds.min.x,bounds.max.x), nearest(bounds.min.y,bounds.max.y), nearest(bounds.min.z,bounds.max.z)]
+}
+
 /// The mesh Boolean welds vertices in the coordinates it receives. Evaluate it in
 /// the stock's frame so translating a thin pad cannot merge its top with the plate. The stock
 /// and every tool are taken there and the result is taken back, each worked out again where it
@@ -1321,9 +1362,7 @@ fn boolean_in_stock_frame(graph: &mut csg::Graph, engine: &mut MeshEngine, mode:
     stock: csg::NodeId, tools: &[csg::NodeId], spread: &mut crate::finish_spread::FinishSpread,
     stop: &dyn Fn() -> bool) -> Result<csg::NodeId, BuildError> {
     let input = engine.evaluator.mesh(graph, stock, Some(stop)).map_err(|e| build_error(graph,e))?;
-    let bounds = input.bounding_box();
-    let nearest = |lo: f64, hi: f64| lo.max(0.) + hi.min(0.);
-    let origin = [nearest(bounds.min.x,bounds.max.x), nearest(bounds.min.y,bounds.max.y), nearest(bounds.min.z,bounds.max.z)];
+    let origin = stock_origin(&input);
     if origin == [0.;3] {
         return push(graph, csg::Op::Boolean { mode, a: stock, b: tools.to_vec() });
     }
