@@ -192,15 +192,25 @@ a second, and its volume, 103661401.55 mm³, is the figure by hand.
   while the same item is selected, so the fields below do not move while you
   work on it; selecting another item, Escape, deleting the item or rolling back
   above it lets it go. On an ordinary part nothing in the panel moves by a
-  pixel. **Still open** (`propsrows1`): when a build settles, the fields below
-  still move down, once, where the settled text is longer than what stood
-  there: a Shell's reason of four or six rows (a wall thicker than, or just
-  over, a round beside it: one and three rows), a refusal with a recovered body
-  (two rows, eight with long names) or with none (up to six), a Fillet's or
-  Chamfer's reason of six lines (three rows), a body too large for its figures
-  settling from an empty preview (two rows) and the longest reasons beside
-  Rebuild (three and four rows; five on the first Rebuild of a session, one
-  more than it needs).
+  pixel.
+- **What moves the fields when a build settles is held as a table**
+  (`propsrows1`, decisions N-676, N-700, N-717) — When a build settles, the
+  fields below the figures move at most once, downward, by whole rows, and
+  never upward. Of the 82 ends a build can settle on, 58 move nothing on a
+  part whose figures fit. The 24 that move the fields: a Shell's reason of
+  four rows (a wall thicker than a round beside it, or than the part: one
+  row), of five (two rows) and of six (a wall just over a round: three rows);
+  the reason of a Chamfer cut in triangles on the body before it (two to six
+  rows, by its length); a refusal with a recovered body (two rows; four to
+  eight with long names) or with none (up to six); a Fillet's or Chamfer's
+  reason of six lines (three rows); a body too large for its figures settling
+  from an empty preview (two rows); and the longest reasons beside Rebuild
+  (three and four rows). The first Rebuild of a session takes four rows where
+  it took five, and the first frame that shows the Rebuild button is the
+  settled one. **Still open:** the space beside the Rebuild button is a
+  figure written in two places, so a text within 2 points of a row's end can
+  take a row it does not need (`rebuildpad1`); the table's guard does not yet
+  compare a fixed reason's words with the engine's (`settleguard2`).
 - **Still open, as before this version** — When the exact worker cannot be
   started, Properties reads "approximate: the exact worker could not start"
   with "about" figures and offers no Rebuild button beside it; Rebuild from the
