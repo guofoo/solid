@@ -1,0 +1,14 @@
+diff --git a/vendor/csg_brep_model/src/engine.rs b/vendor/csg_brep_model/src/engine.rs
+--- a/vendor/csg_brep_model/src/engine.rs
++++ b/vendor/csg_brep_model/src/engine.rs
+@@ -971,10 +971,6 @@ impl Worker {
+                     let input = &self.bodies[key];
+                     Some(sum.plus(input.chamfer_weld.reference(&self.kernel, &input.body)?))
+                 });
+-            } else if chamfered && self.chamfer_weld.local.is_none()
+-                && matches!(step.op, BrepOp::Boolean { mode: BoolMode::Union } | BrepOp::Mirror { keep: true, .. })
+-            {
+-                self.chamfer_weld.joined(&self.kernel, &body);
+             }
+             let chamfer_unmeasured = inherited_unmeasured + self.chamfer_unmeasured;
+             self.bodies.insert(step.key, Kept { chamfered, body, checked, volume_centre: None, used: self.clock, measure: None, entities: None, names: None, chamfer_unmeasured, chamfer_weld: self.chamfer_weld });

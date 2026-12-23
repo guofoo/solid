@@ -1,0 +1,261 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/chamferM/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/chamferM/crates/model)
+warning: unused import: `Plane3`
+ --> crates/model/tests/dw_regressions_vs_base.rs:4:54
+  |
+4 | use solid_engine::{Mesh, MeshEngine, Outline, Plane, Plane3, Segment, Sol...
+  |                                                      ^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `Plane3`
+ --> crates/model/tests/dw_item2_3.rs:4:88
+  |
+4 | ...sh, MeshEngine, Outline, Plane, Plane3, Segment, Solid};
+  |                                    ^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `Axis` and `PatternKind`
+ --> crates/model/tests/dw_item2_3.rs:5:19
+  |
+5 | use solid_model::{Axis, CombineMode, Document, ItemId, PatternKind, Shape...
+  |                   ^^^^                                 ^^^^^^^^^^^
+
+warning: unused import: `std::collections::BTreeMap`
+ --> crates/model/tests/dw_item2_3.rs:6:5
+  |
+6 | use std::collections::BTreeMap;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `Instant`
+  --> crates/model/tests/dw_item2_3.rs:12:27
+   |
+12 | use std::time::{Duration, Instant};
+   |                           ^^^^^^^
+
+warning: unused import: `temp_place::TempPlace`
+  --> crates/model/tests/dw_item2_3.rs:16:5
+   |
+16 | use temp_place::TempPlace;
+   |     ^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused variable: `top_z`
+   --> crates/model/tests/dw_item2_3.rs:840:13
+    |
+840 |         let top_z = 10.0 * r_deg.sin();
+    |             ^^^^^ help: if this is intentional, prefix it with an underscore: `_top_z`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `p3_y`
+   --> crates/model/tests/dw_item2_3.rs:841:13
+    |
+841 |         let p3_y = 10.0 * r_deg.cos();
+    |             ^^^^ help: if this is intentional, prefix it with an underscore: `_p3_y`
+
+warning: unused variable: `ex`
+    --> crates/model/tests/dw_item2_3.rs:1242:17
+     |
+1242 |             let ex = add_poly_extrude(&mut d, Plane::Xy, &vnotch, 20.0);
+     |                 ^^ help: if this is intentional, prefix it with an underscore: `_ex`
+
+warning: unused variable: `pts`
+    --> crates/model/tests/dw_item2_3.rs:1390:17
+     |
+1390 |             let pts = vec![
+     |                 ^^^ help: if this is intentional, prefix it with an underscore: `_pts`
+
+warning: unused variable: `solid`
+    --> crates/model/tests/dw_item2_3.rs:1439:17
+     |
+1439 |             let solid = d.tagged_solid_of(ch).unwrap();
+     |                 ^^^^^ help: if this is intentional, prefix it with an underscore: `_solid`
+
+warning: method `add_disjoint` is never used
+  --> crates/model/tests/dw_item2_3.rs:43:8
+   |
+35 | impl Hand {
+   | --------- method in this implementation
+...
+43 |     fn add_disjoint(self, other: Self) -> Self {
+   |        ^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "dw_regressions_vs_base") generated 1 warning (run `cargo fix --test "dw_regressions_vs_base" -p solid-model` to apply 1 suggestion)
+warning: `solid-model` (test "dw_item2_3") generated 11 warnings (run `cargo fix --test "dw_item2_3" -p solid-model` to apply 10 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 17.46s
+     Running tests/dw_item2_3.rs (target/release/build/solid-model/3a0074769c6d8e3f/out/dw_item2_3-3a0074769c6d8e3f)
+
+running 1 test
+test item3_condition_edges ... [item3] tag=r2-base total=97 misses=57
+  MISS: end_inside_-0.000045 s=1.999955000 exact: v=3219.995950007±4.783e-11 hand=3220.002699970 (ok=false), a=1795.127279532±1.795e-6 hand=1795.127954532 (ok=false), c_miss=1.085e-5±1.086e-12 (ok=false)
+  MISS: end_inside_-0.000030 s=1.999970000 exact: v=3219.997300005±4.783e-11 hand=3220.001799986 (ok=false), a=1795.127180929±1.795e-6 hand=1795.127630929 (ok=false), c_miss=7.231e-6±1.086e-12 (ok=false)
+  MISS: end_inside_-0.000010 s=1.999990000 exact: v=3219.999100003±4.783e-11 hand=3220.000599999 (ok=false), a=1795.127049458±1.795e-6 hand=1795.127199458 (ok=false), c_miss=2.410e-6±1.086e-12 (ok=false)
+  MISS: end_inside_+0.000010 s=2.000010000 exact: v=3220.000899994±4.783e-11 hand=3219.999399998 (ok=false), a=1795.126917986±1.795e-6 hand=1795.126767986 (ok=false), c_miss=2.410e-6±1.086e-12 (ok=false)
+  MISS: end_inside_+0.000030 s=2.000030000 exact: v=3220.002699969±4.783e-11 hand=3219.998199986 (ok=false), a=1795.126786513±1.795e-6 hand=1795.126336512 (ok=false), c_miss=7.231e-6±1.086e-12 (ok=false)
+  MISS: end_inside_+0.000045 s=2.000045000 exact: v=3220.004049932±4.783e-11 hand=3219.997299970 (ok=false), a=1795.126687908±1.795e-6 hand=1795.126012905 (ok=false), c_miss=1.085e-5±1.086e-12 (ok=false)
+  MISS: end_outside_tiny_+0.000010 s=2.000010000 exact: v=3220.035899994±5.182e-11 hand=3220.034399998 (ok=false), a=1795.153917986±1.795e-6 hand=1795.153767986 (ok=false), c_miss=2.410e-6±1.176e-12 (ok=false)
+  MISS: end_outside_tiny_+0.000030 s=2.000030000 exact: v=3220.037699968±5.182e-11 hand=3220.033199986 (ok=false), a=1795.153786513±1.795e-6 hand=1795.153336512 (ok=false), c_miss=7.231e-6±1.176e-12 (ok=false)
+  MISS: end_outside_tiny_+0.000045 s=2.000045000 exact: v=3220.039049932±5.182e-11 hand=3220.032299970 (ok=false), a=1795.153687908±1.795e-6 hand=1795.153012905 (ok=false), c_miss=1.085e-5±1.176e-12 (ok=false)
+  MISS: end_outside_far_+0.000010 s=2.000010000 exact: v=3430.000899994±6.692e-11 hand=3429.999399998 (ok=false), a=1957.126917986±1.957e-6 hand=1957.126767986 (ok=false), c_miss=2.392e-6±1.624e-12 (ok=false)
+  MISS: end_outside_far_+0.000030 s=2.000030000 exact: v=3430.002699969±6.692e-11 hand=3429.998199986 (ok=false), a=1957.126786513±1.957e-6 hand=1957.126336512 (ok=false), c_miss=7.176e-6±1.624e-12 (ok=false)
+  MISS: end_outside_far_+0.000045 s=2.000045000 exact: v=3430.004049933±6.692e-11 hand=3429.997299970 (ok=false), a=1957.126687908±1.957e-6 hand=1957.126012905 (ok=false), c_miss=1.076e-5±1.624e-12 (ok=false)
+  MISS: end_outside_hit_-0.000045 s=1.999955000 exact: v=3873.245005008±6.701e-11 hand=3873.253104964 (ok=false), a=2095.855224755±2.096e-6 hand=2095.856034755 (ok=false), c_miss=1.079e-5±1.440e-12 (ok=false)
+  MISS: end_outside_hit_-0.000030 s=1.999970000 exact: v=3873.246670005±6.701e-11 hand=3873.252069984 (ok=false), a=2095.855118432±2.096e-6 hand=2095.855658432 (ok=false), c_miss=7.196e-6±1.440e-12 (ok=false)
+  MISS: end_outside_hit_-0.000010 s=1.999990000 exact: v=3873.248890004±6.701e-11 hand=3873.250689998 (ok=false), a=2095.854976666±2.096e-6 hand=2095.855156666 (ok=false), c_miss=2.399e-6±1.440e-12 (ok=false)
+  MISS: end_outside_hit_+0.000010 s=2.000010000 exact: v=3873.251109993±6.701e-11 hand=3873.249309998 (ok=false), a=2095.854834900±2.096e-6 hand=2095.854654900 (ok=false), c_miss=2.399e-6±1.440e-12 (ok=false)
+  MISS: end_outside_hit_+0.000030 s=2.000030000 exact: v=3873.253329955±6.701e-11 hand=3873.247929984 (ok=false), a=2095.854693133±2.096e-6 hand=2095.854153132 (ok=false), c_miss=7.196e-6±1.440e-12 (ok=false)
+  MISS: end_outside_hit_+0.000045 s=2.000045000 exact: v=3873.254994919±6.701e-11 hand=3873.246894964 (ok=false), a=2095.854586807±2.096e-6 hand=2095.853776804 (ok=false), c_miss=1.079e-5±1.440e-12 (ok=false)
+  MISS: wedge_outside_L_cross_+0.000010 s=2.000010000 exact: v=3700.000899994±5.967e-11 hand=3699.999399998 (ok=false), a=2067.126917986±2.067e-6 hand=2067.126767986 (ok=false), c_miss=1.825e-6±1.207e-12 (ok=false)
+  MISS: wedge_outside_L_cross_+0.000030 s=2.000030000 exact: v=3700.002699969±5.967e-11 hand=3699.998199986 (ok=false), a=2067.126786513±2.067e-6 hand=2067.126336512 (ok=false), c_miss=5.476e-6±1.207e-12 (ok=false)
+  MISS: wedge_outside_L_cross_+0.000045 s=2.000045000 exact: v=3700.004049932±5.967e-11 hand=3699.997299970 (ok=false), a=2067.126687908±2.067e-6 hand=2067.126012905 (ok=false), c_miss=8.214e-6±1.207e-12 (ok=false)
+  MISS: wedge_outside_boss_near_+0.000010 s=2.000010000 exact: v=3320.000899994±5.355e-11 hand=3319.999399998 (ok=false), a=1855.126917986±1.855e-6 hand=1855.126767986 (ok=false), c_miss=2.274e-6±1.191e-12 (ok=false)
+  MISS: wedge_outside_boss_near_+0.000030 s=2.000030000 exact: v=3320.002699969±5.355e-11 hand=3319.998199986 (ok=false), a=1855.126786513±1.855e-6 hand=1855.126336512 (ok=false), c_miss=6.822e-6±1.191e-12 (ok=false)
+  MISS: wedge_outside_boss_near_+0.000045 s=2.000045000 exact: v=3320.004049932±5.355e-11 hand=3319.997299970 (ok=false), a=1855.126687908±1.855e-6 hand=1855.126012905 (ok=false), c_miss=1.023e-5±1.191e-12 (ok=false)
+  MISS: wedge_outside_boss_far_+0.000010 s=2.000010000 exact: v=3340.000899994±5.367e-11 hand=3339.999399998 (ok=false), a=1859.126917986±1.859e-6 hand=1859.126767986 (ok=false), c_miss=2.401e-6±1.187e-12 (ok=false)
+  MISS: wedge_outside_boss_far_+0.000030 s=2.000030000 exact: v=3340.002699969±5.367e-11 hand=3339.998199986 (ok=false), a=1859.126786513±1.859e-6 hand=1859.126336512 (ok=false), c_miss=7.204e-6±1.187e-12 (ok=false)
+  MISS: wedge_outside_boss_far_+0.000045 s=2.000045000 exact: v=3340.004049932±5.367e-11 hand=3339.997299970 (ok=false), a=1859.126687908±1.859e-6 hand=1859.126012905 (ok=false), c_miss=1.081e-5±1.187e-12 (ok=false)
+  MISS: wedge_outside_tiny_+0.000010 s=2.000010000 exact: v=3220.060899994±5.182e-11 hand=3220.059399998 (ok=false), a=1795.158917986±1.795e-6 hand=1795.158767986 (ok=false), c_miss=2.410e-6±1.176e-12 (ok=false)
+  MISS: wedge_outside_tiny_+0.000030 s=2.000030000 exact: v=3220.062699969±5.182e-11 hand=3220.058199986 (ok=false), a=1795.158786513±1.795e-6 hand=1795.158336512 (ok=false), c_miss=7.231e-6±1.176e-12 (ok=false)
+  MISS: wedge_outside_tiny_+0.000045 s=2.000045000 exact: v=3220.064049932±5.182e-11 hand=3220.057299970 (ok=false), a=1795.158687908±1.795e-6 hand=1795.158012905 (ok=false), c_miss=1.085e-5±1.176e-12 (ok=false)
+  MISS: loops_inside_blind_+0.000010 s=2.000010000 exact: v=5229.315065288±1.358e-7 hand=5229.313565293 (ok=false), a=2388.871404014±2.389e-6 hand=2388.871254014 (ok=false), c_miss=1.446e-6±1.944e-9 (ok=false)
+  MISS: loops_outside_hole_far_+0.000010 s=2.000010000 exact: v=5158.629230581±2.257e-7 hand=5158.627730587 (ok=false), a=2468.982016680±2.470e-6 hand=2468.981866680 (ok=false), c_miss=1.485e-6±3.273e-9 (ok=false)
+  MISS: loops_inside_blind_+0.000030 s=2.000030000 exact: v=5229.316865263±1.358e-7 hand=5229.312365281 (ok=false), a=2388.871272542±2.389e-6 hand=2388.870822540 (ok=false), c_miss=4.337e-6±1.944e-9 (ok=false)
+  MISS: loops_outside_hole_far_+0.000030 s=2.000030000 exact: v=5158.631030556±2.257e-7 hand=5158.626530575 (ok=false), a=2468.981885208±2.470e-6 hand=2468.981435207 (ok=false), c_miss=4.456e-6±3.273e-9 (ok=false)
+  MISS: loops_inside_blind_+0.000045 s=2.000045000 exact: v=5229.318215227±1.358e-7 hand=5229.311465264 (ok=false), a=2388.871173937±2.389e-6 hand=2388.870498934 (ok=false), c_miss=6.505e-6±1.944e-9 (ok=false)
+  MISS: loops_outside_hole_far_+0.000045 s=2.000045000 exact: v=5158.632380520±2.257e-7 hand=5158.625630558 (ok=false), a=2468.981786603±2.470e-6 hand=2468.981111600 (ok=false), c_miss=6.684e-6±3.273e-9 (ok=false)
+  MISS: curved_inside_clear_-0.000045 s=1.999955000 exact: v=4005.394113409±2.416e-7 hand=4005.400863367 (ok=false), a=1987.826361231±1.988e-6 hand=1987.827036230 (ok=false), c_miss=8.662e-6±4.547e-9 (ok=false)
+  MISS: curved_inside_clear_-0.000030 s=1.999970000 exact: v=4005.395463407±2.416e-7 hand=4005.399963384 (ok=false), a=1987.826262628±1.988e-6 hand=1987.826712628 (ok=false), c_miss=5.774e-6±4.547e-9 (ok=false)
+  MISS: curved_inside_clear_-0.000010 s=1.999990000 exact: v=4005.397263405±2.416e-7 hand=4005.398763396 (ok=false), a=1987.826131157±1.988e-6 hand=1987.826281157 (ok=false), c_miss=1.925e-6±4.547e-9 (ok=false)
+  MISS: curved_inside_clear_+0.000010 s=2.000010000 exact: v=4005.399063396±2.416e-7 hand=4005.397563396 (ok=false), a=1987.825999685±1.988e-6 hand=1987.825849685 (ok=false), c_miss=1.925e-6±4.547e-9 (ok=false)
+  MISS: curved_inside_clear_+0.000030 s=2.000030000 exact: v=4005.400863371±2.416e-7 hand=4005.396363384 (ok=false), a=1987.825868212±1.988e-6 hand=1987.825418210 (ok=false), c_miss=5.774e-6±4.547e-9 (ok=false)
+  MISS: curved_inside_clear_+0.000045 s=2.000045000 exact: v=4005.402213335±2.416e-7 hand=4005.395463367 (ok=false), a=1987.825769607±1.988e-6 hand=1987.825094603 (ok=false), c_miss=8.662e-6±4.547e-9 (ok=false)
+  MISS: curved_inside_fitted_trim_+0.000010 s=2.000010000 exact: v=7020.794973160±3.415e-4 hand=7020.793458265 (ok=false), a=2813.158326634±1.734e-4 hand=2813.158185230 (ok=true), c_miss=1.086e-6±3.878e-6 (ok=true)
+  MISS: curved_inside_fitted_trim_+0.000030 s=2.000030000 exact: v=7020.796773134±3.415e-4 hand=7020.792258253 (ok=false), a=2813.158195162±1.734e-4 hand=2813.157753757 (ok=false), c_miss=3.256e-6±3.878e-6 (ok=true)
+  MISS: curved_inside_fitted_trim_+0.000045 s=2.000045000 exact: v=7020.798123098±3.415e-4 hand=7020.791358236 (ok=false), a=2813.158096557±1.734e-4 hand=2813.157430150 (ok=false), c_miss=4.884e-6±3.878e-6 (ok=false)
+  MISS: two_edges_parallel_-0.000045 s=1.999955000 exact: v=3159.991899939±4.679e-11 hand=3160.005399939 (ok=false), a=1755.980389084±1.756e-6 hand=1755.981739084 (ok=false), c_miss=3.930e-6±1.082e-12 (ok=false)
+  MISS: chain_tangent_-0.000045 s=1.999955000 exact: v=3801.709021780±1.694e-7 hand=3801.713521754 (ok=false), a=1834.607839695±1.835e-6 hand=1834.608289695 (ok=false), c_miss=6.095e-6±2.923e-9 (ok=false)
+  MISS: two_edges_parallel_-0.000030 s=1.999970000 exact: v=3159.994599973±4.679e-11 hand=3160.003599973 (ok=false), a=1755.980191878±1.756e-6 hand=1755.981091878 (ok=false), c_miss=2.620e-6±1.082e-12 (ok=false)
+  MISS: chain_tangent_-0.000030 s=1.999970000 exact: v=3801.709639039±1.694e-7 hand=3801.712639025 (ok=false), a=1834.607664503±1.835e-6 hand=1834.607964503 (ok=false), c_miss=4.064e-6±2.923e-9 (ok=false)
+  MISS: two_edges_parallel_-0.000010 s=1.999990000 exact: v=3159.998199997±4.679e-11 hand=3160.001199997 (ok=false), a=1755.979928936±1.756e-6 hand=1755.980228936 (ok=false), c_miss=8.733e-7±1.082e-12 (ok=false)
+  MISS: chain_tangent_-0.000010 s=1.999990000 exact: v=3801.710462050±1.694e-7 hand=3801.711462045 (ok=false), a=1834.607430913±1.835e-6 hand=1834.607530913 (ok=false), c_miss=1.354e-6±2.923e-9 (ok=false)
+  MISS: two_edges_parallel_+0.000010 s=2.000010000 exact: v=3160.001799997±4.679e-11 hand=3159.998799997 (ok=false), a=1755.979665992±1.756e-6 hand=1755.979365992 (ok=false), c_miss=8.733e-7±1.082e-12 (ok=false)
+  MISS: chain_tangent_+0.000010 s=2.000010000 exact: v=3801.711285052±1.694e-7 hand=3801.710285054 (ok=false), a=1834.607197323±1.835e-6 hand=1834.607097323 (ok=false), c_miss=1.355e-6±2.923e-9 (ok=false)
+  MISS: two_edges_parallel_+0.000030 s=2.000030000 exact: v=3160.005399973±4.679e-11 hand=3159.996399973 (ok=false), a=1755.979403047±1.756e-6 hand=1755.978503044 (ok=false), c_miss=2.620e-6±1.082e-12 (ok=false)
+  MISS: chain_tangent_+0.000030 s=2.000030000 exact: v=3801.712108045±1.694e-7 hand=3801.709108052 (ok=false), a=1834.606963732±1.835e-6 hand=1834.606663731 (ok=false), c_miss=4.064e-6±2.923e-9 (ok=false)
+  MISS: two_edges_parallel_+0.000045 s=2.000045000 exact: v=3160.008099939±4.679e-11 hand=3159.994599939 (ok=false), a=1755.979205837±1.756e-6 hand=1755.977855830 (ok=false), c_miss=3.930e-6±1.082e-12 (ok=false)
+  MISS: chain_tangent_+0.000045 s=2.000045000 exact: v=3801.712725270±1.694e-7 hand=3801.708225294 (ok=false), a=1834.606788539±1.835e-6 hand=1834.606338536 (ok=false), c_miss=6.095e-6±2.923e-9 (ok=false)
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 15.92s
+
+     Running tests/dw_item4_5.rs (target/release/build/solid-model/4554314301aa83f9/out/dw_item4_5-4554314301aa83f9)
+
+running 1 test
+test item4_follow ... [item4] tag=r2-base total=100 misses=82
+  MISS: MirrorKeepClear (built) exact: v=5959.994000011±1.181e-10 hand=5960.003599973 (ok=false), a=3569.705986751±3.570e-6 hand=3569.706921899 (ok=false), c_miss=8.356e-6±1.674e-12 (ok=false) same=true
+  MISS: MirrorKeepClear (reopen) exact: v=5959.994000011±1.181e-10 hand=5960.003599973 (ok=false), a=3569.705986751±3.570e-6 hand=3569.706921899 (ok=false), c_miss=8.356e-6±1.674e-12 (ok=false) same=true
+  MISS: MirrorKeepTouch (built) exact: v=5959.989500008±8.883e-11 hand=5960.003599973 (ok=false), a=3333.705391899±3.334e-6 hand=3333.706801899 (ok=false), c_miss=1.227e-5±1.894e-12 (ok=false) same=true
+  MISS: MirrorKeepTouch (reopen) exact: v=5959.989500008±8.883e-11 hand=5960.003599973 (ok=false), a=3333.705391899±3.334e-6 hand=3333.706801899 (ok=false), c_miss=1.227e-5±1.894e-12 (ok=false) same=true
+  MISS: MirrorKeepCross (built) exact: v=4779.991900005±1.882e-10 hand=4780.002999977 (ok=false), a=2825.421244916±2.825e-6 hand=2825.422354916 (ok=false), c_miss=1.206e-5±4.267e-12 (ok=false) same=true
+  MISS: MirrorKeepCross (reopen) exact: v=4779.991900005±1.882e-10 hand=4780.002999977 (ok=false), a=2825.421244916±2.825e-6 hand=2825.422354916 (ok=false), c_miss=1.206e-5±4.267e-12 (ok=false) same=true
+  MISS: MirrorDrop (built) exact: v=2979.996700007±5.905e-11 hand=2980.001799986 (ok=false), a=1784.852950949±1.785e-6 hand=1784.853460949 (ok=false), c_miss=8.879e-6±1.449e-12 (ok=false) same=true
+  MISS: MirrorDrop (reopen) exact: v=2979.996700007±5.905e-11 hand=2980.001799986 (ok=false), a=1784.852950949±1.785e-6 hand=1784.853460949 (ok=false), c_miss=8.879e-6±1.449e-12 (ok=false) same=true
+  MISS: LinearApart (built) exact: v=8939.991900013±1.605e-10 hand=8940.005399960 (ok=false), a=5354.559107406±5.355e-6 hand=5354.560382848 (ok=false), c_miss=7.834e-6±1.684e-12 (ok=false) same=true
+  MISS: LinearApart (reopen) exact: v=8939.991900013±1.605e-10 hand=8940.005399960 (ok=false), a=5354.559107406±5.355e-6 hand=5354.560382848 (ok=false), c_miss=7.834e-6±1.684e-12 (ok=false) same=true
+  MISS: LinearTouch (built) exact: v=5959.989500008±1.999e-10 hand=5960.003599973 (ok=false), a=3333.705391899±3.334e-6 hand=3333.706801899 (ok=false), c_miss=1.227e-5±4.261e-12 (ok=false) same=true
+  MISS: LinearTouch (reopen) exact: v=5959.989500008±1.999e-10 hand=5960.003599973 (ok=false), a=3333.705391899±3.334e-6 hand=3333.706801899 (ok=false), c_miss=1.227e-5±4.261e-12 (ok=false) same=true
+  MISS: LinearOverlap (built) exact: v=5369.990700007±1.692e-10 hand=5370.003299975 (ok=false), a=3079.563318408±3.080e-6 hand=3079.564578408 (ok=false), c_miss=1.218e-5±3.708e-12 (ok=false) same=true
+  MISS: LinearOverlap (reopen) exact: v=5369.990700007±1.692e-10 hand=5370.003299975 (ok=false), a=3079.563318408±3.080e-6 hand=3079.564578408 (ok=false), c_miss=1.218e-5±3.708e-12 (ok=false) same=true
+  MISS: CircularApart (built) exact: v=11919.989200018±1.734e-9 hand=11920.007199946 (ok=false), a=7139.412143208±7.140e-6 hand=7139.413843797 (ok=false), c_miss=7.834e-6±4.156e-11 (ok=false) same=true
+  MISS: CircularApart (reopen) exact: v=11919.989200018±1.734e-9 hand=11920.007199946 (ok=false), a=7139.412143208±7.140e-6 hand=7139.413843797 (ok=false), c_miss=7.834e-6±4.156e-11 (ok=false) same=true
+  MISS: CopyInHollow (built) exact: v=39499.991900013±6.590e-10 hand=39500.005399960 (ok=false), a=12365.372122272±1.237e-5 hand=12365.373447420 (ok=false), c_miss=5.049e-6±2.909e-12 (ok=false) same=true
+  MISS: CopyInHollow (reopen) exact: v=39499.991900013±6.590e-10 hand=39500.005399960 (ok=false), a=12365.372122272±1.237e-5 hand=12365.373447420 (ok=false), c_miss=5.049e-6±2.909e-12 (ok=false) same=true
+  MISS: PatOfMirror (built) exact: v=11919.988000023±4.217e-10 hand=11920.007199946 (ok=false), a=7139.411973503±7.140e-6 hand=7139.413843797 (ok=false), c_miss=8.356e-6±4.477e-12 (ok=false) same=true
+  MISS: PatOfMirror (reopen) exact: v=11919.988000023±4.217e-10 hand=11920.007199946 (ok=false), a=7139.411973503±7.140e-6 hand=7139.413843797 (ok=false), c_miss=8.356e-6±4.477e-12 (ok=false) same=true
+  MISS: UnionWeldedApart (built) exact: v=5959.994600009±9.512e-11 hand=5960.003599973 (ok=false), a=3569.706071604±3.570e-6 hand=3569.706921899 (ok=false), c_miss=7.834e-6±1.332e-12 (ok=false) same=true
+  MISS: UnionWeldedApart (reopen) exact: v=5959.994600009±9.512e-11 hand=5960.003599973 (ok=false), a=3569.706071604±3.570e-6 hand=3569.706921899 (ok=false), c_miss=7.834e-6±1.332e-12 (ok=false) same=true
+  MISS: UnionWeldedTouch (built) exact: v=5959.989500008±1.777e-10 hand=5960.003599973 (ok=false), a=3333.705391899±3.334e-6 hand=3333.706801899 (ok=false), c_miss=1.227e-5±3.787e-12 (ok=false) same=true
+  MISS: UnionWeldedTouch (reopen) exact: v=5959.989500008±1.777e-10 hand=5960.003599973 (ok=false), a=3333.705391899±3.334e-6 hand=3333.706801899 (ok=false), c_miss=1.227e-5±3.787e-12 (ok=false) same=true
+  MISS: MirrorKeepClear+Hole (built) exact: v=5897.162446943±1.344e-7 hand=5897.171746901 (ok=false), a=3689.086537588±3.690e-6 hand=3689.087442735 (ok=false), c_miss=8.185e-6±1.925e-9 (ok=false) same=true
+  MISS: MirrorKeepClear+Hole (reopen) exact: v=5897.162446943±1.344e-7 hand=5897.171746901 (ok=false), a=3689.086537588±3.690e-6 hand=3689.087442735 (ok=false), c_miss=8.185e-6±1.925e-9 (ok=false) same=true
+  MISS: MirrorKeepClear+CutWelded (built) exact: v=5103.997779991±1.049e-10 hand=5104.002879978 (ok=false), a=3171.765195518±3.172e-6 hand=3171.765705518 (ok=false), c_miss=5.784e-6±1.737e-12 (ok=false) same=true
+  MISS: MirrorKeepClear+CutWelded (reopen) exact: v=5103.997779991±1.049e-10 hand=5104.002879978 (ok=false), a=3171.765195518±3.172e-6 hand=3171.765705518 (ok=false), c_miss=5.784e-6±1.737e-12 (ok=false) same=true
+  MISS: MirrorKeepClear+Fillet (built) exact: v=5955.701963255±9.684e-8 hand=5955.711563241 (ok=false), a=3560.692709614±3.561e-6 hand=3560.693644761 (ok=false), c_miss=8.363e-6±1.374e-9 (ok=false) same=true
+  MISS: MirrorKeepClear+Fillet (reopen) exact: v=5955.701963255±9.684e-8 hand=5955.711563241 (ok=false), a=3560.692709614±3.561e-6 hand=3560.693644761 (ok=false), c_miss=8.363e-6±1.374e-9 (ok=false) same=true
+  MISS: MirrorKeepClear+SecondChamfer (built) exact: v=5944.993999983±1.175e-10 hand=5945.003599973 (ok=false), a=3551.132393623±3.551e-6 hand=3551.133328770 (ok=false), c_miss=8.339e-6±1.669e-12 (ok=false) same=true
+  MISS: MirrorKeepClear+SecondChamfer (reopen) exact: v=5944.993999983±1.175e-10 hand=5945.003599973 (ok=false), a=3551.132393623±3.551e-6 hand=3551.133328770 (ok=false), c_miss=8.339e-6±1.669e-12 (ok=false) same=true
+  MISS: MirrorDrop+Hole (built) exact: v=2917.165146932±1.162e-7 hand=2917.169946915 (ok=false), a=1904.233501786±1.905e-6 hand=1904.233981786 (ok=false), c_miss=8.543e-6±2.912e-9 (ok=false) same=true
+  MISS: MirrorDrop+Hole (reopen) exact: v=2917.165146932±1.162e-7 hand=2917.169946915 (ok=false), a=1904.233501786±1.905e-6 hand=1904.233981786 (ok=false), c_miss=8.543e-6±2.912e-9 (ok=false) same=true
+  MISS: MirrorDrop+Fillet (built) exact: v=2975.704663260±8.376e-8 hand=2975.709763254 (ok=false), a=1775.839673812±1.776e-6 hand=1775.840183812 (ok=false), c_miss=8.892e-6±2.058e-9 (ok=false) same=true
+  MISS: MirrorDrop+Fillet (reopen) exact: v=2975.704663260±8.376e-8 hand=2975.709763254 (ok=false), a=1775.839673812±1.776e-6 hand=1775.840183812 (ok=false), c_miss=8.892e-6±2.058e-9 (ok=false) same=true
+  MISS: MirrorDrop+SecondChamfer (built) exact: v=2964.996699992±5.844e-11 hand=2965.001799986 (ok=false), a=1766.279357820±1.766e-6 hand=1766.279867820 (ok=false), c_miss=8.841e-6±1.441e-12 (ok=false) same=true
+  MISS: MirrorDrop+SecondChamfer (reopen) exact: v=2964.996699992±5.844e-11 hand=2965.001799986 (ok=false), a=1766.279357820±1.766e-6 hand=1766.279867820 (ok=false), c_miss=8.841e-6±1.441e-12 (ok=false) same=true
+  MISS: LinearApart+Hole (built) exact: v=5897.163046929±1.282e-7 hand=5897.171746901 (ok=false), a=3689.086622441±3.690e-6 hand=3689.087442735 (ok=false), c_miss=7.657e-6±1.753e-9 (ok=false) same=true
+  MISS: LinearApart+Hole (reopen) exact: v=5897.163046929±1.282e-7 hand=5897.171746901 (ok=false), a=3689.086622441±3.690e-6 hand=3689.087442735 (ok=false), c_miss=7.657e-6±1.753e-9 (ok=false) same=true
+  MISS: LinearApart+CutWelded (built) exact: v=5103.998379990±9.156e-11 hand=5104.002879978 (ok=false), a=3171.765280370±3.172e-6 hand=3171.765705518 (ok=false), c_miss=4.563e-6±1.446e-12 (ok=false) same=true
+  MISS: LinearApart+CutWelded (reopen) exact: v=5103.998379990±9.156e-11 hand=5104.002879978 (ok=false), a=3171.765280370±3.172e-6 hand=3171.765705518 (ok=false), c_miss=4.563e-6±1.446e-12 (ok=false) same=true
+  MISS: LinearApart+Fillet (built) exact: v=5955.702563250±9.238e-8 hand=5955.711563241 (ok=false), a=3560.692794467±3.561e-6 hand=3560.693644761 (ok=false), c_miss=7.840e-6±1.250e-9 (ok=false) same=true
+  MISS: LinearApart+Fillet (reopen) exact: v=5955.702563250±9.238e-8 hand=5955.711563241 (ok=false), a=3560.692794467±3.561e-6 hand=3560.693644761 (ok=false), c_miss=7.840e-6±1.250e-9 (ok=false) same=true
+  MISS: LinearApart+SecondChamfer (built) exact: v=5944.994599982±1.017e-10 hand=5945.003599973 (ok=false), a=3551.132478475±3.551e-6 hand=3551.133328770 (ok=false), c_miss=7.818e-6±1.379e-12 (ok=false) same=true
+  MISS: LinearApart+SecondChamfer (reopen) exact: v=5944.994599982±1.017e-10 hand=5945.003599973 (ok=false), a=3551.132478475±3.551e-6 hand=3551.133328770 (ok=false), c_miss=7.818e-6±1.379e-12 (ok=false) same=true
+  MISS: CircularApart+Hole (built) exact: v=5897.163046935±3.267e-7 hand=5897.171746901 (ok=false), a=3689.086622441±3.690e-6 hand=3689.087442735 (ok=false), c_miss=7.657e-6±1.138e-8 (ok=false) same=true
+  MISS: CircularApart+Hole (reopen) exact: v=5897.163046935±3.267e-7 hand=5897.171746901 (ok=false), a=3689.086622441±3.690e-6 hand=3689.087442735 (ok=false), c_miss=7.657e-6±1.138e-8 (ok=false) same=true
+  MISS: CircularApart+CutWelded (built) exact: v=5103.998379990±7.006e-10 hand=5104.002879978 (ok=false), a=3171.765280370±3.172e-6 hand=3171.765705518 (ok=false), c_miss=2.568e-5±2.819e-11 (ok=false) same=true
+  MISS: CircularApart+CutWelded (reopen) exact: v=5103.998379990±7.006e-10 hand=5104.002879978 (ok=false), a=3171.765280370±3.172e-6 hand=3171.765705518 (ok=false), c_miss=2.568e-5±2.819e-11 (ok=false) same=true
+  MISS: CircularApart+Fillet (built) exact: v=5955.702563241±2.359e-7 hand=5955.711563241 (ok=false), a=3560.692794467±3.561e-6 hand=3560.693644761 (ok=false), c_miss=7.840e-6±8.135e-9 (ok=false) same=true
+  MISS: CircularApart+Fillet (reopen) exact: v=5955.702563241±2.359e-7 hand=5955.711563241 (ok=false), a=3560.692794467±3.561e-6 hand=3560.693644761 (ok=false), c_miss=7.840e-6±8.135e-9 (ok=false) same=true
+  MISS: CircularApart+SecondChamfer (built) exact: v=5944.994599982±7.844e-10 hand=5945.003599973 (ok=false), a=3551.132478475±3.552e-6 hand=3551.133328770 (ok=false), c_miss=7.818e-6±2.710e-11 (ok=false) same=true
+  MISS: CircularApart+SecondChamfer (reopen) exact: v=5944.994599982±7.844e-10 hand=5945.003599973 (ok=false), a=3551.132478475±3.552e-6 hand=3551.133328770 (ok=false), c_miss=7.818e-6±2.710e-11 (ok=false) same=true
+  MISS: PatOfMirror+Hole (built) exact: v=11857.156446943±2.017e-7 hand=11857.175346874 (ok=false), a=7258.792524339±7.260e-6 hand=7258.794364634 (ok=false), c_miss=8.271e-6±2.153e-9 (ok=false) same=true
+  MISS: PatOfMirror+Hole (reopen) exact: v=11857.156446943±2.017e-7 hand=11857.175346874 (ok=false), a=7258.792524339±7.260e-6 hand=7258.794364634 (ok=false), c_miss=8.271e-6±2.153e-9 (ok=false) same=true
+  MISS: PatOfMirror+CutWelded (built) exact: v=11063.991779988±3.982e-10 hand=11064.006479951 (ok=false), a=6741.471182269±6.742e-6 hand=6741.472627416 (ok=false), c_miss=6.885e-6±4.555e-12 (ok=false) same=true
+  MISS: PatOfMirror+CutWelded (reopen) exact: v=11063.991779988±3.982e-10 hand=11064.006479951 (ok=false), a=6741.471182269±6.742e-6 hand=6741.472627416 (ok=false), c_miss=6.885e-6±4.555e-12 (ok=false) same=true
+  MISS: PatOfMirror+Fillet (built) exact: v=11915.695963234±1.453e-7 hand=11915.715163214 (ok=false), a=7130.398696366±7.131e-6 hand=7130.400566660 (ok=false), c_miss=8.360e-6±1.543e-9 (ok=false) same=true
+  MISS: PatOfMirror+Fillet (reopen) exact: v=11915.695963234±1.453e-7 hand=11915.715163214 (ok=false), a=7130.398696366±7.131e-6 hand=7130.400566660 (ok=false), c_miss=8.360e-6±1.543e-9 (ok=false) same=true
+  MISS: PatOfMirror+SecondChamfer (built) exact: v=11904.987999965±4.206e-10 hand=11905.007199946 (ok=false), a=7120.838380374±7.121e-6 hand=7120.840250668 (ok=false), c_miss=8.348e-6±4.471e-12 (ok=false) same=true
+  MISS: PatOfMirror+SecondChamfer (reopen) exact: v=11904.987999965±4.206e-10 hand=11905.007199946 (ok=false), a=7120.838380374±7.121e-6 hand=7120.840250668 (ok=false), c_miss=8.348e-6±4.471e-12 (ok=false) same=true
+  MISS: UnionWeldedApart+Hole (built) exact: v=5897.163046928±1.328e-7 hand=5897.171746901 (ok=false), a=3689.086622441±3.690e-6 hand=3689.087442735 (ok=false), c_miss=7.657e-6±1.879e-9 (ok=false) same=true
+  MISS: UnionWeldedApart+Hole (reopen) exact: v=5897.163046928±1.328e-7 hand=5897.171746901 (ok=false), a=3689.086622441±3.690e-6 hand=3689.087442735 (ok=false), c_miss=7.657e-6±1.879e-9 (ok=false) same=true
+  MISS: UnionWeldedApart+CutWelded (built) exact: v=5103.998379990±9.156e-11 hand=5104.002879978 (ok=false), a=3171.765280370±3.172e-6 hand=3171.765705518 (ok=false), c_miss=4.707e-6±1.497e-12 (ok=false) same=true
+  MISS: UnionWeldedApart+CutWelded (reopen) exact: v=5103.998379990±9.156e-11 hand=5104.002879978 (ok=false), a=3171.765280370±3.172e-6 hand=3171.765705518 (ok=false), c_miss=4.707e-6±1.497e-12 (ok=false) same=true
+  MISS: UnionWeldedApart+Fillet (built) exact: v=5955.702563250±9.564e-8 hand=5955.711563241 (ok=false), a=3560.692794467±3.561e-6 hand=3560.693644761 (ok=false), c_miss=7.840e-6±1.340e-9 (ok=false) same=true
+  MISS: UnionWeldedApart+Fillet (reopen) exact: v=5955.702563250±9.564e-8 hand=5955.711563241 (ok=false), a=3560.692794467±3.561e-6 hand=3560.693644761 (ok=false), c_miss=7.840e-6±1.340e-9 (ok=false) same=true
+  MISS: UnionWeldedApart+SecondChamfer (built) exact: v=5944.994599982±9.462e-11 hand=5945.003599973 (ok=false), a=3551.132478475±3.551e-6 hand=3551.133328770 (ok=false), c_miss=7.818e-6±1.328e-12 (ok=false) same=true
+  MISS: UnionWeldedApart+SecondChamfer (reopen) exact: v=5944.994599982±9.462e-11 hand=5945.003599973 (ok=false), a=3551.132478475±3.551e-6 hand=3551.133328770 (ok=false), c_miss=7.818e-6±1.328e-12 (ok=false) same=true
+  MISS: UndoRedo_1_in (built) exact: v=2979.997300005±4.756e-11 hand=2980.001799986 (ok=false), a=1784.853035802±1.785e-6 hand=1784.853460949 (ok=false), c_miss=7.834e-6±1.167e-12 (ok=false) same=true
+  MISS: UndoRedo_1_in (reopen) exact: v=2979.997300005±4.756e-11 hand=2980.001799986 (ok=false), a=1784.853035802±1.785e-6 hand=1784.853460949 (ok=false), c_miss=7.834e-6±1.167e-12 (ok=false) same=true
+  MISS: UndoRedo_3_redo_in (built) exact: v=2979.997300005±4.756e-11 hand=2980.001799986 (ok=false), a=1784.853035802±1.785e-6 hand=1784.853460949 (ok=false), c_miss=7.834e-6±1.167e-12 (ok=false) same=true
+  MISS: UndoRedo_3_redo_in (reopen) exact: v=2979.997300005±4.756e-11 hand=2980.001799986 (ok=false), a=1784.853035802±1.785e-6 hand=1784.853460949 (ok=false), c_miss=7.834e-6±1.167e-12 (ok=false) same=true
+  MISS: RotateXz90_Union_vnotch (built) exact: v=4679.991900014±8.542e-10 hand=4680.005399939 (ok=false), a=3323.640194805±3.324e-6 hand=3323.641544805 (ok=false), c_miss=1.511e-5±3.018e-11 (ok=false) same=true
+  MISS: RotateXz90_Union_vnotch (reopen) exact: v=4679.991900014±8.542e-10 hand=4680.005399939 (ok=false), a=3323.640194805±3.324e-6 hand=3323.641544805 (ok=false), c_miss=1.511e-5±3.018e-11 (ok=false) same=true
+  MISS: LinearZ200_Xy_vnotch (built) exact: v=4679.991900014±7.306e-10 hand=4680.005399939 (ok=false), a=3323.640194805±3.324e-6 hand=3323.641544805 (ok=false), c_miss=1.457e-3±6.935e-11 (ok=false) same=true
+  MISS: LinearZ200_Xy_vnotch (reopen) exact: v=4679.991900014±7.306e-10 hand=4680.005399939 (ok=false), a=3323.640194805±3.324e-6 hand=3323.641544805 (ok=false), c_miss=1.457e-3±6.935e-11 (ok=false) same=true
+  MISS: LinearZ2000_Xy_vnotch (built) exact: v=4679.991900014±6.708e-9 hand=4680.005399939 (ok=false), a=3323.640194805±3.324e-6 hand=3323.641544805 (ok=false), c_miss=1.442e-1±5.792e-9 (ok=false) same=true
+  MISS: LinearZ2000_Xy_vnotch (reopen) exact: v=4679.991900014±6.708e-9 hand=4680.005399939 (ok=false), a=3323.640194805±3.324e-6 hand=3323.641544805 (ok=false), c_miss=1.442e-1±5.792e-9 (ok=false) same=true
+  MISS: UnionZ200_Xy_vnotch (built) exact: v=4679.991900014±7.306e-10 hand=4680.005399939 (ok=false), a=3323.640194805±3.324e-6 hand=3323.641544805 (ok=false), c_miss=1.457e-3±6.935e-11 (ok=false) same=true
+  MISS: UnionZ200_Xy_vnotch (reopen) exact: v=4679.991900014±7.306e-10 hand=4680.005399939 (ok=false), a=3323.640194805±3.324e-6 hand=3323.641544805 (ok=false), c_miss=1.457e-3±6.935e-11 (ok=false) same=true
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 5.93s
+
+     Running tests/dw_regressions_vs_base.rs (target/release/build/solid-model/7936e93b89ebd619/out/dw_regressions_vs_base-7936e93b89ebd619)
+
+running 1 test
+test dw_regressions_and_changelog ... [r2-base] F1_whole_side_RotateXz90_Union: exact v=72749.997999980±2.349e-1 (s=1) hand=72750.005999980 vok=true | a=23133.685306181±1.315e-1 hand=23133.689386181 aok=true | cm=1.049e-6±1.370e-3 cok=true
+[r2-base] F1_whole_side_RotateXz90_single: exact v=36375.002999990±1.174e-1 (s=1) hand=36375.002999990 vok=true | a=11566.842653090±6.573e-2 hand=11566.844693090 aok=true | cm=1.048e2±1.300e-3 cok=false
+[r2-base] F1_whole_side_LinearZ2000: exact v=7274.999099960±1.353e-1 (s=1) hand=7275.002699960 vok=true | a=2968.119491389±1.083e-1 hand=2968.120022715 aok=true | cm=4.719e-6±7.517e-2 cok=true
+[r2-base] F3_whole_side_fitted_ctrl: exact v=6480.802360555±1.834e-4 (s=0.001) hand=6480.802368418 vok=true | a=2271.470332973±9.396e-5 hand=2271.470324432 aok=true | cm=6.595e-9±2.151e-6 cok=true
+[r2-base] F3_whole_side_fitted_-45nm: about v=6480.623342996±4.141e1 (s=100) hand=6480.804168398 vok=true | a=2271.737521047±8.698e1 hand=2271.471031638 aok=true | cm=9.060e-4±4.856e-1 cok=true
+[r2-base] F3_whole_side_fitted_-30nm: about v=6480.622743007±4.141e1 (s=100) hand=6480.803568409 vok=true | a=2271.737285312±8.698e1 hand=2271.470795903 aok=true | cm=9.060e-4±4.856e-1 cok=true
+[r2-base] F3_whole_side_fitted_+10nm: exact v=6480.802660625±2.327e-2 (s=0.1) hand=6480.802368418 vok=true | a=2271.470445823±3.554e-2 hand=2271.470324432 aok=true | cm=6.280e-7±2.729e-4 cok=true
+[r2-base] F3_whole_side_fitted_+30nm: exact v=6480.803260763±6.945e-2 (s=1) hand=6480.802368418 vok=true | a=2271.470157027±1.064e-1 hand=2271.470324432 aok=true | cm=1.875e-6±8.144e-4 cok=true
+[r2-base] F3_whole_side_fitted_+45nm: exact v=6480.803710865±1.045e-1 (s=1) hand=6480.802368418 vok=true | a=2271.470069053±1.597e-1 hand=2271.470324432 aok=true | cm=2.810e-6±1.226e-3 cok=true
+[r2-base] CL_vnotch_1.999955: exact v=2339.995950007±4.428e-11 (s=0.001) hand=2340.002699970 vok=false | a=1661.820097402±1.662e-6 hand=1661.820772402 aok=false | cm=4.692e-6±1.383e-12 cok=false
+[r2-base] CL_size_2000mm_14.99995: exact v=3605774981.499997139±7.481e2 (s=10000) hand=3605775001.499997616 vok=true | a=14944442.161156919±6.064e0 hand=14944442.281156918 aok=true | cm=5.333e-6±1.245e-3 cok=true
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.43s
+

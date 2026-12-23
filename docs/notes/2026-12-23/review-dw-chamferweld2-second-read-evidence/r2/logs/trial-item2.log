@@ -1,0 +1,121 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyD/crates/model)
+warning: unused import: `Plane3`
+ --> crates/model/tests/dw_regressions_vs_base.rs:4:54
+  |
+4 | use solid_engine::{Mesh, MeshEngine, Outline, Plane, Plane3, Segment, Sol...
+  |                                                      ^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `Plane3`
+ --> crates/model/tests/dw_item2_3.rs:4:88
+  |
+4 | ...sh, MeshEngine, Outline, Plane, Plane3, Segment, Solid};
+  |                                    ^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `Axis` and `PatternKind`
+ --> crates/model/tests/dw_item2_3.rs:5:19
+  |
+5 | use solid_model::{Axis, CombineMode, Document, ItemId, PatternKind, Shape...
+  |                   ^^^^                                 ^^^^^^^^^^^
+
+warning: unused import: `std::collections::BTreeMap`
+ --> crates/model/tests/dw_item2_3.rs:6:5
+  |
+6 | use std::collections::BTreeMap;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `Instant`
+  --> crates/model/tests/dw_item2_3.rs:12:27
+   |
+12 | use std::time::{Duration, Instant};
+   |                           ^^^^^^^
+
+warning: unused import: `temp_place::TempPlace`
+  --> crates/model/tests/dw_item2_3.rs:16:5
+   |
+16 | use temp_place::TempPlace;
+   |     ^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused variable: `top_z`
+   --> crates/model/tests/dw_item2_3.rs:840:13
+    |
+840 |         let top_z = 10.0 * r_deg.sin();
+    |             ^^^^^ help: if this is intentional, prefix it with an underscore: `_top_z`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `p3_y`
+   --> crates/model/tests/dw_item2_3.rs:841:13
+    |
+841 |         let p3_y = 10.0 * r_deg.cos();
+    |             ^^^^ help: if this is intentional, prefix it with an underscore: `_p3_y`
+
+warning: unused variable: `ex`
+    --> crates/model/tests/dw_item2_3.rs:1242:17
+     |
+1242 |             let ex = add_poly_extrude(&mut d, Plane::Xy, &vnotch, 20.0);
+     |                 ^^ help: if this is intentional, prefix it with an underscore: `_ex`
+
+warning: unused variable: `pts`
+    --> crates/model/tests/dw_item2_3.rs:1390:17
+     |
+1390 |             let pts = vec![
+     |                 ^^^ help: if this is intentional, prefix it with an underscore: `_pts`
+
+warning: unused variable: `solid`
+    --> crates/model/tests/dw_item2_3.rs:1439:17
+     |
+1439 |             let solid = d.tagged_solid_of(ch).unwrap();
+     |                 ^^^^^ help: if this is intentional, prefix it with an underscore: `_solid`
+
+warning: method `add_disjoint` is never used
+  --> crates/model/tests/dw_item2_3.rs:43:8
+   |
+35 | impl Hand {
+   | --------- method in this implementation
+...
+43 |     fn add_disjoint(self, other: Self) -> Self {
+   |        ^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "dw_regressions_vs_base") generated 1 warning (run `cargo fix --test "dw_regressions_vs_base" -p solid-model` to apply 1 suggestion)
+warning: `solid-model` (test "dw_item2_3") generated 11 warnings (run `cargo fix --test "dw_item2_3" -p solid-model` to apply 10 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.76s
+     Running tests/dw_item2_3.rs (target/release/build/solid-model/3a0074769c6d8e3f/out/dw_item2_3-3a0074769c6d8e3f)
+
+running 1 test
+test item3_condition_edges ... [item3] tag=r2-trial total=97 misses=0
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 21.43s
+
+     Running tests/dw_item4_5.rs (target/release/build/solid-model/4554314301aa83f9/out/dw_item4_5-4554314301aa83f9)
+
+running 1 test
+test item4_follow ... [item4] tag=r2-trial total=100 misses=0
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 5.62s
+
+     Running tests/dw_regressions_vs_base.rs (target/release/build/solid-model/7936e93b89ebd619/out/dw_regressions_vs_base-7936e93b89ebd619)
+
+running 1 test
+test dw_regressions_and_changelog ... [r2-trial] F1_whole_side_RotateXz90_Union: exact v=72749.997999980±8.000e-3 (s=0.1) hand=72750.005999980 vok=true | a=23133.685306181±4.103e-3 hand=23133.689386181 aok=true | cm=1.049e-6±1.050e-6 cok=true
+[r2-trial] F1_whole_side_RotateXz90_single: exact v=36375.002999990±2.585e-9 (s=0.001) hand=36375.002999990 vok=true | a=11566.842653090±2.052e-3 hand=11566.844693090 aok=true | cm=1.048e2±2.853e-11 cok=false
+[r2-trial] F1_whole_side_LinearZ2000: exact v=7274.999099960±3.600e-3 (s=0.01) hand=7275.002699960 vok=true | a=2968.119491389±3.792e-3 hand=2968.120022715 aok=true | cm=4.719e-6±4.728e-6 cok=true
+[r2-trial] F3_whole_side_fitted_ctrl: exact v=6480.802360555±1.834e-4 (s=0.001) hand=6480.802368418 vok=true | a=2271.470332973±9.396e-5 hand=2271.470324432 aok=true | cm=6.595e-9±2.151e-6 cok=true
+[r2-trial] F3_whole_side_fitted_-45nm: about v=6480.623342996±4.141e1 (s=100) hand=6480.804168398 vok=true | a=2271.737521047±8.698e1 hand=2271.471031638 aok=true | cm=9.060e-4±4.856e-1 cok=true
+[r2-trial] F3_whole_side_fitted_-30nm: about v=6480.622743007±4.141e1 (s=100) hand=6480.803568409 vok=true | a=2271.737285312±8.698e1 hand=2271.470795903 aok=true | cm=9.060e-4±4.856e-1 cok=true
+[r2-trial] F3_whole_side_fitted_+10nm: exact v=6480.802660625±2.327e-2 (s=0.1) hand=6480.802368418 vok=true | a=2271.470445823±3.554e-2 hand=2271.470324432 aok=true | cm=6.280e-7±2.729e-4 cok=true
+[r2-trial] F3_whole_side_fitted_+30nm: exact v=6480.803260763±6.945e-2 (s=1) hand=6480.802368418 vok=true | a=2271.470157027±1.064e-1 hand=2271.470324432 aok=true | cm=1.875e-6±8.144e-4 cok=true
+[r2-trial] F3_whole_side_fitted_+45nm: exact v=6480.803710865±1.045e-1 (s=1) hand=6480.802368418 vok=true | a=2271.470069053±1.597e-1 hand=2271.470324432 aok=true | cm=2.810e-6±1.226e-3 cok=true
+[r2-trial] CL_vnotch_1.999955: exact v=2339.995950007±6.750e-3 (s=0.1) hand=2340.002699970 vok=true | a=1661.820097402±6.767e-4 hand=1661.820772402 aok=true | cm=4.692e-6±1.512e-5 cok=true
+[r2-trial] CL_size_2000mm_14.99995: exact v=3605774981.499997139±2.000e1 (s=100) hand=3605775001.499997616 vok=true | a=14944442.161156919±1.349e-1 hand=14944442.281156918 aok=true | cm=5.333e-6±5.387e-6 cok=true
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.57s
+

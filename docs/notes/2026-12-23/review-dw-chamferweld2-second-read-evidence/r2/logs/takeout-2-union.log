@@ -1,0 +1,21 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyD/vendor/csg_brep_model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.34s
+     Running unittests src/lib.rs (target/release/build/makepad-csg-brep-model/c7a2a8346f875b34/out/makepad_csg_brep_model-c7a2a8346f875b34)
+
+running 3 tests
+test engine::weld_motion::scale_changes_the_integrals_with_their_dimension ... ok
+
+thread 'engine::weld_motion::touching_copies_do_not_add_their_skins' (344561994) panicked at vendor/csg_brep_model/src/engine/weld_motion.rs:83:5:
+incorrect integral sum (mirror, apart) [(false, false)]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test engine::weld_motion::touching_copies_do_not_add_their_skins ... FAILED
+test engine::weld_motion::scale_keeps_the_skin_when_the_footprint_has_a_hole ... ok
+
+failures:
+
+failures:
+    engine::weld_motion::touching_copies_do_not_add_their_skins
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 45 filtered out; finished in 0.06s
+
+error: test failed, to rerun pass `-p makepad-csg-brep-model --lib`

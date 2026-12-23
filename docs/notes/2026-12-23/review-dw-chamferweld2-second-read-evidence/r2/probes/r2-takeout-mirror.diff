@@ -1,0 +1,17 @@
+diff --git a/vendor/csg_brep_model/src/engine.rs b/vendor/csg_brep_model/src/engine.rs
+--- a/vendor/csg_brep_model/src/engine.rs
++++ b/vendor/csg_brep_model/src/engine.rs
+@@ -948,13 +948,6 @@ impl Worker {
+                     match step.op {
+                         BrepOp::Mirror { keep, plane, center } => {
+                             let n = mirror_normal(plane);
+-                            if keep && weld.local.is_some() {
+-                                let apart = query::bounds(&self.kernel, &mut (*prev.body).clone()).is_ok_and(|(lo, hi)| {
+-                                    (0..3).any(|i| n[i] != 0. && (hi[i] + weld.distance < center[i]
+-                                        || lo[i] - weld.distance > center[i]))
+-                                });
+-                                if !apart { weld.local = None; }
+-                            }
+                             weld.mirror(n, center, keep);
+                         }
+                         BrepOp::Place { at, rotate, scale } => weld.place(at, rotate, scale),

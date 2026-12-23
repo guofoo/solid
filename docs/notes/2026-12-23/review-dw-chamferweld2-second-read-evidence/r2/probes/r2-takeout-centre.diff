@@ -1,0 +1,16 @@
+diff --git a/crates/engine/src/exact.rs b/crates/engine/src/exact.rs
+--- a/crates/engine/src/exact.rs
++++ b/crates/engine/src/exact.rs
+@@ -536,11 +536,10 @@ impl Exact {
+             let da = (area - p.area).abs().max(p.face_bound) + p.area_rounding;
+             // The view may still rotate the root. Its single centre
+             // allowance must bound every projection of this error.
+-            let dc = (0..3).map(|i| centre[i] - p.moment[i] / p.volume).fold(0., f64::hypot);
+             let span = (0..3).map(|i| (hi[i] - lo[i]).powi(2)).sum::<f64>().sqrt();
+-            mesh.fitted.weld_centre = dc + 2. * span * p.volume_rounding / p.volume;
++            mesh.fitted.weld_centre = 2. * span * p.volume_rounding / p.volume;
+             // Independent of fitted trims elsewhere on the stock.
+             mesh.fitted.weld_volume = dv;
+             mesh.fitted.area += da;
+         }
+         if skin {

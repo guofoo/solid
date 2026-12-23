@@ -1,0 +1,12 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyD/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyD/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.76s
+     Running tests/chamfer_weld/main.rs (target/release/build/solid-model/95c97acf7e5638c9/out/chamfer_weld-95c97acf7e5638c9)
+
+running 2 tests
+test motion::turn_a_root_into_an_operand ... ok
+test motion::tangencies::tangent_motions has been running for over 60 seconds
+test motion::tangencies::tangent_motions ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 208.26s
+

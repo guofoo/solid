@@ -1,0 +1,21 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyD/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyD/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyD/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 13.14s
+     Running tests/chamfer_weld/main.rs (target/release/build/solid-model/95c97acf7e5638c9/out/chamfer_weld-95c97acf7e5638c9)
+
+running 1 test
+
+thread 'trim::fitted_trim_and_weld_add' (344570681) panicked at crates/model/tests/chamfer_weld/trim.rs:112:17:
+assertion failed: mesh.exact
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test trim::fitted_trim_and_weld_add ... FAILED
+
+failures:
+
+failures:
+    trim::fitted_trim_and_weld_add
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 1.68s
+
+error: test failed, to rerun pass `-p solid-model --test chamfer_weld`

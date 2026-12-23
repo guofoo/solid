@@ -1,0 +1,26 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyD/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.85s
+     Running tests/r2_item4_side.rs (target/release/build/solid-model/3eadb0d0c6c46ad4/out/r2_item4_side-3eadb0d0c6c46ad4)
+
+running 1 test
+test item4_side_motions ...   MISS [r2-trial] local_after_Z_20m_chamfer2 (built exact): v=4664.991900±1.531e-1 hand=4665.005400 (true) | a=3305.066602±1.354e-1 hand=3305.067952 (true) | cm=1.447e1±1.314e0 (false)
+  MISS [r2-trial] local_after_Z_20m_chamfer2 (reopen exact): v=4664.991900±1.531e-1 hand=4665.005400 (true) | a=3305.066602±1.354e-1 hand=3305.067952 (true) | cm=1.447e1±1.314e0 (false)
+  MISS [r2-trial] local_after_Z_20m_cut (built exact): v=4671.991900±1.531e-1 hand=4672.005400 (true) | a=3323.640195±1.378e-1 hand=3323.641545 (true) | cm=1.445e1±1.312e0 (false)
+  MISS [r2-trial] local_after_Z_20m_cut (reopen exact): v=4671.991900±1.531e-1 hand=4672.005400 (true) | a=3323.640195±1.378e-1 hand=3323.641545 (true) | cm=1.445e1±1.312e0 (false)
+  MISS [r2-trial] local_after_Z_200m_chamfer2 (built exact): v=4664.991900±1.531e-1 hand=4665.005400 (true) | a=3305.066602±1.354e-1 hand=3305.067952 (true) | cm=1.447e3±1.313e1 (false)
+  MISS [r2-trial] local_after_Z_200m_chamfer2 (reopen exact): v=4664.991900±1.531e-1 hand=4665.005400 (true) | a=3305.066602±1.354e-1 hand=3305.067952 (true) | cm=1.447e3±1.313e1 (false)
+  MISS [r2-trial] local_after_Z_200m_cut (built exact): v=4671.991900±1.531e-1 hand=4672.005400 (true) | a=3323.640195±1.378e-1 hand=3323.641545 (true) | cm=1.445e3±1.311e1 (false)
+  MISS [r2-trial] local_after_Z_200m_cut (reopen exact): v=4671.991900±1.531e-1 hand=4672.005400 (true) | a=3323.640195±1.378e-1 hand=3323.641545 (true) | cm=1.445e3±1.311e1 (false)
+  MISS [r2-trial] local_after_Z_2km_chamfer2 (built exact): v=4664.991900±1.531e-1 hand=4665.005400 (true) | a=3305.066602±1.354e-1 hand=3305.067952 (true) | cm=1.447e5±1.313e2 (false)
+  MISS [r2-trial] local_after_Z_2km_chamfer2 (reopen exact): v=4664.991900±1.531e-1 hand=4665.005400 (true) | a=3305.066602±1.354e-1 hand=3305.067952 (true) | cm=1.447e5±1.313e2 (false)
+  MISS [r2-trial] local_after_Z_2km_cut (built exact): v=4671.991900±1.531e-1 hand=4672.005400 (true) | a=3323.640195±1.378e-1 hand=3323.641545 (true) | cm=1.445e5±1.311e2 (false)
+  MISS [r2-trial] local_after_Z_2km_cut (reopen exact): v=4671.991900±1.531e-1 hand=4672.005400 (true) | a=3323.640195±1.378e-1 hand=3323.641545 (true) | cm=1.445e5±1.311e2 (false)
+  MISS [r2-trial] upright_rotY90_after_Z_20m_cut (built exact): v=72741.966000±2.349e-1 hand=72742.006000 (true) | a=23133.685306±1.407e-1 hand=23133.689386 (true) | cm=2.749e0±1.293e-1 (false)
+  MISS [r2-trial] upright_rotY90_after_Z_20m_cut (reopen exact): v=72741.966000±2.349e-1 hand=72742.006000 (true) | a=23133.685306±1.407e-1 hand=23133.689386 (true) | cm=2.749e0±1.293e-1 (false)
+  MISS [r2-trial] upright_rotY90_after_Z_200m_cut (built exact): v=72741.966000±2.349e-1 hand=72742.006000 (true) | a=23133.685306±1.407e-1 hand=23133.689386 (true) | cm=2.749e2±1.292e0 (false)
+  MISS [r2-trial] upright_rotY90_after_Z_200m_cut (reopen exact): v=72741.966000±2.349e-1 hand=72742.006000 (true) | a=23133.685306±1.407e-1 hand=23133.689386 (true) | cm=2.749e2±1.292e0 (false)
+[item4_side] tag=r2-trial total=204 misses=16
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.54s
+

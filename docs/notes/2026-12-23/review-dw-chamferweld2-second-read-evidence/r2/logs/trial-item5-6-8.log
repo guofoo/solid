@@ -1,0 +1,32 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyD/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.11s
+     Running tests/r2_item5_6_8.rs (target/release/build/solid-model/eabf24f0bc276562/out/r2_item5_6_8-eabf24f0bc276562)
+
+running 3 tests
+test item5_join ... [brep] the faces' names: unported: upstream `SmBrep mutable owning context (SmVertex::SetTolerance)` (unit topology.brep_p1) is not ported yet; the entities are listed without them
+[brep] the faces' names: unported: upstream `SmBrep mutable owning context (SmVertex::SetTolerance)` (unit topology.brep_p1) is not ported yet; the entities are listed without them
+[brep] the faces' names: unported: upstream `SmBrep mutable owning context (SmVertex::SetTolerance)` (unit topology.brep_p1) is not ported yet; the entities are listed without them
+[brep] the faces' names: unported: upstream `SmBrep mutable owning context (SmVertex::SetTolerance)` (unit topology.brep_p1) is not ported yet; the entities are listed without them
+[brep] the faces' names: unported: upstream `SmBrep mutable owning context (SmVertex::SetTolerance)` (unit topology.brep_p1) is not ported yet; the entities are listed without them
+[brep] the faces' names: unported: upstream `SmBrep mutable owning context (SmVertex::SetTolerance)` (unit topology.brep_p1) is not ported yet; the entities are listed without them
+[item5_join] tag=r2-trial total=66 misses=0
+ok
+test item6_lost_copy ... [r2-trial] Yz_V_skinfalse_rotZ37_20m_pattern: exact verts=37 v=2340.003±2340.003 (step 10000) hand=4680.005 vok=true | a=1661.820±1661.821 (step 10000) | c=(20006.850,7.923,-15.000)±10000.000 cok=true
+[r2-trial] Yz_V_skinfalse_rotZ37_20m_union: exact verts=37 v=2340.003±2340.003 (step 10000) hand=4680.005 vok=true | a=1661.820±1661.821 (step 10000) | c=(20006.850,7.923,-15.000)±10000.000 cok=true
+[r2-trial] Yz_V_skintrue_rotZ37_20m_pattern: exact verts=572 v=2324.295±2324.453 (step 10000) hand=4648.589 vok=true | a=1723.081±1723.474 (step 10000) | c=(20006.857,7.917,-15.074)±10000.005 cok=true
+[r2-trial] Yz_V_skintrue_rotZ37_20m_union: exact verts=572 v=2324.295±2324.453 (step 10000) hand=4648.589 vok=true | a=1723.081±1723.474 (step 10000) | c=(20006.857,7.917,-15.074)±10000.005 cok=true
+ok
+test item8_ordinary_50_and_tracked ... 
+thread 'item8_ordinary_50_and_tracked' (344467166) panicked at crates/model/tests/r2_item5_6_8.rs:24:27:
+edge_at
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    item8_ordinary_50_and_tracked
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 28.35s
+
+error: test failed, to rerun pass `-p solid-model --test r2_item5_6_8`

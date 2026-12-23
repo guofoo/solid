@@ -1,0 +1,25 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyD/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyD/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyD/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 14.39s
+     Running tests/chamfer_weld/main.rs (target/release/build/solid-model/95c97acf7e5638c9/out/chamfer_weld-95c97acf7e5638c9)
+
+running 1 test
+ROW	turn Upright built	exact	72750.00599998	72749.99799998	0.000000013794357139391681	23133.68938618059	23133.685306180592	0.004103137594895477	[34.131157764667115, 4.825314669619871, 100.0]	[34.13115671608879, 4.825314723721279, 100.0]	0.00000000008044605149302359
+ROW	turn Upright open	exact	72750.00599998	72749.99799998	0.000000013794357139391681	23133.68938618059	23133.685306180592	0.004103137594895477	[34.131157764667115, 4.825314669619871, 100.0]	[34.13115671608879, 4.825314723721279, 100.0]	0.00000000008044605149302359
+ROW	turn V built	exact	4680.00539993925	4679.991900013501	0.0000000009249990968845314	3323.6415448049047	3323.640194804905	0.0013533240873513394	[40.0, 2.2051268145999283, 10.239305578685984]	[40.0, 2.205127406396201, 10.239320692089823]	0.00000000003268340006395974
+ROW	turn V open	exact	4680.00539993925	4679.991900013501	0.0000000009249990968845314	3323.6415448049047	3323.640194804905	0.0013533240873513394	[40.0, 2.2051268145999283, 10.239305578685984]	[40.0, 2.205127406396201, 10.239320692089823]	0.00000000003268340006395974
+
+thread 'motion::turn_a_root_into_an_operand' (344566625) panicked at crates/model/tests/chamfer_weld/motion.rs:212:9:
+4 of 4 outside, first Some("turn Upright built hand Figures { v: 72750.00599998, a: 23133.68938618059, c: [34.131157764667115, 4.825314669619871, 100.0] } got Bounded { value: 72749.99799998, error: 1.3794357139391681e-8 } Bounded { value: 23133.685306180592, error: 0.004103137594895477 } [34.13115671608879, 4.825314723721279, 100.0] +/- 0.00000000008044605149302359, exact true")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test motion::turn_a_root_into_an_operand ... FAILED
+
+failures:
+
+failures:
+    motion::turn_a_root_into_an_operand
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.16s
+
+error: test failed, to rerun pass `-p solid-model --test chamfer_weld`

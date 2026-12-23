@@ -1,0 +1,51 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/agyD/vendor/csg_brep_model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.65s
+     Running tests/r2_item5_skip_probe.rs (target/release/build/makepad-csg-brep-model/b462f4f0d281d61e/out/r2_item5_skip_probe-b462f4f0d281d61e)
+
+running 1 test
+[item5_skip] arcdip_k1_g-1.0e-5_dz+0.0e0: ends=58 skipped=3 max_skip=7.762e0 max_kept=1.000e-5 btol=1.000e-5
+[item5_skip] arcdip_k1_g-1.0e-5_dz+1.0e-4: ends=60 skipped=0 max_skip=0.000e0 max_kept=1.432e-14 btol=1.000e-5
+[item5_skip] arcdip_k1_g-1.0e-5_dz-1.0e-4: ends=60 skipped=0 max_skip=0.000e0 max_kept=2.726e-14 btol=1.000e-5
+[item5_skip] arcdip_k1_g-4.5e-5_dz+0.0e0: ends=48 skipped=0 max_skip=0.000e0 max_kept=1.432e-14 btol=1.000e-5
+[item5_skip] arcdip_k1_g-4.5e-5_dz+1.0e-4: ends=60 skipped=0 max_skip=0.000e0 max_kept=1.432e-14 btol=1.000e-5
+[item5_skip] arcdip_k1_g-4.5e-5_dz-1.0e-5: ends=54 skipped=0 max_skip=0.000e0 max_kept=1.414e-5 btol=1.000e-5
+[item5_skip] arcdip_k1_g-4.5e-5_dz-1.0e-4: ends=60 skipped=0 max_skip=0.000e0 max_kept=2.717e-14 btol=1.000e-5
+[item5_skip] arcdip_k1_g+1.0e-5_dz+1.0e-4: ends=60 skipped=0 max_skip=0.000e0 max_kept=1.432e-14 btol=1.000e-5
+[item5_skip] arcdip_k1_g+1.0e-5_dz-1.0e-4: ends=60 skipped=0 max_skip=0.000e0 max_kept=2.892e-14 btol=1.000e-5
+[item5_skip] arcdip_k100_g-1.0e-5_dz+0.0e0: ends=58 skipped=3 max_skip=7.762e2 max_kept=1.000e-5 btol=1.000e-5
+[item5_skip] arcdip_k100_g-1.0e-5_dz-1.0e-5: ends=58 skipped=0 max_skip=0.000e0 max_kept=1.768e-5 btol=1.000e-5
+[item5_skip] arcdip_k100_g-1.0e-5_dz-1.0e-4: ends=60 skipped=0 max_skip=0.000e0 max_kept=2.514e-12 btol=1.000e-5
+[item5_skip] arcdip_k100_g-1.0e-5_dz+1.0e-3: ends=60 skipped=0 max_skip=0.000e0 max_kept=1.224e-12 btol=1.000e-5
+[item5_skip] arcdip_k100_g-1.0e-5_dz-1.0e-3: ends=60 skipped=0 max_skip=0.000e0 max_kept=2.522e-12 btol=1.000e-5
+[item5_skip] arcdip_k100_g-4.5e-5_dz+0.0e0: ends=48 skipped=0 max_skip=0.000e0 max_kept=1.224e-12 btol=1.000e-5
+[item5_skip] arcdip_k100_g-4.5e-5_dz-1.0e-5: ends=54 skipped=0 max_skip=0.000e0 max_kept=1.414e-5 btol=1.000e-5
+[item5_skip] arcdip_k100_g-4.5e-5_dz-1.0e-4: ends=60 skipped=0 max_skip=0.000e0 max_kept=2.288e-12 btol=1.000e-5
+[item5_skip] arcdip_k100_g-4.5e-5_dz+1.0e-3: ends=60 skipped=0 max_skip=0.000e0 max_kept=1.224e-12 btol=1.000e-5
+[item5_skip] arcdip_k100_g-4.5e-5_dz-1.0e-3: ends=60 skipped=0 max_skip=0.000e0 max_kept=2.449e-12 btol=1.000e-5
+[item5_skip] arcdip_k100_g+1.0e-5_dz-1.0e-4: ends=60 skipped=0 max_skip=0.000e0 max_kept=2.912e-12 btol=1.000e-5
+[item5_skip] arcdip_k100_g+1.0e-5_dz+1.0e-3: ends=60 skipped=0 max_skip=0.000e0 max_kept=1.224e-12 btol=1.000e-5
+[item5_skip] arcdip_k100_g+1.0e-5_dz-1.0e-3: ends=60 skipped=0 max_skip=0.000e0 max_kept=2.912e-12 btol=1.000e-5
+[item5_skip] arcdip_k1000_g-1.0e-5_dz+0.0e0: ends=58 skipped=0 max_skip=0.000e0 max_kept=1.000e-5 btol=1.000e-5
+[item5_skip] arcdip_k1000_g-1.0e-5_dz-1.0e-4: ends=56 skipped=2 max_skip=1.000e-4 max_kept=3.287e-11 btol=1.000e-5
+[item5_skip] arcdip_k1000_g-1.0e-5_dz+1.0e-2: ends=60 skipped=0 max_skip=0.000e0 max_kept=1.467e-11 btol=1.000e-5
+[item5_skip] arcdip_k1000_g-1.0e-5_dz-1.0e-2: ends=48 skipped=0 max_skip=0.000e0 max_kept=3.287e-11 btol=1.000e-5
+[item5_skip] arcdip_k1000_g-4.5e-5_dz+0.0e0: ends=48 skipped=0 max_skip=0.000e0 max_kept=1.467e-11 btol=1.000e-5
+[item5_skip] arcdip_k1000_g-4.5e-5_dz-1.0e-4: ends=56 skipped=2 max_skip=1.000e-4 max_kept=3.284e-11 btol=1.000e-5
+[item5_skip] arcdip_k1000_g-4.5e-5_dz+1.0e-2: ends=60 skipped=0 max_skip=0.000e0 max_kept=1.467e-11 btol=1.000e-5
+[item5_skip] arcdip_k1000_g-4.5e-5_dz-1.0e-2: ends=48 skipped=0 max_skip=0.000e0 max_kept=3.287e-11 btol=1.000e-5
+[item5_skip] arcdip_k1000_g+1.0e-5_dz-1.0e-4: ends=56 skipped=2 max_skip=1.000e-4 max_kept=3.286e-11 btol=1.000e-5
+[item5_skip] arcdip_k1000_g+1.0e-5_dz+1.0e-2: ends=60 skipped=0 max_skip=0.000e0 max_kept=1.467e-11 btol=1.000e-5
+[item5_skip] arcdip_k1000_g+1.0e-5_dz-1.0e-2: ends=48 skipped=0 max_skip=0.000e0 max_kept=3.287e-11 btol=1.000e-5
+[item5_skip] oblique15_k1_g-4.5e-5: ends=48 skipped=2 max_skip=1.739e-4 max_kept=4.500e-5 btol=1.000e-5
+[item5_skip] oblique15_k1_g-3.0e-5: ends=48 skipped=2 max_skip=1.159e-4 max_kept=3.000e-5 btol=1.000e-5
+[item5_skip] oblique15_k1_g-1.0e-5: ends=48 skipped=2 max_skip=3.864e-5 max_kept=3.864e-5 btol=1.000e-5
+[item5_skip] oblique15_k100_g-4.5e-5: ends=48 skipped=2 max_skip=1.739e-4 max_kept=4.500e-5 btol=1.000e-5
+[item5_skip] oblique15_k100_g-3.0e-5: ends=48 skipped=2 max_skip=1.159e-4 max_kept=3.000e-5 btol=1.000e-5
+[item5_skip] oblique15_k100_g-1.0e-5: ends=48 skipped=2 max_skip=3.864e-5 max_kept=3.864e-5 btol=1.000e-5
+[item5_skip] oblique15_k1000_g-4.5e-5: ends=48 skipped=2 max_skip=1.739e-4 max_kept=4.500e-5 btol=1.000e-5
+[item5_skip] oblique15_k1000_g-3.0e-5: ends=48 skipped=2 max_skip=1.159e-4 max_kept=3.000e-5 btol=1.000e-5
+[item5_skip] oblique15_k1000_g-1.0e-5: ends=48 skipped=2 max_skip=3.864e-5 max_kept=3.864e-5 btol=1.000e-5
+test item5_count_skipped_edge_ends ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.60s
+

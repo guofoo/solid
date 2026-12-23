@@ -1,0 +1,29 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/chamferM/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.88s
+     Running tests/r2_item5_6_8.rs (target/release/build/solid-model/eabf24f0bc276562/out/r2_item5_6_8-eabf24f0bc276562)
+
+running 3 tests
+test item5_join ...   MISS [r2-base] arcdip_k1_g-1.0e-5_dz+0.0e0 (exact): v=3834.941806±7.021e-7 hand=3834.941806 (true) | a=3175.556167±3.176e-6 hand=3175.556017 (false) | cm=7.581e-11±1.844e-8 (true)
+[brep] the faces' names: unported: upstream `SmBrep mutable owning context (SmVertex::SetTolerance)` (unit topology.brep_p1) is not ported yet; the entities are listed without them
+[brep] the faces' names: unported: upstream `SmBrep mutable owning context (SmVertex::SetTolerance)` (unit topology.brep_p1) is not ported yet; the entities are listed without them
+[brep] the faces' names: unported: upstream `SmBrep mutable owning context (SmVertex::SetTolerance)` (unit topology.brep_p1) is not ported yet; the entities are listed without them
+[brep] the faces' names: unported: upstream `SmBrep mutable owning context (SmVertex::SetTolerance)` (unit topology.brep_p1) is not ported yet; the entities are listed without them
+[brep] the faces' names: unported: upstream `SmBrep mutable owning context (SmVertex::SetTolerance)` (unit topology.brep_p1) is not ported yet; the entities are listed without them
+[brep] the faces' names: unported: upstream `SmBrep mutable owning context (SmVertex::SetTolerance)` (unit topology.brep_p1) is not ported yet; the entities are listed without them
+  MISS [r2-base] oblique15_join_k1_g-4.5e-5 (exact): v=3794.254529±1.147e-10 hand=3794.264670 (false) | a=2868.976902±2.869e-6 hand=2868.976902 (true) | cm=2.745e-5±3.044e-12 (false)
+  MISS [r2-base] oblique15_join_k1_g-3.0e-5 (exact): v=3794.256333±1.147e-10 hand=3794.263094 (false) | a=2868.976666±2.869e-6 hand=2868.976666 (true) | cm=1.830e-5±3.044e-12 (false)
+  MISS [r2-base] oblique15_join_k100_g-4.5e-5 (exact): v=3794259887.541079±1.147e-4 hand=3794259988.952624 (false) | a=28689762.018013±2.869e-2 hand=28689762.018013 (true) | cm=2.745e-5±3.044e-10 (false)
+  MISS [r2-base] oblique15_join_k100_g-3.0e-5 (exact): v=3794259905.584163±1.147e-4 hand=3794259973.191857 (false) | a=28689761.994443±2.869e-2 hand=28689761.994443 (true) | cm=1.830e-5±3.044e-10 (false)
+[item5_join] tag=r2-base total=66 misses=5
+ok
+test item6_lost_copy ... [r2-base] Yz_V_skinfalse_rotZ37_20m_pattern: exact verts=37 v=2340.003±0.000 (step 0.001) hand=4680.005 vok=false | a=1661.820±0.000 (step 0.001) | c=(20006.850,7.923,-15.000)±0.000 cok=false
+[r2-base] Yz_V_skinfalse_rotZ37_20m_union: exact verts=37 v=2340.003±0.000 (step 0.001) hand=4680.005 vok=false | a=1661.820±0.000 (step 0.001) | c=(20006.850,7.923,-15.000)±0.000 cok=false
+[r2-base] Yz_V_skintrue_rotZ37_20m_pattern: exact verts=572 v=2324.295±0.000 (step 0.001) hand=4648.589 vok=false | a=1723.081±0.000 (step 0.001) | c=(20006.857,7.917,-15.074)±0.000 cok=false
+[r2-base] Yz_V_skintrue_rotZ37_20m_union: exact verts=572 v=2324.295±0.000 (step 0.001) hand=4648.589 vok=false | a=1723.081±0.000 (step 0.001) | c=(20006.857,7.917,-15.074)±0.000 cok=false
+ok
+test item8_ordinary_50_and_tracked ... [item8_ordinary] tag=r2-base count=50
+[item8_tracked] tag=r2-base count=237
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 209.78s
+
