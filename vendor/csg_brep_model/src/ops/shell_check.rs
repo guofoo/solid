@@ -1,5 +1,16 @@
 //! Certify the supporting surfaces of a Shell before publishing it. Trimmed
 //! faces on the same analytic support obey the offset equation everywhere.
+//! The bounded route checks a common reference over the face UV boxes.
+//! Plane and cylinder splines use both net tangents. For a revolution
+//! against a cone we check both the generator and the stored net (distance,
+//! oriented normal). The pair shares 1e-6 mm and 1e-10 rad, plus one
+//! coordinate spacing per net divided by its own meridian width. These
+//! are bounds on the mathematical surfaces stored in doubles. Individual
+//! floating-point derivative evaluations can be noisier. The quick
+//! cone/sphere/torus comparisons and rolling and rim tests are carrier
+//! tests and do not certify the normals of their rational nets.
+#[path = "cone_net.rs"]
+mod cone_net;
 #[path = "bernstein.rs"]
 mod bernstein;
 
@@ -500,9 +511,9 @@ const ROUND_OPS: f64 = 256.0;
 #[derive(Clone, Copy, Debug)]
 struct ParentRef {
     surface: RefSurface,
-    /// Whole-face upper bound on |dist(parent, surface)| (0 for analytic primitives).
+    /// Whole-face upper bound on |dist(parent, surface)|.
     dist_bound: f64,
-    /// Whole-face upper bound on ||n_parent x n_surface|| (0 for analytic primitives).
+    /// Whole-face angular charge after any storage allowance.
     ang_bound: f64,
 }
 
@@ -1049,6 +1060,8 @@ fn nurb_bound_against_cylinder_with_depth(
 /// at the moved point (`bearing_turn`). The
 /// normal's side, checked at the face midpoint, holds over the face because the generator
 /// runs one way along the cone's line on every span (each span's hodograph coefficients).
+/// That proves the ideal turn. The final ConeNet check separately bounds the stored
+/// rational surface and the side of its normal over every clipped patch.
 #[allow(clippy::too_many_arguments)]
 fn rev_bound_against_cone(
     k: &Kernel,
@@ -1371,6 +1384,17 @@ fn rev_bound_against_cone(
         max_d = max_d.max(d_bound);
         max_a = max_a.max(a_bound);
     }
+    // Use the same cone as the generator, on the net the kernel actually
+    // differentiates. Charge the larger of the two bounds, never their sum.
+    let Some(net) = face_nurb(k, body, id)? else { return Ok(None) };
+    let check = cone_net::ConeNet { origin, axis, radius, slope, sign, wall, material: mat_sign };
+    let Some(bound) = check.bound(&net, [dom.min().x, dom.max().x, dom.min().y, dom.max().y])
+    else { return Ok(None) };
+    if bound.distance > budget_d || bound.charge() > budget_a {
+        return Ok(None);
+    }
+    max_a = max_a.max(bound.charge());
+    max_d = max_d.max(bound.distance);
     Ok(Some((max_d, max_a)))
 }
 
@@ -1420,17 +1444,30 @@ fn build_parent_ref(
                 if n_perp.length() <= 1e-12 || radius <= DIST {
                     return Ok(None);
                 }
+                let normal = n_perp * (1.0 / n_perp.length());
+                let kappa = c.sign / radius;
+                // Cone::evaluate_rows keeps the rational derivatives even
+                // when replacing the point by its analytic evaluation.
+                let Some((pd, pa)) = nurb_bound_against_cylinder(
+                    k, source, parent, mid, normal, axis, kappa, 0., DIST, ANGLE,
+                )? else { return Ok(None) };
                 Ok(Some(ParentRef {
-                    surface: RefSurface::Cylinder {
-                        mid,
-                        normal: n_perp * (1.0 / n_perp.length()),
-                        axis,
-                        kappa: c.sign / radius,
-                    },
-                    dist_bound: 0.0,
-                    ang_bound: 0.0,
+                    surface: RefSurface::Cylinder { mid, normal, axis, kappa },
+                    dist_bound: pd,
+                    ang_bound: pa,
                 }))
             } else {
+                let Some(net) = face_nurb(k, source, parent)? else { return Ok(None) };
+                let check = cone_net::ConeNet {
+                    origin: c.origin, axis: c.axis, radius, slope, sign: c.sign,
+                    wall: 0., material: mat_sign,
+                };
+                let dom = face.uv_domain;
+                let Some(bound) = check.bound(&net, [dom.min().x, dom.max().x, dom.min().y, dom.max().y])
+                else { return Ok(None) };
+                if bound.distance > DIST || bound.charge() > ANGLE {
+                    return Ok(None);
+                }
                 Ok(Some(ParentRef {
                     surface: RefSurface::Cone {
                         origin: c.origin,
@@ -1439,8 +1476,8 @@ fn build_parent_ref(
                         slope,
                         sign: c.sign,
                     },
-                    dist_bound: 0.0,
-                    ang_bound: 0.0,
+                    dist_bound: bound.distance,
+                    ang_bound: bound.charge(),
                 }))
             }
         }
@@ -3702,12 +3739,26 @@ mod tests {
     fn chamfered_cylinder_bevel_bodies(
         k: &mut Kernel,
     ) -> Result<(Body, Vec<FaceId>, Body, FaceId, FaceId), BrepError> {
-        let mut src = makepad_csg_brep::primitive::api_primitives::create_cylinder(
+        bevel_at(k, 0.)
+    }
+
+    fn bevel_at(
+        k: &mut Kernel,
+        y: f64,
+    ) -> Result<(Body, Vec<FaceId>, Body, FaceId, FaceId), BrepError> {
+        let src = makepad_csg_brep::primitive::api_primitives::create_cylinder(
             k,
-            Point3::new(0., 0., 0.),
+            Point3::new(0., y, 0.),
             12.0,
             20.0,
         )?;
+        bevel_on(k, src)
+    }
+
+    fn bevel_on(
+        k: &mut Kernel,
+        mut src: Body,
+    ) -> Result<(Body, Vec<FaceId>, Body, FaceId, FaceId), BrepError> {
         let top_edge = p1::edges(&src, None)?
             .into_iter()
             .find(|&e| {
@@ -3745,6 +3796,138 @@ mod tests {
             })
             .expect("surviving inside bevel cone");
         Ok((src, open, out, parent_bevel, cand_bevel))
+    }
+
+    // Review CQ's four real sketches. Compare the interval bound with
+    // one spacing over the hand leg, independently of the net's hull.
+    // None of the four can be proved within the base angle alone.
+    #[test]
+    fn law_v_cone_charges_one_spacing_over_the_surviving_leg() {
+        run_guarded(|k| {
+            let leg = 1.5 - 2. * (2. - 2f64.sqrt());
+            for y in [262_144f64, 262_160., 500_000., 3_500_000.] {
+                let sketch = Sketch::new(vec![Shape::Circle { center: [0., y], r: 12. }]);
+                let body = ops::extrude(k, &sketch, &xy_frame(), [0., 0., 1.], 20.)?;
+                let (src, _, out, parent, id) = bevel_on(k, body)?;
+                let reference = build_parent_ref(k, &src, parent, Carrier::read(k, &src, parent)?)?
+                    .expect("stock cone");
+                let RefSurface::Cone { origin, axis, radius, slope, sign } = reference.surface
+                else { panic!("expected a cone") };
+                let material = if crate::tess::material_use(&out, id)?.1 { 1. } else { -1. };
+                let check = cone_net::ConeNet { origin, axis, radius, slope, sign, wall: 2., material };
+                let d = out.face(id)?.uv_domain;
+                let net = face_nurb(k, &out, id)?.expect("stored inner bevel");
+                let b = check.bound(&net, [d.min().x, d.max().x, d.min().y, d.max().y]).unwrap();
+                let spacing = (y.next_up() - y) / leg;
+                assert!((b.spacing_angle / spacing - 1.).abs() < 1e-6, "Y={y}");
+                assert!(b.angle > ANGLE && b.angle + reference.ang_bound <= ANGLE + spacing, "Y={y} angle {}", b.angle);
+                assert!(b.distance + reference.dist_bound <= DIST, "Y={y} wall");
+            }
+            Ok(())
+        });
+    }
+
+    // Isolate the distance cutoff from earlier refusals (building the
+    // Chamfer or offset, or the midpoint). Move a finished stock bevel
+    // and ask with two distance budgets and the same angular budget.
+    #[test]
+    fn law_v_cone_net_spacing_does_not_relax_distance() {
+        run_guarded(|k| {
+            for (x, y) in [(4e7, 0.), (0., 4e7), (3e7, 3e7)] {
+                let (mut body, _, _, id, _) = bevel_at(k, 0.)?;
+                // Keep cancellation at the midpoint below ANGLE. On X
+                // put the seam on Y, on the diagonal stay below 2^25.
+                let (u, v) = if y == 0. {
+                    ([0., 1., 0.], [-1., 0., 0.])
+                } else {
+                    ([1., 0., 0.], [0., 1., 0.])
+                };
+                ops::place_frame(k, &mut body, [x, y, 0.], u, v)?;
+                let SurfaceKind::SurfOfRevolution(rev) = body.face(id)?.surface.as_ref().unwrap().kind()
+                else { unreachable!() };
+                let check = |distance| rev_bound_against_cone(
+                    k, &body, id, rev, Point3::new(x, y, 18.5), Vec3::new(0., 0., 1.),
+                    12., -1., 1., 0., distance, ANGLE,
+                );
+                assert!(check(DIST)?.is_none(), "({x},{y})");
+                let (d, _) = check(2. * DIST)?.expect("same tilt, enough distance");
+                assert!(d > DIST && d <= 2. * DIST, "({x},{y}) {d}");
+            }
+            Ok(())
+        });
+    }
+
+    // Keep the generator, its axis, both end circles and the middle
+    // unchanged. Change only the cubic net's first derivative at the
+    // seam. For a 45 degree line of leg h the turn is 3 dz / (2 h)
+    // to first order. Both copies of the seam must agree.
+    #[test]
+    fn law_v_cone_holds_the_net_on_both_sides_of_the_spacing_limit() {
+        run_guarded(|k| {
+            let leg = 1.5 - 2. * (2. - 2f64.sqrt());
+            let mut wrong = Vec::new();
+            for y in [0f64, 262_160.] {
+                for ratio in [0.98, 1.02] {
+                    let (mut src, open, mut out, parent, candidate) = bevel_at(k, y)?;
+                    assert_eq!(verify(k, &mut src, &open, &mut out, 2.)?, None);
+                    let reference = build_parent_ref(k, &src, parent, Carrier::read(k, &src, parent)?)?
+                        .expect("parent bevel");
+                    let place = y.max(18.);
+                    let limit = ANGLE - reference.ang_bound + (place.next_up() - place) / leg;
+                    let s = out.face_mut(candidate)?.surface.as_mut().unwrap();
+                    let SurfaceKind::SurfOfRevolution(rev) = s.kind_mut() else { unreachable!() };
+                    let net = rev.base_mut().get_or_create_gw_nurb()?;
+                    assert_eq!((net.n(), net.m(), net.degrees()), (8, 3, (2, 3)));
+                    for i in [0, 8] {
+                        net.cpt_mut(i, 1)?.z += ratio * limit * (2. * leg / 3.);
+                    }
+                    // Independently read the seam's meridian tangent.
+                    // Its component along the reference normal is a lower
+                    // bound on the sine of the net's turn at this corner.
+                    let RefSurface::Cone { origin, axis, slope, .. } = reference.surface
+                    else { unreachable!() };
+                    let start = net.cpt(0, 0)?.to_euclid();
+                    let tangent = net.cpt(0, 1)?.to_euclid() - start;
+                    let delta = start - origin;
+                    let radial = delta - axis * delta.dot(axis);
+                    let n = (radial * (1. / radial.length()) - axis * slope) * (1. / slope.hypot(1.));
+                    let sine = tangent.dot(n).abs() / tangent.length();
+                    assert!((sine / limit - ratio).abs() < 0.01, "Y={y} sine={sine}, limit={limit}");
+                    let verdict = verify(k, &mut src, &open, &mut out, 2.)?;
+                    if verdict.is_some() != (ratio > 1.) {
+                        wrong.push((y, ratio, limit, verdict));
+                    }
+                }
+            }
+            assert!(wrong.is_empty(), "net tilt (Y, factor, rad, refusal): {wrong:?}");
+            Ok(())
+        });
+    }
+
+    // Analytic cones also use rational derivatives. Exercise the bounded
+    // parent route directly, with the same carrier before and after the
+    // edit. The quick carrier comparison is a separate check.
+    #[test]
+    fn law_v_cone_checks_the_parent_net_including_a_cylinder() {
+        run_guarded(|k| {
+            for top in [12., 10.] {
+                let mut b = makepad_csg_brep::primitive::api_primitives::create_cone(
+                    k, Point3::ZERO, 12., top, 20.,
+                )?;
+                let id = p1::faces(&b, None)?.into_iter().find(|&id| {
+                    matches!(b.face(id).unwrap().surface.as_ref().unwrap().kind(), SurfaceKind::Cone(_))
+                }).unwrap();
+                let c = Carrier::read(k, &b, id)?;
+                assert!(build_parent_ref(k, &b, id, c)?.is_some(), "control {top}");
+                let surface = b.face_mut(id)?.surface.as_mut().unwrap();
+                let SurfaceKind::Cone(cone) = surface.kind_mut() else { unreachable!() };
+                let net = cone.base_mut().get_or_create_gw_nurb()?;
+                let p = net.cpt_mut(1, 0)?;
+                p.x *= 1. + 1e-8;
+                assert!(build_parent_ref(k, &b, id, c)?.is_none(), "edited {top}");
+            }
+            Ok(())
+        });
     }
 
     /// Item D — cone reference (N-608): surviving inside bevel of the `shelldrop1` chamfered
