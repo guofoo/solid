@@ -542,10 +542,12 @@ fn volume(mesh: &TriMesh, origin: makepad_csg_math::Vec3d) -> f64 {
     total / 6.
 }
 
+pub(super) const NOT_CLOSED: &str =
+    "The shell walls do not close. Change the thickness or choose another opening.";
+
+// Only after closure and the opening check. A closed, covered shell
+// may still have removed material in a sealed cavity.
 pub(super) fn check_volume(source: &TriMesh, shell: &TriMesh) -> Result<(), BuildError> {
-    if !closed(shell) {
-        return Err(BuildError::new("The shell walls do not close. Change the thickness or choose another opening."));
-    }
     let origin = source.bounding_box().min;
     let stock = volume(source, origin);
     let material = volume(shell, origin);

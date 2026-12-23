@@ -583,6 +583,11 @@ pub(super) fn lower(
                 // This route can succeed independently of the preview. Check
                 // the kernel's own stock and result before any later operation.
                 let result = worker.mesh_diagnostic(g::eval::brep_steps(graph, shell), CHORD, Some(stop))?;
+                // A tessellation failure leaves the triangle route available.
+                // A proved covered pick on a closed shell is a feature refusal.
+                if !crate::shell::closed(&result) {
+                    return Err(BuildError::refused(crate::shell::NOT_CLOSED, crate::approximation::Approximation::Triangles));
+                }
                 crate::shell::aperture::check(&mesh, &result, &picks, stop)?;
             }
             Ok(shell)

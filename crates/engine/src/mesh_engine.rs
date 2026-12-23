@@ -1223,6 +1223,11 @@ fn lower(
                         solid, &input, &mesh, *thickness, &openings, matches!(construction, Construction::Sampled), stop,
                     )?;
                 }
+                // A failed difference can leave the entire cap on an open skin.
+                // Only a closed boundary can establish a covered opening.
+                if !crate::shell::closed(&mesh) {
+                    return Err(BuildError::new(crate::shell::NOT_CLOSED));
+                }
                 crate::shell::aperture::check(&input, &mesh, &openings, stop)?;
                 crate::shell::check_volume(&input, &mesh)?;
                 let placed = match construction {

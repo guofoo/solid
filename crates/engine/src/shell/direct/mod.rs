@@ -27,6 +27,14 @@ pub(super) fn build(
         cells::build(stock, t, open, &mut covered, stop)
     };
     if covered {
+        // The inset can lose a cap before triangulation finishes.
+        // Neither an interrupted nor a failed pairing proves coverage.
+        if stop() {
+            return Err(crate::BuildError::cancelled());
+        }
+        if !body.as_ref().is_some_and(super::closed) {
+            return Err(crate::BuildError::new(super::NOT_CLOSED));
+        }
         return Err(super::aperture::covered());
     }
     Ok(body)
