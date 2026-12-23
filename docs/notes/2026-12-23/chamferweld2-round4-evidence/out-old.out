@@ -1,0 +1,54 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/vendor/csg_brep_model)
+warning: variable `on_bevel` is assigned to, but never used
+   --> vendor/csg_brep_model/src/ops/weld.rs:242:13
+    |
+242 |         let mut on_bevel = false;
+    |             ^^^^^^^^^^^^
+    |
+    = note: consider using `_on_bevel` instead
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: value assigned to `on_bevel` is never read
+   --> vendor/csg_brep_model/src/ops/weld.rs:247:17
+    |
+247 |                 on_bevel = boundary.corners.contains(&new);
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/crates/model)
+warning: `makepad-csg-brep-model` (lib) generated 2 warnings
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.41s
+     Running tests/chamfer_weld/main.rs (target/release/build/solid-model/95c97acf7e5638c9/out/chamfer_weld-95c97acf7e5638c9)
+
+running 1 test
+test contact::along_the_rail ... [brep] the faces' names: topology::face::p2: upstream status 1001; the entities are listed without them
+[brep] the faces' names: topology::face::p2: upstream status 1001; the entities are listed without them
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.999955 mm chamfer cannot be built along a selected edge (Fillet Solver Error: Unable to Process Rollover)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1.999955 mm chamfer cannot be built along a selected edge (Fillet Solver Error: Unable to Process Rollover)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 2.001 mm chamfer does not fit: a face beside the selected edges is 2 mm wide, narrower than that (a smaller size, or more material beside the edge) (Fillet Corner Error: Unable to Compute Geometry)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 2.001 mm chamfer does not fit: a face beside the selected edges is 2 mm wide, narrower than that (a smaller size, or more material beside the edge) (Fillet Corner Error: Unable to Compute Geometry)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 2.0001 mm chamfer does not fit: a face beside the selected edges is 2 mm wide, narrower than that (a smaller size, or more material beside the edge) (Fillet Corner Error: Unable to Compute Geometry)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 2.0001 mm chamfer does not fit: a face beside the selected edges is 2 mm wide, narrower than that (a smaller size, or more material beside the edge) (Fillet Corner Error: Unable to Compute Geometry)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 2.00005 mm chamfer does not fit: a face beside the selected edges is 2 mm wide, narrower than that (a smaller size, or more material beside the edge) (Fillet Corner Error: Unable to Compute Geometry)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 2.00005 mm chamfer does not fit: a face beside the selected edges is 2 mm wide, narrower than that (a smaller size, or more material beside the edge) (Fillet Corner Error: Unable to Compute Geometry)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 2.0001 mm chamfer does not fit: a face beside the selected edges is 2 mm wide, narrower than that (a smaller size, or more material beside the edge) (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 2.0001 mm chamfer does not fit: a face beside the selected edges is 2 mm wide, narrower than that (a smaller size, or more material beside the edge) (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 2.0001 mm chamfer does not fit: a face beside the selected edges is 2 mm wide, narrower than that (a smaller size, or more material beside the edge) (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 2.0001 mm chamfer does not fit: a face beside the selected edges is 2 mm wide, narrower than that (a smaller size, or more material beside the edge) (Fillet Corner Error: Corner Edge Computation Failure)
+
+thread 'contact::along_the_rail' (343311819) panicked at crates/model/tests/chamfer_weld/contact.rs:495:5:
+430 of 1942 outside, first rim -0.000045 built: hand Figures { v: 5181.124582744218, a: 2185.36816268463, c: [0.0, -0.9712847664001037, 0.0] }, got Bounded { value: 5181.110445643882, error: 0.0012201606502135324 } Bounded { value: 2185.365372595029, error: 0.00030703670182160274 } [2.5873253888335765e-10, -0.9713092453618666, 5.69259627950197e-11] ± 0.00001631604358702127
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    contact::along_the_rail
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 96.89s
+
+error: test failed, to rerun pass `-p solid-model --test chamfer_weld`

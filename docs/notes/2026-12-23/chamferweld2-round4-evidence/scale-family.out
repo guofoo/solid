@@ -1,0 +1,22 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.89s
+     Running tests/scale_family.rs (target/release/build/solid-engine/1170d1796aed7134/out/scale_family-1170d1796aed7134)
+
+running 1 test
+test family ... FAILED
+
+failures:
+
+---- family stdout ----
+
+thread 'family' (344059769) panicked at crates/engine/tests/scale_family.rs:66:2:
+["Xy V false", "Xy Square false", "Xy Trap false", "Xy Slant false"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    family
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.33s
+
+error: test failed, to rerun pass `-p solid-engine --test scale_family`

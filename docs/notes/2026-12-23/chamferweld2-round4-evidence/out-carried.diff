@@ -1,0 +1,533 @@
+diff --git a/crates/engine/src/digits.rs b/crates/engine/src/digits.rs
+index 8df9ec445..56d1b5e94 100644
+--- a/crates/engine/src/digits.rs
++++ b/crates/engine/src/digits.rs
+@@ -153,10 +153,6 @@ pub(crate) struct Fitted {
+     /// rounds each corner where it puts it, and a body taken far out and brought back keeps
+     /// what it lost out there (round 4 of `shellwalls1`, N-650).
+     pub(crate) standing: f64,
+-    /// Difference from a carried integral. Its centre allowance is
+-    /// measured separately, so only the other errors use the diagonal.
+-    pub(crate) weld_volume: f64,
+-    pub(crate) weld_centre: f64,
+     /// The perimeters of the triangles of its tessellation together (mm), what such a
+     /// rounding can change the area by per unit of it.
+     pub(crate) edges: f64,
+@@ -305,16 +301,13 @@ impl Mesh {
+     /// How far [`Mesh::volume`] can be from the volume of the body it stands for (mm3), when
+     /// the body is exact. `None` for a body built from triangles.
+     pub fn volume_error(&self) -> Option<f64> {
+-        self.exact.then(|| self.base_volume_error() + self.fitted.weld_volume)
+-    }
+-
+-    // Keep this separate even when the weld dominates the total. The
+-    // centre pays for these errors and its own measured displacement.
+-    fn base_volume_error(&self) -> f64 {
+-        let [lo, hi] = self.bounds();
+-        let (reach, size) = crate::finish_spread::reach_and_size(lo, hi);
+-        let distance = crate::finish_spread::rounding(reach, 0.) + self.fitted.standing;
+-        EXACT_VOLUME_ERROR * self.integrated_area() * size + self.fitted.volume + distance * self.area.abs()
++        self.exact.then(|| {
++            let [lo, hi] = self.bounds();
++            let (reach, size) = crate::finish_spread::reach_and_size(lo, hi);
++            // The final coordinates round even when no Place or Mirror made them.
++            let distance = crate::finish_spread::rounding(reach, 0.) + self.fitted.standing;
++            EXACT_VOLUME_ERROR * self.integrated_area() * size + self.fitted.volume + distance * self.area.abs()
++        })
+     }
+ 
+     /// How far [`Mesh::area`] can be off (mm2), when the body is exact.
+@@ -327,11 +320,8 @@ impl Mesh {
+     /// carries it once more.
+     pub fn centre_error(&self) -> Option<f64> {
+         let volume = self.volume.abs();
+-        (self.exact && volume > 0.).then(|| self.moment_error(self.base_volume_error(), volume))
+-    }
+-
+-    fn moment_error(&self, error: f64, volume: f64) -> f64 {
+-        2. * error * self.size() / volume + self.fitted.weld_centre
++        let error = self.volume_error()?;
++        (volume > 0.).then(|| 2. * error * self.size() / volume)
+     }
+ 
+     /// The volume (mm3) as the window writes it, with how far it can be off, for a body built
+@@ -397,18 +387,14 @@ impl Mesh {
+     /// the first moments carry the volume's error times the size, and the division by the
+     /// volume carries it once more.
+     pub fn shown_centre(&self, sketch_miss: f64) -> (P3, f64) {
+-        let volume = if self.exact {
+-            Bounded { value: self.volume, error: self.base_volume_error() + self.sketch_spread(sketch_miss).0 }
+-        } else {
+-            self.shown_volume(sketch_miss)
+-        };
++        let volume = self.shown_volume(sketch_miss);
+         let (added, moment, _) = if self.exact { (0., [0.; 3], 0.) } else { self.facets.unwrap_or_default().shortfall(self.centre) };
+         let centre = if added != 0. && volume.value != 0. {
+             std::array::from_fn(|k| (self.centre[k] * self.volume + moment[k]) / volume.value)
+         } else {
+             self.centre
+         };
+-        let error = if volume.value.abs() > 0. { self.moment_error(volume.error, volume.value.abs()) } else { 0. };
++        let error = if volume.value.abs() > 0. { 2. * volume.error * self.size() / volume.value.abs() } else { 0. };
+         let rise = if self.exact { 0. } else { self.facets.unwrap_or_default().tangent.centre };
+         // Never finer than the doubles at the centre are apart, nor than its corners stand.
+         let apart = f64::EPSILON * centre.iter().fold(0., |r: f64, c| r.max(c.abs()));
+diff --git a/crates/engine/src/exact.rs b/crates/engine/src/exact.rs
+index 598014124..c6c5d75a0 100644
+--- a/crates/engine/src/exact.rs
++++ b/crates/engine/src/exact.rs
+@@ -523,27 +523,15 @@ impl Exact {
+         );
+         mesh.fitted.standing = moved_through(&steps, [lo, hi]);
+         let weld = properties.chamfer_weld;
+-        let skin = weld.distance > 0. && weld.local.is_none_or(|p| p.needs_skin);
+-        if mesh.fitted.standing > 0. || skin {
++        if mesh.fitted.standing > 0. || (weld.distance > 0. && weld.local.is_none()) {
+             mesh.fitted.edges = crate::finish_spread::area_and_edges(&source)[1];
+         }
+-        if let Some(p) = weld.local {
+-            // N-733. Compare in the frame of the integral Properties
+-            // will actually use. A turn or separation changes the flux
+-            // through a welded trim. Volume can even cancel exactly
+-            // between two copies while their first moments do not.
+-            let dv = (volume - p.volume).abs() + p.volume_rounding;
+-            let da = (area - p.area).abs().max(p.face_bound) + p.area_rounding;
+-            // The view may still rotate the root. Its single centre
+-            // allowance must bound every projection of this error.
+-            let dc = (0..3).map(|i| centre[i] - p.moment[i] / p.volume).fold(0., f64::hypot);
+-            let span = (0..3).map(|i| (hi[i] - lo[i]).powi(2)).sum::<f64>().sqrt();
+-            mesh.fitted.weld_centre = dc + 2. * span * p.volume_rounding / p.volume;
+-            // Independent of fitted trims elsewhere on the stock.
+-            mesh.fitted.weld_volume = dv;
+-            mesh.fitted.area += da;
+-        }
+-        if skin {
++        if let Some([volume, area]) = weld.local {
++            // The independent cut is compared with the final integral,
++            // including any fitted trims on this same bevel.
++            mesh.fitted.volume += volume;
++            mesh.fitted.area += area;
++        } else if weld.distance > 0. {
+             // N-694. Keep all the stock sweeps, including copies. A later
+             // feature (notably a Shell) can expose more skin. Allow for the
+             // entire final skin too, at the largest local displacement.
+diff --git a/vendor/csg_brep_model/src/engine.rs b/vendor/csg_brep_model/src/engine.rs
+index f24c04641..e190f531e 100644
+--- a/vendor/csg_brep_model/src/engine.rs
++++ b/vendor/csg_brep_model/src/engine.rs
+@@ -610,8 +610,6 @@ type Meshes = HashMap<(Key, u64), (Arc<TriMesh>, Arc<Vec<u32>>, u64)>;
+ 
+ /// A step the worker keeps.
+ struct Kept {
+-    // A tangency can first snap when two copies are joined.
+-    chamfered: bool,
+     /// A finish measures its volume; publication can reuse the same first moments.
+     volume_centre: Option<(f64, [f64; 3])>,
+     checked: Option<ops::BodyCheck>,
+@@ -815,7 +813,7 @@ impl Worker {
+     fn separated_union(&self, step: &BrepStep) -> bool {
+         use makepad_csg_brep::{query::face::p1::calculate_shell_bounding_box, topology::brep::p1::shells};
+         if !matches!(step.op, BrepOp::Boolean { mode: BoolMode::Union })
+-            || !step.inputs.iter().any(|key| self.bodies.get(key).is_some_and(|b| b.chamfered || b.chamfer_weld.distance > 0.)) {
++            || !step.inputs.iter().all(|key| self.bodies.get(key).is_some_and(|b| b.chamfer_weld.local.is_some())) {
+             return false;
+         }
+         // A circular pattern can fill a previous union's bounding box
+@@ -927,7 +925,7 @@ impl Worker {
+             if Rc::strong_count(&body) == 1 {
+                 self.body_count += 1;
+             }
+-            let mut chamfered = matches!(step.op, BrepOp::Chamfer { .. });
++            let separated = self.separated_union(step);
+             let mut inherited_unmeasured = 0usize;
+             let mut seen_inputs = HashSet::new();
+             for key in &step.inputs {
+@@ -938,46 +936,29 @@ impl Worker {
+                     // Count occurrences, even when copies share the same cached source.
+                     // Patterns arrive as placed operands of a Boolean. A kept mirror
+                     // makes its second operand inside this step.
+-                    if matches!(step.op, BrepOp::Mirror { .. } | BrepOp::Place { .. } | BrepOp::Boolean { mode: BoolMode::Union }) {
+-                        chamfered |= prev.chamfered;
+-                    }
+                     let mut weld = prev.chamfer_weld;
+-                    if weld.distance > 0. && matches!(step.op, BrepOp::Mirror { .. } | BrepOp::Place { .. }) {
+-                        weld.local = weld.reference(&self.kernel, &prev.body);
+-                    }
+                     match step.op {
+-                        BrepOp::Mirror { keep, plane, center } => {
+-                            let n = mirror_normal(plane);
+-                            if keep && weld.local.is_some() {
++                        BrepOp::Mirror { keep: true, plane, center } => {
++                            if weld.local.is_some() {
++                                let n = mirror_normal(plane);
+                                 let apart = query::bounds(&self.kernel, &mut (*prev.body).clone()).is_ok_and(|(lo, hi)| {
+                                     (0..3).any(|i| n[i] != 0. && (hi[i] + weld.distance < center[i]
+                                         || lo[i] - weld.distance > center[i]))
+                                 });
+                                 if !apart { weld.local = None; }
+                             }
+-                            weld.mirror(n, center, keep);
++                            weld.add_copy();
+                         }
+-                        BrepOp::Place { at, rotate, scale } => weld.place(at, rotate, scale),
++                        BrepOp::Place { scale, .. } => weld.scale(scale),
++                        BrepOp::Mirror { .. } => {}
++                        BrepOp::Boolean { .. } if separated => {}
+                         _ => weld.local = None,
+                     }
+                     self.chamfer_weld.include(weld);
+                 }
+             }
+-            // The reference must cover the entire Union, including
+-            // operands that have no weld of their own. If any integral
+-            // is unavailable retain just the unsigned stock sweeps.
+-            if self.separated_union(step) {
+-                self.chamfer_weld.local = step.inputs.iter().try_fold(ops::WeldReference::default(), |sum, key| {
+-                    let input = &self.bodies[key];
+-                    Some(sum.plus(input.chamfer_weld.reference(&self.kernel, &input.body)?))
+-                });
+-            } else if chamfered && self.chamfer_weld.local.is_none()
+-                && matches!(step.op, BrepOp::Boolean { mode: BoolMode::Union } | BrepOp::Mirror { keep: true, .. })
+-            {
+-                self.chamfer_weld.joined(&self.kernel, &body);
+-            }
+             let chamfer_unmeasured = inherited_unmeasured + self.chamfer_unmeasured;
+-            self.bodies.insert(step.key, Kept { chamfered, body, checked, volume_centre: None, used: self.clock, measure: None, entities: None, names: None, chamfer_unmeasured, chamfer_weld: self.chamfer_weld });
++            self.bodies.insert(step.key, Kept { body, checked, volume_centre: None, used: self.clock, measure: None, entities: None, names: None, chamfer_unmeasured, chamfer_weld: self.chamfer_weld });
+             self.shared.held().insert(step.key, Held { taken: std::mem::take(&mut self.taken), measure: None });
+         }
+         // A tool reading the entities reads the faces' names too: built while every step's body
+@@ -2062,6 +2043,3 @@ mod deadline_tests {
+         let _ = receiver.recv().unwrap();
+     }
+ }
+-
+-#[cfg(test)]
+-mod weld_motion;
+diff --git a/vendor/csg_brep_model/src/ops.rs b/vendor/csg_brep_model/src/ops.rs
+index f27b067be..909f85b41 100644
+--- a/vendor/csg_brep_model/src/ops.rs
++++ b/vendor/csg_brep_model/src/ops.rs
+@@ -6,7 +6,7 @@
+ 
+ mod shell_check;
+ mod weld;
+-pub use weld::{ChamferWeld, Reference as WeldReference};
++pub use weld::ChamferWeld;
+ pub(crate) mod shell_round;
+ use crate::guard::{BrepError, DiagnosticKind};
+ use crate::profile::{sketch_curves, Frame};
+@@ -85,20 +85,14 @@ pub fn copy_body(k: &mut Kernel, b: &Body, serial: u64) -> Result<Body, BrepErro
+     Ok(p3::api_brep_copy(k, &mut env, Some(b), &|entity| named(entity, 0))?)
+ }
+ 
+-fn placement_axes(rotate: [f64; 3]) -> ([f64; 3], [f64; 3], [f64; 3]) {
++/// Moves a body: rotation in degrees about X, then Y, then Z, then a translation.
++pub fn place(k: &mut Kernel, b: &mut Body, at: [f64; 3], rotate: [f64; 3]) -> Result<(), BrepError> {
+     let (sx, cx) = rotate[0].to_radians().sin_cos();
+     let (sy, cy) = rotate[1].to_radians().sin_cos();
+     let (sz, cz) = rotate[2].to_radians().sin_cos();
+     // Columns of Rz Ry Rx.
+     let x = [cz * cy, sz * cy, -sy];
+     let y = [cz * sy * sx - sz * cx, sz * sy * sx + cz * cx, cy * sx];
+-    let z = [cz * sy * cx + sz * sx, sz * sy * cx - cz * sx, cy * cx];
+-    (x, y, z)
+-}
+-
+-/// Moves a body: rotation in degrees about X, then Y, then Z, then a translation.
+-pub fn place(k: &mut Kernel, b: &mut Body, at: [f64; 3], rotate: [f64; 3]) -> Result<(), BrepError> {
+-    let (x, y, _) = placement_axes(rotate);
+     let placement = Axis2Placement::new(p3d(at), v3d(x), v3d(y));
+     p5::transform(k, b, &placement, None, false)?;
+     Ok(())
+diff --git a/vendor/csg_brep_model/src/ops/weld.rs b/vendor/csg_brep_model/src/ops/weld.rs
+index 9571bdc46..7e116b4ac 100644
+--- a/vendor/csg_brep_model/src/ops/weld.rs
++++ b/vendor/csg_brep_model/src/ops/weld.rs
+@@ -9,52 +9,6 @@ use makepad_csg_brep::topology::brep::p1;
+ use makepad_csg_brep::topology::{edge, VertexId};
+ use std::collections::HashSet;
+ 
+-/// Mass properties in the frame of the current body. Keep the first moment rather
+-/// than an average of centres so separated operands add directly.
+-#[derive(Clone, Copy, Debug, Default)]
+-pub struct Reference {
+-    pub volume: f64,
+-    pub area: f64,
+-    pub moment: [f64; 3],
+-    /// For a non-planar cut we can only transport the kernel integral.
+-    /// Its drift under the move is additional to the whole-skin bound.
+-    pub needs_skin: bool,
+-    pub volume_rounding: f64,
+-    pub area_rounding: f64,
+-    /// Sum of the absolute changes by face. The area of one face can
+-    /// move even when the total area stays fixed.
+-    pub face_bound: f64,
+-}
+-
+-impl Reference {
+-    pub(crate) fn plus(mut self, other: Self) -> Self {
+-        self.needs_skin |= other.needs_skin;
+-        self.volume += other.volume;
+-        self.area += other.area;
+-        self.volume_rounding += other.volume_rounding;
+-        self.area_rounding += other.area_rounding;
+-        self.face_bound += other.face_bound;
+-        for i in 0..3 {
+-            self.moment[i] += other.moment[i];
+-        }
+-        self
+-    }
+-
+-    fn place(&mut self, at: [f64; 3], rotate: [f64; 3], scale: [f64; 3]) {
+-        let s = scale[0].abs();
+-        let (x, y, z) = super::placement_axes(rotate);
+-        let [a, b, c] = std::array::from_fn(|i| self.moment[i] * scale[i]);
+-        // Scale, rotate and translate, then apply the Jacobian to
+-        // every volume integral. Reflection preserves positive mass.
+-        self.moment = std::array::from_fn(|i| (x[i] * a + y[i] * b + z[i] * c + at[i] * self.volume) * s.powi(3));
+-        self.volume *= s.powi(3);
+-        self.volume_rounding *= s.powi(3);
+-        self.area *= s * s;
+-        self.area_rounding *= s * s;
+-        self.face_bound *= s * s;
+-    }
+-}
+-
+ /// The skin swept by welded corners. Keep the stock contribution even
+ /// when a later operation removes the edges we measured it on.
+ #[derive(Default, Debug, Clone, Copy)]
+@@ -65,84 +19,35 @@ pub struct ChamferWeld {
+     pub area: f64,
+     /// Largest local displacement, for boundaries on the result (mm).
+     pub distance: f64,
+-    /// A plane integral, or the integral before a rigid motion when
+-    /// there is no planar solution. Cleared by cuts and intersections.
+-    pub local: Option<Reference>,
++    /// For a single planar cut, an independent integral of its change
++    /// in volume and area. The stock sweeps remain for subsequent cuts.
++    pub local: Option<[f64; 2]>,
+ }
+ 
+ impl ChamferWeld {
+-    // Use the actual change of frame even with the skin bound. An
+-    // open trim contributes z n_z dA to volume and z² n_z dA / 2 to
+-    // first moment. A diagonal times the original volume allowance
+-    // alone cannot pay for moving two such shells far apart.
+-    pub(crate) fn reference(&self, k: &Kernel, body: &Body) -> Option<Reference> {
+-        if let Some(p) = self.local {
+-            return Some(p);
+-        }
+-        let mut copy = body.clone();
+-        let (volume, centre) = crate::query::volume_centre(k, &mut copy).ok()?;
+-        let area = brep_area(k, &mut copy, 1e-9).ok()?;
+-        (volume > 0.).then_some(Reference {
+-            volume,
+-            area,
+-            moment: centre.map(|x| x * volume),
+-            needs_skin: true,
+-            ..Reference::default()
+-        })
+-    }
+-
+-    // A rail and an arc can still be distinct on both input shells
+-    // but share a vertex on the join. Charge the resulting skin at
+-    // this new displacement, including in any later copies.
+-    pub(crate) fn joined(&mut self, k: &Kernel, body: &Body) {
+-        if let Ok(d) = separation(k, body, None, self.distance) {
+-            if d > self.distance {
+-                self.distance = d;
+-                if let Ok(strips) = edge_strips(k, body, d) {
+-                    self.area += strips;
+-                }
+-                if let Ok(area) = brep_area(k, &mut body.clone(), 1e-9) {
+-                    self.volume = self.volume.max(area * d);
+-                }
+-            }
+-        }
+-    }
+-
+     pub(crate) fn include(&mut self, other: Self) {
+-        if other.distance == 0. && other.local.is_none() {
++        if other.distance == 0. {
+             return;
+         }
+-        if self.distance == 0. && self.local.is_none() {
++        if self.distance == 0. {
+             *self = other;
+             return;
+         }
+-        self.local = self.local.zip(other.local).map(|(a, b)| a.plus(b));
++        self.local = self.local.zip(other.local).map(|(a, b)| [a[0] + b[0], a[1] + b[1]]);
+         self.volume += other.volume;
+         self.area += other.area;
+         self.distance = self.distance.max(other.distance);
+     }
+ 
+-    pub(crate) fn mirror(&mut self, normal: [f64; 3], center: [f64; 3], keep: bool) {
+-        let original = *self;
+-        if let Some(p) = &mut self.local {
+-            for i in 0..3 {
+-                if normal[i] != 0. {
+-                    p.moment[i] = 2. * center[i] * p.volume - p.moment[i];
+-                }
+-            }
+-        }
+-        if keep {
+-            self.include(original);
+-        }
++    pub(crate) fn add_copy(&mut self) {
++        self.include(*self);
+     }
+ 
+-    pub(crate) fn place(&mut self, at: [f64; 3], rotate: [f64; 3], scale: [f64; 3]) {
++    pub(crate) fn scale(&mut self, scale: [f64; 3]) {
+         let mut factors = scale.map(f64::abs);
+         factors.sort_by(f64::total_cmp);
+-        if factors[0] != factors[2] {
++        if scale != [1.; 3] {
+             self.local = None;
+-        } else if let Some(p) = &mut self.local {
+-            p.place(at, rotate, scale);
+         }
+         self.distance *= factors[2];
+         self.area *= factors[1] * factors[2];
+@@ -156,26 +61,18 @@ impl ChamferWeld {
+ // interior touch or a pair of merged intersections splits the trim here
+ // even when neither rail has a measurable setback error. The distance
+ // along an oblique trim may exceed the intersection zone by 1/sin(a).
+-fn separation(k: &Kernel, body: &Body, corners: Option<&HashSet<VertexId>>, mut distance: f64) -> Result<f64, BrepError> {
++fn separation(k: &Kernel, body: &Body, corners: &HashSet<VertexId>, mut distance: f64) -> Result<f64, BrepError> {
+     for id in p1::edges(body, None)? {
+         let (a, b) = edge::start_end_vertices(body, id)?;
+         let interval = body.edge(id)?.interval;
+         for (end, t) in [(a, interval.min()), (b, interval.max())] {
+-            let Some(v) = end.filter(|v| corners.is_none_or(|set| set.contains(v))) else {
++            let Some(v) = end.filter(|v| corners.contains(v)) else {
+                 continue;
+             };
+             let Some(curve) = edge::curve(body, id)? else { continue };
+             let p = body.vertex(v)?.point;
+             let Ok(q) = curve.evaluate_point(k, t) else { continue };
+             let shift = p.distance(q);
+-            // The join has no bevel map. Test contact in the edge
+-            // and body zones, not the new vertex's tolerance (it can
+-            // enclose both ends of an entire collapsed trim). At the
+-            // cut itself the mapped bevel includes arbitrarily long
+-            // slides along oblique neighbours.
+-            if corners.is_none() && shift > body.edge(id)?.tolerance + body.tolerance() {
+-                continue;
+-            }
+             let rounding = 128. * f64::EPSILON * p.length().max(1.);
+             if shift > distance + rounding {
+                 distance = shift + rounding;
+@@ -185,14 +82,6 @@ fn separation(k: &Kernel, body: &Body, corners: Option<&HashSet<VertexId>>, mut
+     Ok(distance)
+ }
+ 
+-fn edge_strips(k: &Kernel, stock: &Body, distance: f64) -> Result<f64, BrepError> {
+-    let mut area = 0.;
+-    for id in p1::edges(stock, None)? {
+-        area += 2. * distance * (edge_length(k, stock, id, 1e-9)? + 2. * distance);
+-    }
+-    Ok(area)
+-}
+-
+ pub(super) fn measure(
+     k: &Kernel,
+     stock: &mut Body,
+@@ -271,7 +160,7 @@ pub(super) fn measure(
+             distance = distance.max(gap + rounding);
+         }
+     }
+-    distance = separation(k, result, Some(&boundary.corners), distance)?;
++    distance = separation(k, result, &boundary.corners, distance)?;
+     if distance == 0. {
+         return Ok(ChamferWeld::default());
+     }
+@@ -284,13 +173,14 @@ pub(super) fn measure(
+     // original corner bound. Subtracting two integrals there can
+     // introduce more noise than the whole displacement.
+     let local = if distance > 128. * f64::EPSILON * size.max(1.) {
+-        planar::local(k, stock, result, snap, boundary, size, stock_area)
+-            .filter(|(_, cost)| *cost <= volume)
+-            .map(|(p, _)| p)
++        planar::local(k, stock, result, snap, boundary, size, stock_area).filter(|c| c[0] <= volume)
+     } else {
+         None
+     };
+-    let area = edge_strips(k, stock, distance)?;
++    let mut area = 0.;
++    for id in p1::edges(stock, None)? {
++        area += 2. * distance * (edge_length(k, stock, id, 1e-9)? + 2. * distance);
++    }
+     Ok(ChamferWeld {
+         volume,
+         area,
+diff --git a/vendor/csg_brep_model/src/ops/weld/planar.rs b/vendor/csg_brep_model/src/ops/weld/planar.rs
+index eb0e081df..716ffd973 100644
+--- a/vendor/csg_brep_model/src/ops/weld/planar.rs
++++ b/vendor/csg_brep_model/src/ops/weld/planar.rs
+@@ -91,7 +91,7 @@ pub(super) fn local(
+     boundary: &ChamferBoundary,
+     size: f64,
+     stock_area: f64,
+-) -> Option<(super::Reference, f64)> {
++) -> Option<[f64; 2]> {
+     let [target] = snap.targets.as_slice() else { return None };
+     if !matches!(target.curve.kind(), CurveKind::Line(_)) {
+         return None;
+@@ -147,7 +147,6 @@ pub(super) fn local(
+         }
+     }
+     let mut cut = Cut::default();
+-    let mut lost = 0.;
+     let mut residual = Vec::new();
+     for (f, old) in faces.into_iter().zip(&snap.faces) {
+         let Some((_, normal)) = old.plane else {
+@@ -173,13 +172,11 @@ pub(super) fn local(
+             points.push(p - origin);
+         }
+         let removed = cut.face(&points, normal, bevel, along, setback * projection, tol)?;
+-        lost += removed;
+         residual.push(face_area(k, stock, f, 1e-9).ok()? - removed);
+     }
+     let (v0, c0) = crate::query::volume_centre(k, stock).ok()?;
+     let mut copy = result.clone();
+     let (v, c) = crate::query::volume_centre(k, &mut copy).ok()?;
+-    let area = stock_area - lost + cut.bevel_area;
+     // Charge absolute changes before summing so a loss on one
+     // face cannot hide a gain on another (Properties of one face).
+     for f in p1::faces(result, None).ok()? {
+@@ -205,11 +202,11 @@ pub(super) fn local(
+         return None;
+     }
+     let mut moment_error = 0_f64;
+-    // Preserve the at-cut test for preferring the skin when the
+-    // subtraction loses resolution. Its cost is not the final charge.
+-    let mut moment = [0.; 3];
++    // A signed volume discrepancy can cancel even when a first
++    // moment changes. Reserve enough of the centre allowance separately
++    // for the norm of the centre error. The final box diagonal spans
++    // any two vertices, including after a rigid placement.
+     for (i, o) in [origin.x, origin.y, origin.z].into_iter().enumerate() {
+-        moment[i] = o * wanted + (c0[i] - o) * v0 - cut.moment[i];
+         let error = ((c0[i] - c[i]) * v0 - (o - c[i]) * cut.volume - cut.moment[i]).abs();
+         moment_error = moment_error.hypot(error);
+     }
+@@ -218,14 +215,5 @@ pub(super) fn local(
+     // Keep a rounding reserve even when large terms nearly cancel.
+     // Uncut curved faces also have the stock integral's accuracy.
+     let eps = if curved { 1e-9 } else { 64. * f64::EPSILON };
+-    let planes = super::Reference {
+-        volume: wanted,
+-        needs_skin: false,
+-        area,
+-        moment,
+-        volume_rounding: eps * (v0 + cut.work),
+-        area_rounding: eps * 2. * stock_area,
+-        face_bound: da,
+-    };
+-    Some((planes, dv + planes.volume_rounding))
++    Some([dv + eps * (v0 + cut.work), da + eps * 2. * stock_area])
+ }

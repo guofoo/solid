@@ -1,0 +1,10 @@
+ulimit -t 7200
+for job in "$@"; do
+case "$job" in
+ tracked) bash "$W/dw" head tracked;;
+ facade) bash "$W/run" facade cargo test --release --offline -p makepad-csg-brep-model --lib -- --skip a_worker_that_never_replies_times_out_and_receives_no_more_jobs;;
+ engine) bash "$W/run" engine cargo test --release --offline -p solid-engine --no-fail-fast;;
+ model) bash "$W/run" model cargo test --release --offline -p solid-model --no-fail-fast --test chamfer_runs --test chamferend --test shell_documents --test sketch_file_roundtrip;;
+ volumes) bash "$W/run" volumes tools/gate/volumes.sh;;
+ esac
+done

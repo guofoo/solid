@@ -1,0 +1,25 @@
+// A root is measured in its own frame. Once it becomes a child,
+// its pose is inside the integral. Both answers must hold the
+// same world centre (review DW).
+#[test]
+fn turn_a_root_into_an_operand(){
+ let mut rows=Rows::new();
+ for kind in [Upright,V]{
+ let Part{mut d,id,mut hand,..}=part(Plane::Xz,kind,false);
+ d.set_rotation(id,[90.,0.,0.]);
+ let mesh=built(&d.tagged_solid_of(id).unwrap()).unwrap();
+ let (local,dc)=mesh.shown_centre(0.);
+ let frame=d.world_matrix(id);
+ hand.c=rotated(hand.c,0,90.);
+ for (row,c) in frame.into_iter().zip(hand.c){
+ let world=row[3]+(0..3).map(|i|row[i]*local[i]).sum::<f64>();
+ assert!((world-c).abs()<=dc);
+ }
+ let other=d.duplicate(&[id])[0];
+ d.set_position(other,[50.,0.,0.]);
+ let union=d.combine(CombineMode::Union,&[id,other]).unwrap();
+ hand.v*=2.;hand.a*=2.;hand.c[0]+=25.;
+ rows.check(format!("turn {kind:?}"),d,union,hand,false);
+ }
+ rows.finish();
+}

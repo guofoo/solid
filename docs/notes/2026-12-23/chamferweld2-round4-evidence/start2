@@ -1,0 +1,13 @@
+set -e
+ulimit -t 2400
+python3 "$W/mixed.py"
+python3 "$W/curve.py"
+python3 "$W/refactor.py"
+td=crates/model/tests/chamfer_weld
+cat "$W/turn" >> "$td/motion.rs"
+rustfmt --edition 2021 --config max_width=120 "$td/motion.rs" "$td/contact.rs"
+bash "$W/test" turn turn_a_root
+bash "$W/test" mixture mixed_union || true
+bash "$W/test" curved-motion tangent_motions || true
+bash "$W/dw" head review || true
+bash "$W/test" curved-turn tangent_turns

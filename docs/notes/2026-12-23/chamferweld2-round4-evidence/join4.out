@@ -1,0 +1,47 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.21s
+     Running tests/chamfer_weld/main.rs (target/release/build/solid-model/95c97acf7e5638c9/out/chamfer_weld-95c97acf7e5638c9)
+
+running 1 test
+test motion::tangencies::touching_arc_probe ... OP Extrude { sketch: Sketch { shapes: [Path { start: [0.0, 0.0], segs: [Line([30.0, 0.0]), Line([30.0, 6.0]), ArcThrough { through: [15.0, 2.0], to: [0.0, 6.0] }, Line([0.0, 0.0])] }] }, plane: Xy, height: 20.0, both: false } 0
+GAP 0
+OP Extrude { sketch: Sketch { shapes: [Path { start: [0.0, 0.0], segs: [Line([30.0, 0.0]), Line([30.0, 6.0]), ArcThrough { through: [15.0, 2.0], to: [0.0, 6.0] }, Line([0.0, 0.0])] }] }, plane: Xy, height: 20.0, both: false } 0
+GAP 0
+OP Extrude { sketch: Sketch { shapes: [Path { start: [0.0, 0.0], segs: [Line([30.0, 0.0]), Line([30.0, 6.0]), ArcThrough { through: [15.0, 2.0], to: [0.0, 6.0] }, Line([0.0, 0.0])] }] }, plane: Xy, height: 20.0, both: false } 0
+GAP 0
+OP Chamfer { size: 1.99999, edges: EdgeSel { any: [EdgeFilter { top: false, bottom: false, y: None, within: None, dir: None, kind: None, convex: false, concave: false, seam: false, min_length: None, near: Some([15.0, 0.0, 0.0]) }], named: [] } } 0
+GAP 0
+VERT Vec3 { x: 30.000000000000004, y: 1.9999900000000022, z: 0.0 } 4e-5
+VERT Vec3 { x: -3.552713678800501e-15, y: 1.9999900000000004, z: 0.0 } 4e-5
+OP Chamfer { size: 1.99999, edges: EdgeSel { any: [EdgeFilter { top: false, bottom: false, y: None, within: None, dir: None, kind: None, convex: false, concave: false, seam: false, min_length: None, near: Some([15.0, 0.0, 0.0]) }], named: [] } } 0
+GAP 0
+VERT Vec3 { x: 30.000000000000004, y: 1.9999900000000022, z: 0.0 } 4e-5
+VERT Vec3 { x: -3.552713678800501e-15, y: 1.9999900000000004, z: 0.0 } 4e-5
+OP Place { at: [0.0, 0.0, 20.0], rotate: [0.0, 0.0, 0.0], scale: [1.0, 1.0, 1.0] } 0
+GAP 0
+VERT Vec3 { x: -3.552713678800501e-15, y: 1.9999900000000004, z: 20.0 } 4e-5
+VERT Vec3 { x: 30.000000000000004, y: 1.9999900000000022, z: 20.0 } 4e-5
+OP Boolean { mode: Union } 0
+DISP Vec3 { x: 7.499999999999985, y: 4.000000000000005, z: 20.0 } Vec3 { x: -1.2434497875801753e-14, y: 6.000000000000007, z: 20.0 } 7.7620873481300094 vt 7.762097348130023 et 0.00001 bt 0.00001 e EdgeId(3) end Some(VertexId(2)) Some(VertexId(5))
+DISP Vec3 { x: 7.499999999999985, y: 4.000000000000005, z: 20.0 } Vec3 { x: -1.2434497875801753e-14, y: 6.000000000000007, z: 20.0 } 7.7620873481300094 vt 7.762097348130023 et 0.00001 bt 0.00001 e EdgeId(4) end Some(VertexId(10)) Some(VertexId(5))
+DISP Vec3 { x: 14.999999999999996, y: 1.9999999999999998, z: 20.0 } Vec3 { x: 15.0, y: 1.9999900000000013, z: 20.0 } 0.0000099999999985112 vt 0.0000499999999985112 et 0.00004 bt 0.00001 e EdgeId(18) end Some(VertexId(11)) Some(VertexId(10))
+DISP Vec3 { x: 14.999999999999996, y: 1.9999999999999998, z: 20.0 } Vec3 { x: 15.0, y: 1.9999900000000013, z: 20.0 } 0.0000099999999985112 vt 0.0000499999999985112 et 0.00004 bt 0.00001 e EdgeId(19) end Some(VertexId(10)) Some(VertexId(12))
+DISP Vec3 { x: 7.499999999999985, y: 4.000000000000005, z: 20.0 } Vec3 { x: -1.2434497875801753e-14, y: 6.000000000000007, z: 20.0 } 7.7620873481300094 vt 7.762097348130023 et 0.00001 bt 0.00001 e EdgeId(21) end Some(VertexId(5)) Some(VertexId(14))
+GAP 0.000010000000711324047
+VERT Vec3 { x: 0.0, y: 1.9999900000000004, z: 20.0 } 4e-5
+VERT Vec3 { x: 14.999999999999996, y: 1.9999999999999998, z: 20.0 } 4.99999999985112e-5
+VERT Vec3 { x: 30.000000000000004, y: 1.9999900000000022, z: 0.0 } 4e-5
+VERT Vec3 { x: -3.552713678800501e-15, y: 1.9999900000000004, z: 0.0 } 4e-5
+VERT Vec3 { x: 30.0, y: 1.9999900000000022, z: 20.0 } 4e-5
+DISP Vec3 { x: 7.499999999999985, y: 4.000000000000005, z: 20.0 } Vec3 { x: -1.2434497875801753e-14, y: 6.000000000000007, z: 20.0 } 7.7620873481300094 vt 7.762097348130023 et 0.00001 bt 0.00001 e EdgeId(3) end Some(VertexId(2)) Some(VertexId(5))
+DISP Vec3 { x: 7.499999999999985, y: 4.000000000000005, z: 20.0 } Vec3 { x: -1.2434497875801753e-14, y: 6.000000000000007, z: 20.0 } 7.7620873481300094 vt 7.762097348130023 et 0.00001 bt 0.00001 e EdgeId(4) end Some(VertexId(10)) Some(VertexId(5))
+DISP Vec3 { x: 14.999999999999996, y: 1.9999999999999998, z: 20.0 } Vec3 { x: 15.0, y: 1.9999900000000013, z: 20.0 } 0.0000099999999985112 vt 0.0000499999999985112 et 0.00004 bt 0.00001 e EdgeId(18) end Some(VertexId(11)) Some(VertexId(10))
+DISP Vec3 { x: 14.999999999999996, y: 1.9999999999999998, z: 20.0 } Vec3 { x: 15.0, y: 1.9999900000000013, z: 20.0 } 0.0000099999999985112 vt 0.0000499999999985112 et 0.00004 bt 0.00001 e EdgeId(19) end Some(VertexId(10)) Some(VertexId(12))
+DISP Vec3 { x: 7.499999999999985, y: 4.000000000000005, z: 20.0 } Vec3 { x: -1.2434497875801753e-14, y: 6.000000000000007, z: 20.0 } 7.7620873481300094 vt 7.762097348130023 et 0.00001 bt 0.00001 e EdgeId(21) end Some(VertexId(5)) Some(VertexId(14))
+JOIN -0.00001 true 0.0001500001135354978 0.05088860611217158
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.21s
+

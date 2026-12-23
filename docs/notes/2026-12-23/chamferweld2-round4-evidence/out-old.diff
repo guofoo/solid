@@ -1,0 +1,29 @@
+diff --git a/vendor/csg_brep_model/src/ops/weld.rs b/vendor/csg_brep_model/src/ops/weld.rs
+index 9571bdc46..95eba7e00 100644
+--- a/vendor/csg_brep_model/src/ops/weld.rs
++++ b/vendor/csg_brep_model/src/ops/weld.rs
+@@ -256,22 +256,11 @@ pub(super) fn measure(
+         // its neighbour. For a longer slide require an old side corner
+         // at the requested setback AND a replacement on the bevel.
+         let zone = rail_zone + old.tolerance + rounding;
+-        if gap <= zone
+-            || (on_bevel
+-                && snap.targets.iter().any(|t| {
+-                    let projection = crate::tess::drop_point_on_curve(k, &t.curve, &t.interval, p, None, size);
+-                    let Ok(Some((_, _, d))) = projection else { return false };
+-                    (d - size).abs() <= zone
+-                        && [t.f1_id, t.f2_id].iter().any(|&side| {
+-                            makepad_csg_brep::topology::face::p4::vertices(stock, side, None, false, None)
+-                                .is_ok_and(|vs| vs.contains(&id))
+-                        })
+-                }))
+-        {
++        if gap <= zone {
+             distance = distance.max(gap + rounding);
+         }
+     }
+-    distance = separation(k, result, Some(&boundary.corners), distance)?;
++    
+     if distance == 0. {
+         return Ok(ChamferWeld::default());
+     }

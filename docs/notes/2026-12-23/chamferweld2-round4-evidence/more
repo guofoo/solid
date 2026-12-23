@@ -1,0 +1,14 @@
+set -e
+ulimit -t 2400
+test -z "$(git status --short)"
+p=crates/model/tests/chamfer_weld
+cp "$p/main.rs" "$W/saved-main"
+cp "$W/motion.rs" "$p/mechanism.rs"
+echo 'mod mechanism;' >> "$p/main.rs"
+code=0
+bash "$W/test" final-mechanism mechanism::mechanism || code=$?
+mv "$p/mechanism.rs" "$W/motion.rs"
+cp "$W/saved-main" "$p/main.rs"
+test "$code" = 0
+test -z "$(git status --short)"
+python3 "$W/read.py" final-mechanism

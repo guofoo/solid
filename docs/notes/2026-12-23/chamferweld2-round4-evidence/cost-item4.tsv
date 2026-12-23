@@ -1,0 +1,5 @@
+case	pass	figure	then	now
+MirrorDrop	built	v_step	0.01	0.1
+MirrorDrop	reopen	v_step	0.01	0.1
+RotateXz90_Union_vnotch	built	v_step	0.001	0.1
+RotateXz90_Union_vnotch	reopen	v_step	0.001	0.1

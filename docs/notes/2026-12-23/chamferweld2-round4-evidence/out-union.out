@@ -1,0 +1,22 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/vendor/csg_brep_model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.18s
+     Running unittests src/lib.rs (target/release/build/makepad-csg-brep-model/c7a2a8346f875b34/out/makepad_csg_brep_model-c7a2a8346f875b34)
+
+running 1 test
+test engine::weld_motion::touching_copies_do_not_add_their_skins ... FAILED
+
+failures:
+
+---- engine::weld_motion::touching_copies_do_not_add_their_skins stdout ----
+
+thread 'engine::weld_motion::touching_copies_do_not_add_their_skins' (343304833) panicked at vendor/csg_brep_model/src/engine/weld_motion.rs:83:5:
+incorrect integral sum (mirror, apart) [(false, false)]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    engine::weld_motion::touching_copies_do_not_add_their_skins
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 47 filtered out; finished in 0.05s
+
+error: test failed, to rerun pass `-p makepad-csg-brep-model --lib`

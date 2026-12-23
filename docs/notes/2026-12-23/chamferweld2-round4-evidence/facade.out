@@ -1,0 +1,54 @@
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.18s
+     Running unittests src/lib.rs (target/release/build/makepad-csg-brep-model/c7a2a8346f875b34/out/makepad_csg_brep_model-c7a2a8346f875b34)
+
+running 47 tests
+test engine::deadline_tests::priority_is_reserved_at_delivery_and_restored_on_send_failure ... ok
+test cost::tests::a_stage_counts_its_calls_items_and_cpu_only_while_enabled ... ok
+test engine::deadline_tests::a_cancelled_kernel_call_cannot_accumulate_jobs_behind_an_endless_loop ... ok
+test engine::deadline_tests::still_stopping_carries_stop_kind_and_timed_out_tracks_abandoned_worker ... ok
+test ops::chamfer_verdict_tests::a_chamfer_as_before_refuses_an_edge_read_in_part ... ok
+test ops::chamfer_verdict_tests::constant_non_right_angles_scale_by_tan_half_and_spread_above_tol_is_refused ... ok
+test ops::chamfer_verdict_tests::mixed_convexity_with_identical_angle_is_refused ... ok
+test ops::chamfer_verdict_tests::overhang_on_unknown_carrier_counts_unmeasured_without_refusing ... ok
+test ops::chamfer_verdict_tests::rail_measure_never_merges_nan_and_unmeasured_does_not_refuse ... ok
+test ops::chamfer_verdict_tests::zero_normal_sample_keeps_target_and_unmeasured_face_is_refused ... ok
+test ops::shell_check::bernstein::tests::bern1_helpers_match_analytic_polynomials ... ok
+test ops::shell_check::bernstein::tests::bern2_mul_deriv_split_and_clip_match_pointwise ... ok
+test ops::shell_check::bernstein::tests::binom_exact_up_to_40 ... ok
+test engine::weld_motion::scale_changes_the_integrals_with_their_dimension ... ok
+test ops::shell_check::tests::a_face_not_proven_over_the_whole_face_is_not_an_unreached_opening ... ok
+test engine::weld_motion::touching_copies_do_not_add_their_skins ... ok
+test engine::weld_motion::scale_keeps_the_skin_when_the_footprint_has_a_hole ... ok
+test ops::shell_check::tests::law_v_cone_checks_the_parent_net_including_a_cylinder ... ok
+test ops::shell_check::tests::law_v_cone_base_turn_is_in_the_angle_bound ... ok
+test ops::shell_check::tests::law_v_cone_axis_shift_is_in_the_angle_bound ... ok
+test ops::shell_check::tests::law_v_cone_charges_one_spacing_over_the_surviving_leg ... ok
+test ops::shell_check::tests::law_v_cone_net_spacing_does_not_relax_distance ... ok
+test ops::shell_check::tests::law_v_cone_holds_the_net_on_both_sides_of_the_spacing_limit ... ok
+test ops::shell_check::tests::law_v_cone_refuses_face_range_past_generator_knots ... ok
+test ops::shell_check::tests::law_v_cone_generator_runs_one_way_on_every_span ... ok
+test ops::shell_check::tests::law_v_cone_class_refuses_hidden_bumps ... ok
+test ops::shell_check::tests::law_v_plane_against_plane_holds_over_the_whole_face ... ok
+test ops::shell_check::tests::law_v_refuses_degree_above_cap_and_depth_above_cap ... ok
+test ops::shell_check::tests::law_v_nurb_map_and_trims_match_uv_domain_across_real_kinds ... ok
+test ops::shell_check::tests::law_v_spline_read_as_planar_is_held_over_its_patches ... ok
+test ops::shell_check::tests::law_v_refuses_review_cq_four_synthetic_bumps ... ok
+test ops::shell_check::tests::shallow_arc_shell_is_accepted_and_wrong_offsets_are_refused ... ok
+test ops::shell_check::tests::the_cone_bound_refuses_an_angle_budget_above_angle ... ok
+test ops::shell_check::tests::wall_check_refuses_dropped_inside_bevel_and_accepts_full_wall ... ok
+test ops::shell_check::tests::law_v_cylinder_class_refuses_hidden_bumps ... ok
+test ops::shell_route_tests::a_mitre_that_passes_is_the_answer ... ok
+test ops::shell_route_tests::a_refused_mitre_leaves_nothing_for_the_rolling_offset ... ok
+test ops::shell_route_tests::the_scan_names_each_route ... ok
+test ops::weld::the_move_along_the_trim ... ok
+test profile::tests::an_arc_that_starts_a_hair_past_its_half_turn_is_still_an_arc ... ok
+test ops::shell_check::tests::sampled_check_refuses_wrong_cylinder_and_cone_offsets ... ok
+test work_time::tests::cpu_from_several_kernel_calls_is_charged_to_the_same_recipe ... ok
+test work_time::tests::spent_counts_the_coordinator_and_the_kernel_worker ... ok
+test work_time::tests::waiting_for_a_processor_does_not_spend_the_builds_cpu_allowance ... ok
+test query::tests::closed_rim_trim_gap_matches_dense_distance_at_both_ends ... ok
+test ops::shell_round::tests::a_closed_cavity_with_the_wrong_radius_or_centre_fails_the_face_check ... ok
+test ops::shell_check::tests::law_v_generated_class_table_refuses_every_hidden_bump ... ok
+
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 14.21s
+

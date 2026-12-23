@@ -1,0 +1,133 @@
+6f50c75be Integrate the exposed tetrahedra of overlapping slanted copies
+165da1e08 Check moved chamfers against hand integrals before and after reopening
+a48ffdc67 Charge welds against the final mass properties and add independent fitted trim errors
+6a85f937a Test the disjoint shell and mirror guards and scaling of both weld allowances
+f586ab190 Carry cut integrals through poses and separated shells, and measure contact at a join
+95a49f492 Merge branch 'main' into chamferweld2
+403be523e Decision N-733 (the batch ready22s merged: law M and the sharp Shell corner; review DW of chamferweld2 not clean, the branch not merged, the charge ruled to be taken on the body that is written; two queued runs withdrawn, two batches without the branch on the node), with the node's note and the two messages
+3518be38d Changelog: the stepped Shell with a leaning face is built by its planes or refused (mitrefall2), with the Shells that refusal takes as still open (mitretopo2); one rule for a Shell's inside corners (shellcorner2)
+1a39d7167 Merge the batch ready22s: mitrefall2 (law M: a flat body's Shell is built by its face planes with every corner verified, or refused) and shellcorner2 (a Shell's inside corner between two flat faces is sharp whatever other faces the part has); the node's whole run in eight stages is green on this tree (L2150, decision N-733)
+a1bb8a415 Trial: main (308de232) with mitrefall2 (law M: a flat body's Shell by the face planes or refused) and shellcorner2 (a Shell's inside corner between two flat faces is sharp), as run green on the node in eight stages (L2150) (28e2667e), for its review and its whole run
+308de2323 Notes: review DW of chamferweld2 (not clean: a charge measured in the stock's frame is carried through a turn, a mirror and separated copies), its report and evidence
+52b8ac405 Decision N-732 (shellflush2 joined with law M and handed back; its kernel commits read by the architect: comments and two tests; the batch ready22v queued on the node; a second read briefed), with the report, its tables and the message
+cb1ce93c5 Decision N-731 (review DX of rebuildsay1 clean; its two test hooks on the display worker stand, a guard queued; three starts on readings and the load after them), with the review's report and evidence
+20d7a169b Decision N-730 (chamferflare2's go-on handed back; the trial over the queued batch; review DY briefed for agy; two starts; copysolo1's first launch refused a read and was launched again), with the report, its tables and the brief
+7a43f9715 Decision N-729 (review DV of shellflush2 clean, its join briefed; rebuildsay1 handed back, review DX briefed; the batch ready22u queued on the node; two starts; copysolo1 to agy), with the review's report and evidence, the engineer's report, the brief and the message
+67cd597c8 Notes: the farframes1 stage 1 brief (every Solid variant and exact step made far off and read at home on both routes, from the code's lists; a measurement that leaves its table as a test)
+f5afcc25e Decision N-728 (loftmatch1 joins the batch ready22s; where its Loft Shells meet law M the cutter comes before any erosion, the measured erosion kept behind a decline on a measured condition; three Codex starts prepared), with the message
+d0ec362fa Decision N-727 (mitretopo1's measurement: four constructions take law M's refusals from 786 to 60; ruled as the cutter's own code with shape checks; the chamferflare2 go-on started), with the report, its tables and the stage 2 message
+bd5a8c135 Decision N-726 (the second read of mirrorfuse1 round 6 not clean; the round not merged, its node run withdrawn; the accounting ruled the fault; copysolo1 briefed as a measurement), with the review's report and evidence and the brief
+691511d41 Decision N-725 (chamferflare2 handed back; the app's two tests move to the whole run's figure; the engineer joins main; wallsclose1 briefed), with the go-on message
+68ab206bf Notes: the chamferflare2 report (triangle cuts carried to the stock trims and checked at all four rail ends; the exact guard by section and span; two app tests expect the old edge) with its tables and logs
+736357ba5 Notes: the wallsclose1 stage 1 message (a Shell from triangles whose walls fit is refused: the cause, the class, the trials)
+cc179bfa4 Decision N-724 (chamferweld1 and shellcover1 on main: the batch ready22p green on the Mac mini in eight stages and merged; the changelog; what it frees), with the node's note
+9960e01bd Changelog: chamferweld1 (a welded Chamfer's figures say so; the notch case still open) and shellcover1 (a covered opening is refused; far Shells from triangles open), with the batch ready22p
+7eafc7fc8 Merge the batch ready22p (chamferweld1: a Chamfer that welds a corner charges its figures; shellcover1: a Shell whose picked face stays covered is refused, and a Shell from triangles is built where its stock is), green on the Mac mini in eight stages (L2149)
+08711519b Trial: main (76de0f94) with the batch ready22p (d11f1157: chamferweld1 and shellcover1 on the batch before it), green on the Mac mini in eight stages (L2149) (d11f1157), for its review and its whole run
+76de0f947 Decision N-723 (chamferweld2 handed back; the facade's commit read; review DW briefed for agy; review DV started; the pre-check of ready22s green), with the review's brief
+ae5378d2f Notes: the chamferweld2 report (a weld along the rail is measured at every bevel vertex; the local integral) with its tables and logs
+9c1d7f998 Decision N-722 (review DU of shellcorner2 clean; ready22s may merge on its whole run; the pre-check green in the engine and the model; the load)
+55deec572 Notes: review DU of shellcorner2 (clean), the report with its tables, probes and logs
+030f1b099 Decision N-721 (shellflush2 handed back; the kernel's commits read; review DV briefed for Opus; the join with mitrefall2 goes to its engineer; a figure of N-720 corrected), with the review's brief
+2b3e9ae25 Notes: the shellflush2 report (K in the kernel: the mitred inward offset closes its loops before the merge) with its tables and logs
+d2ac7fdec Decision N-720 (mirrorfuse1 round 6 handed back and in its second read; the batch ready22t queued as L2151; mitretopo1 started; the load; two wordings of N-719 corrected)
+d0908ccbb Notes: the brief of review DR's second read (mirrorfuse1 round 6 on today's main)
+0d98c693d Notes: the mirrorfuse1 round 6 report (the Opus engineer's hand-back, verbatim) with its tables, take-out logs and probes
+e82023593 Notes: the message of mitretopo1 stage 1 (a measurement of what the Shell's cutter declines on and what it takes to follow it)
+0730c936d Decision N-719 (review DT of mitrefall2: no wrong part or number, 23 right builds of eight parts refused; it does not hold the merge; mitretopo1 next; a correction of N-718 d), with the review's report and evidence
+b2a661652 Decision N-718 (four starts on readings: shellflush2, chamferflare2, the pre-check of ready22s, rebuildsay1; the interface of the worker's Rebuild)
+0273afa21 Notes: the rebuildsay1 brief names no folder outside the engineer's own (the platform is not opened; the two ways to hold the padding)
+8015fd59b Notes: the brief of rebuildsay1 (the Rebuild button's width read once, Rebuild offered where the exact worker failed, the settle guard's open classes)
+e525cfae2 Notes: the node's whole run of the batch ready22k (L2145, green in six stages)
+87ac43a1d Changelog: what moves the fields below when a build settles is held as a table (propsrows1, on main with the batch ready22k)
+4f5d4634f Decision N-717 (propsrows1 on main with the batch ready22k; shellflush1's measurement ruled K in the kernel; chamferflare1's ruled T and E as law R; review DU started), with the chamferflare1 report and tables and the two messages
+8931f031f Merge the batch ready22k: propsrows1, the Properties panel's settle table (what moves the fields below when a build settles, held as a table of 82 outcomes), on the Shell-net batch. Tested as c32e1147 on the node (L2145: engine, model, app, build, volumes, demos all 0; 3,287 passed, 0 failed; 34 demos; 39 volumes as recorded). Review DP clean (decision N-700).
+7be15e895 Trial: main (52120346) with today's main with the batch ready22k (c32e1147: the Shell-net batch with propsrows1, the settle table of the Properties panel), whose whole run on the node is green (L2145) (c32e1147), for its review and its whole run
+521203463 Notes: the shellflush1 stage 1 report (the measurement of an exact Shell of a boss flush with a sloping wall) with its tables, probes and logs
+017674714 Decision N-716 (shellcorner2 handed back and its facade commit read; review DU briefed; one batch ready22s with it and mitrefall2 queued behind ready22p; chamferweld2 started), with the engineer's report and tables and the review's brief
+28e2667e2 Trial: ready22q (2dd276d9) with the batch ready22q (2dd276d9) with shellcorner2 (8985c1e0: a Shell's inside corner between two flat faces is sharp), for its whole run in eight stages behind ready22p's (8985c1e0), for its review and its whole run
+eb98e637a Decision N-715 (chamferweld2 ruled and messaged on the branch's own head: law W, second part; three of review DS's hand figures corrected; ready22q's join read), with the message
+2dd276d9b Trial: ready22p (d11f1157) with the batch ready22p (d11f1157) with mitrefall2 (a54c2db2: law M), for a check of the join and its whole run behind ready22p's (a54c2db2), for its review and its whole run
+f0cd6f4d7 Decision N-714 (the second read of shellcover1's repair is clean; one batch ready22p for it and chamferweld1 queued on the node in place of two; review DT started), with the reviewer's report and logs
+d11f1157b Trial: ready22m (339efcfc) with the batch ready22m (339efcfc) with shellcover1 (83a1d926: the opening's check, with the closure asked first), for its whole run behind ready22m's (83a1d926), for its review and its whole run
+93f8f3246 Decision N-713 (review DS of chamferweld1: 14 rows that main writes the same do not hold the merge, queued as chamferweld2; ready22m and ready22n queued on the node, L2146 withdrawn; two starts), with the reviewer's report and tables
+339efcfc0 Trial: ready22k (c32e1147) with the batch ready22k (c32e1147: the Shell-net batch with propsrows1) with chamferweld1 (c607aee4: a Chamfer that welds a corner charges its figures), for its whole run in eight stages (c607aee4), for its review and its whole run
+02c4fe0cd Decision N-712 (review DR of mirrorfuse1 round 5 not clean on three findings; round 6 ruled and messaged; review DT given to agy), with the reviewer's report and tables and the round 6 message
+d25fa73d0 Decision N-711 (mitrefall1 stage 2 handed back with law M built; its trial in pre-check; review DT and chamferflare1's measurement briefed), with the engineer's report and tables and the two briefs
+8985c1e0e Model: the corner table's panic line counts the rows that are red, apart from its findings
+f27ca6b4c Decision N-710 (shellflush1's measurement and the second read of shellcover1's repair started; six workers, 1 : 2 : 3)
+58720069d Decision N-709 (chamferweld1's trial green on the app's module and review DS started; shellcover1's repair handed back and read; its second read briefed; a hand figure corrected), with the engineer's report and tables and the second-read message
+a54c2db28 Check contact on the rim of a hole and across separate patches
+bc66bafc9 Check 1,128 shell outcomes against plane integrals and record the six exact flush misses
+4569981e5 Model: the table of a Shell's inside corner on real documents, against main's (decision N-702)
+b525d8ad9 Facade: tests of the Shell's route and its two attempts (decision N-702)
+338f1a446 Facade: a Shell's inside corner between two flat faces is sharp whatever other faces the part has (decision N-702)
+fd2aad226 Decision N-708 (the Shell-net batch merged on the Mac mini's green whole run in eight stages; its changelog passage; the next batch running on the node), with the node's note
+2a1211e0f Changelog: the Shell check's bound on a stored bevel face's direction (shellnet1, on main since a6afd0d5), with what stays open as shellgen1
+8741a5c66 Use grouped supporting planes and preserve far placement refusals
+a6afd0d57 Merge the Shell-net batch (ready22i d15961ed: shellnet1, the Shell check's proof of a stored net's direction over the whole face), green on the Mac mini's whole run L2144 in eight stages (decision N-708)
+ddb9ce477 Trial: main (b0f0c0e3) with main with the Shell-net batch ready22i (d15961ed: shellnet1), green on the Mac mini's whole run L2144 in eight stages (d15961ed), for its review and its whole run
+d87b3f85e Refuse unverified shell offsets before sweeping oblique nonconvex stock
+736818824 Test a travelling shell corner against the moving face boundary
+b0f0c0e35 Decision N-707 (mitrefall1 stage 2 started; shellflush1's measurement briefed for a fresh Codex engineer), with the brief
+9a464d627 Decision N-706 (mitrefall1's measurement in: 487 of 1,125 figures outside their step on main; ruled as law M, trials A and B; six misses of the exact route queued as shellflush1; L2144 goes on as a node job), with the engineer's report and tables and the stage 2 message
+03c6f76b7 Decision N-705 (chamferweld1 handed back and its facade commit read; its trial pre-checked on the app's module before review DS; shellcorner1 stage 2 started), with the engineer's report and tables and review DS's brief
+83a1d9264 Require closed Shell triangles before attributing failure to a covered pick
+111d20190 Distinguish the unclosed Loft difference from a covered arm on closed walls
+1a12bf52c Decision N-704 (shellcorner1 stage 2 starts now on the Shell-net batch's commit d15961ed), with the brief's base corrected
+cd347fc64 Decision N-703 (the quick pre-check of ready22k green and the batch queued on the Mac mini as L2145; shellcover1 stage 4 started)
+45c530726 Decision N-702 (shellcorner1 stage 2 ruled: a flat inside corner is sharp whatever other faces the part has, the mitred offset first and the rolling offset where it is refused; to a fresh Opus engineer once shellnet1 is on main), with the brief
+b5d04c9df Decision N-701 (shellcover1 not clean: an unclosed Shell refused as a covered face, an app test red; ruled that the sentence is said only of a body that closes; back to its engineer; the batch cut again without it as ready22k), with review DQ's report and evidence and the stage 4 message
+c32e11475 Trial: ready22i (d15961ed) with the Shell-net batch (ready22i d15961ed) with propsrows1 (f94407c4), without shellcover1 whose head fails mass_properties::about::wall_sweep (f94407c4), for its review and its whole run
+8ed5d1e80 Decision N-700 (review DP of propsrows1 clean, its note queued as rebuildpad1 and the guards' open classes as settleguard2; review DR started), with the review's report and evidence
+fc58db926 Decision N-699 (mirrorfuse1 round 5 handed back: the loss against main repaired, the app's tests not run; review DR to a fresh agy reviewer on today's main; the load alarm restarted; the MacBook node's process not running), with the round's report and evidence and review DR's brief
+2c9415f26 Decision N-698 (mitrefall1 stage 1, a measurement, to the ribdraft1 engineer; farframes1 waits for review DQ; the pre-check of ready22i green in full; review DP started), with the message
+857b60c05 Decision N-697 (the batch of three on main on L2143; review DO clean; ready22i in its whole run L2144; review DQ resumed after a refused read; review DP cut on the new main), with the node's note and review DP's brief
+da7092df3 Changelog: the batch of three on main (ribdraft1 repaired with mitrefall1 still open; the exact volume's doubt at reach with its price; focusheld1's two notes)
+551ba7ee8 Merge the batch of three (ready22f, f2009a8f): focusheld1 round 3, exactdoubt1 stage 4 with centretiny1, ribdraft1; green in the node's whole run L2143 (engine, model, app, build, volumes, demos)
+f7ff58799 Review DO of shellnet1 (clean): the reviewer's report and its evidence
+61562dc2d Trial: main (661a0bc6) with the batch of three ready22f (f2009a8f: focusheld1 round 3, exactdoubt1 stage 4 with centretiny1, ribdraft1), green in the node's whole run L2143, with main's notes (f2009a8f), for its review and its whole run
+661a0bc62 Decision N-696 (propsrows1 and the shellcover1 go-on handed back; review DQ of shellcover1 to agy with windows, review DP of propsrows1 to Opus after the node's run is merged; the next batch), with the two reports and their evidence and review DQ's brief
+f94407c47 propsrows1: avoid copy_words false positive in settle guard diagnostic
+2a7ca1759 Derive the moved L's step from the two landings and the final integral
+588f7e70d propsrows1: first-frame readout widths, full settle/wrap tables and guards, Law 3 baseline place
+df0e71ec0 Decision N-695 (review DN of mirrorfuse1 round 4 not clean on one loss against main; round 5 to a fresh Opus engineer with the law's third case made exact; the node's next batch cut without the branch), with the review's report and evidence and the round 5 brief
+d15961ed8 Trial: ready22f (f2009a8f) with the batch ready22f with shellnet1 (02d16f37), for a pre-check and an eight-stage whole run beside review DO (02d16f37), for its review and its whole run
+8a4c115c9 Count the Shell landing separately from final reach in the exact-volume table
+deb422529 Hold both far Shell figures and the ten recovered Chamfer chain routes
+2a7eb2c31 Merge branch 'ready22f' into shellcover1
+6ff93f1d5 Decision N-694 (chamferfit1's measurement in; the near-fit Chamfer ruled: the weld stands and the doubt is charged, law W; the kernel trial not pursued, the owner can overrule; review DO started), with the report and its tables and the stage 2 brief
+2cf761591 Decision N-693 (L2143 queued for ready22f; shellnet1 in, its facade change read by the architect, review DO; shellcover1 stage 2 in, its go-on; propsrows1's hung probe and its resume; the pre-check leaves the model's nine slowest binaries to the node), with the two reports and their tables, review DO's brief and the two go-on messages
+a825dcd56 Decision N-692 (the batch of four on main on L2142; review DM clean; N-691's citation corrected; the pre-check's model run cut to the binaries a batch can move; mirrorfuse1 round 4 cut on the new main for review DN), with review DN's brief
+b58ed93bd The node's whole runs of ready20b (L2141) and of the batch of four ready22b (L2142): the note
+20ccca938 Changelog at the merge of the batch of four (260133d9): the Shell check bounded over whole faces and what is still open on it (shellnet1, lawvarms1); the covered opening's measurement and ruling; the far Loft written whole (N-688); Properties shows a long figure whole, with what still moves (propsrows1) and the worker's reason without Rebuild (workersay1); ribdraft1's fault measured; the Chamfer chain's ends and the shaft as Properties shows it; a Chamfer wider than its face refused; chamferfit1, chamferflare1, farpicture1 as still open
+260133d90 Merge the batch of four with round 11 (meet22 3f06e538, cut on today's main as merge22): chamfersize1 round 10, shellwalls1 round 5 with its merge of chamfersize1 and its go-on, shelldrop1 (law V and its go-on), propswrap1b round 3, and the far-Shell table's repair (decisions N-684, N-685, N-689, N-690, N-691). The node's whole run L2142 of 31465347: model, app (1688 passed), build, 39 volumes and 34 demos green; the engine green but for the one test that the allowed file repairs (N-656 e: crates/engine/tests/shell_far.rs, read by the architect, green on this tree in the engine's whole crate).
+3bdae94d1 Trial: main (9116fbc8) with the batch of four with round 11 (meet22, 3f06e538), cut on today's main for its merge: the notes are main's, the rest is the batch's (3f06e538), for its review and its whole run
+9116fbc89 Review DM, the short second read of exactdoubt1 stage 4 with centretiny1 on the batch (trial 2a079e64 against 3f06e538): the report (agy), Clean, with its tables, probes, take-out logs, window dumps and parts
+2135230e9 Check 620 Shell documents, both sides of every bracket, leaning Lofts and the cost of moving
+2863fab83 Expect the covered-face reason at collapsed bevels and keep the rounded lip cavity check
+f2f1f35c9 Prove air reaches beyond the support plane without parity rays near a seam
+10be15d52 Use the plane solver centre and retain the planar fallback precision limit
+02d16f379 Hold the far bevel posts to their routes, hand figures and walls
+0d08f735c Bound the stored Shell net and its oriented normal against the common cone
+1f4d33298 Decision N-691 (round 11 in: the batch merges as meet22 on L2142; review DK of ribdraft1 ruled clean for the merge, its eight findings main's too, queued as mitrefall1; stage 4's second merge to a fresh reviewer DM; the next batch ready22f), with review DM's brief
+cc3c8b13e Review DK of ribdraft1 (c981bf7a): the report (agy), Not clean on eight findings that are main's too by its own probes, with its documents, probe program, hand calculation and outputs
+e210e9fa3 chamfersize1 round 11 on the batch (meet22, 3f06e538): the engineer's report (Opus): the two far posts' bodies right on both trees, the test reads the chain's sentence round the table's reason and holds the hand figure
+5bf4ee1f1 Require refusal in both flat tables for lip 2176–2177 and draft 3525 and odd 3533–3549
+e5fa6da1c Refuse each unreachable Shell opening and verify a newly open patch on both routes
+54f99ea5d exactdoubt1 stage 4, the second merge (the batch ready22b merged into centretiny1, head 13e18960): the report (Codex), with its tables
+7c769e116 Count the landing of exact Shell offsets even on a sketch drawn in place
+a53ca0d14 Build every triangle Shell in the stock frame and charge both translations
+0175aa959 Decision N-690 (L2141 red on the two known tests and on a fourth meeting, shelldrop1's far-Shell table reading the chain's sentence; round 11 on the batch; the pre-check gains the engine's and the model's crates), with the message to the engineer
+013b10a8e Decision N-689 (review DJ's second read clean; every review the batch ready22b needs is in; it merges on its whole run)
+1a10422bf Review DJ's second read: its probe program and take-out script beside the evidence
+bfeaa52c2 Review DJ's second read (shellwalls1's merge and go-on, chamfersize1 round 10, on the trial 6d198137): the report (agy), Clean, with its probe outputs, logs, documents and window pictures
+a32deb377 Decision N-688 (loftmatch1 handed back: round 4 merged, Lofts 100 km out wrong through its own hand-back; law 1 of shellcover1 stage 2 is the repair, started ahead on the batch), with the message to shellcover1's engineer
+312787ae0 loftmatch1: the engineer's hand-back (Opus), saved verbatim (shellwalls1 round 4 merged; Lofts 100 km out written wrong by the sampled route since its own hand-back; the owed runs cut)
+3e4a2f729 Decision N-687 (review DL clean; review DK's first run ended on a refused command and is resumed with the engineer's folder readable; workersay1 queued)
+1ca8da69e Review DL of propswrap1 round 3: the report (Opus), Clean, saved verbatim; its three observations on the guard join propsrows1's brief (item 2)
+439645a1b Decision N-686 (ready22b pre-checked green and queued as L2142; stage 4's second merge started ahead, on the batch; reviews DL and DK started), with the message to stage 4's engineer
+c357e7e84 Decision N-685 (propswrap1 round 3 back; one batch of four, ready22b, and focusheld1 on top as ready22c; the pre-check running; review DL briefed), with the review's brief
+900a3440b propswrap1 round 3: the engineer's report (agy), saved verbatim (the worker's two reasons as five rows of the settle table; 885 rows green; take-out red)
+498ea7b6c propsrows1's brief: the Chamfer chain's composed sentences join item 2 (rows and the guard), and the shaft's wording is asked for a ruling (N-680 f, N-684 b)
+8e2aa0f18 Decision N-684 (chamfersize1 round 10 right on both points; git merges it with shellwalls1's head, trial 6d198137; the batch in two; review DJ's second read), with the message to the reviewer

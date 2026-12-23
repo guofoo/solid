@@ -1,0 +1,43 @@
+/// Mass properties of the intended cut. Keep the first moment rather
+/// than an average of centres so separated operands add directly.
+#[derive(Clone, Copy, Debug)]
+pub struct Planes {
+    pub volume: f64,
+    pub area: f64,
+    pub moment: [f64; 3],
+    pub volume_rounding: f64,
+    pub area_rounding: f64,
+    /// Sum of the absolute changes by face. The area of one face can
+    /// move even when the total area stays fixed.
+    pub face_bound: f64,
+}
+
+impl Planes {
+    fn plus(mut self, other: Self) -> Self {
+        self.volume += other.volume;
+        self.area += other.area;
+        self.volume_rounding += other.volume_rounding;
+        self.area_rounding += other.area_rounding;
+        self.face_bound += other.face_bound;
+        for i in 0..3 {
+            self.moment[i] += other.moment[i];
+        }
+        self
+    }
+
+    fn place(&mut self, at: [f64; 3], rotate: [f64; 3], scale: [f64; 3]) {
+        let s = scale[0].abs();
+        let (x,y,z) = super::placement_axes(rotate);
+        let [a,b,c] = std::array::from_fn(|i| self.moment[i]*scale[i]);
+        // Scale, rotate and translate, then apply the Jacobian to
+        // every volume integral. Reflection preserves positive mass.
+        self.moment = std::array::from_fn(|i|
+            (x[i]*a+y[i]*b+z[i]*c+at[i]*self.volume)*s.powi(3));
+        self.volume *= s.powi(3);
+        self.volume_rounding *= s.powi(3);
+        self.area *= s*s;
+        self.area_rounding *= s*s;
+        self.face_bound *= s*s;
+    }
+}
+

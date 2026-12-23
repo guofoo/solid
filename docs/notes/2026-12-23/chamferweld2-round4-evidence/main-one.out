@@ -1,0 +1,16 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/crates/model)
+error[E0624]: method `bounds` is private
+   --> crates/model/tests/chamfer_weld/motion.rs:48:43
+    |
+ 48 |  Ok(m)=>{eprintln!("BOX {k} {:?} {} {}",m.bounds(),m.positions.iter().filter(|p|p[0]<500.).count(),m.positions.len());let v=m.shown...
+    |                                           ^^^^^^ private method
+    |
+   ::: crates/engine/src/digits.rs:258:5
+    |
+258 |     fn bounds(&self) -> [P3; 2] {
+    |     --------------------------- private method defined here
+
+For more information about this error, try `rustc --explain E0624`.
+error: could not compile `solid-model` (test "chamfer_weld") due to 1 previous error

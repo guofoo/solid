@@ -1,0 +1,16 @@
+set -e
+ulimit -t 2400
+test -z "$(git status --short)"
+python3 "$W/repair.py"
+src=vendor/csg_brep_model/src
+cp "$W/weld_motion.rs" "$src/engine/weld_motion.rs"
+printf '\n#[cfg(test)]\nmod weld_motion;\n' >> "$src/engine.rs"
+git apply "$W/probe.diff"
+td=crates/model/tests/chamfer_weld
+cp "$W/classes.rs" "$td/motion.rs"
+cp "$W/trim.rs" "$td/trim.rs"
+echo 'mod trim;' >> "$td/main.rs"
+sed -i '' 's/^fn bevel(/pub(super) fn bevel(/' "$td/contact.rs"
+rustfmt --edition 2021 --config max_width=120 "$src/ops/weld.rs" "$src/engine/weld_motion.rs" "$td/motion.rs" "$td/trim.rs"
+bash "$W/run" check-box cargo test --release --offline -p makepad-csg-brep-model --lib weld_motion || true
+bash "$W/test" check-trim fitted_trim_and_weld

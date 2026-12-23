@@ -1,0 +1,19 @@
+set -e
+ulimit -t 2400
+export DW_TAG="$1"
+if test "$2" = tracked; then
+ names="dw_item6_7_9"
+ filters="item6_tracked_parts"
+else
+ names="dw_regressions_vs_base dw_item2_3 dw_item4_5"
+ filters="--skip item2_inside_conditions --skip item5_unseen_welds"
+fi
+args=""
+for name in $names; do
+ cp "$W/$name.rs" "crates/model/tests/$name.rs"
+ args="$args --test $name"
+done
+code=0
+bash "$W/run" "$1-$2" cargo test --release --offline -p solid-model $args --no-fail-fast -- $filters --nocapture --test-threads=1 || code=$?
+for name in $names; do mv "crates/model/tests/$name.rs" "$W/$name.rs"; done
+exit "$code"

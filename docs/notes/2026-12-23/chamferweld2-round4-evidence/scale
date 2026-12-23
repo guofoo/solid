@@ -1,0 +1,6 @@
+ulimit -t 2400
+export DW_TAG=head
+python3 "$W/scale.py"
+cp "$W/scale.rs" crates/engine/tests/dw_scale.rs
+bash "$W/run" "$1" cargo test --release --offline -p solid-engine --test dw_scale
+mv crates/engine/tests/dw_scale.rs "$W/scale.rs"

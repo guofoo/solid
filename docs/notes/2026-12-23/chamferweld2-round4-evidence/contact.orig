@@ -1,0 +1,502 @@
+//! Intersections of the requested rail with the stock boundary.
+//! The hand cut on a prism is z < Size - y, even past the notch's tip.
+use super::*;
+use solid_engine::shown_step;
+use solid_model::{Shape, ShapeKind};
+use std::f64::consts::SQRT_2;
+pub(super) struct Table {
+    place: TempPlace,
+    pub group: String,
+    red: Vec<String>,
+    rows: usize,
+    routes: std::collections::BTreeMap<String, Vec<(i64, char)>>,
+}
+impl Table {
+    pub fn row(&mut self, name: String, mut d: Document, c: ItemId, f: Figures) {
+        // Two reflections give a saved translation of exactly one kilometre.
+        let c = if name.starts_with("placed") {
+            let image = d.mirror_with_mode(c, Plane3::Yz, 0., false, true).unwrap();
+            d.mirror_with_mode(image, Plane3::Yz, 500000., false, true).unwrap()
+        } else {
+            c
+        };
+        let path = self.place.join("contact.solid");
+        let mut first = None;
+        for pass in ["built", "open"] {
+            if pass == "open" {
+                d.save(&path).unwrap();
+                d = Document::open(&path).unwrap();
+            }
+            let key = format!("{}{name} {pass}", self.group);
+            self.rows += 1;
+            let solid = d.tagged_solid_of(c).unwrap();
+            let mut f = f;
+            if name.starts_with("placed") {
+                f.c[0] += 1e6;
+            }
+            let answer = built(&solid);
+            let route = match &answer {
+                Ok(m) if m.exact => 'E',
+                Ok(_) => 'A',
+                Err(_) => 'F',
+            };
+            let (label, gap) = name.rsplit_once(' ').unwrap();
+            let nm = (gap.parse::<f64>().unwrap() * 1e6).round() as i64;
+            let family = format!("{}{label}", self.group);
+            if pass == "built" {
+                self.routes.entry(family.clone()).or_default().push((nm, route));
+            } else {
+                assert_eq!(self.routes[&family].last(), Some(&(nm, route)), "{key}");
+            }
+            let m = match answer {
+                Ok(m) => m,
+                Err(_) => continue, // Matched against the route table below.
+            };
+            let v = m.shown_volume(0.);
+            let a = m.shown_area(0.);
+            let (p, dc) = m.shown_centre(0.);
+            let good = (v.value - f.v).abs() <= v.error
+                && (a.value - f.a).abs() <= a.error
+                && (0..3).all(|i| (p[i] - f.c[i]).abs() <= dc);
+            let step = shown_step(v.error);
+            // Check the price separately from coverage. All of these were
+            // previously written one or more decimal places coarser.
+            let limit = match (family.as_str(), nm) {
+                ("size_2000mm", -50) | ("pattern_mirror" | "circular", -10) => 100.,
+                ("scalelong", -50) => 0.1,
+                ("scalehuge", 45) => 1000.,
+                _ => f64::INFINITY,
+            };
+            if step > limit {
+                self.red.push(format!("{key} volume step {step} exceeds {limit}"));
+            }
+            let reading = [v.value, v.error, a.value, a.error, p[0], p[1], p[2], dc].map(f64::to_bits);
+            if let Some(before) = first.replace(reading) {
+                assert_eq!(reading, before, "{key}");
+            }
+            if !good {
+                self.red
+                    .push(format!("{key}: hand {f:?}, got {v:?} {a:?} {p:?} ± {dc}"));
+            }
+        }
+    }
+}
+pub(super) fn polygon(p: &[Point]) -> Section {
+    let mut sec = Section::default();
+    for i in 0..p.len() {
+        sec.line(p[i], p[(i + 1) % p.len()]);
+    }
+    sec
+}
+// Clip the footprint at y = s. On each signed triangle integrate the
+// linear cut height and the quadratic first moments by the midpoint rule
+// on its three sides (exact through degree two).
+pub(super) fn wedge(p: &[Point], s: f64) -> Figures {
+    let stock = polygon(p).prism(20.);
+    let mut v = 0.;
+    let mut moment = [0.; 3];
+    let mut area = stock.a;
+    for i in 0..p.len() {
+        let mut a = p[i];
+        let mut b = p[(i + 1) % p.len()];
+        if a[1] >= s && b[1] >= s {
+            continue;
+        }
+        if a[1] > s || b[1] > s {
+            let hit = [a[0] + (s - a[1]) * (b[0] - a[0]) / (b[1] - a[1]), s];
+            if a[1] > s {
+                a = hit
+            } else {
+                b = hit
+            }
+        }
+        area -= (a[0] - b[0]).hypot(a[1] - b[1]) * (s - (a[1] + b[1]) / 2.);
+        // Fan from (0,s). Clipping segments lying on y=s have zero fan area.
+        let signed = (a[0] * (b[1] - s) - b[0] * (a[1] - s)) / 2.;
+        area += (SQRT_2 - 1.) * signed;
+        for (u, w) in [(a, b), (a, [0., s]), (b, [0., s])] {
+            let x = (u[0] + w[0]) / 2.;
+            let y = (u[1] + w[1]) / 2.;
+            let z = s - y;
+            let dv = z * signed / 3.;
+            v += dv;
+            for (m, t) in moment.iter_mut().zip([x, y, z / 2.]) {
+                *m += dv * t;
+            }
+        }
+    }
+    Figures {
+        v: stock.v - v,
+        a: area,
+        c: std::array::from_fn(|i| (stock.v * stock.c[i] - moment[i]) / (stock.v - v)),
+    }
+}
+fn extrude(d: &mut Document, plane: Plane, segments: Vec<Segment>) -> ItemId {
+    let sk = d.add_sketch(plane);
+    d.sketch_add(
+        sk,
+        Outline::Path {
+            start: [0.; 2],
+            segments,
+        },
+    )
+    .unwrap();
+    d.extrude(sk, 20.).unwrap()
+}
+pub(super) fn bevel(d: &mut Document, ex: ItemId, s: f64, named: bool) -> ItemId {
+    let p = [15., 0., 0.];
+    let ch = d.chamfer(ex, s, vec![p]).unwrap();
+    if named {
+        let m = built(&d.tagged_solid_of(ex).unwrap()).unwrap();
+        let ix = m.edge_at(p).unwrap();
+        d.set_pick_names(ch, vec![m.edge_name_at(ix as usize, p)]);
+    }
+    ch
+}
+const GAPS: [f64; 11] = [-1e-3, 1e-3, -1e-4, -4.5e-5, -3e-5, -1e-5, 0., 1e-5, 3e-5, 4.5e-5, 1e-4];
+fn notches(table: &mut Table) {
+    let mut profiles = vec![
+        ("mid_vnotch".to_string(), vec![[30., 6.], [15., 2.], [0., 6.]], true),
+        (
+            "mid_rect_notch".into(),
+            vec![[30., 6.], [18., 6.], [18., 2.], [12., 2.], [12., 6.], [0., 6.]],
+            false,
+        ),
+        ("taper".into(), vec![[30., 5.], [0., 2.]], false),
+        ("placed".into(), vec![[30., 6.], [15., 2.], [0., 6.]], true),
+    ];
+    for angle in [5f64, 10., 15., 30., 60.] {
+        profiles.push((
+            format!("slanted{angle}"),
+            vec![[30., 6.], [2. / angle.to_radians().tan(), 2.]],
+            false,
+        ));
+    }
+    for x in [0f64, 7.5, 15., 30.] {
+        for angle in [30f64, 60., 90., 120., 150., 0.] {
+            let half = if angle == 0. {
+                3.
+            } else {
+                (4. * (angle / 2.).to_radians().tan()).min(6.)
+            };
+            let h = if angle == 0. {
+                6.
+            } else {
+                2. + half / (angle / 2.).to_radians().tan()
+            };
+            let mut p = vec![];
+            if x < 30. {
+                p.extend([[30., h], [x + half, h]]);
+                if angle == 0. {
+                    p.push([x + half, 2.]);
+                }
+            }
+            if angle != 0. || x == 0. || x == 30. {
+                p.push([x, 2.]);
+            }
+            if x > 0. {
+                if angle == 0. {
+                    p.push([x - half, 2.]);
+                }
+                p.extend([[x - half, h], [0., h]]);
+            }
+            profiles.push((format!("notch{x}_{angle}"), p, false));
+        }
+    }
+    for (name, profile, named) in profiles {
+        let mut p = vec![[0., 0.], [30., 0.]];
+        p.extend(profile);
+        for plane in [Plane::Xy, Plane::Xz] {
+            for gap in GAPS {
+                let s = 2. + gap;
+                let mut f = wedge(&p, s);
+                if plane == Plane::Xz {
+                    f.c = [f.c[0], f.c[2], -f.c[1]];
+                }
+                let mut d = Document::new();
+                let ex = extrude(
+                    &mut d,
+                    plane,
+                    p[1..].iter().chain(&p[..1]).map(|&to| Segment::Line { to }).collect(),
+                );
+                let c = bevel(&mut d, ex, s, named);
+                table.row(format!("{name} {plane:?} {gap}"), d, c, f);
+            }
+        }
+    }
+}
+// At a height t above the two chamfered bottom edges the remaining
+// rectangle has sides width - r and depth - r with r = max(s-t,0).
+fn meeting(table: &mut Table) {
+    for (w, l) in [(20., 20.), (2., 40.)] {
+        for gap in GAPS {
+            let s = 2. + gap;
+            let mut d = Document::new();
+            let b = d.add(ShapeKind::Box);
+            d.set_shape(
+                b,
+                Shape::Box {
+                    width: w,
+                    height: 2.,
+                    depth: l,
+                },
+            );
+            let c = d.chamfer(b, s, vec![[w / 2., -1., 0.], [0., -1., l / 2.]]).unwrap();
+            let t = s.min(2.);
+            let cut = (w + l) * t * t / 2. - t.powi(3) / 3.;
+            let v = 2. * w * l - cut;
+            let a = 2. * (w * l + 2. * (w + l)) - 2. * (w + l) * t + ((w + l) * t - t * t) * SQRT_2;
+            let centre = -((w * l * t * t / 2. - (w + l) * t.powi(3) / 3. + t.powi(4) / 4.) / 2.) / v;
+            let y = (cut - (w + l) * t.powi(3) / 6. + t.powi(4) / 12.) / v;
+            table.row(
+                format!("meeting{w} {gap}"),
+                d,
+                c,
+                Figures {
+                    v,
+                    a,
+                    c: [centre, y, centre],
+                },
+            );
+        }
+    }
+}
+fn curved(table: &mut Table) {
+    for gap in GAPS {
+        let mut d = Document::new();
+        let s = 2. + gap;
+        let b = d.add(ShapeKind::Box);
+        d.set_shape(
+            b,
+            Shape::Box {
+                width: 30.,
+                height: 40.,
+                depth: 10.,
+            },
+        );
+        d.set_position(b, [0.; 3]);
+        let cyl = d.add(ShapeKind::Cylinder);
+        d.set_shape(
+            cyl,
+            Shape::Cylinder {
+                radius: 8.,
+                height: 60.,
+            },
+        );
+        d.set_position(cyl, [15., 0., 5.]);
+        let cut = d.combine(CombineMode::Cut, &[b, cyl]).unwrap();
+        let ch = d.chamfer(cut, s, vec![[15., 0., -5.]]).unwrap();
+        let t = s.min(2.);
+        let q = 16. * PI;
+        let base = 300. - q - t * t / 2.;
+        let per = 64. + 4. * PI + t * (SQRT_2 - 2.);
+        let off = 32. / (3. * PI);
+        let x = (-q * (15. - off) - t * t / 2. * (15. - t / 3.)) / base;
+        let z = (-q * (5. - off) - t * t / 2. * (-5. + t / 3.)) / base;
+        table.row(
+            format!("bool_strip {gap}"),
+            d,
+            ch,
+            Figures {
+                v: base * 40.,
+                a: 2. * base + per * 40.,
+                c: [x, 0., z],
+            },
+        );
+        for bore in [false, true] {
+            let (d, c, f) = dip(bore, gap);
+            table.row(format!("dip{bore} {gap}"), d, c, f);
+        }
+    }
+}
+pub(super) fn dip(bore: bool, gap: f64) -> (Document, ItemId, Figures) {
+    let s = 2. + gap;
+    let mut d = Document::new();
+    let r = if bore { 2. } else { 241. / 8. };
+    let height = if bore { 10. } else { 6. };
+    let mut seg = vec![Segment::Line { to: [30., 0.] }, Segment::Line { to: [30., height] }];
+    seg.push(if bore {
+        Segment::Line { to: [0., height] }
+    } else {
+        Segment::Arc {
+            through: [15., 2.],
+            to: [0., 6.],
+        }
+    });
+    seg.push(Segment::Line { to: [0., 0.] });
+    let ex = extrude(&mut d, Plane::Xy, seg);
+    let base = if bore {
+        d.hole(
+            ex,
+            4.,
+            None,
+            FacePick {
+                point: [15., 4., 20.],
+                normal: [0., 0., 1.],
+            },
+        )
+        .unwrap()
+    } else {
+        ex
+    };
+    let c = bevel(&mut d, base, s, !bore);
+    let mut a = polygon(&[[0., 0.], [30., 0.], [30., height], [0., height]]);
+    if bore {
+        a.add(-PI * r * r, [15., 4.], 2. * PI * r);
+    } else {
+        let half = (15. / r).asin();
+        a.arc([15., 2. + r], r, -PI / 2. + half, -PI / 2. - half);
+    }
+    let st = a.prism(20.);
+    let mut cut = 15. * s * s;
+    let mut my = cut * s / 3.;
+    let mut mz = my;
+    let mut area = st.a + 30. * s * (SQRT_2 - 2.) - s * s;
+    // Where the rail crosses the arc, subtract the circular segment
+    // from the footprint and restore its missing wedge.
+    if gap > 0. {
+        let half = (1. - gap / r).acos();
+        for i in 0..256 {
+            let t = half * (i as f64 + 0.5) / 256.;
+            let dy = r * t.sin() * half / 256.;
+            let y = 2. + r * (1. - t.cos());
+            let strip = 2. * r * t.sin() * dy;
+            let dv = strip * (s - y);
+            cut -= dv;
+            my -= dv * y;
+            mz -= dv * (s - y) / 2.;
+            area -= (SQRT_2 - 1.) * strip + 2. * r * (s - y) * half / 256.;
+        }
+    }
+    let v = st.v - cut;
+    (
+        d,
+        c,
+        Figures {
+            v,
+            a: area,
+            c: [15., (st.v * st.c[1] - my) / v, (st.v * 10. - mz) / v],
+        },
+    )
+}
+// Integrate the crossing cylinders at z = 4 sin(t). At each z the
+// removed interval is twice the half chord of the outside cylinder.
+// Simpson's rule includes the tangent endpoints without a singularity.
+fn crossed(s: f64) -> Figures {
+    let bevel = PI * s * s * (10. - s / 3.);
+    let mut v = 2000. * PI - bevel;
+    let mut my = -10. * bevel + PI * (10. * s.powi(3) / 3. - s.powi(4) / 12.);
+    let mut a = 20. * PI * (20. - s) + PI * (100. + (10. - s).powi(2)) + PI * (20. - s) * s * SQRT_2;
+    let split = ((6. - s) / 4.).min(1.).acos();
+    for (lo, hi) in [(0., split), (split, PI / 2.)] {
+        const N: usize = 1024;
+        for i in 0..=N {
+            let t = lo + (hi - lo) * i as f64 / N as f64;
+            let dt = 2. * (hi - lo) / (3. * N as f64)
+                * if i == 0 || i == N {
+                    1.
+                } else if i % 2 == 0 {
+                    2.
+                } else {
+                    4.
+                };
+            let z = 4. * t.sin();
+            let half = 4. * t.cos();
+            let x = (100. - z * z).sqrt();
+            let dv = 4. * x * half * half * dt;
+            v -= dv;
+            my -= 4. * dv;
+            let excess = (s - 6. + half).max(0.);
+            let rim = ((10. - excess).powi(2) - z * z).sqrt();
+            a -= dt * (2. * (2. * half - excess) * 10. / x * half - 8. * (x + rim) + 2. * SQRT_2 * half * (x - rim));
+            if excess > 0. {
+                // Replace the missing part of the bore by the difference of
+                // the two chords. Integrate over y in this short cap as well.
+                for j in 0..=8 {
+                    let depth = excess * j as f64 / 8.;
+                    let chord = ((10. - depth).powi(2) - z * z).sqrt();
+                    let factor = if j == 0 || j == 8 {
+                        1.
+                    } else if j % 2 == 0 {
+                        2.
+                    } else {
+                        4.
+                    };
+                    let added = 2. * (x - chord) * excess * half * dt * factor / 24.;
+                    v += added;
+                    my += added * (10. - s + depth);
+                }
+            }
+        }
+    }
+    Figures {
+        v,
+        a,
+        c: [0., my / v, 0.],
+    }
+}
+fn rims(table: &mut Table) {
+    for gap in GAPS.into_iter().chain([-5e-5, 5e-5]) {
+        let (d, ch, f) = rim(gap);
+        table.row(format!("rim {gap}"), d, ch, f);
+    }
+}
+pub(super) fn rim(gap: f64) -> (Document, ItemId, Figures) {
+    let mut d = Document::new();
+    let b = d.add(ShapeKind::Cylinder);
+    d.set_shape(
+        b,
+        Shape::Cylinder {
+            radius: 10.,
+            height: 20.,
+        },
+    );
+    d.set_position(b, [0.; 3]);
+    let t = d.add(ShapeKind::Cylinder);
+    d.set_shape(
+        t,
+        Shape::Cylinder {
+            radius: 4.,
+            height: 30.,
+        },
+    );
+    d.set_rotation(t, [0., 0., 90.]);
+    d.set_position(t, [0., 4., 0.]);
+    let cut = d.combine(CombineMode::Cut, &[b, t]).unwrap();
+    let s = 2. + gap;
+    let ch = d.chamfer(cut, s, vec![[0., 10., 10.]]).unwrap();
+    (d, ch, crossed(s))
+}
+#[test]
+fn along_the_rail() {
+    let mut t = Table {
+        place: TempPlace::new("rail-contact"),
+        group: String::new(),
+        red: vec![],
+        rows: 0,
+        routes: Default::default(),
+    };
+    super::prisms::run(&mut t);
+    meeting(&mut t);
+    curved(&mut t);
+    rims(&mut t);
+    notches(&mut t);
+    // Compare the entire route table, so a refusal cannot pass
+    // for a covered figure. Within a family read in increasing Size.
+    // E is exact, A is about, F is refused.
+    let mut routes = String::new();
+    for (label, mut rows) in t.routes {
+        rows.sort_unstable();
+        let marks: String = rows.iter().map(|r| r.1).collect();
+        routes.push_str(&format!("{label} {marks}\n"));
+    }
+    assert_eq!(routes, include_str!("routes.txt"));
+    assert_eq!(t.rows, 1942);
+    assert!(
+        t.red.is_empty(),
+        "{} of {} outside, first {}",
+        t.red.len(),
+        t.rows,
+        t.red[0]
+    );
+}

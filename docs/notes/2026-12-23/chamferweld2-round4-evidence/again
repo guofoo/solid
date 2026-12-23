@@ -1,0 +1,13 @@
+set -e
+test -z "$(git status --short)"
+git diff HEAD^2 HEAD -- vendor/csg_brep_model crates/engine > "$W/r3.diff"
+git apply -R "$W/r3.diff"
+code=0
+git apply "$W/probe.diff"
+cp "$W/one.rs" crates/model/tests/chamfer_weld/motion.rs
+bash "$W/test" main-one2 mechanism || code=$?
+mv crates/model/tests/chamfer_weld/motion.rs "$W/one.rs"
+git apply -R "$W/probe.diff"
+git apply "$W/r3.diff"
+git status --short
+exit "$code"

@@ -1,0 +1,22 @@
+diff --git a/crates/model/tests/chamfer_weld/contact.rs b/crates/model/tests/chamfer_weld/contact.rs
+index b23df37e7..aab09cf64 100644
+--- a/crates/model/tests/chamfer_weld/contact.rs
++++ b/crates/model/tests/chamfer_weld/contact.rs
+@@ -91,7 +91,7 @@ pub(super) fn polygon(p: &[Point]) -> Section {
+ // Clip the footprint at y = s. On each signed triangle integrate the
+ // linear cut height and the quadratic first moments by the midpoint rule
+ // on its three sides (exact through degree two).
+-fn wedge(p: &[Point], s: f64) -> Figures {
++pub(super) fn wedge(p: &[Point], s: f64) -> Figures {
+     let stock = polygon(p).prism(20.);
+     let mut v = 0.;
+     let mut moment = [0.; 3];
+diff --git a/crates/model/tests/chamfer_weld/main.rs b/crates/model/tests/chamfer_weld/main.rs
+index 4c46d661a..9714afe7d 100644
+--- a/crates/model/tests/chamfer_weld/main.rs
++++ b/crates/model/tests/chamfer_weld/main.rs
+@@ -431,3 +431,4 @@ fn the_last_strip() {
+ 
+ mod contact;
+ mod prisms;
++mod motion;

@@ -1,0 +1,2 @@
+ulimit -t 2400
+bash "$W/run" "$1" cargo test --release --offline -p solid-model --test chamfer_weld -- "$2" --nocapture --test-threads=1

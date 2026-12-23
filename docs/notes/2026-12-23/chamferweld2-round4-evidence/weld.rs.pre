@@ -1,0 +1,336 @@
+//! A bevel can weld a rail to a stock edge in the blend's intersection
+//! zone (N-694). This is part of the body's accuracy, independent of the
+//! test of a measured rail against Size.
+mod planar;
+use super::{Body, BrepError, EdgeId, Kernel};
+use crate::tess::{ChamferBoundary, ChamferSnapshot};
+use makepad_csg_brep::mass::integrator::properties::{brep_area, edge_length};
+use makepad_csg_brep::topology::brep::p1;
+use makepad_csg_brep::topology::{edge, VertexId};
+use std::collections::HashSet;
+
+/// Mass properties in the frame of the current body. Keep the first moment rather
+/// than an average of centres so separated operands add directly.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Reference {
+    pub volume: f64,
+    pub area: f64,
+    pub moment: [f64; 3],
+    /// For a non-planar cut we can only transport the kernel integral.
+    /// Its drift under the move is additional to the whole-skin bound.
+    pub needs_skin: bool,
+    pub volume_rounding: f64,
+    pub area_rounding: f64,
+    /// Sum of the absolute changes by face. The area of one face can
+    /// move even when the total area stays fixed.
+    pub face_bound: f64,
+}
+
+impl Reference {
+    pub(crate) fn plus(mut self, other: Self) -> Self {
+        self.needs_skin |= other.needs_skin;
+        self.volume += other.volume;
+        self.area += other.area;
+        self.volume_rounding += other.volume_rounding;
+        self.area_rounding += other.area_rounding;
+        self.face_bound += other.face_bound;
+        for i in 0..3 {
+            self.moment[i] += other.moment[i];
+        }
+        self
+    }
+
+    fn place(&mut self, at: [f64; 3], rotate: [f64; 3], scale: [f64; 3]) {
+        let s = scale[0].abs();
+        let (x, y, z) = super::placement_axes(rotate);
+        let [a, b, c] = std::array::from_fn(|i| self.moment[i] * scale[i]);
+        // Scale, rotate and translate, then apply the Jacobian to
+        // every volume integral. Reflection preserves positive mass.
+        self.moment = std::array::from_fn(|i| (x[i] * a + y[i] * b + z[i] * c + at[i] * self.volume) * s.powi(3));
+        self.volume *= s.powi(3);
+        self.volume_rounding *= s.powi(3);
+        self.area *= s * s;
+        self.area_rounding *= s * s;
+        self.face_bound *= s * s;
+    }
+}
+
+/// The skin swept by welded corners. Keep the stock contribution even
+/// when a later operation removes the edges we measured it on.
+#[derive(Default, Debug, Clone, Copy)]
+pub struct ChamferWeld {
+    /// Volume swept on the stocks, including every copy (mm³).
+    pub volume: f64,
+    /// Area of strips along the old boundaries (mm²).
+    pub area: f64,
+    /// Largest local displacement, for boundaries on the result (mm).
+    pub distance: f64,
+    /// A plane integral, or the integral before a rigid motion when
+    /// there is no planar solution. Cleared by cuts and intersections.
+    pub local: Option<Reference>,
+}
+
+impl ChamferWeld {
+    // Use the actual change of frame even with the skin bound. An
+    // open trim contributes z n_z dA to volume and z² n_z dA / 2 to
+    // first moment. A diagonal times the original volume allowance
+    // alone cannot pay for moving two such shells far apart.
+    pub(crate) fn reference(&self, k: &Kernel, body: &Body) -> Option<Reference> {
+        if let Some(p) = self.local {
+            return Some(p);
+        }
+        let mut copy = body.clone();
+        let (volume, centre) = crate::query::volume_centre(k, &mut copy).ok()?;
+        let area = brep_area(k, &mut copy, 1e-9).ok()?;
+        (volume > 0.).then_some(Reference {
+            volume,
+            area,
+            moment: centre.map(|x| x * volume),
+            needs_skin: true,
+            ..Reference::default()
+        })
+    }
+
+    // A rail and an arc can still be distinct on both input shells
+    // but share a vertex on the join. Charge the resulting skin at
+    // this new displacement, including in any later copies.
+    pub(crate) fn joined(&mut self, k: &Kernel, body: &Body) {
+        if let Ok(d) = separation(k, body, None, self.distance) {
+            if d > self.distance {
+                self.distance = d;
+                if let Ok(area) = brep_area(k, &mut body.clone(), 1e-9) {
+                    self.volume = self.volume.max(area * d);
+                }
+            }
+        }
+    }
+
+    pub(crate) fn include(&mut self, other: Self) {
+        if other.distance == 0. && other.local.is_none() {
+            return;
+        }
+        if self.distance == 0. && self.local.is_none() {
+            *self = other;
+            return;
+        }
+        self.local = self.local.zip(other.local).map(|(a, b)| a.plus(b));
+        self.volume += other.volume;
+        self.area += other.area;
+        self.distance = self.distance.max(other.distance);
+    }
+
+    pub(crate) fn mirror(&mut self, normal: [f64; 3], center: [f64; 3], keep: bool) {
+        let original = *self;
+        if let Some(p) = &mut self.local {
+            for i in 0..3 {
+                if normal[i] != 0. {
+                    p.moment[i] = 2. * center[i] * p.volume - p.moment[i];
+                }
+            }
+        }
+        if keep {
+            self.include(original);
+        }
+    }
+
+    pub(crate) fn place(&mut self, at: [f64; 3], rotate: [f64; 3], scale: [f64; 3]) {
+        let mut factors = scale.map(f64::abs);
+        factors.sort_by(f64::total_cmp);
+        if factors[0] != factors[2] {
+            self.local = None;
+        } else if let Some(p) = &mut self.local {
+            p.place(at, rotate, scale);
+        }
+        self.distance *= factors[2];
+        self.area *= factors[1] * factors[2];
+        self.volume *= factors.iter().product::<f64>();
+    }
+}
+
+// An edge has both a trimmed carrier and topological endpoints. In a
+// weld the vertex can stay on either carrier. Compare *all* incidences
+// at the new faces, including the stock trims terminating there. An
+// interior touch or a pair of merged intersections splits the trim here
+// even when neither rail has a measurable setback error. The distance
+// along an oblique trim may exceed the intersection zone by 1/sin(a).
+fn separation(k: &Kernel, body: &Body, corners: Option<&HashSet<VertexId>>, mut distance: f64) -> Result<f64, BrepError> {
+    for id in p1::edges(body, None)? {
+        let (a, b) = edge::start_end_vertices(body, id)?;
+        let interval = body.edge(id)?.interval;
+        for (end, t) in [(a, interval.min()), (b, interval.max())] {
+            let Some(v) = end.filter(|v| corners.is_none_or(|set| set.contains(v))) else {
+                continue;
+            };
+            let Some(curve) = edge::curve(body, id)? else { continue };
+            let p = body.vertex(v)?.point;
+            let Ok(q) = curve.evaluate_point(k, t) else { continue };
+            let shift = p.distance(q);
+            // The join has no bevel map. Test contact in the edge
+            // and body zones, not the new vertex's tolerance (it can
+            // enclose both ends of an entire collapsed trim). At the
+            // cut itself the mapped bevel includes arbitrarily long
+            // slides along oblique neighbours.
+            if corners.is_none() && shift > body.edge(id)?.tolerance + body.tolerance() {
+                continue;
+            }
+            let rounding = 128. * f64::EPSILON * p.length().max(1.);
+            if shift > distance + rounding {
+                distance = shift + rounding;
+            }
+        }
+    }
+    Ok(distance)
+}
+
+pub(super) fn measure(
+    k: &Kernel,
+    stock: &mut Body,
+    result: &Body,
+    edges: &[EdgeId],
+    size: f64,
+    snap: &ChamferSnapshot,
+    boundary: &ChamferBoundary,
+) -> Result<ChamferWeld, BrepError> {
+    // A single end can weld even when both rails were measured. Compare
+    // uncut corners to the nearest final vertex, ignoring roundoff. The
+    // selected edge's own ends are supposed to be cut away.
+    let mut removed = HashSet::new();
+    let mut rail_zone = 0.0_f64;
+    let mut distance = 0.0_f64;
+    for (&edge, target) in edges.iter().zip(&snap.targets) {
+        removed.extend(target.v_start);
+        removed.extend(target.v_end);
+        let zone = 4. * stock.edge(edge)?.tolerance;
+        rail_zone = rail_zone.max(zone);
+        // A consumed side can leave the old vertex fixed and move the
+        // rail instead. Measure only that side of this edge.
+        for (index, face) in [(target.f1_idx, target.f1_id), (target.f2_idx, target.f2_id)] {
+            if boundary.surviving.contains(&index) {
+                continue;
+            }
+            if let Some(width) = crate::query::width_on(k, stock, edges, Some((edge, face)))? {
+                let gap = (size - width).abs();
+                let rounding = 32. * f64::EPSILON * width.max(size);
+                if gap > rounding && gap <= zone + stock.tolerance() + rounding {
+                    distance = distance.max(gap + rounding);
+                }
+            }
+        }
+    }
+    let vertices = p1::vertices(result, None)?;
+    for id in p1::vertices(stock, None)? {
+        if removed.contains(&id) {
+            continue;
+        }
+        let old = stock.vertex(id)?;
+        let p = old.point;
+        if result.vertex(id).is_ok_and(|v| v.point == p) {
+            continue;
+        }
+        let mut gap = f64::INFINITY;
+        let mut on_bevel = false;
+        for &new in &vertices {
+            let d = p.distance(result.vertex(new)?.point);
+            if d < gap {
+                gap = d;
+                on_bevel = boundary.corners.contains(&new);
+            }
+        }
+        // edge_solutions uses the rail's four zones plus the boundary's.
+        let rounding = 8. * f64::EPSILON * p.max_dimension().max(1.);
+        if gap <= rounding {
+            continue;
+        }
+        // The zone limits the miss across a rail, never the slide along
+        // its neighbour. For a longer slide require an old side corner
+        // at the requested setback AND a replacement on the bevel.
+        let zone = rail_zone + old.tolerance + rounding;
+        if gap <= zone
+            || (on_bevel
+                && snap.targets.iter().any(|t| {
+                    let projection = crate::tess::drop_point_on_curve(k, &t.curve, &t.interval, p, None, size);
+                    let Ok(Some((_, _, d))) = projection else { return false };
+                    (d - size).abs() <= zone
+                        && [t.f1_id, t.f2_id].iter().any(|&side| {
+                            makepad_csg_brep::topology::face::p4::vertices(stock, side, None, false, None)
+                                .is_ok_and(|vs| vs.contains(&id))
+                        })
+                }))
+        {
+            distance = distance.max(gap + rounding);
+        }
+    }
+    distance = separation(k, result, Some(&boundary.corners), distance)?;
+    if distance == 0. {
+        return Ok(ChamferWeld::default());
+    }
+
+    // Charge the entire skin once at the largest displacement. For area,
+    // each old edge bounds two faces. Allow both ends to move as well.
+    let stock_area = brep_area(k, stock, 1e-9)?;
+    let volume = distance * stock_area;
+    // Below the resolution of the carrier comparison retain the
+    // original corner bound. Subtracting two integrals there can
+    // introduce more noise than the whole displacement.
+    let local = if distance > 128. * f64::EPSILON * size.max(1.) {
+        planar::local(k, stock, result, snap, boundary, size, stock_area)
+            .filter(|(_, cost)| *cost <= volume)
+            .map(|(p, _)| p)
+    } else {
+        None
+    };
+    let mut area = 0.;
+    for id in p1::edges(stock, None)? {
+        area += 2. * distance * (edge_length(k, stock, id, 1e-9)? + 2. * distance);
+    }
+    Ok(ChamferWeld {
+        volume,
+        area,
+        distance,
+        local,
+    })
+}
+
+#[test]
+fn the_move_along_the_trim() {
+    use crate::{guarded, new_kernel, profile::Frame, query, stack_size, CancelToken};
+    use makepad_csg_cad::{Shape, Sketch};
+    let check = || -> Result<(), BrepError> {
+        let mut k = new_kernel();
+        let frame = Frame {
+            origin: [0.; 3],
+            u: [1., 0., 0.],
+            v: [0., 1., 0.],
+        };
+        let mut missed = vec![];
+        for degrees in [15_f64, 30., 60.] {
+            let a = degrees.to_radians();
+            let sk = Sketch::new(vec![Shape::Polygon {
+                points: vec![[0., 0.], [30., 0.], [30., 6.], [2. / a.tan(), 2.]],
+                fillet: 0.,
+            }]);
+            for gap in [1e-5, 3e-5, 4.5e-5] {
+                let mut b = super::extrude(&mut k, &sk, &frame, [0., 0., 1.], 20.)?;
+                let picked = query::edges(&k, &mut b)?
+                    .into_iter()
+                    .find(|e| e.mid == [15., 0., 0.])
+                    .unwrap()
+                    .id;
+                let (_, weld) = super::chamfer_with_weld(&mut k, &mut b, &[picked], 2. - gap)?;
+                // Intersection of y = Size with y = x tan(a).
+                let slide = gap / a.sin();
+                if weld.distance < slide - 1e-10 {
+                    missed.push((degrees, gap, slide, weld.distance));
+                }
+            }
+        }
+        assert!(missed.is_empty(), "angle, gap, slide, measured: {missed:?}");
+        Ok(())
+    };
+    std::thread::Builder::new()
+        .stack_size(stack_size())
+        .spawn(move || guarded(stack_size(), &CancelToken::new(), None, check).unwrap())
+        .unwrap()
+        .join()
+        .unwrap();
+}

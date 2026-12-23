@@ -1,0 +1,4 @@
+ulimit -t 2400
+cp "$W/scale-family.rs" crates/engine/tests/scale_family.rs
+bash "$W/run" "$1" cargo test --release --offline -p solid-engine --test scale_family
+mv crates/engine/tests/scale_family.rs "$W/scale-family.rs"

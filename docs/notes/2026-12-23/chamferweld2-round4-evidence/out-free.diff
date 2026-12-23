@@ -1,0 +1,13 @@
+diff --git a/crates/engine/src/exact.rs b/crates/engine/src/exact.rs
+index 598014124..40fcab948 100644
+--- a/crates/engine/src/exact.rs
++++ b/crates/engine/src/exact.rs
+@@ -522,7 +522,7 @@ impl Exact {
+             [lo, hi],
+         );
+         mesh.fitted.standing = moved_through(&steps, [lo, hi]);
+-        let weld = properties.chamfer_weld;
++        let mut weld = properties.chamfer_weld; weld.local = None; weld.distance = 0.;
+         let skin = weld.distance > 0. && weld.local.is_none_or(|p| p.needs_skin);
+         if mesh.fitted.standing > 0. || skin {
+             mesh.fitted.edges = crate::finish_spread::area_and_edges(&source)[1];

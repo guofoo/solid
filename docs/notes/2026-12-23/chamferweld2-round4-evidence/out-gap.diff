@@ -1,0 +1,13 @@
+diff --git a/vendor/csg_brep_model/src/ops/weld.rs b/vendor/csg_brep_model/src/ops/weld.rs
+index 9571bdc46..5d125ccf1 100644
+--- a/vendor/csg_brep_model/src/ops/weld.rs
++++ b/vendor/csg_brep_model/src/ops/weld.rs
+@@ -167,7 +167,7 @@ fn separation(k: &Kernel, body: &Body, corners: Option<&HashSet<VertexId>>, mut
+             let Some(curve) = edge::curve(body, id)? else { continue };
+             let p = body.vertex(v)?.point;
+             let Ok(q) = curve.evaluate_point(k, t) else { continue };
+-            let shift = p.distance(q);
++            let shift = (p.y - q.y).abs();
+             // The join has no bevel map. Test contact in the edge
+             // and body zones, not the new vertex's tolerance (it can
+             // enclose both ends of an entire collapsed trim). At the

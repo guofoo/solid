@@ -1,0 +1,21 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 24.02s
+     Running tests/chamfer_weld/main.rs (target/release/build/solid-model/95c97acf7e5638c9/out/chamfer_weld-95c97acf7e5638c9)
+
+running 1 test
+test trim::fitted_trim_and_weld_add ... 
+thread 'trim::fitted_trim_and_weld_add' (343308742) panicked at crates/model/tests/chamfer_weld/trim.rs:125:5:
+["-0.000045 built dV 0.0067350639301366755 +/- 0.006757498368626229", "-0.000045 open dV 0.0067350639301366755 +/- 0.006757498368626229", "-0.00003 built dV 0.004485083051804395 +/- 0.004507517491125158", "-0.00003 open dV 0.004485083051804395 +/- 0.004507517491125158", "0.00001 built dV 0.0015148944512475282 +/- 0.0015075327349729408", "0.00001 open dV 0.0015148944512475282 +/- 0.0015075327349729408", "0.00003 built dV 0.004514880948590871 +/- 0.004507519233465934", "0.00003 open dV 0.004514880948590871 +/- 0.004507519233465934", "0.000045 built dV 0.006764861817828205 +/- 0.006757500103565513", "0.000045 open dV 0.006764861817828205 +/- 0.006757500103565513"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    trim::fitted_trim_and_weld_add
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 49.53s
+
+error: test failed, to rerun pass `-p solid-model --test chamfer_weld`

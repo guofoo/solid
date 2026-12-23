@@ -1,0 +1,26 @@
+set -e
+ulimit -t 2400
+for name in "$@"; do
+ test -z "$(git status --short)"
+ code=0
+ case "$name" in
+ carried)
+  git diff 95a49f492 HEAD -- crates/engine/src vendor/csg_brep_model/src/engine.rs vendor/csg_brep_model/src/ops.rs vendor/csg_brep_model/src/ops > "$W/product.diff"
+  git apply -R "$W/product.diff"
+  python3 "$W/take4.py" "$name";;
+ mirror|union|max) python3 "$W/take4.py" "$name";;
+ *) python3 "$W/take.py" "$name";;
+ esac
+ git diff > "$W/out-$name.diff"
+ case "$name" in
+ gap) bash "$W/run" "out-$name" cargo test --release --offline -p makepad-csg-brep-model --lib the_move_along_the_trim || code=$?;;
+ mirror|union) bash "$W/run" "out-$name" cargo test --release --offline -p makepad-csg-brep-model --lib touching_copies_do_not_add || code=$?;;
+ carried) bash "$W/test" "out-$name" turn_a_root || code=$?;;
+ max) bash "$W/test" "out-$name" fitted_trim_and_weld || code=$?;;
+ *) bash "$W/test" "out-$name" along_the_rail || code=$?;;
+ esac
+ git apply -R "$W/out-$name.diff"
+ test -z "$(git status --short)"
+ test "$code" = 101
+ rg 'panicked at' "$W/out-$name.out" |head -1
+done

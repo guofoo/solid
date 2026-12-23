@@ -1,0 +1,6 @@
+set -e
+ulimit -t 2400
+for file in vendor/csg_brep_model/src/ops/weld.rs vendor/csg_brep_model/src/ops.rs vendor/csg_brep_model/src/engine.rs crates/model/tests/chamfer_weld/motion/tangencies.rs; do cp "$file" "$W/${file##*/}.pre"; done
+python3 "$W/join.py"
+bash "$W/test" join4 touching_arc_probe || true
+for file in vendor/csg_brep_model/src/ops/weld.rs vendor/csg_brep_model/src/ops.rs vendor/csg_brep_model/src/engine.rs crates/model/tests/chamfer_weld/motion/tangencies.rs; do cp "$W/${file##*/}.pre" "$file"; done

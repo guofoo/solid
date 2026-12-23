@@ -1,0 +1,4 @@
+set -e
+ulimit -t 9000
+test -z "$(git status --short)"
+bash "$W/run" "$1" cargo test --release --offline -p solid-model --test chamfer_weld -- "${2:-}" --nocapture --test-threads=1

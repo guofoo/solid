@@ -1,0 +1,19 @@
+diff --git a/vendor/csg_brep_model/src/ops/weld.rs b/vendor/csg_brep_model/src/ops/weld.rs
+index 9571bdc46..8d1d524a0 100644
+--- a/vendor/csg_brep_model/src/ops/weld.rs
++++ b/vendor/csg_brep_model/src/ops/weld.rs
+@@ -283,13 +283,7 @@ pub(super) fn measure(
+     // Below the resolution of the carrier comparison retain the
+     // original corner bound. Subtracting two integrals there can
+     // introduce more noise than the whole displacement.
+-    let local = if distance > 128. * f64::EPSILON * size.max(1.) {
+-        planar::local(k, stock, result, snap, boundary, size, stock_area)
+-            .filter(|(_, cost)| *cost <= volume)
+-            .map(|(p, _)| p)
+-    } else {
+-        None
+-    };
++    let local = None;
+     let area = edge_strips(k, stock, distance)?;
+     Ok(ChamferWeld {
+         volume,

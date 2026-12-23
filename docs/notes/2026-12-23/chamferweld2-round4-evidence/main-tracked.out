@@ -1,0 +1,31 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/crates/model)
+warning: unused import: `Plane3`
+ --> crates/model/tests/dw_item6_7_9.rs:3:88
+  |
+3 | use solid_engine::{shown_step, BuildError, FacePick, Mesh, MeshEngine, Outline, Plane, Plane3, Segment, Solid};
+  |                                                                                        ^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `CombineMode`
+ --> crates/model/tests/dw_item6_7_9.rs:4:25
+  |
+4 | use solid_model::{Axis, CombineMode, Document, ItemId, PatternKind, Shape, ShapeKind};
+  |                         ^^^^^^^^^^^
+
+warning: unused import: `SQRT_2`
+ --> crates/model/tests/dw_item6_7_9.rs:6:28
+  |
+6 | use std::f64::consts::{PI, SQRT_2};
+  |                            ^^^^^^
+
+warning: `solid-model` (test "dw_item6_7_9") generated 3 warnings (run `cargo fix --test "dw_item6_7_9" -p solid-model` to apply 3 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.05s
+     Running tests/dw_item6_7_9.rs (target/release/build/solid-model/1951e29d89796464/out/dw_item6_7_9-1951e29d89796464)
+
+running 1 test
+test item6_tracked_parts ... [item6_tracked] tag=main count=237 missing=0
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 427.82s
+

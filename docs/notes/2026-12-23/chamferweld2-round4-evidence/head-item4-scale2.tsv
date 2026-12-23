@@ -1,0 +1,13 @@
+stock	scale	local_before	local_after	v_raw	v_hand	v_err	v_ok	a_raw	a_hand	a_err	a_ok	c_ok
+trap_notch-skinfalse	2	true	true	23839.978399892	23840.014399892	3.600000e-2	true	7139.412143208	7139.413843797	2.386551e-3	true	true
+trap_notch-skinfalse	2x1x1	true	refused
+trap_notch-skintrue	2	false	true	23714.314693742	23714.350693748	4.524628e-1	true	7384.456370190	7384.458070777	8.119574e-2	true	true
+trap_notch-skintrue	2x1x1	false	refused
+two_notches-skinfalse	2	true	true	23839.965199892	23840.014399892	4.920000e-2	true	7779.411483208	7779.413843797	3.047191e-3	true	true
+two_notches-skinfalse	2x1x1	true	refused
+two_notches-skintrue	2	false	true	23714.301493742	23714.350693748	4.908629e-1	true	8024.455710190	8024.458070777	9.943651e-2	true	true
+two_notches-skintrue	2x1x1	false	refused
+step_in_side-skinfalse	2	true	true	18719.960399892	18720.014399892	5.400000e-2	true	6563.409943797	6563.413843797	3.906564e-3	true	true
+step_in_side-skinfalse	2x1x1	true	refused
+step_in_side-skintrue	2	false	true	18594.296693742	18594.350693748	4.179029e-1	true	6808.454170779	6808.458070777	6.967508e-2	true	true
+step_in_side-skintrue	2x1x1	false	refused

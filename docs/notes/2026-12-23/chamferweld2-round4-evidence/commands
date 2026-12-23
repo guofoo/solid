@@ -1,0 +1,47 @@
+2026-12-23 03:09:26 PST mechanism cargo test --release --offline -p solid-model --test chamfer_weld -- motion::mechanism --nocapture --test-threads=1
+2026-12-23 03:15:04 PST main-one cargo test --release --offline -p solid-model --test chamfer_weld -- mechanism --nocapture --test-threads=1
+2026-12-23 03:15:30 PST main-tracked cargo test --release --offline -p solid-model --test dw_item6_7_9 --no-fail-fast -- item6_tracked_parts --nocapture --test-threads=1
+2026-12-23 03:22:49 PST main-one2 cargo test --release --offline -p solid-model --test chamfer_weld -- mechanism --nocapture --test-threads=1
+2026-12-23 03:22:58 PST check-box cargo test --release --offline -p makepad-csg-brep-model --lib weld_motion
+2026-12-23 03:23:04 PST check-trim cargo test --release --offline -p solid-model --test chamfer_weld -- fitted_trim_and_weld --nocapture --test-threads=1
+2026-12-23 03:24:15 PST crossing cargo test --release --offline -p solid-model --test chamfer_weld -- intersections --nocapture --test-threads=1
+2026-12-23 03:24:52 PST poses cargo test --release --offline -p solid-model --test chamfer_weld -- moves_and_copies --nocapture --test-threads=1
+2026-12-23 03:36:05 PST turn cargo test --release --offline -p solid-model --test chamfer_weld -- turn_a_root --nocapture --test-threads=1
+2026-12-23 03:36:18 PST mixture cargo test --release --offline -p solid-model --test chamfer_weld -- mixed_union --nocapture --test-threads=1
+2026-12-23 03:36:19 PST curved-motion cargo test --release --offline -p solid-model --test chamfer_weld -- tangent_motions --nocapture --test-threads=1
+2026-12-23 03:41:41 PST curved-turn cargo test --release --offline -p solid-model --test chamfer_weld -- tangent_turns --nocapture --test-threads=1
+2026-12-23 03:42:31 PST join cargo test --release --offline -p solid-model --test chamfer_weld -- touching_arc_probe --nocapture --test-threads=1
+2026-12-23 03:42:36 PST first-review cargo test --release --offline -p solid-model --test dw_regressions_vs_base --test dw_item2_3 --test dw_item4_5 --no-fail-fast -- --skip item2_inside_conditions --skip item5_unseen_welds --nocapture --test-threads=1
+2026-12-23 03:44:18 PST join2 cargo test --release --offline -p solid-model --test chamfer_weld -- touching_arc_probe --nocapture --test-threads=1
+2026-12-23 03:44:24 PST arcs2 cargo test --release --offline -p solid-model --test chamfer_weld -- tangent_turns --nocapture --test-threads=1
+2026-12-23 03:45:33 PST join3 cargo test --release --offline -p solid-model --test chamfer_weld -- touching_arc_probe --nocapture --test-threads=1
+2026-12-23 03:45:48 PST join4 cargo test --release --offline -p solid-model --test chamfer_weld -- touching_arc_probe --nocapture --test-threads=1
+2026-12-23 03:45:52 PST check-tracked cargo test --release --offline -p solid-model --test dw_item6_7_9 --no-fail-fast -- item6_tracked_parts --nocapture --test-threads=1
+2026-12-23 03:53:27 PST check-box2 cargo test --release --offline -p makepad-csg-brep-model --lib weld_motion
+2026-12-23 03:53:33 PST scale cargo test --release --offline -p solid-engine --test dw_scale
+2026-12-23 03:54:00 PST head-review cargo test --release --offline -p solid-model --test dw_regressions_vs_base --test dw_item2_3 --test dw_item4_5 --no-fail-fast -- --skip item2_inside_conditions --skip item5_unseen_welds --nocapture --test-threads=1
+2026-12-23 03:54:50 PST prices-strip cargo test --release --offline -p solid-model --test chamfer_weld -- the_last_strip --nocapture --test-threads=1
+2026-12-23 03:55:19 PST prices-rail cargo test --release --offline -p solid-model --test chamfer_weld -- along_the_rail --nocapture --test-threads=1
+2026-12-23 03:56:44 PST out-gap cargo test --release --offline -p makepad-csg-brep-model --lib the_move_along_the_trim
+2026-12-23 03:56:47 PST out-mirror cargo test --release --offline -p makepad-csg-brep-model --lib touching_copies_do_not_add
+2026-12-23 03:56:51 PST out-union cargo test --release --offline -p makepad-csg-brep-model --lib touching_copies_do_not_add
+2026-12-23 03:56:58 PST out-carried cargo test --release --offline -p solid-model --test chamfer_weld -- turn_a_root --nocapture --test-threads=1
+2026-12-23 03:57:23 PST out-max cargo test --release --offline -p solid-model --test chamfer_weld -- fitted_trim_and_weld --nocapture --test-threads=1
+2026-12-23 03:58:38 PST out-old cargo test --release --offline -p solid-model --test chamfer_weld -- along_the_rail --nocapture --test-threads=1
+2026-12-23 04:00:31 PST out-skin cargo test --release --offline -p solid-model --test chamfer_weld -- along_the_rail --nocapture --test-threads=1
+2026-12-23 04:02:13 PST out-area cargo test --release --offline -p solid-model --test chamfer_weld -- along_the_rail --nocapture --test-threads=1
+2026-12-23 04:04:04 PST out-free cargo test --release --offline -p solid-model --test chamfer_weld -- along_the_rail --nocapture --test-threads=1
+2026-12-23 04:05:47 PST facade cargo test --release --offline -p makepad-csg-brep-model --lib -- --skip a_worker_that_never_replies_times_out_and_receives_no_more_jobs
+2026-12-23 04:06:07 PST weld cargo test --release --offline -p solid-model --test chamfer_weld --  --nocapture --test-threads=1
+2026-12-23 04:50:59 PST head-tracked cargo test --release --offline -p solid-model --test dw_item6_7_9 --no-fail-fast -- item6_tracked_parts --nocapture --test-threads=1
+2026-12-23 04:56:41 PST engine cargo test --release --offline -p solid-engine --no-fail-fast
+2026-12-23 05:23:26 PST model cargo test --release --offline -p solid-model --no-fail-fast --test chamfer_runs --test chamferend --test shell_documents --test sketch_file_roundtrip
+2026-12-23 05:34:28 PST volumes tools/gate/volumes.sh
+2026-12-23 05:36:31 PST search git grep --threads=4 -n -I -E 72749[.]99|72750[.]00|4679[.]99|4680[.]005|36374[.]999|36375[.]002|2339[.]995|2340[.]002|3834[.]94|3175[.]55|5181[.]1|1897[.]13|4379[.]115|4372[.]769 -- .
+2026-12-23 05:36:50 PST slant cargo test --release --offline -p solid-model --test chamfer_weld -- intersections --nocapture --test-threads=1
+2026-12-23 05:37:13 PST all-weld cargo test --release --offline -p solid-model --test chamfer_weld --  --nocapture --test-threads=1
+2026-12-23 06:17:41 PST final-mechanism cargo test --release --offline -p solid-model --test chamfer_weld -- mechanism::mechanism --nocapture --test-threads=1
+2026-12-23 06:23:49 PST scale-family cargo test --release --offline -p solid-engine --test scale_family
+2026-12-23 06:24:15 PST scale-final cargo test --release --offline -p solid-engine --test scale_family
+2026-12-23 06:25:44 PST facade cargo test --release --offline -p makepad-csg-brep-model --lib -- --skip a_worker_that_never_replies_times_out_and_receives_no_more_jobs
+2026-12-23 06:25:59 PST final-review cargo test --release --offline -p solid-model --test dw_regressions_vs_base --test dw_item2_3 --test dw_item4_5 --no-fail-fast -- --skip item2_inside_conditions --skip item5_unseen_welds --nocapture --test-threads=1

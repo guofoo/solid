@@ -1,0 +1,11 @@
+ulimit -t 2400
+td=crates/model/tests/chamfer_weld
+cp "$td/main.rs" "$W/main.orig"
+cp "$td/contact.rs" "$W/contact.orig"
+python3 "$W/prices.py"
+bash "$W/test" prices-strip the_last_strip
+bash "$W/test" prices-rail along_the_rail
+cp "$W/main.orig" "$td/main.rs"
+cp "$W/contact.orig" "$td/contact.rs"
+cat "$W/prices-strip.out" "$W/prices-rail.out" > "$W/prices.out"
+python3 "$W/pricecmp.py"

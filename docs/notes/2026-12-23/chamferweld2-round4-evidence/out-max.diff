@@ -1,0 +1,15 @@
+diff --git a/crates/engine/src/exact.rs b/crates/engine/src/exact.rs
+index 598014124..e620e18ba 100644
+--- a/crates/engine/src/exact.rs
++++ b/crates/engine/src/exact.rs
+@@ -540,8 +540,8 @@ impl Exact {
+             let span = (0..3).map(|i| (hi[i] - lo[i]).powi(2)).sum::<f64>().sqrt();
+             mesh.fitted.weld_centre = dc + 2. * span * p.volume_rounding / p.volume;
+             // Independent of fitted trims elsewhere on the stock.
+-            mesh.fitted.weld_volume = dv;
+-            mesh.fitted.area += da;
++            mesh.fitted.weld_volume = (dv-mesh.fitted.volume).max(0.);
++            mesh.fitted.area = mesh.fitted.area.max(da);
+         }
+         if skin {
+             // N-694. Keep all the stock sweeps, including copies. A later

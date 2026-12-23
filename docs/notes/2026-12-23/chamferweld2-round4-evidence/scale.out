@@ -1,0 +1,10 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.24s
+     Running tests/dw_scale.rs (target/release/build/solid-engine/0056336d9833682c/out/dw_scale-0056336d9833682c)
+
+running 1 test
+test item4_place_scale2 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
