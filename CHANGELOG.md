@@ -196,15 +196,20 @@ a second, and its volume, 103661401.55 mm³, is the figure by hand.
   started, Properties reads "approximate: the exact worker could not start"
   with "about" figures and offers no Rebuild button beside it; Rebuild from the
   feature's menu or Ctrl+B tries the start again (`workersay1`, decision N-687).
-- **Still open, as before this version** — A Shell makes a wall too thin
-  beside a step on a part that also has a leaning flat face. On a drafted
-  80 × 60 mm block with a Rib it reads 8006.971 mm³ and 32167.946 mm² with
-  0.5 mm walls, where 8007.189 and 32168.791 are right; with 5 mm walls,
-  69865.039 mm³ for 69873.914. The wall at the foot of the Rib is up to
-  0.015 mm thinner than the 0.5 mm asked. A part with no leaning face, or
-  with no step, is right. Measured on 2026-12-22 against a figure worked
-  from the planes alone; the repair is in work (`ribdraft1`, decision
-  N-679).
+- **Repaired** (`ribdraft1`, decisions N-679 and N-691) — A Shell made a wall
+  too thin beside a step on a part that also has a leaning flat face. A
+  drafted 80 × 60 mm block with a Rib read 8006.971 mm³ and 32167.946 mm²
+  with 0.5 mm walls, and the wall at the foot of the Rib was up to 0.015 mm
+  thinner than asked. It now reads 8007.189 mm³ and 32168.791 mm², the
+  figures worked from the planes alone. One step on such a part is right.
+- **Still open** (`mitrefall1`, decision N-691) — On a part with flat faces, a
+  leaning face and more than one step, a Shell can be a few mm³ off with no
+  word, or refused. A block 80 × 60 × 40 mm drafted inward, with a
+  20 × 12 × 12 mm Rib and a separate 12 × 12 × 12 mm boss on top, shelled
+  1 mm with the bottom open, reads 16306.588 mm³ where the body by hand is
+  16307.988; at 2 mm it is refused though the walls fit. The same happens
+  where one step fills up at the wall asked while another stays hollow, and
+  where four faces meet at one corner. This was so before this version too.
 - **Still open, as before this version** — A second Shell on a round
   part still uses the earlier method, which took 40 to 140 times longer
   on smaller copies of the drafted tube above. Whether it can run
@@ -274,13 +279,19 @@ and “about 8000 mm3” where the part by hand is 7906.643 mm³).
   bottom and front open, Properties shows 2428736 mm³ where the
   volume by hand is 2544886.463 mm³, about 116150 mm³ short
   (`shellmass1`).
-- An exact Shell on a part 20 m across or more can show a volume whose
-  last digits are wrong. A 20000 mm cube with a 0.1 mm wall, open on
-  three sides, read 119999600.003 mm³ on the build before this change,
-  where the body by hand is 119999600. Area and centre are right. The
-  same happens on a smaller part far from the origin: an L-shaped part
-  3 km out reads 33598559.991 mm³ where the body by hand is 33598560
-  (`exactdoubt1`, decision N-543).
+- **Repaired** (`exactdoubt1` with `centretiny1`, decisions N-543, N-673
+  and N-677) — An exact body on a part 20 m across or more, or a smaller
+  one far from the origin, could show a volume whose last digits were
+  wrong: a 20000 mm cube with a 0.1 mm wall, open on three sides, read
+  119999600.003 mm³ where the body by hand is 119999600. An exact body's
+  volume now counts the rounding of doubles at its furthest coordinate
+  over its whole surface, and that cube reads 119999600. The price is a
+  true figure with fewer digits on very large or very distant parts: a
+  plate 28000.4 × 0.5 × 24000.6 mm reads 336013200.1 mm³ where it read
+  336013200.12, and the Shell of a circular Pattern 100 m out goes from
+  thousandths to hundredths. A centre coordinate smaller than its own
+  doubt is written as 0, not as −0.000002. Ordinary parts and approximate
+  bodies read as before.
 
 - After a Fillet or Chamfer on an approximate body, Solid allows for
   the whole change the finish made. That can cost useful digits. An area
@@ -632,6 +643,11 @@ the keys where you sent them, as it does from any field.
 - Shift+Tab from Properties goes on through the tree’s rows to the
   toolbar’s buttons, as before, and a key there still reaches the part:
   with the keys on Intersect, Backspace deleted Box 1.
+- Tab from a form’s last field onto a control that is no text field (a
+  colour, Flip, Suppressed, Roll back) is the same, as before: Backspace
+  there acts on the part, and Undo brings it back.
+- A second click on the same choice field closes its list and opens it
+  again.
 - With a choice field’s list open, a click on a button (Apply Row, for
   one) only closes the list; a second click presses it.
 - An existing Sketch Row’s Direction takes typing that Apply does not
