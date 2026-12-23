@@ -1209,7 +1209,7 @@ fn lower(
                     graph, &mut engine.evaluator, source, solid, &input, stock_rounding, *thickness, &openings, stop,
                 )?;
                 let mesh = match construction {
-                    Construction::Direct(node) | Construction::Difference(node) => {
+                    Construction::Direct(node) | Construction::Difference(node) | Construction::Unverified(node) => {
                         engine.evaluator.mesh(graph, node, Some(stop)).map_err(|e| crate::shell::shell_error(e, *thickness))?
                     }
                     Construction::Sampled => {
@@ -1231,6 +1231,7 @@ fn lower(
                 crate::shell::aperture::check(&input, &mesh, &openings, stop)?;
                 crate::shell::check_volume(&input, &mesh)?;
                 let placed = match construction {
+                    Construction::Unverified(_) => return Err(crate::shell::unverified_corners()),
                     Construction::Direct(_) => crate::shell::placement_spread(&mesh),
                     // Turned so that its opening looks up, and back (N-650, round 5).
                     Construction::Sampled => {
