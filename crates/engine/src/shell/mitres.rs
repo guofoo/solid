@@ -205,24 +205,6 @@ pub(super) fn cutter(
             continue;
         }
         let q = corner(p, sides, true)?;
-        for (j, face) in faces.iter().enumerate() {
-            let (a, b) = (face.height(p), face.height(q) + face.shift);
-            if removed[j].is_some() {
-                if b > EPS {
-                    return None;
-                }
-                continue;
-            }
-            // Corners travel linearly. No corner may pass through a
-            // nonincident face during the inset, even if clear at the end.
-            if a.abs() <= EPS {
-                if b.abs() > EPS {
-                    return None;
-                }
-            } else if b * a.signum() <= EPS {
-                return None;
-            }
-        }
         let index = out.add_vertex(q);
         moved[i] = Some(index);
         corners.insert(key, index);
@@ -231,13 +213,39 @@ pub(super) fn cutter(
 
     let mut edges = vec![];
     for (j, face) in faces.into_iter().enumerate() {
-        if removed[j].is_some() {
-            continue;
-        }
         if stop() {
             return None;
         }
+        if removed[j].is_some() {
+            if out.vertices.iter().any(|&q| face.height(q) + face.shift > EPS) {
+                return None;
+            }
+            continue;
+        }
         let loops = rings(face.edges, &moved, &mut edges)?;
+        // Now every boundary corner has a trajectory. A crossing of the
+        // infinite plane matters only inside this face at the same time.
+        for (&p, &q) in original.iter().zip(&out.vertices) {
+            let a = (p - face.point).dot(face.normal);
+            let b = (q - face.point).dot(face.normal) + face.shift;
+            let time = if a.abs() <= EPS {
+                if b.abs() <= EPS {
+                    continue;
+                }
+                0.
+            } else if b * a.signum() <= EPS {
+                (a / (a - b)).clamp(0., 1.)
+            } else {
+                continue;
+            };
+            let at = |i: u32| {
+                let i = i as usize;
+                original[i] + (out.vertices[i] - original[i]) * time
+            };
+            if touches(&loops, face.normal, p + (q - p) * time, at) {
+                return None;
+            }
+        }
         fill(&mut out, face.normal, loops)?;
     }
     if !closed(&out) {
@@ -245,6 +253,45 @@ pub(super) fn cutter(
     }
     check_edges(&edges, &original, &out.vertices, stop)?;
     Some(out)
+}
+
+// Cast a ray in the moving plane. Parity counts all rings together,
+// including holes and separate patches. Grazing the boundary is contact.
+fn touches(
+    loops: &[Vec<u32>],
+    normal: Vec3d,
+    point: Vec3d,
+    at: impl Fn(u32) -> Vec3d,
+) -> bool {
+    let axis = if normal.x.abs() < 0.8 {
+        Vec3d::new(1., 0., 0.)
+    } else {
+        Vec3d::new(0., 1., 0.)
+    };
+    let u = normal.cross(axis).normalize();
+    let v = normal.cross(u);
+    let mut inside = false;
+    for ring in loops {
+        for (&i, &j) in ring.iter().zip(ring.iter().cycle().skip(1)) {
+            let a = at(i) - point;
+            let b = at(j) - point;
+            let edge = b - a;
+            let d = edge.length_sq();
+            if d <= EPS * EPS {
+                // A collapsed edge also invalidates the incidence.
+                return true;
+            }
+            let nearest = a + edge * (-a.dot(edge) / d).clamp(0., 1.);
+            if nearest.length_sq() <= EPS * EPS {
+                return true;
+            }
+            let (y, z) = (a.dot(v), b.dot(v));
+            if (y > 0.) != (z > 0.) && a.dot(u) + edge.dot(u) * y / (y - z) > 0. {
+                inside = !inside;
+            }
+        }
+    }
+    inside
 }
 
 fn rings(
