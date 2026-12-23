@@ -845,23 +845,92 @@ fn verify_chamfer_rails(
     evaluate_chamfer_rail_stats(&stats, size)
 }
 
-/// Intersect offset planes at a re-entrant corner of flat stock (an L or
-/// a pocket). Keep the ordinary rolling offset for curved or convex stock.
-fn needs_planar_mitres(k: &Kernel, b: &mut Body) -> Result<bool, BrepError> {
-    use makepad_csg_brep::topology::brep::p1::{edges, faces};
-    for id in faces(b, None)? {
+/// How a Shell's offset meets the moved faces at the stock's re-entrant edges (decision N-702).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum ShellRoute {
+    /// Every face flat and a re-entrant edge that is not smooth: the moved planes meet in a
+    /// sharp corner (the mitred offset, `extend_convex_edges`), and nothing else is asked.
+    Mitred,
+    /// A curved face somewhere, and every re-entrant edge that is not smooth lies between two
+    /// flat faces: the mitred offset first, and the rolling offset, as [`ShellRoute::Rolling`]
+    /// asks it, where the mitred one is refused or its body fails a check.
+    MitredFirst,
+    /// No re-entrant edge that is not smooth, or one beside a curved face (a boss's root, two
+    /// cylinders that meet): the rolling offset, whose corner is a cylinder of the wall's radius.
+    Rolling,
+}
+
+/// Whether every face of `b` is flat (a face without a surface is not).
+fn all_faces_flat(k: &Kernel, b: &Body) -> Result<bool, BrepError> {
+    for id in makepad_csg_brep::topology::brep::p1::faces(b, None)? {
         let Some(surface) = b.face(id)?.surface.as_ref() else { return Ok(false) };
         if !surface.is_planar(k, 1e-9)?.is_planar {
             return Ok(false);
         }
     }
-    for id in edges(b, None)? {
-        let (convex, smooth) = crate::tess::edge_is_convex(k, b, id)?;
-        if !convex && !smooth {
-            return Ok(true);
+    Ok(true)
+}
+
+/// The route of a Shell of `b` (`source`, its copy for the Shell), from a scan of its faces and
+/// edges. An inside corner between two flat faces is sharp whatever other faces the part has
+/// (N-702); a corner with a curved face beside it stays rolled, and so does every corner of a
+/// part that has one such (the mitre is asked of the whole offset, not of an edge).
+///
+/// Flat stock is read on `source` as it always was. Stock with a curved face is read on a
+/// private clone of `b`, so that the trim curves the edge scan makes reach neither `b` nor
+/// `source` (whose volume the Shell measures), as before the scan read its edges.
+fn shell_route(k: &Kernel, b: &Body, source: &mut Body) -> Result<ShellRoute, BrepError> {
+    use makepad_csg_brep::topology::brep::p1::{edges, faces};
+    if all_faces_flat(k, source)? {
+        for id in edges(source, None)? {
+            let (convex, smooth) = crate::tess::edge_is_convex(k, source, id)?;
+            if !convex && !smooth {
+                return Ok(ShellRoute::Mitred);
+            }
+        }
+        return Ok(ShellRoute::Rolling);
+    }
+    let mut scan = b.clone();
+    let mut flat = std::collections::HashSet::new();
+    for id in faces(&scan, None)? {
+        if let Some(surface) = scan.face(id)?.surface.as_ref() {
+            if surface.is_planar(k, 1e-9)?.is_planar {
+                flat.insert(id);
+            }
         }
     }
-    Ok(false)
+    let b = &mut scan;
+    let (mut reentrant, mut beside_curved) = (false, false);
+    for id in edges(b, None)? {
+        let (convex, smooth) = crate::tess::edge_is_convex(k, b, id)?;
+        if convex || smooth {
+            continue;
+        }
+        reentrant = true;
+        let sides = crate::names::edge_faces(b, id)?;
+        if sides.len() != 2 || !sides.iter().all(|f| flat.contains(f)) {
+            beside_curved = true;
+        }
+    }
+    Ok(match (reentrant, beside_curved) {
+        (true, false) => ShellRoute::MitredFirst,
+        _ => ShellRoute::Rolling,
+    })
+}
+
+/// A kernel in the state `k` is in (its tolerances, fixes, random draws, marks, latch and the
+/// context's size estimate and Boolean flag), with an identity domain and callbacks of its own
+/// (the facade sets no callbacks), for an attempt whose leftovers must not reach `k`: nothing
+/// the attempt does on it is seen by `k` unless the caller takes it in place of `k`.
+fn twin_kernel(k: &Kernel) -> Kernel {
+    let mut twin = k.renewed(0);
+    twin.rng = k.rng.clone();
+    twin.fillet_point_step.set(k.fillet_point_step.get());
+    twin.upstream_ub_passed = k.upstream_ub_passed.clone();
+    twin.context.set_doing_boolean(k.context.doing_boolean());
+    twin.context.set_this_model_size_estimate(k.context.stored_model_size_estimate());
+    twin.context.set_this_large_small_size_ratio(k.context.stored_large_small_size_ratio());
+    twin
 }
 
 /// Hollows a body, walls `thickness` inward, leaving these faces open (none: a closed cavity).
@@ -873,12 +942,33 @@ fn needs_planar_mitres(k: &Kernel, b: &mut Body) -> Result<bool, BrepError> {
 /// Each output face must also certify its offset, rim or rolling support, and each
 /// picked cap must connect to the cavity. Additional checks use exact mass and
 /// [`crossed`]'s tessellation and nearest-face searches.
+///
+/// At the stock's re-entrant edges the moved faces meet as [`shell_route`] says. On a stock with
+/// a curved face whose re-entrant edges all lie between flat faces, the mitred offset is asked
+/// first, on a [`twin_kernel`] and a copy of its own, and its body is the answer when it passes
+/// every check below; otherwise it is dropped with its kernel, and the rolling offset is asked
+/// on `k` as if it had not been tried, so that its answer (a body or a refusal, in its words) is
+/// the one the rolling route alone gives.
 pub fn shell(k: &mut Kernel, b: &Body, thickness: f64, open: &[FaceId]) -> Result<Body, BrepError> {
     if thickness <= 0.0 {
         return Err(input("a shell needs a positive thickness"));
     }
     let mut source = copy_body(k, b, 1)?;
-    let mitre = needs_planar_mitres(k, &mut source)?;
+    let route = shell_route(k, b, &mut source)?;
+    if route == ShellRoute::MitredFirst {
+        let mut twin = twin_kernel(k);
+        let mitred = copy_body(&mut twin, b, 1).and_then(|mut copy| shell_offset(&mut twin, b, &mut copy, thickness, open, true));
+        if let Ok(out) = mitred {
+            *k = twin;
+            return Ok(out);
+        }
+    }
+    shell_offset(k, b, &mut source, thickness, open, route == ShellRoute::Mitred)
+}
+
+/// [`shell`] by one offset: mitred (`mitre`) or rolling at the re-entrant edges, with every
+/// check. `source` is `b`'s copy, for its volume.
+fn shell_offset(k: &mut Kernel, b: &Body, source: &mut Body, thickness: f64, open: &[FaceId], mitre: bool) -> Result<Body, BrepError> {
     let options = ShellOptions {
         offset: OffsetOptions { distance: -thickness, extend_convex_edges: mitre, merge_results: true },
         ..ShellOptions::default()
@@ -900,7 +990,7 @@ pub fn shell(k: &mut Kernel, b: &Body, thickness: f64, open: &[FaceId]) -> Resul
         }
     };
     check_solid(&out, "shell")?;
-    let source_volume = shell_round::volume(k, &mut source)?;
+    let source_volume = shell_round::volume(k, source)?;
     let retained = shell_round::volume(k, &mut out)?;
     // Measuring two copies of an unchanged solid can differ by a few ulps.
     // Such a difference is no evidence that the offset removed a cavity.
