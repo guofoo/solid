@@ -1,0 +1,3 @@
+noB 1125 3 Counter({'outside': 450, 'inside': 425, 'refused': 250}) Counter({('outside', 'outside'): 450, ('inside', 'inside'): 303, ('refused', 'refused'): 250, ('refused', 'inside'): 85, ('outside', 'inside'): 37})
+messages [('-', 875), ('The shell did not leave the requested walls and cavity. Try another thickness.', 163), ('The shell walls do not close. Change the thickness or choose another opening.', 57), ('The body could not be hollowed with 4 mm walls. Try a thinner wall.', 18), ('The body could not be hollowed with 4.05 mm walls. Try a thinner wall.', 9), ('The body could not be hollowed with 3 mm walls. Try a thinner wall.', 3)]
+covered Counter({('refused', 'refused'): 27, ('outside', 'outside'): 27, ('inside', 'inside'): 6})

@@ -1,0 +1,178 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.78s
+     Running tests/shell_mitres/main.rs (target/release/build/solid-model/7c6e92a884c3d5b9/out/shell_mitres-7c6e92a884c3d5b9)
+ALT	f3	new	0.05	820.8695857587154	32848.78943179733	false	820.8695857586771	32848.789431797326	0.001	0.001	inside	-
+ALT	f3	cmd	0.05	820.8695857587154	32848.78943179733	false	820.8695857586771	32848.789431797326	0.001	0.001	inside	-
+ALT	f3	mesh	0.05	820.8695857587154	32848.78943179733	false	820.8695857586771	32848.789431797326	0.001	0.001	inside	-
+ALT	f3	new	0.5	8095.189423063566	32520.790964588705	false	8095.189423063567	32520.790964588698	0.001	0.001	inside	-
+ALT	f3	cmd	0.5	8095.189423063566	32520.790964588705	false	8095.189423063567	32520.790964588698	0.001	0.001	inside	-
+ALT	f3	mesh	0.5	8095.189423063566	32520.790964588705	false	8095.189423063567	32520.790964588698	0.001	0.001	inside	-
+ALT	f3	new	1	15939.987579319073	32159.982276313094	false	15939.987579319093	32159.982276313087	0.001	0.001	inside	-
+ALT	f3	cmd	1	15939.987579319073	32159.982276313094	false	15939.987579319093	32159.982276313087	0.001	0.001	inside	-
+ALT	f3	mesh	1	15939.987579319073	32159.982276313094	false	15939.987579319093	32159.982276313087	0.001	0.001	inside	-
+ALT	f4_in	new	0.05	811.3495857587259	32467.989431797338	false	811.3495857587035	32467.989431797345	0.001	0.001	inside	-
+ALT	f4_in	cmd	0.05	811.3495857587259	32467.989431797338	false	811.3495857587035	32467.989431797345	0.001	0.001	inside	-
+ALT	f4_in	mesh	0.05	811.3495857587259	32467.989431797338	false	811.3495857587035	32467.989431797345	0.001	0.001	inside	-
+ALT	f4_in	new	0.5	8007.189423063566	32168.790964588705	false	8007.189423063563	32168.79096458869	0.001	0.001	inside	-
+ALT	f4_in	cmd	0.5	8007.189423063566	32168.790964588705	false	8007.189423063563	32168.79096458869	0.001	0.001	inside	-
+ALT	f4_in	mesh	0.5	8007.189423063566	32168.790964588705	false	8007.189423063563	32168.79096458869	0.001	0.001	inside	-
+ALT	f4_in	new	1	15779.987579319073	31839.982276313094	false	15779.987579319119	31839.982276313083	0.001	0.001	inside	-
+ALT	f4_in	cmd	1	15779.987579319073	31839.982276313094	false	15779.987579319119	31839.982276313083	0.001	0.001	inside	-
+ALT	f4_in	mesh	1	15779.987579319073	31839.982276313094	false	15779.987579319119	31839.982276313083	0.001	0.001	inside	-
+ALT	f4_out	new	0.05	864.0892322339641	34577.57589107644	false	864.0892322339254	34577.57589107645	0.001	0.001	inside	-
+ALT	f4_out	cmd	0.05	864.0892322339641	34577.57589107644	false	864.0892322339254	34577.57589107645	0.001	0.001	inside	-
+ALT	f4_out	mesh	0.05	864.0892322339641	34577.57589107644	false	864.0892322339254	34577.57589107645	0.001	0.001	inside	-
+ALT	f4_out	new	0.5	8528.40365761504	34253.70792978859	false	8528.40365761506	34253.707929788594	0.001	0.001	inside	-
+ALT	f4_out	cmd	0.5	8528.40365761504	34253.70792978859	false	8528.40365761506	34253.707929788594	0.001	0.001	inside	-
+ALT	f4_out	mesh	0.5	8528.40365761504	34253.70792978859	false	8528.40365761506	34253.707929788594	0.001	0.001	inside	-
+ALT	f4_out	new	1	16808.791810375405	33897.830846401455	false	16808.79181037546	33897.830846401455	0.001	0.001	inside	-
+ALT	f4_out	cmd	1	16808.791810375405	33897.830846401455	false	16808.79181037546	33897.830846401455	0.001	0.001	inside	-
+ALT	f4_out	mesh	1	16808.791810375405	33897.830846401455	false	16808.79181037546	33897.830846401455	0.001	0.001	inside	-
+ALT	f5	new	0.05	869.1895857587515	34781.589431797336	false	869.189585758736	34781.58943179733	0.001	0.001	inside	-
+ALT	f5	cmd	0.05	869.1895857587515	34781.589431797336	false	869.189585758736	34781.58943179733	0.001	0.001	inside	-
+ALT	f5	mesh	0.05	869.1895857587515	34781.589431797336	false	869.189585758736	34781.58943179733	0.001	0.001	inside	-
+ALT	f5	new	0.5	8607.189423063566	34568.790964588705	false	8607.1894230636	34568.7909645887	0.001	0.001	inside	-
+ALT	f5	cmd	0.5	8607.189423063566	34568.790964588705	false	8607.1894230636	34568.7909645887	0.001	0.001	inside	-
+ALT	f5	mesh	0.5	8607.189423063566	34568.790964588705	false	8607.1894230636	34568.7909645887	0.001	0.001	inside	-
+ALT	f5	new	1	17027.987579319073	34335.982276313094	false	17027.987579319106	34335.98227631309	0.001	0.001	inside	-
+ALT	f5	cmd	1	17027.987579319073	34335.982276313094	false	17027.987579319106	34335.98227631309	0.001	0.001	inside	-
+ALT	f5	mesh	1	17027.987579319073	34335.982276313094	false	17027.987579319106	34335.98227631309	0.001	0.001	inside	-
+ALT	f6	new	0.05	846.2716198038834	33864.86393429074	true	846.2716198039005	33864.86393429074	0.001	0.001	inside	-
+ALT	f6	cmd	0.05	846.2716198038834	33864.86393429074	true	846.2716198039005	33864.86393429074	0.001	0.001	inside	-
+ALT	f6	mesh	0.05	846.2716198038834	33864.86393429074	false	846.2716198038348	33864.863934290755	100	100	inside	-
+ALT	f6	new	0.5	8354.25	33556.91421356237	true	8354.249999999956	33556.91421356237	0.001	0.001	inside	-
+ALT	f6	cmd	0.5	8354.25	33556.91421356237	true	8354.249999999956	33556.91421356237	0.001	0.001	inside	-
+ALT	f6	mesh	0.5	8354.25	33556.91421356237	false	8354.250000000058	33556.914213562384	100	100	inside	-
+ALT	f6	new	1	16469.201010126766	33218.05887450305	true	16469.20101012674	33218.05887450305	0.001	0.001	inside	-
+ALT	f6	cmd	1	16469.201010126766	33218.05887450305	true	16469.20101012674	33218.05887450305	0.001	0.001	inside	-
+ALT	f6	mesh	1	16469.201010126766	33218.05887450305	false	16469.201010126755	33218.05887450303	100	100	inside	-
+ALT	f7_rib	new	0.05	836.0025274317304	33454.07180794838	true	836.002527431744	33454.07180794837	0.001	0.001	inside	-
+ALT	f7_rib	cmd	0.05	836.0025274317304	33454.07180794838	true	836.002527431744	33454.07180794837	0.001	0.001	inside	-
+ALT	f7_rib	mesh	0.05	836.0025274317304	33454.07180794838	false	836.0025274317353	33454.07180794838	100	1000	inside	-
+ALT	f7_rib	new	0.5	8252.375	33149.20710678119	true	8252.375000000064	33149.207106781185	0.001	0.001	inside	-
+ALT	f7_rib	cmd	0.5	8252.375	33149.20710678119	true	8252.375000000064	33149.207106781185	0.001	0.001	inside	-
+ALT	f7_rib	mesh	0.5	8252.375	33149.20710678119	false	8252.375000000005	33149.20710678119	100	1000	inside	-
+ALT	f7_rib	new	1	16267.34567106745	32814.10555569728	true	16267.345671067404	32814.10555569727	0.001	0.001	inside	-
+ALT	f7_rib	cmd	1	16267.34567106745	32814.10555569728	true	16267.345671067404	32814.10555569727	0.001	0.001	inside	-
+ALT	f7_rib	mesh	1	16267.34567106745	32814.10555569728	false	16267.345671067475	32814.10555569728	100	1000	inside	-
+ALT	f7_pocket	new	0.05	845.8425274317269	33847.67180794837	true	845.842527431725	33847.67180794837	0.001	0.001	inside	-
+ALT	f7_pocket	cmd	0.05	845.8425274317269	33847.67180794837	true	845.842527431725	33847.67180794837	0.001	0.001	inside	-
+ALT	f7_pocket	mesh	0.05	845.8425274317269	33847.67180794837	false	845.8425274317755	33847.671807948354	100	1000	inside	-
+ALT	f7_pocket	new	0.5	8372.375	33629.20710678119	true	8372.375000000015	33629.207106781185	0.001	0.001	inside	-
+ALT	f7_pocket	cmd	0.5	8372.375	33629.20710678119	true	8372.375000000015	33629.207106781185	0.001	0.001	inside	-
+ALT	f7_pocket	mesh	0.5	8372.375	33629.20710678119	false	8372.37499999998	33629.20710678119	100	1000	inside	-
+ALT	f7_pocket	new	1	16555.34567106745	33390.10555569728	true	16555.345671067393	33390.10555569727	0.001	0.001	inside	-
+ALT	f7_pocket	cmd	1	16555.34567106745	33390.10555569728	true	16555.345671067393	33390.10555569727	0.001	0.001	inside	-
+ALT	f7_pocket	mesh	1	16555.34567106745	33390.10555569728	false	16555.34567106745	33390.10555569728	100	1000	inside	-
+ALT	f8_flush	new	0.05	820.9488617233583	32851.96054315009	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	f8_flush	cmd	0.05	820.9488617233583	32851.96054315009	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	f8_flush	mesh	0.05	820.9488617233583	32851.96054315009	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	f8_flush	new	0.5	8103.120294058812	32552.521725307008	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	f8_flush	cmd	0.5	8103.120294058812	32552.521725307008	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	f8_flush	mesh	0.5	8103.120294058812	32552.521725307008	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	f8_flush	new	1	15971.725616774725	32223.487458173753	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	f8_flush	cmd	1	15971.725616774725	32223.487458173753	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	f8_flush	mesh	1	15971.725616774725	32223.487458173753	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	f8_pyramid	new	0.05	332.40328225943085	13308.13152726999	true	332.403282259402	13308.13152726999	0.001	0.001	inside	-
+ALT	f8_pyramid	cmd	0.05	332.40328225943085	13308.13152726999	true	332.403282259402	13308.13152726999	0.001	0.001	inside	-
+ALT	f8_pyramid	mesh	0.05	332.40328225943085	13308.13152726999	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	f8_pyramid	new	0.5	3258.451237028705	13153.828637385464	true	3258.4512370286707	13153.828637385463	0.001	0.001	inside	-
+ALT	f8_pyramid	cmd	0.5	3258.451237028705	13153.828637385464	true	3258.4512370286707	13153.828637385463	0.001	0.001	inside	-
+ALT	f8_pyramid	mesh	0.5	3258.451237028705	13153.828637385464	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	f8_pyramid	new	1	6373.110626859132	12986.316010800758	true	6373.110626859101	12986.316010800756	0.001	0.001	inside	-
+ALT	f8_pyramid	cmd	1	6373.110626859132	12986.316010800758	true	6373.110626859101	12986.316010800756	0.001	0.001	inside	-
+ALT	f8_pyramid	mesh	1	6373.110626859132	12986.316010800758	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft2_four	new	0.05	2354.738037013449	94219.53942150658	false	2354.738037012797	94219.53942150656	0.001	0.001	inside	-
+ALT	draft2_four	cmd	0.05	2354.738037013449	94219.53942150658	false	2354.738037012797	94219.53942150656	0.001	0.001	inside	-
+ALT	draft2_four	mesh	0.05	2354.738037013449	94219.53942150658	false	2354.738037012797	94219.53942150656	0.001	0.001	inside	-
+ALT	draft2_four	new	0.5	23359.061768967425	93736.39540359168	false	23359.061768967105	93736.39540359168	0.001	0.001	inside	-
+ALT	draft2_four	cmd	0.5	23359.061768967425	93736.39540359168	false	23359.061768967105	93736.39540359168	0.001	0.001	inside	-
+ALT	draft2_four	mesh	0.5	23359.061768967425	93736.39540359168	false	23359.061768967105	93736.39540359168	0.001	0.001	inside	-
+ALT	draft2_four	new	1	46301.47445696127	93203.17649822743	false	46301.4744569604	93203.17649822749	0.001	0.001	inside	-
+ALT	draft2_four	cmd	1	46301.47445696127	93203.17649822743	false	46301.4744569604	93203.17649822749	0.001	0.001	inside	-
+ALT	draft2_four	mesh	1	46301.47445696127	93203.17649822743	false	46301.4744569604	93203.17649822749	0.001	0.001	inside	-
+ALT	draft2_flush	new	0.05	2299.6677041040966	92016.72618942073	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft2_flush	cmd	0.05	2299.6677041040966	92016.72618942073	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft2_flush	mesh	0.05	2299.6677041040966	92016.72618942073	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft2_flush	new	0.5	22820.032270686934	91580.28583854996	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft2_flush	cmd	0.5	22820.032270686934	91580.28583854996	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft2_flush	mesh	0.5	22820.032270686934	91580.28583854996	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft2_flush	new	1	45249.373319999664	91099.00793662478	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft2_flush	cmd	1	45249.373319999664	91099.00793662478	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft2_flush	mesh	1	45249.373319999664	91099.00793662478	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft5_four	new	0.05	2280.717942901887	91258.83145847783	false	2280.7179429020634	91258.8314584778	0.001	0.001	inside	-
+ALT	draft5_four	cmd	0.05	2280.717942901887	91258.83145847783	false	2280.7179429020634	91258.8314584778	0.001	0.001	inside	-
+ALT	draft5_four	mesh	0.05	2280.717942901887	91258.83145847783	false	2280.7179429020634	91258.8314584778	0.001	0.001	inside	-
+ALT	draft5_four	new	0.5	22625.297953701112	90802.25249463295	false	22625.297953701327	90802.25249463294	0.001	0.001	inside	-
+ALT	draft5_four	cmd	0.5	22625.297953701112	90802.25249463295	false	22625.297953701327	90802.25249463294	0.001	0.001	inside	-
+ALT	draft5_four	mesh	0.5	22625.297953701112	90802.25249463295	false	22625.297953701327	90802.25249463294	0.001	0.001	inside	-
+ALT	draft5_four	new	1	44848.16737852665	90298.2855738437	false	44848.16737852691	90298.28557384368	0.001	0.001	inside	-
+ALT	draft5_four	cmd	1	44848.16737852665	90298.2855738437	false	44848.16737852691	90298.28557384368	0.001	0.001	inside	-
+ALT	draft5_four	mesh	1	44848.16737852665	90298.2855738437	false	44848.16737852691	90298.28557384368	0.001	0.001	inside	-
+ALT	draft5_flush	new	0.05	2225.64715274598	89056.0000522896	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft5_flush	cmd	0.05	2225.64715274598	89056.0000522896	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft5_flush	mesh	0.05	2225.64715274598	89056.0000522896	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft5_flush	new	0.5	22086.227939905715	88645.99244339297	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft5_flush	cmd	0.5	22086.227939905715	88645.99244339297	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft5_flush	mesh	0.5	22086.227939905715	88645.99244339297	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft5_flush	new	1	43795.92733122816	88193.88549501296	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft5_flush	cmd	1	43795.92733122816	88193.88549501296	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft5_flush	mesh	1	43795.92733122816	88193.88549501296	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft15_four	new	0.05	2061.9618391167605	82509.52931538515	false	2061.961839116489	82509.52931538512	0.001	0.001	inside	-
+ALT	draft15_four	cmd	0.05	2061.9618391167605	82509.52931538515	false	2061.961839116489	82509.52931538512	0.001	0.001	inside	-
+ALT	draft15_four	mesh	0.05	2061.9618391167605	82509.52931538515	false	2061.961839116489	82509.52931538512	0.001	0.001	inside	-
+ALT	draft15_four	new	0.5	20454.651284033316	82128.93452109673	false	20454.651284033418	82128.9345210967	0.001	0.001	inside	-
+ALT	draft15_four	cmd	0.5	20454.651284033316	82128.93452109673	false	20454.651284033418	82128.9345210967	0.001	0.001	inside	-
+ALT	draft15_four	mesh	0.5	20454.651284033316	82128.93452109673	false	20454.651284033418	82128.9345210967	0.001	0.001	inside	-
+ALT	draft15_four	new	1	40544.26381911931	81708.67946984526	false	40544.26381911937	81708.67946984524	0.001	0.001	inside	-
+ALT	draft15_four	cmd	1	40544.26381911931	81708.67946984526	false	40544.26381911937	81708.67946984524	0.001	0.001	inside	-
+ALT	draft15_four	mesh	1	40544.26381911931	81708.67946984526	false	40544.26381911937	81708.67946984524	0.001	0.001	inside	-
+ALT	draft15_flush	new	0.05	2006.8898439614568	80306.65001428133	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft15_flush	cmd	0.05	2006.8898439614568	80306.65001428133	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft15_flush	mesh	0.05	2006.8898439614568	80306.65001428133	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft15_flush	new	0.5	19915.47449813306	79972.27788775289	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft15_flush	cmd	0.5	19915.47449813306	79972.27788775289	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft15_flush	mesh	0.5	19915.47449813306	79972.27788775289	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft15_flush	new	1	39491.657696032664	79603.66926470092	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft15_flush	cmd	1	39491.657696032664	79603.66926470092	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft15_flush	mesh	1	39491.657696032664	79603.66926470092	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft30_four	new	0.05	1793.2716738110175	71765.50241302635	false	1793.2716738105485	71765.50241302633	0.001	0.001	inside	-
+ALT	draft30_four	cmd	0.05	1793.2716738110175	71765.50241302635	false	1793.2716738105485	71765.50241302633	0.001	0.001	inside	-
+ALT	draft30_four	mesh	0.05	1793.2716738110175	71765.50241302635	false	1793.2716738105485	71765.50241302633	0.001	0.001	inside	-
+ALT	draft30_four	new	0.5	17781.688308596727	71472.60784034515	false	17781.688308596316	71472.60784034518	0.001	0.001	inside	-
+ALT	draft30_four	cmd	0.5	17781.688308596727	71472.60784034515	false	17781.688308596316	71472.60784034518	0.001	0.001	inside	-
+ALT	draft30_four	mesh	0.5	17781.688308596727	71472.60784034515	false	17781.688308596316	71472.60784034518	0.001	0.001	inside	-
+ALT	draft30_four	new	1	35229.235662724706	71149.06942625492	false	35229.235662724364	71149.06942625492	0.001	0.001	inside	-
+ALT	draft30_four	cmd	1	35229.235662724706	71149.06942625492	false	35229.235662724364	71149.06942625492	0.001	0.001	inside	-
+ALT	draft30_four	mesh	1	35229.235662724706	71149.06942625492	false	35229.235662724364	71149.06942625492	0.001	0.001	inside	-
+ALT	draft30_flush	new	0.05	1738.1986184752313	69562.5809731037	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft30_flush	cmd	0.05	1738.1986184752313	69562.5809731037	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft30_flush	mesh	0.05	1738.1986184752313	69562.5809731037	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft30_flush	new	0.5	17242.41758265451	69315.6022868457	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft30_flush	cmd	0.5	17242.41758265451	69315.6022868457	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft30_flush	mesh	0.5	17242.41758265451	69315.6022868457	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft30_flush	new	1	34176.30745949445	69043.52242087113	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft30_flush	cmd	1	34176.30745949445	69043.52242087113	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	draft30_flush	mesh	1	34176.30745949445	69043.52242087113	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	wedge_four	new	0.05	2244.0388864276465	89791.9850767949	true	2244.0388864275897	89791.98507679491	0.001	0.001	inside	-
+ALT	wedge_four	cmd	0.05	2244.0388864276465	89791.9850767949	true	2244.0388864275897	89791.98507679491	0.001	0.001	inside	-
+ALT	wedge_four	mesh	0.05	2244.0388864276465	89791.9850767949	false	2244.0388864275687	89791.98507679488	0.001	0.001	inside	-
+ALT	wedge_four	new	0.5	22261.165359363426	89348.84513435038	true	22261.165359363866	89348.84513435038	0.001	0.001	inside	-
+ALT	wedge_four	cmd	0.5	22261.165359363426	89348.84513435038	true	22261.165359363866	89348.84513435038	0.001	0.001	inside	-
+ALT	wedge_four	mesh	0.5	22261.165359363426	89348.84513435038	false	22261.165359363466	89348.8451343504	0.001	0.001	inside	-
+ALT	wedge_four	new	1	44125.77723853709	88859.67187086747	true	44125.777238537106	88859.67187086749	0.001	0.001	inside	-
+ALT	wedge_four	cmd	1	44125.77723853709	88859.67187086747	true	44125.777238537106	88859.67187086749	0.001	0.001	inside	-
+ALT	wedge_four	mesh	1	44125.77723853709	88859.67187086747	false	44125.77723853717	88859.67187086749	0.001	0.001	inside	-
+ALT	wedge_flush	new	0.05	2188.9669880976435	87589.10962419002	true	2190.1768636671477	87588.53398272194	0.001	0.001	outside	-
+ALT	wedge_flush	cmd	0.05	2188.9669880976435	87589.10962419002	true	2190.1768636671477	87588.53398272194	0.001	0.001	outside	-
+ALT	wedge_flush	mesh	0.05	2188.9669880976435	87589.10962419002	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	wedge_flush	new	0.5	21721.997152919415	87192.22036755853	true	21732.52367799729	87186.9260973233	0.001	0.001	outside	-
+ALT	wedge_flush	cmd	0.5	21721.997152919415	87192.22036755853	true	21732.52367799729	87186.9260973233	0.001	0.001	outside	-
+ALT	wedge_flush	mesh	0.5	21721.997152919415	87192.22036755853	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+ALT	wedge_flush	new	1	43073.20053072926	86754.71069118772	true	43090.87668541429	86749.09516305961	0.001	0.001	outside	-
+ALT	wedge_flush	cmd	1	43073.20053072926	86754.71069118772	true	43090.87668541429	86749.09516305961	0.001	0.001	outside	-
+ALT	wedge_flush	mesh	1	43073.20053072926	86754.71069118772	-	-	-	-	-	refused	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+real 8.60
+user 13.69
+sys 1.15

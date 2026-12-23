@@ -1,0 +1,6 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.96s
+     Running tests/sketch_file_roundtrip.rs (target/release/build/solid-model/e60df2d8786097b2/out/sketch_file_roundtrip-e60df2d8786097b2)
+real 15.83
+user 13.34
+sys 0.49

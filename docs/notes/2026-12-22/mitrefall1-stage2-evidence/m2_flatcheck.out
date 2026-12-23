@@ -1,0 +1,25 @@
+
+running 11 tests
+test places::shells_at_the_edge_of_the_refusal_on_the_mesh_route_scale_1 ... FAILED
+test places::shells_at_the_edge_of_the_refusal_on_the_mesh_route_scale_1e3 ... FAILED
+test places::shells_at_the_edge_of_the_refusal_on_the_mesh_route_scale_1e5 ... FAILED
+test table::fallback_at_a_lip_must_leave_the_cavity ... FAILED
+test places::flat_shells_at_every_scale_and_place_are_written_within_their_step ... FAILED
+test table::rounded_lip_6630_must_leave_the_cavity ... ok
+test table::solid_stock_1390_and_partly_hollow_1139 ... ok
+test table::through_prisms_keep_the_whole_section_at_large_sizes ... ok
+test table::flat_stocks_by_wall_bevel_and_openings ... ok
+test places::exact_volume::exact_volume_at_the_body_coordinates ... ok
+test table::flat_plane_controls_including_vanishing_partners ... ok
+
+failures:
+
+failures:
+    places::flat_shells_at_every_scale_and_place_are_written_within_their_step
+    places::shells_at_the_edge_of_the_refusal_on_the_mesh_route_scale_1
+    places::shells_at_the_edge_of_the_refusal_on_the_mesh_route_scale_1e3
+    places::shells_at_the_edge_of_the_refusal_on_the_mesh_route_scale_1e5
+    table::fallback_at_a_lip_must_leave_the_cavity
+
+test result: FAILED. 6 passed; 5 failed; 0 ignored; 0 measured; 4 filtered out; finished in 42.60s
+

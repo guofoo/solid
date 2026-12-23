@@ -1,0 +1,7 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.68s
+     Running tests/shell_mitres/main.rs (target/release/build/solid-model/7c6e92a884c3d5b9/out/shell_mitres-7c6e92a884c3d5b9)
+real 37.70
+user 54.81
+sys 2.72

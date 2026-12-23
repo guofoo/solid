@@ -1,0 +1,10 @@
+
+running 5 tests
+test outward ... ok
+test inward ... ok
+test reviewed_corners ... ok
+test square_stock_keeps_a_filled_rib ... ok
+test loft_and_wedge ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 32.56s
+

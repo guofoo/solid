@@ -1,0 +1,30 @@
+run	start	exit	seconds	stdout_lines	command
+m2_basecompile	2026-12-22 18:56:57 PST	1	17	0	cargo test --release --offline -p solid-model --test m2_isolate --no-run
+m2_baseiso	2026-12-22 18:57:23 PST	152	35	2	target/release/build/solid-model/f727b9f013fabf6c/out/m2_isolate-f727b9f013fabf6c --nocapture
+m2_headcompile	2026-12-22 18:58:36 PST	0	6	0	cargo test --release --offline -p solid-model --test m2_isolate --no-run
+m2_headiso	2026-12-22 18:58:42 PST	0	1	6	target/release/build/solid-model/f727b9f013fabf6c/out/m2_isolate-f727b9f013fabf6c --nocapture
+m2_flatcheck	2026-12-22 18:58:57 PST	101	52	25	cargo test --release --offline -p solid-engine --test shell_flat -- --nocapture --skip exact_route
+m2_grouped	2026-12-22 19:00:21 PST	101	44	23	cargo test --release --offline -p solid-engine --test shell_flat -- --nocapture --skip exact_route --skip flat_plane_controls
+m2_enginepair	2026-12-22 19:01:22 PST	0	979	29	cargo test --release --offline -p solid-engine --test shell_flat --test shell_far -- --nocapture
+m2_class	2026-12-22 19:17:44 PST	0	41	10	cargo test --release --offline -p solid-model --test shell_mitres -- --nocapture
+m2_countclass	2026-12-22 19:18:30 PST	0	1	4	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/m2compare.py class
+m2_modelpair	2026-12-22 19:18:25 PST	0	331	2126	cargo test --release --offline -p solid-model --test shell_documents --test chamfer_runs --test shell_walls --test m2_tracked --no-fail-fast -- --nocapture
+m2_pairs	2026-12-22 19:24:00 PST	0	1	2	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/m2compare.py pairs
+m2_alternatives	2026-12-22 19:24:01 PST	1	0	0	cargo test --release --offline -p solid-model --test shell_mitres alternatives square_stock -- --nocapture
+m2_alt	2026-12-22 19:24:04 PST	0	9	7	cargo test --release --offline -p solid-model --test shell_mitres -- alternatives square_stock --nocapture
+m2_plane	2026-12-22 19:24:34 PST	101	3	11	cargo test --release --offline -p solid-model --test shell_mitres reviewed_corners -- --nocapture
+m2_noB	2026-12-22 19:24:37 PST	101	122	21	cargo test --release --offline -p solid-model --test shell_mitres -- --nocapture
+m2_noSquare	2026-12-22 19:26:39 PST	101	5	11	cargo test --release --offline -p solid-model --test shell_mitres square_stock -- --nocapture
+m2_noConvex	2026-12-22 19:26:44 PST	101	2	11	cargo test --release --offline -p solid-engine --test shell_flat flat_stocks_by_wall_bevel_and_openings -- --nocapture
+m2_nobcounts	2026-12-22 19:26:50 PST	0	1	3	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/m2compare.py noB
+m2_exempt	2026-12-22 19:26:51 PST	0	2	6	cargo test --release --offline -p solid-engine --test shell_flat flat_stocks_by_wall_bevel_and_openings -- --nocapture
+m2_summary	2026-12-22 19:26:53 PST	0	0	5	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/m2summary.py
+m2_finalcompile	2026-12-22 19:26:59 PST	0	5	0	cargo test --release --offline -p solid-model --test m2_isolate --no-run
+m2_finaliso	2026-12-22 19:27:04 PST	0	0	6	target/release/build/solid-model/f727b9f013fabf6c/out/m2_isolate-f727b9f013fabf6c --nocapture
+m2_restored	2026-12-22 19:27:11 PST	0	38	10	cargo test --release --offline -p solid-model --test shell_mitres
+m2_whole	2026-12-22 19:27:49 PST	0	1502	846	cargo test --release --offline --no-fail-fast -p solid-engine
+m2_model	2026-12-22 19:52:51 PST	0	337	68	cargo test --release --offline --no-fail-fast -p solid-model --test shell_documents --test shell_walls --test chamfer_runs
+m2_tracked	2026-12-22 19:58:28 PST	0	16	6	cargo test --release --offline -p solid-model --test sketch_file_roundtrip every_tracked_part_round_trips
+m2_volumes	2026-12-22 19:58:44 PST	0	125	22	tools/gate/volumes.sh
+m2_tables	2026-12-22 20:01:02 PST	0	1	7	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/m2compare.py class noB
+m2_checktables	2026-12-22 20:01:03 PST	0	0	5	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/m2summary.py

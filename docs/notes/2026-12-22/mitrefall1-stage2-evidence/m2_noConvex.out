@@ -1,0 +1,11 @@
+
+running 1 test
+test table::flat_stocks_by_wall_bevel_and_openings ... FAILED
+
+failures:
+
+failures:
+    table::flat_stocks_by_wall_bevel_and_openings
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 14 filtered out; finished in 1.20s
+

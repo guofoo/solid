@@ -1,0 +1,30 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.19s
+     Running tests/shell_mitres/main.rs (target/release/build/solid-model/7c6e92a884c3d5b9/out/shell_mitres-7c6e92a884c3d5b9)
+
+thread 'reviewed_corners' (338979717) panicked at crates/model/tests/shell_mitres/main.rs:101:5:
+within/outside/refused [6, 0, 60]
+f1_1 new got Refused, expected Triangles
+f1_1 cmd got Refused, expected Triangles
+f1_1 mesh got Refused, expected Triangles
+f1_1.5 new got Refused, expected Triangles
+f1_1.5 cmd got Refused, expected Triangles
+f1_1.5 mesh got Refused, expected Triangles
+f1_2 new got Refused, expected Triangles
+f1_2 cmd got Refused, expected Triangles
+f1_2 mesh got Refused, expected Triangles
+f2_0.5 new got Refused, expected Triangles
+f2_0.5 cmd got Refused, expected Triangles
+f2_0.5 mesh got Refused, expected Triangles
+f2_1 new got Refused, expected Triangles
+f2_1 cmd got Refused, expected Triangles
+f2_1 mesh got Refused, expected Triangles
+f2_2 new got Refused, expected Triangles
+f2_2 cmd got Refused, expected Triangles
+f2_2 mesh got Refused, expected Triangles
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+error: test failed, to rerun pass `-p solid-model --test shell_mitres`
+real 3.03
+user 3.46
+sys 0.92
