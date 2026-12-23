@@ -37,7 +37,11 @@ Set by the owner on 2026-11-30.
   is then about six on the load: at a reading, six is added to both averages for every
   worker started and not yet seen in a run (decision N-586: three starts in fifteen
   minutes, five minutes apart and each on a reading under 18, and the load was 33 twelve
-  minutes after the last). A run of the app's
+  minutes after the last). Four is added as well for every worker that is running and
+  stands between runs at the reading, its share of the machine being four threads
+  (decision N-742: six workers, each started on a reading under 18 while others stood
+  between runs, were in runs at once, and the load was 32 with none of the CPU idle).
+  A run of the app's
   test binary is about nine on the load and a run of the model's about four: no start
   is made that would put a third run of the app's tests on the machine, the architect's
   own and the demos counted, and a worker whose first step is one waits for a place

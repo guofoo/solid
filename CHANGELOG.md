@@ -216,14 +216,24 @@ a second, and its volume, 103661401.55 mm³, is the figure by hand.
   from an empty preview (two rows); and the longest reasons beside Rebuild
   (three and four rows). The first Rebuild of a session takes four rows where
   it took five, and the first frame that shows the Rebuild button is the
-  settled one. **Still open:** the space beside the Rebuild button is a
-  figure written in two places, so a text within 2 points of a row's end can
-  take a row it does not need (`rebuildpad1`); the table's guard does not yet
-  compare a fixed reason's words with the engine's (`settleguard2`).
-- **Still open, as before this version** — When the exact worker cannot be
-  started, Properties reads "approximate: the exact worker could not start"
-  with "about" figures and offers no Rebuild button beside it; Rebuild from the
-  feature's menu or Ctrl+B tries the start again (`workersay1`, decision N-687).
+  settled one. The space beside the Rebuild button is read from the button
+  itself, so a text within 2 points of a row's end no longer takes a row it
+  does not need, and the table's guard compares every fixed reason's words
+  with the engine's (`rebuildsay1`, decision N-731).
+- **Repaired** (`rebuildsay1`, decisions N-687 and N-731) — When the exact
+  build ends because its worker could not start or stopped, Properties reads
+  "approximate: the exact worker could not start" (or the worker's own
+  sentence) with "about" figures, and now offers Rebuild beside the reason.
+  Pressing it starts the build again and changes nothing in the document. The
+  button's width is taken from the button itself, so the panel does not shift
+  after its first frame.
+- **Still open** (`workersay2`, decision N-731) — When the worker stops before
+  a feature has any preview, the feature's row reads "(failed)", Properties
+  offers no Rebuild and says "Press Use Pick, then click the new edges", which
+  is advice for a lost pick and wrong here; and the status line can keep
+  "Rebuilding Part N" after a rebuild that settles approximate again. Rebuild
+  in the row's menu, or Ctrl+B, builds it again. No command stops the worker:
+  it takes a fault in the worker itself.
 - **Repaired** (`ribdraft1`, decisions N-679 and N-691) — A Shell made a wall
   too thin beside a step on a part that also has a leaning flat face. A
   drafted 80 × 60 mm block with a Rib read 8006.971 mm³ and 32167.946 mm²
