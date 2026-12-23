@@ -1,0 +1,9 @@
+win/locks/inode-1000012-11627682 0
+win/locks/ef689848660ae7ab 0
+win/locks/inode-1000012-11627697 0
+win/locks/inode-1000012-11627665 0
+win/locks/inode-1000012-116276e3 0
+win/locks/c79b5a47e851b5c2 0
+win/locks/dea6b77c5a0ac6a5 0
+win/locks/gate 0
+win/locks/inode-1000012-1162697f 0

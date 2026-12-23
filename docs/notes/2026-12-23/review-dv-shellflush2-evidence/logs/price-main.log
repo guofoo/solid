@@ -1,0 +1,8 @@
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.45s
+     Running tests/review_dv.rs (target/release/build/solid-model/30781c5b89bc360c/out/review_dv-30781c5b89bc360c)
+
+running 1 test
+test review_dv_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 5.71s
+

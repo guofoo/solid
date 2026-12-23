@@ -1,0 +1,44 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/frameM/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 11.80s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 12 tests
+test shell::seams::a_rounding_difference_from_the_stock_is_not_a_cavity ... ok
+test shell::seams::pairing_does_not_establish_positive_material ... ok
+test shell::seams::seams_have_the_same_reach_at_every_scale ... ok
+test shell::seams::closure_is_asked_of_the_kept_triangles ... ok
+test shell::seams::short_paired_edges_are_preserved_even_with_an_unmatched_seam ... ok
+test shell::seams::split_edge_is_sealed_only_if_the_opposing_segments_cover_it ... ok
+test shell::seams::wall_range_includes_both_endpoints ... ok
+test tests::stl_edge_contact_preserves_two_shells_already_sharing_an_edge ... ok
+test tests::stl_rounding_refuses_a_centred_shell_that_loses_its_wall_volume ... ok
+test mesh_boolean::tests::whatever_makepads_boolean_gives_for_one_tool_of_two_touching_shells_is_right_or_refused ... ok
+test tests::shell_opens_only_the_picked_island_and_caches_each_opening ... ok
+test shell::seams::closure_belongs_to_the_triangles ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 165 filtered out; finished in 0.10s
+
+     Running tests/shell_far.rs (target/release/build/solid-engine/4df777514ba5afcb/out/shell_far-4df777514ba5afcb)
+
+running 1 test
+test far_shells_keep_their_route_and_their_figures has been running for over 60 seconds
+test far_shells_keep_their_route_and_their_figures ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 82.31s
+
+     Running tests/shell_flat/main.rs (target/release/build/solid-engine/681582ce56c53c25/out/shell_flat-681582ce56c53c25)
+
+running 8 tests
+test places::large_flat_shells_on_the_exact_route_are_written_within_their_step ... ok
+test places::flat_shells_at_every_scale_and_place_are_written_within_their_step ... ok
+test places::shells_at_the_edge_of_the_refusal_on_the_exact_route_scale_1e5 ... ok
+test places::shells_at_the_edge_of_the_refusal_on_the_mesh_route_scale_1 ... ok
+test places::shells_at_the_edge_of_the_refusal_on_the_mesh_route_scale_1e5 ... ok
+test places::shells_at_the_edge_of_the_refusal_on_the_mesh_route_scale_1e3 ... ok
+test places::shells_at_the_edge_of_the_refusal_on_the_exact_route_scale_1 has been running for over 60 seconds
+test places::shells_at_the_edge_of_the_refusal_on_the_exact_route_scale_1e3 has been running for over 60 seconds
+test places::shells_at_the_edge_of_the_refusal_on_the_exact_route_scale_1e3 ... ok
+test places::shells_at_the_edge_of_the_refusal_on_the_exact_route_scale_1 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 893.28s
+

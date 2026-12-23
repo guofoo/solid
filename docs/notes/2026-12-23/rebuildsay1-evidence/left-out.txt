@@ -1,0 +1,3 @@
+win/r2-law1-ordinary-settled.png 328712
+win/r2-time-rebuild-preview.png 377595
+win/r2-time-rebuild-settled.png 408976

@@ -1,0 +1,10 @@
+--- a/vendor/csg_brep/src/offset/offset_executive/p2.rs
++++ b/vendor/csg_brep/src/offset/offset_executive/p2.rs
+@@ -792,7 +792,6 @@
+             // neighbours, join the two triple points before the merge.
+             let inset_mitre = kernel.fixes.offset_close_inset_loop_gaps
+                 && self.operation() == OffsetOperation::SolidOffset
+-                && self.inset()
+                 && self.extend_convex_edges();
+             if step_walls || inset_mitre {
+                 self.close_loop_gaps(kernel, notifications)?;

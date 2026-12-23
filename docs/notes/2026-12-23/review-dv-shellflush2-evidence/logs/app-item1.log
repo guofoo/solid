@@ -1,0 +1,280 @@
+   Compiling makepad-csg-brep v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/frameM/vendor/csg_brep)
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/frameM/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/frameM/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/frameM/crates/model)
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/frameM/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:124:1
+    |
+124 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:124:1
+    |
+124 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused import: `show_number`
+ --> app/src/mass_properties.rs:2:35
+  |
+2 | use crate::{fields::measure_text, show_number, State};
+  |                                   ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `press_down` and `press_up` are never used
+   --> app/src/tests/focus_held/win.rs:128:19
+    |
+ 20 | impl Win {
+    | -------- methods in this implementation
+...
+128 |     pub(super) fn press_down(&mut self, abs: DVec2) {
+    |                   ^^^^^^^^^^
+...
+133 |     pub(super) fn press_up(&mut self, abs: DVec2) {
+    |                   ^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 5 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1m 51s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 211 tests
+test dimensions::ask_ends::wait::press::input::senders::held_digit_across_answer ... ok
+test dimensions::ask_ends::wait::press::input::senders::replies ... ok
+test edit_gate::tests::the_table_holds_every_input ... ok
+test dimensions::ask_ends::wait::press::input::senders::held ... ok
+test editor_entry::tests::endings::every_end_as_shown ... ok
+test editor_entry::tests::transition::support_replies_keep_the_tool_ending ... ok
+test export::an_export_worker_error_preserves_a_discard_warning_through_status_hover_and_timer_events ... ok
+test export::revision_tests::a_destination_chosen_for_a_rebuild_is_guarded_while_waiting_for_the_mesh ... ok
+test export::revision_tests::a_panicking_encoder_releases_each_export_format_and_reports_a_reason ... ok
+test export::revision_tests::destination_reply_exports_the_bodies_present_after_the_picker_opened ... ok
+test export::revision_tests::exchange_restores_the_actual_file_that_arrived_for_either_format ... ok
+test export::revision_tests::save_picker_snapshots_the_document_at_the_reply ... ok
+test export::revision_tests::step_reply_commits_the_displayed_property_before_checking_the_revision ... ok
+test export::step::a_step_solid_and_its_product_are_named_after_the_part_or_else_the_document ... ok
+test export::step::step_explains_an_approximate_surviving_shell_the_same_way_in_the_window_and_cli ... ok
+test export::step::step_writes_the_drilled_neck_shell_exact ... ok
+test export::step::tests::only_settled_build_reasons_exclude_an_otherwise_writable_recipe ... ok
+test export::step::tests::step_button_prepares_the_latest_revision_and_handles_substitute_panel_answers ... ok
+test export::step::the_step_worker_and_cli_write_the_exact_surviving_part_and_name_the_omitted_feature ... ok
+test export::tests::a_loose_sketch_never_counts_as_an_exported_body ... ok
+test export::tests::a_resized_primitive_keeps_its_preview_but_export_waits_for_the_new_mesh ... ok
+test editor_entry::tests::endings::every_end_with_every_bar_reply ... ok
+test export::tests::an_export_started_during_refinement_keeps_and_identifies_the_preview ... ok
+test export::tests::export_preserves_source_aliases_and_other_solid_documents ... ok
+test export::tests::export_refuses_a_dangling_link_to_a_document_name ... ok
+test export::tests::export_replacement_respects_permissions_and_relative_symlinks ... ok
+test export::tests::exporting_a_settled_fallback_reports_its_name_and_possible_chord_loss ... ok
+test export::tests::only_a_visible_root_that_is_building_or_failed_prevents_export ... ok
+test export::tests::replacing_an_existing_export_publishes_the_complete_file_in_one_rename ... ok
+test export::tests::the_export_command_requires_exactly_an_output_and_a_document_and_leaves_normal_launches_alone ... ok
+test export::tests::the_exported_four_hole_plate_has_placed_bounds_of_forty_by_five_by_thirty ... ok
+test dimensions::ask_ends::wait::press::input::senders::field_exits has been running for over 60 seconds
+test dimensions::ask_ends::wait::press::input::senders::saves has been running for over 60 seconds
+test dimensions::ask_ends::wait::press::input::senders::saves ... ok
+test mass_properties::a_build_status_or_long_mass_readout_cannot_move_the_position_field ... ok
+test mass_properties::a_combination_shows_which_density_its_mass_uses_in_both_orders ... ok
+test mass_properties::a_feature_inside_a_part_takes_its_mass_area_and_centre_from_the_body_its_volume_is_read_from ... ok
+test mass_properties::a_parts_density_stays_in_the_panel_and_the_status_answers_the_last_thing_done ... ok
+test mass_properties::a_settled_approximate_body_names_the_obstacle_on_its_measure_block ... ok
+test export::the_recovered_root_measure_and_stl_use_the_same_mesh_on_undo_redo_and_reopen ... ok
+test mass_properties::about::digits::centre_uses_the_written_step_on_each_world_axis ... ok
+test mass_properties::about::digits::each_side_keeps_only_positive_digits ... ok
+test mass_properties::about::digits::mixed_centre_fits_slot ... ok
+test mass_properties::about::digits::oblique_support_planes ... ok
+test mass_properties::about::digits::openings_at_three_scales ... ok
+test mass_properties::about::digits::picked_face_and_selection_total ... ok
+test mass_properties::about::digits::slit_centres_and_doubt_below_display_precision ... ok
+test mass_properties::about::digits::tiny_edge_and_total ... ok
+test mass_properties::about::digits::volume_mass_area_and_coordinates ... ok
+test mass_properties::about::carried_by_each_operation ... ok
+test mass_properties::about::original_readings_without_finishes ... ok
+test mass_properties::about::review_bq_saved_files ... ok
+test mass_properties::about::size_between_facets_and_on_slivers ... ok
+test mass_properties::about::wall_sweep ... ok
+test mass_properties::about::walls::a_right_shell_with_collapsed_triangles_is_built ... ok
+test mass_properties::about::walls::a_shell_placed_far_and_turned_is_written_within_its_step_where_it_stands ... ok
+test dimensions::ask_ends::wait::press::input::senders::field_exits ... ok
+test mass_properties::about::walls::outside_the_shell_range ... ok
+test mass_properties::about::walls::the_named_thin_shells_are_refused_or_right ... ok
+test mass_properties::about::whole_run_removal_matches_the_chamfer_runs_table ... ok
+test mass_properties::an_approximation_with_parentheses_keeps_the_numbers_and_its_full_reason ... ok
+test mass_properties::cut_and_intersect_report_mixed_density_and_equal_inputs_keep_the_usual_status ... ok
+test mass_properties::every_number_of_a_body_of_triangles_says_about_and_all_come_from_one_body ... ok
+test mass_properties::fallback_primitive_properties_label_triangle_estimates ... ok
+test mass_properties::measured_volume_and_density_give_grams_and_then_kilograms ... ok
+test mass_properties::no_volume_or_mass_when_the_precision_leaves_no_significant_digit ... ok
+test mass_properties::settle::every_engine_approximation_reason_is_in_the_settle_table ... ok
+test mass_properties::about::interpolated_lofts_and_exact_twins ... ok
+test mass_properties::settle::settle_keeps_fitting_panels_still_and_only_grows_non_fitting_ones ... ok
+test mass_properties::tests::a_translated_box_keeps_the_original_measure_line_and_reports_mass_on_its_own_line ... ok
+test mass_properties::tests::rotating_a_built_body_moves_its_reported_centre_and_keeps_its_original_measure_line ... ok
+test mass_properties::tests::selecting_a_nested_primitive_builds_its_area_and_uses_its_ancestors_current_placement ... ok
+test mass_properties::tests::the_mass_note_is_hidden_until_the_current_body_mesh_is_ready ... ok
+test mass_properties::tests::the_properties_panel_scrolls_both_measurement_lines_and_the_fields_below_them ... ok
+test mass_properties::the_retry_row_covers_a_missing_preview_and_clears_when_exact_arrives ... ok
+test mass_properties::the_size_readout_preserves_fractional_millimetres_on_large_parts_and_every_axis_on_small_ones ... ok
+test export::tests::a_step_export_names_what_it_left_out_and_why_one_part_or_two has been running for over 60 seconds
+test mass_properties::about::walls::ordinary_shell_walls has been running for over 60 seconds
+test export::tests::a_step_export_names_what_it_left_out_and_why_one_part_or_two ... ok
+test mass_properties::settle::real_documents_settle_by_whole_rows_for_shell_detail_and_chamfer_chain has been running for over 60 seconds
+test mass_properties::the_volume_the_window_writes_is_true_to_its_last_digit ... ok
+test mass_properties::wrap::every_full_width_label_in_properties_is_in_the_table ... ok
+test mass_properties::wrap::every_properties_label_wraps_whole_at_every_width ... ok
+test mass_properties::wrap::real_documents_wrap_whole_in_properties_across_window_widths ... ok
+test refresh::tests::approx1::routes_come_from_the_code_s_list ... ok
+test refresh::tests::field_numbers::intent::operations::text_input_operations_stay_in_the_table ... ok
+test mass_properties::settle::real_documents_settle_by_whole_rows_for_shell_detail_and_chamfer_chain ... ok
+test mass_properties::the_volume_the_window_writes_for_a_body_of_triangles_is_true_to_its_last_digit has been running for over 60 seconds
+test refresh::tests::field_numbers::intent::operations::visits::unheld::exits::law_u_a_a_refusal_keeps_no_other_fields_history ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_b_an_apply_with_nothing_to_change ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::exits::law_u_e_a_closed_form_takes_its_refused_draft_with_it ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_g_a_refused_entry ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_e_refused_entries_keep_their_visit ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_g_inside_one_visit ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::a_later_press_cannot_refuse_an_earlier_departure ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::ended_records ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_departures ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_drawing ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_first_point ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::law_u_g_across_visits ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_forms ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_open_forms ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_other_pick_commands ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_picks ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_row ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_save ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_support ... ok
+test refresh::tests::field_numbers::intent::operations::visits::unheld::outcomes::law_u_h_input_kinds ... ok
+test refresh::tests::meanings::a_typed_value_belongs_to_the_chamfer_as_it_was ... ok
+test refresh::tests::meanings::a_typed_value_belongs_to_the_axis_dimension_as_it_was ... ok
+test refresh::tests::meanings::a_typed_value_belongs_to_the_extrude_as_it_was ... ok
+test refresh::tests::meanings::a_typed_value_belongs_to_the_cylinder_hole_as_it_was has been running for over 60 seconds
+test refresh::tests::meanings::a_typed_value_belongs_to_the_extrude_cut_as_it_was ... ok
+test refresh::tests::meanings::a_typed_value_belongs_to_the_cylinder_hole_as_it_was ... ok
+test refresh::tests::meanings::a_typed_value_belongs_to_the_fillet_as_it_was ... ok
+test mass_properties::the_volume_the_window_writes_for_a_body_of_triangles_is_true_to_its_last_digit ... ok
+test refresh::tests::meanings::a_typed_value_belongs_to_the_mirror_as_it_was ... ok
+test refresh::tests::meanings::a_typed_value_belongs_to_the_pattern_as_it_was ... ok
+test refresh::tests::meanings::a_typed_value_belongs_to_the_pattern_in_two_directions_as_it_was ... ok
+test refresh::tests::meanings::a_typed_value_belongs_to_the_revolve_as_it_was ... ok
+test refresh::tests::meanings::every_check_box_of_the_properties_panel_is_a_control_of_its_rows ... ok
+test refresh::tests::meanings::every_panel_of_the_table_is_run ... ok
+test refresh::tests::seed_off::table::the_table_holds_every_entry ... ok
+test refresh::tests::meanings::a_typed_value_is_kept_through_what_does_not_change_its_meaning ... ok
+test sketch_tools::relations::close_tests::worker::exits::chain_commit_callers ... ok
+test refresh::tests::meanings::a_typed_value_belongs_to_the_sketch_hole_as_it_was has been running for over 60 seconds
+test sketch_tools::relations::close_tests::worker::exits::arc63 ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::a_finish_waiting_for_its_answer_cannot_finish_a_replacement_draft ... ok
+test sketch_tools::relations::close_tests::worker::exits::equal63 ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::at_the_work_bound ... ok
+test refresh::tests::meanings::a_typed_value_belongs_to_the_sketch_hole_as_it_was ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::changed_document_keeps_the_open_chain_and_cancels_finish ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::keys::a_label_in_the_closed_editor_is_silent ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::keys::an_unbound_letter_is_silent ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::keys::linear_repeat_follows_its_suppression ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::keys::mirror_follows_its_suppression ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::keys::size_starters_without_a_key ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::two_path_saves_consume_two_different_answers ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::keys::shortcuts_that_send_text ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::values::hidden_choice ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::values::hidden_field ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::values::hidden_replace_text ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::values::hidden_set_value ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::values::names_are_whole ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::values::replaced_mesh ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::values::row_then_undo ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::values::typed_keys ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::values::typed_text ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::values::undo_twice ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::views::fit_owns_only_its_own_answer_and_only_at_the_still_pointer ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::views::held_views_in_the_editor ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::at_the_old_floor has been running for over 60 seconds
+test sketch_tools::relations::close_tests::worker::exits::outline63 ... ok
+test sketch_tools::relations::close_tests::worker::exits::twenty ... ok
+test tests::clocks::no_test_waits_on_a_literal_clock_outside_the_allowed_places ... ok
+test tests::clocks::the_classifier_finds_each_kind_of_literal_clock_and_passes_a_wait_for_the_gate ... ok
+test tests::demo_lines::only_demo_passed_prints_the_agreed_line_and_every_demo_ends_with_it ... ok
+test tests::demo_lines::the_classifier_finds_each_way_of_printing_a_pass ... ok
+test sketch_tools::relations::close_tests::worker::exits::ninety ... ok
+test tests::new_features::a_mirror_of_a_hole_on_the_cover_makes_its_row ... ok
+test tests::new_features::a_cut_from_a_plane_above_the_cover_is_answered_in_words_or_makes_its_row ... ok
+test tests::new_features::new_hole_cut_and_mirror_rows_report_the_exact_build_before_the_first_reply ... ok
+test tests::new_features::the_panel_rebuild_button_restarts_the_build_without_editing_the_document ... ok
+test tests::seam::every_bounded_writer_has_a_digit_table ... ok
+test tests::seam::replace_reference_asks_the_document_which_part_a_face_belongs_to ... ok
+test tests::seam::the_guard_allows_locals_after_a_range_or_struct_update ... ok
+test tests::seam::the_guard_catches_a_name_read_in_each_way_code_would_write_it ... ok
+test tests::seam::the_guard_distinguishes_lookup_and_parsing_from_drawing_and_display_text ... ok
+test tests::seam::the_window_asks_the_engine_for_pick_meaning ... ok
+test tests::sources::a_field_takes_the_keys_in_one_place ... ok
+test tests::sources::a_reader_exemption_is_local_to_its_file ... ok
+test tests::sources::a_refusal_keeps_the_keys_in_its_field ... ok
+test tests::sources::comments_go_and_strings_stay ... ok
+test tests::sources::copy_words::only_the_one_match_makes_words_from_an_instance_number ... ok
+test tests::sources::copy_words::the_guard_catches_the_nine_spellings_of_review_be_in_each_crate ... ok
+test tests::sources::copy_words::the_guard_finds_a_number_after_copy_where_it_is_not_listed ... ok
+test tests::sources::every_caller_of_commit_fields_stops_on_refused ... ok
+test tests::sources::every_exit_of_a_field_outside_the_panel_answers_for_its_text ... ok
+test tests::sources::every_place_that_applies_a_fields_exit_is_the_door_behind_it_or_asks_it_first ... ok
+test tests::sources::every_reader_of_a_tap_count_is_known ... ok
+test tests::sources::every_text_field_is_published_or_in_the_door_list ... ok
+test tests::sources::one_place_hands_events_to_the_widgets ... ok
+test tests::sources::one_place_puts_a_field_in_the_panels_texts ... ok
+test tests::sources::one_place_says_why_a_sketch_support_was_refused ... ok
+test tests::sources::only_checked_entry_makes_an_editor ... ok
+test tests::sources::production_declarations_override_test_modules ... ok
+test tests::sources::selection_fields::access::attempts::a_new_public_mutable_accessor_in_the_module_is_refused - should panic ... ok
+test tests::sources::selection_fields::access::attempts::a_unit_result_cannot_copy_the_tools_rows_via_the_selection_writer - should panic ... ok
+test tests::sources::selection_fields::access::attempts::a_unit_result_cannot_write_the_tools_picks_into_the_selection - should panic ... ok
+test tests::sources::selection_fields::access::attempts::a_visit_cannot_expose_operands_to_destructuring - should panic ... ok
+test tests::sources::selection_fields::access::attempts::copying_a_visits_operands_past_inputs_is_refused - should panic ... ok
+test tests::sources::selection_fields::access::attempts::copying_the_persons_rows_past_inputs_is_refused - should panic ... ok
+test tests::sources::senders::every_dimension_sender_is_in_the_wait_table ... ok
+test tests::sources::senders::only_the_worker_start_sets_pending_ask ... ok
+test tests::sources::set_promote_loft_planes_stays_inside_its_locked_test_guard ... ok
+test tests::sources::the_ask_filter_precedes_the_solve_queue_and_never_enqueues_input ... ok
+test tests::sources::the_walk_reads_every_folder_of_tests ... ok
+test tests::sources::the_window_leaves_finger_state_to_makepad ... ok
+test tests::temp_places::a_child_process_never_removes_its_parents_folder ... ok
+test tests::temp_places::a_failing_test_still_removes_its_folder ... ok
+test tests::temp_places::a_name_left_by_an_earlier_run_is_passed_over_and_left_as_it_was ... ok
+test tests::temp_places::a_place_removes_only_the_folder_it_made ... ok
+test tests::temp_places::an_old_place_never_removes_the_folder_of_a_later_one ... ok
+test tests::temp_places::no_test_names_a_place_in_the_temporary_directory_itself ... ok
+test tests::temp_places::the_classifier_finds_each_form_of_a_temporary_place_and_passes_the_look_alikes ... ok
+test tests::toolbar_wrap::every_toolbar_button_is_whole_from_the_least_width_with_recent ... ok
+test tests::new_features::a_new_hole_on_the_vented_cover_makes_its_row_and_ends_exact ... ok
+test tests::toolbar_wrap::every_toolbar_button_is_whole_from_the_least_width_with_the_recovery_offer ... ok
+test tests::toolbar_wrap::every_toolbar_button_is_whole_from_the_least_width_with_the_offer_and_recent ... ok
+test tests::window::a_double_click_edits_an_owned_sketch_and_backspace_removes_only_its_picked_outline ... ok
+test tests::window::alt_return_closes_the_outline_at_the_free_coordinates ... ok
+test tests::window::alt_return_in_the_size_field_completes_a_free_rectangle ... ok
+test tests::window::back_bottom_and_left_are_available_on_the_standard_view_toolbar ... ok
+test tests::window::the_section_strip_follows_both_sets_of_toolbar_rows ... ok
+test tests::toolbar_wrap::every_toolbar_button_is_whole_on_the_window_from_the_least_width ... ok
+test visit::tests::savehand::first_save_without_a_path ... ok
+test visit::tests::savehand::size_of_the_inventory ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::at_the_old_floor ... ok
+test visit::tests::savehand::save_with_work_in_hand has been running for over 60 seconds
+test visit::tests::savehand::save_with_work_in_hand ... ok
+test mass_properties::about::walls::ordinary_shell_walls ... ok
+
+test result: ok. 211 passed; 0 failed; 0 ignored; 0 measured; 1502 filtered out; finished in 932.53s
+

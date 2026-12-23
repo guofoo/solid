@@ -1,0 +1,11 @@
+--- a/vendor/csg_brep/src/kernel.rs
++++ b/vendor/csg_brep/src/kernel.rs
+@@ -464,7 +464,7 @@
+             revolution_offset_axis_both_sides: true,
+             extrusion_offset_offsets_generator: true,
+             offset_extended_edges_mated: true,
+-            offset_close_inset_loop_gaps: true,
++            offset_close_inset_loop_gaps: false,
+             offset_smooth_vertex_neighbours_related: true,
+             offset_extends_cones_as_themselves: true,
+             thicken_planar_side_walls: true,

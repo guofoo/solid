@@ -1,0 +1,22 @@
+app-item1	23:36:07	0	1045	211/0/0	/Users/edwardtan/git/solid-new/.worktrees/new/frameM
+probe23-trial	23:53:48	0	9	1/0/0	/Users/edwardtan/git/solid-new/.worktrees/new/frameM
+probe23-main	23:55:56	0	12	1/0/0	/Users/edwardtan/git/solid-new/.worktrees/new/runE
+tracked-trial	23:56:36	0	32	1/0/0	/Users/edwardtan/git/solid-new/.worktrees/new/frameM
+tracked-main	23:57:14	0	35	1/0/0	/Users/edwardtan/git/solid-new/.worktrees/new/runE
+item6-model	23:58:01	0	342	56/0/0	/Users/edwardtan/git/solid-new/.worktrees/new/frameM
+item6-engine	00:04:04	0	990	21/0/0	/Users/edwardtan/git/solid-new/.worktrees/new/frameM
+price-trial	00:20:52	0	7	test result: ok. 1 passed; 0 failed; 0 i	frameM
+price-main	00:20:59	0	6	test result: ok. 1 passed; 0 failed; 0 i	runE
+volumes-trial	00:21:16	0	165	//	/Users/edwardtan/git/solid-new/.worktrees/new/frameM
+kernel-trial	00:24:13	0	220	2591/0/0	/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-dv/kernel
+kernel-off	00:28:58	101	181	2590/1/0	/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-dv/kernel
+kernel-noinset	00:32:03	0	208	2591/0/0	/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-dv/kernel
+kernel-noextend	00:35:31	0	229	2591/0/0	/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-dv/kernel
+kernel-noop	00:39:20	0	224	2591/0/0	/private/tmp/claude-501/s/283008210176/scratchpad/opus/review-dv/kernel
+model-off	00:43:33	101	29	0/2/0	/Users/edwardtan/git/solid-new/.worktrees/new/frameM
+model-noextend	00:44:02	0	335	32/0/0	/Users/edwardtan/git/solid-new/.worktrees/new/frameM
+model-noinset	00:49:37	0	32	5/0/0	/Users/edwardtan/git/solid-new/.worktrees/new/frameM
+model-noop	00:50:09	0	29	5/0/0	/Users/edwardtan/git/solid-new/.worktrees/new/frameM
+build-app-trial	00:51:43	0	15	//	/Users/edwardtan/git/solid-new/.worktrees/new/frameM
+build-app-main	00:51:58	0	5	//	/Users/edwardtan/git/solid-new/.worktrees/new/runE
+item6-engine-rest	00:58:24	0	81	8/0/0	/Users/edwardtan/git/solid-new/.worktrees/new/frameM
