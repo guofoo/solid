@@ -1,0 +1,46 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/crates/engine)
+warning: unused variable: `round`
+   --> crates/engine/src/exact/recipe.rs:825:5
+    |
+825 |     round: bool,
+    |     ^^^^^ help: if this is intentional, prefix it with an underscore: `_round`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `v` is never used
+ --> crates/engine/src/exact/span.rs:9:4
+  |
+9 | fn v([x, y, z]: P3) -> Vec3d {
+  |    ^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `allowance` is never used
+  --> crates/engine/src/exact/span.rs:13:15
+   |
+13 | pub(super) fn allowance(
+   |               ^^^^^^^^^
+
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/crates/model)
+warning: `solid-engine` (lib) generated 3 warnings (run `cargo fix --lib -p solid-engine` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.05s
+     Running tests/chamfer_flare/main.rs (target/release/build/solid-model/448f374c64055967/out/chamfer_flare-448f374c64055967)
+
+running 1 test
+test named_plate_with_hole_first ... FAILED
+
+failures:
+
+---- named_plate_with_hole_first stdout ----
+
+thread 'named_plate_with_hole_first' (339983827) panicked at crates/model/tests/chamfer_flare/main.rs:20:5:
+named plate took triangles at 6534.671729431147 mm³
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    named_plate_with_hole_first
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.09s
+
+error: test failed, to rerun pass `-p solid-model --test chamfer_flare`

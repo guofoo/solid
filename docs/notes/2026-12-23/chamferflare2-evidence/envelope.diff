@@ -1,0 +1,12 @@
+--- a/crates/engine/src/exact/recipe.rs
++++ b/crates/engine/src/exact/recipe.rs
+@@ -864,8 +864,7 @@
+             selected_edges.extend_from_slice(&chain.ids);
+             length += chain.info.length;
+             if composite {
+-                allowance += super::span::allowance(&chain.ids, &entities, &picked.planes, size, round)
+-                    .unwrap_or(size * size * chain.info.length);
++                allowance += size * size * chain.info.length;
+             }
+             if !edges.is_empty() {
+                 filters.extend(chain.members.iter().map(|&p| g::edges::EdgeFilter { near: Some(p), ..Default::default() }));

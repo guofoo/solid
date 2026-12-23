@@ -1,0 +1,16 @@
+diff --git a/crates/engine/src/finish.rs b/crates/engine/src/finish.rs
+index b3284599..46a4039c 100644
+--- a/crates/engine/src/finish.rs
++++ b/crates/engine/src/finish.rs
+@@ -615,6 +615,11 @@ pub(super) fn blend(
+             cad::edge_tool(c, op, &tol).map(|(m, _)| m)
+         }
+         .map_err(|_| crate::finish_refusal::refusal(round, size, None, None))?;
++        if size==1.98 && mesh.tags.contains(&crate::topology::ROUND) {
++          eprintln!("CHAIN {:?} {}", c.shape,c.points.len());
++          for p in c.points.iter().take(55){eprintln!("Pt {:.8} {:.8} {:.8}",p.x,p.y,p.z)}
++          for ring in tool.vertices.chunks_exact(5).take(55){eprintln!("sect {}",ring.iter().map(|p|format!("{:.7} {:.7} {:.7}",p.x,p.y,p.z)).collect::<Vec<_>>().join("   "));}
++        }
+         if round {
+             // A round can leave isolated planar facets after the tools intersect.
+             tool.tags = vec![crate::topology::ROUND; tool.triangles.len()];

@@ -1,0 +1,101 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.97s
+     Running tests/chamfer_flare/main.rs (target/release/build/solid-model/448f374c64055967/out/chamfer_flare-448f374c64055967)
+
+running 6 tests
+test flat_cut_on_a_cylinder ... ok
+test four_point_trapezoid ... FAILED
+test named_plate_with_hole_first ... FAILED
+test chamfer_grid ... FAILED
+test fillet_grid ... FAILED
+test acute_cylinder_rounds ... ok
+
+failures:
+
+---- four_point_trapezoid stdout ----
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 2 mm chamfer cannot end at (-0.250, 0.000, 3.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot end at (-0.250, 0.000, 3.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+
+thread 'four_point_trapezoid' (339798899) panicked at crates/model/tests/chamfer_flare/main.rs:39:9:
+Case { round: true, stock: "mini", length: 0.5, right: 45, left: 45, height: 3.0, size: 2.0, mesh: false }: 313.7968427610844 for 313.8038336078207
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- named_plate_with_hole_first stdout ----
+
+thread 'named_plate_with_hole_first' (339798903) panicked at crates/model/tests/chamfer_flare/main.rs:22:5:
+assertion `left == right` failed
+  left: Some(6531.870219294845)
+ right: Some(6531.87)
+
+---- chamfer_grid stdout ----
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 2 mm chamfer cannot end at (-0.250, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 3 mm chamfer cannot end at (-0.500, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 4 mm chamfer cannot end at (-0.500, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 5 mm chamfer cannot end at (-1.000, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 6 mm chamfer cannot end at (-1.000, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 8 mm chamfer cannot end at (-1.000, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 2 mm chamfer cannot end at (-0.250, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 3 mm chamfer cannot end at (-0.500, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 4 mm chamfer cannot end at (-0.500, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 5 mm chamfer cannot end at (-1.000, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 6 mm chamfer cannot end at (-1.000, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 8 mm chamfer cannot end at (-1.000, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 2 mm chamfer cannot end at (-0.250, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 3 mm chamfer cannot end at (-0.500, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 4 mm chamfer cannot end at (-0.500, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 5 mm chamfer cannot end at (-1.000, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 6 mm chamfer cannot end at (-1.000, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 8 mm chamfer cannot end at (-1.000, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 4 mm chamfer cannot end at (1.000, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 4 mm chamfer cannot end at (1.000, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 4 mm chamfer cannot end at (1.000, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 4 mm chamfer cannot end at (-1.000, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 4 mm chamfer cannot end at (-1.000, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 4 mm chamfer cannot end at (1.000, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+
+thread 'chamfer_grid' (339798633) panicked at crates/model/tests/chamfer_flare/main.rs:108:9:
+assertion `left == right` failed: Case { round: false, stock: "none", length: 12.0, right: 70, left: -30, height: 12.0, size: 4.0, mesh: false } at 10711.233427858822
+  left: false
+ right: true
+
+---- fillet_grid stdout ----
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot end at (-0.250, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] fillet refused by the exact kernel: fillet: the 3 mm fillet cannot end at (-0.500, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] fillet refused by the exact kernel: fillet: the 4 mm fillet cannot end at (-0.500, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] fillet refused by the exact kernel: fillet: the 5 mm fillet cannot end at (-1.000, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] fillet refused by the exact kernel: fillet: the 6 mm fillet cannot end at (-1.000, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] fillet refused by the exact kernel: fillet: the 8 mm fillet cannot end at (-1.000, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot end at (-0.250, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] fillet refused by the exact kernel: fillet: the 3 mm fillet cannot end at (-0.500, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] fillet refused by the exact kernel: fillet: the 4 mm fillet cannot end at (-0.500, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] fillet refused by the exact kernel: fillet: the 5 mm fillet cannot end at (-1.000, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] fillet refused by the exact kernel: fillet: the 6 mm fillet cannot end at (-1.000, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] fillet refused by the exact kernel: fillet: the 8 mm fillet cannot end at (-1.000, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot end at (-0.250, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] fillet refused by the exact kernel: fillet: the 3 mm fillet cannot end at (-0.500, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] fillet refused by the exact kernel: fillet: the 4 mm fillet cannot end at (-0.500, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] fillet refused by the exact kernel: fillet: the 5 mm fillet cannot end at (-1.000, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] fillet refused by the exact kernel: fillet: the 6 mm fillet cannot end at (-1.000, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] fillet refused by the exact kernel: fillet: the 8 mm fillet cannot end at (-1.000, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] fillet refused by the exact kernel: fillet: the 4 mm fillet cannot end at (1.000, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] fillet refused by the exact kernel: fillet: the 4 mm fillet cannot end at (1.000, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] fillet refused by the exact kernel: fillet: the 4 mm fillet cannot end at (1.000, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] fillet refused by the exact kernel: fillet: the 4 mm fillet cannot end at (-1.000, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] fillet refused by the exact kernel: fillet: the 4 mm fillet cannot end at (-1.000, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] fillet refused by the exact kernel: fillet: the 4 mm fillet cannot end at (1.000, 0.000, 12.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+
+thread 'fillet_grid' (339798634) panicked at crates/model/tests/chamfer_flare/main.rs:108:9:
+assertion `left == right` failed: Case { round: true, stock: "none", length: 12.0, right: 70, left: -30, height: 12.0, size: 4.0, mesh: false } at 10782.520315723123
+  left: false
+ right: true
+
+
+failures:
+    chamfer_grid
+    fillet_grid
+    four_point_trapezoid
+    named_plate_with_hole_first
+
+test result: FAILED. 2 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.73s
+
+error: test failed, to rerun pass `-p solid-model --test chamfer_flare`

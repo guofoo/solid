@@ -1,0 +1,11 @@
+--- a/crates/engine/src/finish.rs
++++ b/crates/engine/src/finish.rs
+@@ -751,8 +751,6 @@
+             if before == 0. && after == 0. { break; }
+         }
+     }
+-    if reach[0] > 1e-7 { before = reach[0]; }
+-    if reach[1] > 1e-7 { after = reach[1]; }
+     let mut tool = cad::extrude(&[region], a.distance(b) + (before + after), 0., false)?;
+     tool.clear_normals();
+     for p in &mut tool.vertices {

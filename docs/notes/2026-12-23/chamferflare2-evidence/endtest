@@ -1,0 +1,28 @@
+
+#[test]
+fn losing_any_one_of_four_rail_ends_rejects_a_closed_cut(){
+    use super::{blend,check_blend_body,push};
+    use makepad_csg_graph::{Graph,Evaluator,Op};
+    use makepad_csg_cad::{extrude,Region};
+    use std::sync::Arc;
+
+    let face=Region{outer:vec![[-0.25,0.],[0.25,0.],[10.25,10.],[-10.25,10.]],holes:vec![]};
+    let stock=Arc::new(extrude(&[face],3.,0.,false).unwrap());
+    let mut graph=Graph::new();
+    let source=push(&mut graph,Op::Mesh{mesh:stock.clone()}).unwrap();
+    for round in [false,true]{
+        let cut=blend(&mut graph,source,&stock,&[[0.,0.,3.]],2.,round,&||false).unwrap();
+        let mut evaluator=Evaluator::new();
+        let body=evaluator.mesh(&graph,cut.node,None).unwrap();
+        assert_eq!(cut.rails.len(),4);
+        check_blend_body(&body,&cut,2.,round).unwrap();
+        for end in &cut.rails{
+            let mut short=body.as_ref().clone();
+            for p in &mut short.vertices{
+                if p.distance(end.point)<EPS{*p=*p+end.inward*0.01;}
+            }
+            assert!(crate::shell::closed(&short));
+            assert!(check_blend_body(&short,&cut,2.,round).is_err(),"accepted a short rail at {:?}",end.point);
+        }
+    }
+}

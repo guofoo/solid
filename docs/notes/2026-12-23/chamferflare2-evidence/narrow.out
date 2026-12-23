@@ -1,0 +1,133 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.73s
+     Running tests/chamfer_size.rs (target/release/build/solid-engine/f66886939e23f987/out/chamfer_size-f66886939e23f987)
+
+running 12 tests
+test box_three_edge_corner_and_mixed_angle_corners_through_engine ... ok
+test cut_cylinders_fall_back_to_mesh_with_curved_reason_and_doubt_holding_hand_figure ... ok
+test flat_faces_convex_and_concave_match_hand_figures_on_exact_and_mesh ... ok
+test fillet_tangent_chain_chamfer_under_at_and_over_radius_through_engine ... ok
+test high_degree_aliased_step_prisms_fall_back_to_mesh ... ok
+test mixed_good_and_bad_edges_in_one_feature_still_refuse_through_engine ... ok
+test narrow_60_degree_wedge_3_9_and_engine_envelope_assumptions ... ok
+test cone_rims_3_1_and_3_2_match_hand_figures_through_engine ... ok
+test split_edge_and_consumed_face_chamfers_stay_exact_through_engine ... ok
+test returning_trim_extrusion_from_probe_a_is_not_exact ... ok
+test varying_angle_edges_build_approximately_with_reason ... FAILED
+test bumped_sweep_step_body_falls_back_to_mesh_with_doubt_holding_hand_figure ... ok
+
+failures:
+
+---- varying_angle_edges_build_approximately_with_reason stdout ----
+
+thread 'varying_angle_edges_build_approximately_with_reason' (339765993) panicked at crates/engine/tests/chamfer_size.rs:340:50:
+called `Result::unwrap()` on an `Err` value: BuildError { message: "The triangle model could not verify the 2 mm chamfer.", hole_failure: None, feature: None, kind: MeshFinish, exact_failure: None, beside: None, lost: None }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    varying_angle_edges_build_approximately_with_reason
+
+test result: FAILED. 11 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.94s
+
+error: test failed, to rerun pass `-p solid-engine --test chamfer_size`
+     Running tests/chamferabout1.rs (target/release/build/solid-engine/cd950df259c5d2ab/out/chamferabout1-cd950df259c5d2ab)
+
+running 5 tests
+test fault_1_cube_with_2mm_corner_radius_chamfer_2_fails_with_a_sentence ... ok
+test tiny_finishes_build_to_hand_setback_and_unchanged_edges_still_fail ... FAILED
+test every_chain_cell_shows_a_closed_changed_body_or_fails_with_a_sentence ... ok
+test moving_the_part_changes_no_answer ... FAILED
+test far_from_origin_and_tiny_cutter_table ... FAILED
+
+failures:
+
+---- tiny_finishes_build_to_hand_setback_and_unchanged_edges_still_fail stdout ----
+
+thread 'tiny_finishes_build_to_hand_setback_and_unchanged_edges_still_fail' (339767410) panicked at crates/engine/tests/chamferabout1.rs:714:5:
+2 tiny-size faults:
+loft_3sec_cap Fillet s=1e-6 [app]: refused right body: The triangle model could not verify the 0.000001 mm fillet.
+loft_3sec_cap Fillet s=1e-6 [mesh_only]: refused right body: The triangle model could not verify the 0.000001 mm fillet.
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- moving_the_part_changes_no_answer stdout ----
+
+thread 'moving_the_part_changes_no_answer' (339767376) panicked at crates/engine/tests/chamferabout1.rs:1151:5:
+2 translation-invariance faults (max_vol_diff=1.587e-8):
+tiny:prism_60deg_bend Fillet s=1e-5 at (1e5,1e5,1e5): origin ok (vol=20784.6097) but moved failed: The triangle model could not verify the 0.00001 mm fillet.
+tiny:prism_60deg_bend Fillet s=1e-5 at (-3e4,7e4,1e3): origin ok (vol=20784.6097) but moved failed: The triangle model could not verify the 0.00001 mm fillet.
+
+---- far_from_origin_and_tiny_cutter_table stdout ----
+
+thread 'far_from_origin_and_tiny_cutter_table' (339767374) panicked at crates/engine/tests/chamferabout1.rs:988:5:
+7 round-4 class faults:
+box20_origin Chamfer 1e-9: refused right body: The triangle model could not verify the 0.000000001 mm chamfer.
+box20_origin Chamfer 2e-9: refused right body: The triangle model could not verify the 0.000000002 mm chamfer.
+box20_origin Chamfer 1e-8: refused right body: The triangle model could not verify the 0.00000001 mm chamfer.
+box100000 Fillet 5e-6: refused right body: The triangle model could not verify the 0.000005 mm fillet.
+box100000 Fillet 1e-5: refused right body: The triangle model could not verify the 0.00001 mm fillet.
+box100000 Fillet 5e-5: refused right body: The triangle model could not verify the 0.00005 mm fillet.
+box100000 Chamfer 5e-5: refused right body: The triangle model could not verify the 0.00005 mm chamfer.
+
+
+failures:
+    far_from_origin_and_tiny_cutter_table
+    moving_the_part_changes_no_answer
+    tiny_finishes_build_to_hand_setback_and_unchanged_edges_still_fail
+
+test result: FAILED. 2 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.11s
+
+error: test failed, to rerun pass `-p solid-engine --test chamferabout1`
+     Running tests/finish.rs (target/release/build/solid-engine/d22ec1f92f1faab8/out/finish-d22ec1f92f1faab8)
+
+running 44 tests
+test a_bevel_in_an_inside_corner_ends_flush_with_the_end_faces ... ok
+test a_box_has_a_single_flat_pick_for_each_wall_its_bottom_its_floor_and_its_rim ... ok
+test a_neck_narrower_than_two_walls_splits_the_cavity_into_two_flat_bottomed_chambers ... ok
+test a_round_wider_than_a_cylindrical_body_cannot_wrap_around_its_rim ... ok
+test a_hole_copy_that_misses_the_part_says_so_and_never_asks_for_a_pick ... ok
+test a_shell_around_a_blind_square_pocket_keeps_the_recessed_floor_and_the_walls_under_it ... ok
+test a_shell_requires_material_at_the_pick_and_can_open_a_slanted_face ... ok
+test a_shell_shows_its_outside_and_opening_without_subcell_cavity_creases ... ok
+test a_shell_leaves_walls_and_opens_the_picked_side ... ok
+test a_surface_names_the_copies_it_lies_in_and_leaves_the_original_plain ... ok
+test a_tall_post_does_not_make_a_lower_ledge_an_outermost_shell_face ... ok
+test a_blind_or_through_hole_follows_each_face_normal ... ok
+test an_inside_corner_adds_the_volume_of_the_requested_round ... ok
+test an_inside_step_cannot_open_the_outer_wall ... ok
+test a_shelled_cylinder_has_a_round_bore_and_one_flat_floor ... ok
+test blind_hole_leaves_the_upstream_plate_intact ... ok
+test both_open_ends_of_an_l_leave_just_the_inset_walls ... ok
+test drilling_a_moved_shell_keeps_the_small_hole_rim_and_the_cavity_outlines ... ok
+test a_boss_root_fillet_or_chamfer_stays_above_the_bottom_of_the_plate ... ok
+test both_evaluators_report_the_actual_drill_entries_and_directions_of_the_outer_row ... ok
+test each_inside_wall_of_a_shallow_sided_polygon_is_a_flat_pick ... ok
+test every_inside_box_edge_follows_the_intersection_of_its_two_planes ... ok
+test face_and_edge_tables_describe_the_triangles_and_segments ... ok
+test face_sketches_align_their_grid_to_the_body_and_keep_vertical_up ... ok
+test finish_builds_observe_the_workers_stop_check ... ok
+test finishing_a_whole_body_with_too_many_edges_tells_the_person_what_to_pick ... ok
+test impossible_rounds_and_invalid_parameters_are_refused_promptly ... ok
+test every_retained_edge_of_a_box_shell_picks_only_its_own_corner ... ok
+test one_box_edge_loses_the_volume_of_a_quarter_round_or_a_bevel ... ok
+test placements_round_trip_and_compose_including_at_gimbal_lock ... ok
+test oblique_seed_and_copied_bores_open_uphill_and_keep_their_blind_floor ... ok
+test rounding_a_top_edge_leaves_two_flat_faces_and_the_round_between_them ... ok
+test rounding_all_box_edges_keeps_all_six_flat_faces ... ok
+test shell_opens_the_picked_corner_touching_post ... ok
+test shelling_an_l_and_its_square_through_cut_leaves_whole_planar_faces ... ok
+test superseded_graph_construction_stops_inside_a_cached_boolean ... ok
+test an_empty_pick_list_finishes_every_edge ... ok
+test tessellated_curves_stay_one_face_each ... ok
+test the_worker_checks_for_supersession_at_each_drill_entry ... ok
+test two_open_faces_follow_the_block_when_it_turns ... ok
+test each_edge_midpoint_selects_just_its_own_chain ... ok
+test rounds_that_consume_a_whole_face_are_refused_at_the_limit ... ok
+test the_rounds_of_a_finished_box_meet_without_edges_for_a_later_chamfer ... ok
+test very_small_and_near_limit_box_rounds_keep_their_six_flats_and_no_corner_seams ... ok
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.24s
+
+error: 2 targets failed:
+    `-p solid-engine --test chamfer_size`
+    `-p solid-engine --test chamferabout1`

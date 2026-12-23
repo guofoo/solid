@@ -1,0 +1,46 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 9.92s
+     Running tests/chamfer_size.rs (target/release/build/solid-engine/f66886939e23f987/out/chamfer_size-f66886939e23f987)
+
+running 1 test
+test varying_angle_edges_build_approximately_with_reason ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 2.58s
+
+     Running tests/chamferabout1.rs (target/release/build/solid-engine/cd950df259c5d2ab/out/chamferabout1-cd950df259c5d2ab)
+
+running 3 tests
+test tiny_finishes_build_to_hand_setback_and_unchanged_edges_still_fail ... FAILED
+test moving_the_part_changes_no_answer ... ok
+test far_from_origin_and_tiny_cutter_table ... FAILED
+
+failures:
+
+---- tiny_finishes_build_to_hand_setback_and_unchanged_edges_still_fail stdout ----
+
+thread 'tiny_finishes_build_to_hand_setback_and_unchanged_edges_still_fail' (339793207) panicked at crates/engine/tests/chamferabout1.rs:724:43:
+ultra-tiny 1e-10 mm chamfer must not falsely refuse: BuildError { message: "The triangle model could not verify the 0.0000000001 mm chamfer.", hole_failure: None, feature: None, kind: MeshFinish, exact_failure: None, beside: None, lost: None }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- far_from_origin_and_tiny_cutter_table stdout ----
+
+thread 'far_from_origin_and_tiny_cutter_table' (339793205) panicked at crates/engine/tests/chamferabout1.rs:988:5:
+7 round-4 class faults:
+box20_origin Chamfer 1e-9: refused right body: The triangle model could not verify the 0.000000001 mm chamfer.
+box20_origin Chamfer 2e-9: refused right body: The triangle model could not verify the 0.000000002 mm chamfer.
+box20_origin Chamfer 1e-8: refused right body: The triangle model could not verify the 0.00000001 mm chamfer.
+box100000 Fillet 5e-6: refused right body: The triangle model could not verify the 0.000005 mm fillet.
+box100000 Fillet 1e-5: refused right body: The triangle model could not verify the 0.00001 mm fillet.
+box100000 Fillet 5e-5: refused right body: The triangle model could not verify the 0.00005 mm fillet.
+box100000 Chamfer 5e-5: refused right body: The triangle model could not verify the 0.00005 mm chamfer.
+
+
+failures:
+    far_from_origin_and_tiny_cutter_table
+    tiny_finishes_build_to_hand_setback_and_unchanged_edges_still_fail
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 2 filtered out; finished in 8.85s
+
+error: test failed, to rerun pass `-p solid-engine --test chamferabout1`
+error: 1 target failed:
+    `-p solid-engine --test chamferabout1`

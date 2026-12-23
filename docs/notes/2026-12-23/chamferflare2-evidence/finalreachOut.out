@@ -1,0 +1,24 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.31s
+     Running tests/chamfer_flare/main.rs (target/release/build/solid-model/448f374c64055967/out/chamfer_flare-448f374c64055967)
+
+running 1 test
+test four_point_trapezoid ... FAILED
+
+failures:
+
+---- four_point_trapezoid stdout ----
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 2 mm chamfer cannot end at (-0.250, 0.000, 3.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+
+thread 'four_point_trapezoid' (339980090) panicked at crates/model/tests/chamfer_flare/main.rs:39:14:
+the four-point trapezoid must build: BuildError { message: "The exact kernel reports that the 2 mm chamfer cannot end at (-0.250, 0.000, 3.000), where the selected edge ends.", hole_failure: None, feature: None, kind: General, exact_failure: None, beside: None, lost: None }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    four_point_trapezoid
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p solid-model --test chamfer_flare`
