@@ -1,0 +1,74 @@
+warning: patch `unicode-segmentation v1.12.0 (/Users/edwardtan/git/mp/makepad/libs/unicode/unicode-segmentation)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+   Compiling makepad-micro-proc-macro v1.0.0 (/Users/edwardtan/git/mp/makepad/libs/micro_proc_macro)
+   Compiling makepad-thread-local v1.0.0 (/Users/edwardtan/git/mp/makepad/libs/thread_local)
+   Compiling simd-adler32 v0.3.9 (/Users/edwardtan/git/mp/makepad/libs/simd-adler32)
+   Compiling byteorder v1.5.0 (/Users/edwardtan/git/mp/makepad/libs/byteorder)
+   Compiling relax-api-macro-impl v1.0.0 (/Users/edwardtan/git/mp/makepad/libs/relax_api/macro_impl)
+   Compiling relax-api-macro v1.0.0 (/Users/edwardtan/git/mp/makepad/libs/relax_api/macro)
+   Compiling makepad-live-id-macros-impl v1.0.0 (/Users/edwardtan/git/mp/makepad/libs/live_id/id_macros_impl)
+   Compiling relax-api-phase v1.0.0 (/Users/edwardtan/git/mp/makepad/libs/relax_api/phase)
+   Compiling makepad-micro-serde-derive-impl v1.0.0 (/Users/edwardtan/git/mp/makepad/libs/micro_serde/derive_impl)
+   Compiling relax-api v1.0.0 (/Users/edwardtan/git/mp/makepad/libs/relax_api)
+   Compiling makepad-zune-inflate v0.2.54 (/Users/edwardtan/git/mp/makepad/libs/zune/zune-inflate)
+   Compiling makepad-micro-serde-derive v1.0.0 (/Users/edwardtan/git/mp/makepad/libs/micro_serde/derive)
+   Compiling unicode-script v0.5.8 (/Users/edwardtan/git/mp/makepad/libs/unicode/unicode-script)
+   Compiling unicode-properties v0.1.4 (/Users/edwardtan/git/mp/makepad/libs/unicode/unicode-properties)
+   Compiling bytemuck v1.25.0 (/Users/edwardtan/git/mp/makepad/libs/bytemuck)
+   Compiling unicode-ccc v0.3.0 (/Users/edwardtan/git/mp/makepad/libs/unicode/unicode-ccc)
+   Compiling bitflags v2.10.0 (/Users/edwardtan/git/mp/makepad/libs/bitflags)
+   Compiling unicode-bidi-mirroring v0.3.0 (/Users/edwardtan/git/mp/makepad/libs/unicode/unicode-bidi-mirroring)
+   Compiling ttf-parser v0.24.1 (/Users/edwardtan/git/mp/makepad/libs/ttf-parser)
+   Compiling smallvec v1.15.1 (/Users/edwardtan/git/mp/makepad/libs/smallvec)
+   Compiling makepad-live-id-macros v1.0.0 (/Users/edwardtan/git/mp/makepad/libs/live_id/id_macros)
+   Compiling makepad-zune-core v0.5.1 (/Users/edwardtan/git/mp/makepad/libs/zune/zune-core)
+   Compiling makepad-live-id v1.0.0 (/Users/edwardtan/git/mp/makepad/libs/live_id)
+   Compiling makepad-fast-inflate v0.1.0 (/Users/edwardtan/git/mp/makepad/libs/fast_inflate)
+   Compiling makepad-micro-serde v1.0.0 (/Users/edwardtan/git/mp/makepad/libs/micro_serde)
+   Compiling makepad-zune-png v0.5.2 (/Users/edwardtan/git/mp/makepad/libs/zune/zune-png)
+   Compiling makepad-error-log v1.0.0 (/Users/edwardtan/git/mp/makepad/libs/error_log)
+   Compiling rustybuzz v0.18.0 (/Users/edwardtan/git/mp/makepad/libs/rustybuzz)
+   Compiling fxhash v0.2.1 (/Users/edwardtan/git/mp/makepad/libs/fxhash)
+   Compiling sdfer v0.2.1 (/Users/edwardtan/git/mp/makepad/libs/sdfer)
+   Compiling makepad-shared-bytes v1.0.0 (/Users/edwardtan/git/mp/makepad/libs/shared_bytes)
+   Compiling ab_glyph_rasterizer v0.1.8 (/Users/edwardtan/git/mp/makepad/libs/ab_glyph_rasterizer)
+   Compiling makepad-core-util v0.1.0 (/Users/edwardtan/git/mp/makepad/libs/core_util)
+   Compiling makepad-objc-sys v1.0.0 (/Users/edwardtan/git/mp/makepad/libs/objc-sys)
+   Compiling makepad-apple-sys v1.0.0 (/Users/edwardtan/git/mp/makepad/libs/apple_sys)
+   Compiling makepad-font-core v1.0.0 (/Users/edwardtan/git/mp/makepad/libs/font_core)
+   Compiling makepad-remote-core v0.1.0 (/Users/edwardtan/git/mp/makepad/libs/remote_core)
+   Compiling makepad-key-code v0.1.0 (/Users/edwardtan/git/mp/makepad/platform/key_code)
+   Compiling makepad-lock-free v0.1.0 (/Users/edwardtan/git/mp/makepad/libs/lock_free)
+   Compiling makepad-gpu-trace v1.0.0 (/Users/edwardtan/git/mp/makepad/libs/gpu_trace)
+   Compiling makepad-a11y v0.1.0 (/Users/edwardtan/git/mp/makepad/libs/a11y)
+   Compiling makepad-hal v1.0.0 (/Users/edwardtan/git/mp/makepad/platform/hal)
+   Compiling makepad-csg-brep v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/shellflush1/kernel)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3m 54s
+     Running unittests src/lib.rs (/private/tmp/claude-501/s/283008210176/scratchpad/codex/shellflush1/kernel/target/release/build/makepad-csg-brep/28056e1841336c2f/out/makepad_csg_brep-28056e1841336c2f)
+
+running 1 test
+test offset::offset_executive::inset_mitre::inset_step_has_both_triple_points ... FAILED
+
+failures:
+
+---- offset::offset_executive::inset_mitre::inset_step_has_both_triple_points stdout ----
+
+thread 'offset::offset_executive::inset_mitre::inset_step_has_both_triple_points' (339863728) panicked at src/offset/offset_executive/inset_mitre.rs:112:5:
+assertion `left == right` failed: both triples must bound the new edge
+  left: ([0, 0], 0)
+ right: ([3, 3], 2)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    offset::offset_executive::inset_mitre::inset_step_has_both_triple_points
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--lib`
+real 234.67
+user 741.82
+sys 9.97

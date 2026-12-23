@@ -1,0 +1,204 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/chamferM/vendor/csg_brep_model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 8.82s
+     Running unittests src/lib.rs (target/release/build/makepad-csg-brep-model/c7a2a8346f875b34/out/makepad_csg_brep_model-c7a2a8346f875b34)
+
+running 41 tests
+test engine::deadline_tests::priority_is_reserved_at_delivery_and_restored_on_send_failure ... ok
+test cost::tests::a_stage_counts_its_calls_items_and_cpu_only_while_enabled ... ok
+test ops::chamfer_verdict_tests::a_chamfer_as_before_refuses_an_edge_read_in_part ... ok
+test ops::chamfer_verdict_tests::constant_non_right_angles_scale_by_tan_half_and_spread_above_tol_is_refused ... ok
+test ops::chamfer_verdict_tests::mixed_convexity_with_identical_angle_is_refused ... ok
+test ops::chamfer_verdict_tests::overhang_on_unknown_carrier_counts_unmeasured_without_refusing ... ok
+test ops::chamfer_verdict_tests::rail_measure_never_merges_nan_and_unmeasured_does_not_refuse ... ok
+test ops::chamfer_verdict_tests::zero_normal_sample_keeps_target_and_unmeasured_face_is_refused ... ok
+test ops::shell_check::bernstein::tests::bern1_helpers_match_analytic_polynomials ... ok
+test ops::shell_check::bernstein::tests::bern2_mul_deriv_split_and_clip_match_pointwise ... ok
+test ops::shell_check::bernstein::tests::binom_exact_up_to_40 ... ok
+test engine::deadline_tests::a_cancelled_kernel_call_cannot_accumulate_jobs_behind_an_endless_loop ... ok
+test engine::deadline_tests::still_stopping_carries_stop_kind_and_timed_out_tracks_abandoned_worker ... ok
+test ops::shell_check::tests::a_face_not_proven_over_the_whole_face_is_not_an_unreached_opening ... ok
+test ops::shell_check::tests::law_v_cone_base_turn_is_in_the_angle_bound ... ok
+test ops::shell_check::tests::law_v_cone_checks_the_parent_net_including_a_cylinder ... ok
+test ops::shell_check::tests::law_v_cone_axis_shift_is_in_the_angle_bound ... ok
+test ops::shell_check::tests::law_v_cone_charges_one_spacing_over_the_surviving_leg ... ok
+test ops::shell_check::tests::law_v_cone_holds_the_net_on_both_sides_of_the_spacing_limit ... ok
+test ops::shell_check::tests::law_v_cone_net_spacing_does_not_relax_distance ... ok
+test ops::shell_check::tests::law_v_cone_class_refuses_hidden_bumps ... ok
+test ops::shell_check::tests::law_v_cone_generator_runs_one_way_on_every_span ... ok
+test ops::shell_check::tests::law_v_cone_refuses_face_range_past_generator_knots ... ok
+test ops::shell_check::tests::law_v_nurb_map_and_trims_match_uv_domain_across_real_kinds ... ok
+test ops::shell_check::tests::law_v_plane_against_plane_holds_over_the_whole_face ... ok
+test ops::shell_check::tests::law_v_refuses_degree_above_cap_and_depth_above_cap ... ok
+test ops::shell_check::tests::law_v_refuses_review_cq_four_synthetic_bumps ... ok
+test ops::shell_check::tests::law_v_spline_read_as_planar_is_held_over_its_patches ... ok
+test ops::shell_check::tests::law_v_cylinder_class_refuses_hidden_bumps ... ok
+test ops::shell_check::tests::shallow_arc_shell_is_accepted_and_wrong_offsets_are_refused ... ok
+test ops::shell_check::tests::the_cone_bound_refuses_an_angle_budget_above_angle ... ok
+test ops::shell_check::tests::wall_check_refuses_dropped_inside_bevel_and_accepts_full_wall ... ok
+test ops::shell_check::tests::sampled_check_refuses_wrong_cylinder_and_cone_offsets ... ok
+test profile::tests::an_arc_that_starts_a_hair_past_its_half_turn_is_still_an_arc ... ok
+test query::tests::closed_rim_trim_gap_matches_dense_distance_at_both_ends ... ok
+test work_time::tests::cpu_from_several_kernel_calls_is_charged_to_the_same_recipe ... ok
+test work_time::tests::spent_counts_the_coordinator_and_the_kernel_worker ... ok
+test work_time::tests::waiting_for_a_processor_does_not_spend_the_builds_cpu_allowance ... ok
+test ops::shell_check::tests::law_v_generated_class_table_refuses_every_hidden_bump ... ok
+test ops::shell_round::tests::a_closed_cavity_with_the_wrong_radius_or_centre_fails_the_face_check ... ok
+test engine::deadline_tests::a_worker_that_never_replies_times_out_and_receives_no_more_jobs has been running for over 60 seconds
+test engine::deadline_tests::a_worker_that_never_replies_times_out_and_receives_no_more_jobs ... ok
+
+test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 900.00s
+
+     Running tests/chamfer_size.rs (target/release/build/makepad-csg-brep-model/fc03a32c7baf10ec/out/chamfer_size-fc03a32c7baf10ec)
+
+running 16 tests
+test a_chamfer_as_before_sets_back_size_over_tan_half_the_angle ... ok
+test box_three_edge_corner_and_mixed_angle_two_edge_corners ... ok
+test a_chamfer_as_before_refuses_an_edge_it_cannot_read ... ok
+test continued_bevels_stay_exact_with_rails_at_size_and_hand_volume ... ok
+test bumped_sweep_table_refuses_every_bump_and_keeps_plain_sweep_exact ... ok
+test flat_faces_convex_and_concave_put_rails_at_size_and_match_hand_volume ... ok
+test a_chamfer_read_as_before_keeps_nothing ... ok
+test narrow_60_degree_wedge_3_9_now_builds_exact ... ok
+test real_convex_to_concave_loft_edge_is_refused ... ok
+test cone_rims_put_both_rails_at_size_and_match_hand_volume ... ok
+test unknown_piece_surface_is_not_refused_up_front ... ok
+test untargeted_edges_are_refused_in_plain_words ... ok
+test shrunk_vertex_rails_split_edges_and_consumed_faces_law_c_d ... ok
+test varying_angle_edges_are_refused_in_plain_words ... ok
+test many_bump_sweep_exits_early_and_refuses ... ok
+test curved_across_bevel_cuts_are_refused_by_rail_measure ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.28s
+
+     Running tests/corners.rs (target/release/build/makepad-csg-brep-model/a5089c64a4060d74/out/corners-a5089c64a4060d74)
+
+running 2 tests
+test bevel_reaches_the_conical_loft ... ok
+test the_inward_offset_of_a_cone_keeps_its_pole ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.14s
+
+     Running tests/corpus.rs (target/release/build/makepad-csg-brep-model/0b8dc998d88e767e/out/corpus-0b8dc998d88e767e)
+
+running 12 tests
+test a_body_is_the_same_whatever_was_built_before ... ok
+test a_background_build_gives_way_to_a_preview ... ok
+test a_shell_never_builds_a_wall_the_part_has_no_room_for ... ok
+test a_shell_holds_the_volume_of_its_wall ... ok
+test committed_bodies_survive_drafts ... ok
+test edges_know_concave_from_convex ... ok
+test identity_placements_share_the_body_budget ... ok
+test a_rounded_box_shells_open_with_walls_that_follow_its_rounds ... ok
+test stack_limit_and_cancel_are_errors ... ok
+test a_sweep_runs_through_its_points_at_their_sizes ... ok
+test primitives_are_watertight ... ok
+test a_shell_of_smooth_corners_builds_the_same_body_without_intersecting_them ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 25.37s
+
+     Running tests/face_width.rs (target/release/build/makepad-csg-brep-model/b40b92b51abbaebe/out/face_width-b40b92b51abbaebe)
+
+running 1 test
+test the_width_of_the_face_beside_a_fillet_is_the_exact_bodys ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.70s
+
+     Running tests/fillet_words.rs (target/release/build/makepad-csg-brep-model/3533856ac9db0e24/out/fillet_words-3533856ac9db0e24)
+
+running 2 tests
+test a_fillet_larger_than_the_step_beside_it_is_refused_in_words_that_say_so ... ok
+test a_fillet_on_part_of_a_tangent_chain_is_refused_in_words_that_name_where ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests/kept_answer.rs (target/release/build/makepad-csg-brep-model/578b923843539929/out/kept_answer-578b923843539929)
+
+running 1 test
+test a_kept_body_is_read_without_rebuilding_the_steps_the_worker_let_go ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.49s
+
+     Running tests/kept_used.rs (target/release/build/makepad-csg-brep-model/b35957253e3401f7/out/kept_used-b35957253e3401f7)
+
+running 1 test
+test a_body_read_many_times_is_kept_past_the_body_budget ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/kernel_close_faces.rs (target/release/build/makepad-csg-brep-model/9f3d18a12dcb4fdb/out/kernel_close_faces-9f3d18a12dcb4fdb)
+
+running 3 tests
+test a_cut_on_a_slant_close_to_a_face_holds_its_closed_form ... ignored, fault 5, not repaired: a cut within 2e-5 mm of an edge or vertex over a span
+test a_cut_a_few_tolerances_from_a_face_holds_its_closed_form ... ok
+test a_cut_close_to_a_face_holds_its_closed_form ... ok
+
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.14s
+
+     Running tests/kernel_faults.rs (target/release/build/makepad-csg-brep-model/6a538b102d6321b5/out/kernel_faults-6a538b102d6321b5)
+
+running 9 tests
+test a_corner_seam_between_two_rounds_lies_on_both_within_the_kernels_tolerance ... ignored, fault 7, not repaired: a corner's side-face cut is fitted to 4e-5 mm, as the ball-fit gate needs
+test a_cut_whose_floor_lies_a_hair_past_the_far_face_ends_at_that_face ... ignored, fault 6, not repaired: a cut's floor 2e-5 mm past a face keeps its walls down to the floor
+test a_cylinder_drilled_across_holds_its_closed_form ... ignored, fault 2, not repaired: a cylinder through a cylinder is fitted 2.3e-6 mm off
+test a_fillet_gets_one_answer_wherever_the_part_stands ... ignored, fault 8, not repaired: a fillet at a boss on a slanted wall builds or is refused by where the part stands
+test a_frustum_cut_along_its_axis_holds_its_closed_form ... ignored, fault 3, not repaired: a plane through a cone is fitted, not a hyperbola
+test the_crossed_bore_misses_alike_in_every_direction ... ignored, fault 4, not repaired: the miss of a fitted trim counts by z n_z
+test a_negative_uniform_scale_holds_its_closed_form ... ok
+test a_fillet_at_a_smaller_boss_builds_wherever_the_part_stands ... ok
+test every_kind_of_face_under_every_turn_mirror_and_scale_holds_its_closed_form has been running for over 60 seconds
+test every_kind_of_face_under_every_turn_mirror_and_scale_holds_its_closed_form ... ok
+
+test result: ok. 3 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 154.81s
+
+     Running tests/kernel_fitted_edges.rs (target/release/build/makepad-csg-brep-model/4d31fdc4dfd69450/out/kernel_fitted_edges-4d31fdc4dfd69450)
+
+running 3 tests
+test one_step_to_the_side ... ignored, a probe: prints the distances one step to the side; run by hand
+test record_the_volumes ... ignored, writes the volumes before step3's change; run by hand
+test every_fitted_edge_lies_on_both_its_faces has been running for over 60 seconds
+test every_fitted_edge_lies_on_both_its_faces ... ok
+
+test result: ok. 1 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 323.23s
+
+     Running tests/kernel_seam_trims.rs (target/release/build/makepad-csg-brep-model/1fb14c4e98f8200f/out/kernel_seam_trims-1fb14c4e98f8200f)
+
+running 2 tests
+test an_edge_a_hair_off_the_parametric_seam_is_a_seam_and_its_face_tessellates ... ok
+test an_edge_its_face_uses_once_along_the_seam_takes_the_side_its_face_is_on has been running for over 60 seconds
+test an_edge_its_face_uses_once_along_the_seam_takes_the_side_its_face_is_on ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 77.49s
+
+     Running tests/kernel_tangent_end.rs (target/release/build/makepad-csg-brep-model/ee21294054bd2c95/out/kernel_tangent_end-ee21294054bd2c95)
+
+running 3 tests
+test a_fillet_ending_where_the_side_is_a_hair_off_the_boss_builds ... ignored, known problem (kernel2): a boss 4e-11 mm or more proud of the web's side, or off it
+test one_step_to_the_side ... ok
+test a_fillet_ending_where_the_face_beside_it_narrows_to_nothing_builds has been running for over 60 seconds
+test a_fillet_ending_where_the_face_beside_it_narrows_to_nothing_builds ... ok
+
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1146.41s
+
+     Running tests/unmade_refused.rs (target/release/build/makepad-csg-brep-model/12e689a5cddcc989/out/unmade_refused-12e689a5cddcc989)
+
+running 8 tests
+test a_loft_section_on_a_frame_of_its_own_is_refused_in_words ... ok
+test a_cubic_segment_in_a_profile_is_refused_in_words ... ok
+test a_name_that_carries_an_operand_is_said_and_found_nowhere ... ok
+test a_round_fillet_with_a_tension_is_refused_in_words ... ok
+test a_seam_selection_is_refused_in_words ... ok
+test a_vertex_bevel_is_refused_in_words ... ok
+test a_fillet_of_another_mode_is_refused_in_words_before_its_edges_are_picked ... ok
+test a_round_fillet_without_a_tension_builds_as_before ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+   Doc-tests makepad_csg_brep_model
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+real 2670.09
+user 5818.78
+sys 13.14

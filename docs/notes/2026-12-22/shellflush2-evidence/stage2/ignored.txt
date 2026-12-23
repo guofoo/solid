@@ -1,0 +1,10 @@
+test a_cut_on_a_slant_close_to_a_face_holds_its_closed_form ... ignored, fault 5, not repaired: a cut within 2e-5 mm of an edge or vertex over a span
+test a_corner_seam_between_two_rounds_lies_on_both_within_the_kernels_tolerance ... ignored, fault 7, not repaired: a corner's side-face cut is fitted to 4e-5 mm, as the ball-fit gate needs
+test a_cut_whose_floor_lies_a_hair_past_the_far_face_ends_at_that_face ... ignored, fault 6, not repaired: a cut's floor 2e-5 mm past a face keeps its walls down to the floor
+test a_cylinder_drilled_across_holds_its_closed_form ... ignored, fault 2, not repaired: a cylinder through a cylinder is fitted 2.3e-6 mm off
+test a_fillet_gets_one_answer_wherever_the_part_stands ... ignored, fault 8, not repaired: a fillet at a boss on a slanted wall builds or is refused by where the part stands
+test a_frustum_cut_along_its_axis_holds_its_closed_form ... ignored, fault 3, not repaired: a plane through a cone is fitted, not a hyperbola
+test the_crossed_bore_misses_alike_in_every_direction ... ignored, fault 4, not repaired: the miss of a fitted trim counts by z n_z
+test one_step_to_the_side ... ignored, a probe: prints the distances one step to the side; run by hand
+test record_the_volumes ... ignored, writes the volumes before step3's change; run by hand
+test a_fillet_ending_where_the_side_is_a_hair_off_the_boss_builds ... ignored, known problem (kernel2): a boss 4e-11 mm or more proud of the web's side, or off it
