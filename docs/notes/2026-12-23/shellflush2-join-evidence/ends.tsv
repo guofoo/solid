@@ -1,0 +1,17 @@
+model_off	101	196	real 196.38 user 697.27 sys 10.10 
+joined	101	59	real 59.47 user 90.10 sys 4.62 
+guardbuild	0	107	real 107.24 user 389.62 sys 4.68 
+probe_both	0	2	real 1.59 user 1.08 sys 0.06 
+probe_inset	0	0	real 0.26 user 0.20 sys 0.03 
+probe_operation	0	1	real 0.97 user 0.90 sys 0.04 
+probe_figures	0	61	real 60.85 user 80.86 sys 3.02 
+recorded	0	143	real 142.73 user 668.01 sys 4.15 
+drop_inset	101	98	real 97.43 user 359.72 sys 3.74 
+drop_operation	101	13	real 13.45 user 28.88 sys 1.43 
+kernel_off	101	96	real 96.19 user 347.16 sys 4.07 
+final_off	101	83	real 83.53 user 124.70 sys 4.21 
+kernel	0	173	real 173.18 user 631.92 sys 7.86 
+final_model	0	728	real 728.06 user 2698.11 sys 22.80 
+roundtrip	0	25	real 24.95 user 16.64 sys 0.80 
+volumes	0	123	real 123.04 user 288.39 sys 3.13 
+engine	0	1812	real 1811.97 user 2890.14 sys 48.13 

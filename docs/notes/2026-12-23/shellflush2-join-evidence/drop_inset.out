@@ -1,0 +1,33 @@
+warning: patch `unicode-segmentation v1.12.0 (/Users/edwardtan/git/mp/makepad/libs/unicode/unicode-segmentation)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+   Compiling makepad-csg-brep v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/shellflush1/kernel)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1m 36s
+     Running unittests src/lib.rs (/private/tmp/claude-501/s/283008210176/scratchpad/codex/shellflush1/kernel/target/release/build/makepad-csg-brep/28056e1841336c2f/out/makepad_csg_brep-28056e1841336c2f)
+
+running 2 tests
+test offset::offset_executive::inset_mitre::inset_fix_leaves_local_operation_alone ... ok
+test offset::offset_executive::inset_mitre::inset_fix_leaves_outward_offset_alone ... FAILED
+
+failures:
+
+---- offset::offset_executive::inset_mitre::inset_fix_leaves_outward_offset_alone stdout ----
+
+thread 'offset::offset_executive::inset_mitre::inset_fix_leaves_outward_offset_alone' (341812800) panicked at src/offset/offset_executive/inset_mitre.rs:202:5:
+assertion `left == right` failed
+  left: 14
+ right: 13
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    offset::offset_executive::inset_mitre::inset_fix_leaves_outward_offset_alone
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 2591 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `--lib`
+real 97.43
+user 359.72
+sys 3.74

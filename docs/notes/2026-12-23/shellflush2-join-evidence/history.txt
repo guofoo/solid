@@ -1,0 +1,35 @@
+e98be806 Check that the inset fix leaves outward offsets and local operations unchanged
+2e62fa86 Document the two uses of loop closing and the scope of Solid’s inset switch
+88138d3d Pin law M's refusals for the shallow slope and whole Draft after the join
+5c168463 Require exact plane figures for flush Loft and Wedge below the first closing wall
+002bc628 Merge ready22s at 28e2667e into shellflush2 with the batch documentation
+28e2667e Trial: ready22q (2dd276d9) with the batch ready22q (2dd276d9) with shellcorner2 (8985c1e0: a Shell's inside corner between two flat faces is sharp), for its whole run in eight stages behind ready22p's (8985c1e0), for its review and its whole run
+2dd276d9 Trial: ready22p (d11f1157) with the batch ready22p (d11f1157) with mitrefall2 (a54c2db2: law M), for a check of the join and its whole run behind ready22p's (a54c2db2), for its review and its whole run
+d11f1157 Trial: ready22m (339efcfc) with the batch ready22m (339efcfc) with shellcover1 (83a1d926: the opening's check, with the closure asked first), for its whole run behind ready22m's (83a1d926), for its review and its whole run
+339efcfc Trial: ready22k (c32e1147) with the batch ready22k (c32e1147: the Shell-net batch with propsrows1) with chamferweld1 (c607aee4: a Chamfer that welds a corner charges its figures), for its whole run in eight stages (c607aee4), for its review and its whole run
+8985c1e0 Model: the corner table's panic line counts the rows that are red, apart from its findings
+a54c2db2 Check contact on the rim of a hole and across separate patches
+bc66bafc Check 1,128 shell outcomes against plane integrals and record the six exact flush misses
+4569981e Model: the table of a Shell's inside corner on real documents, against main's (decision N-702)
+b525d8ad Facade: tests of the Shell's route and its two attempts (decision N-702)
+338f1a44 Facade: a Shell's inside corner between two flat faces is sharp whatever other faces the part has (decision N-702)
+8741a5c6 Use grouped supporting planes and preserve far placement refusals
+d87b3f85 Refuse unverified shell offsets before sweeping oblique nonconvex stock
+73681882 Test a travelling shell corner against the moving face boundary
+83a1d926 Require closed Shell triangles before attributing failure to a covered pick
+111d2019 Distinguish the unclosed Loft difference from a covered arm on closed walls
+c607aee4 Check near-width chamfers through reopen, later features and repeated bodies
+48689e20 Include welded stock and final skin in exact volume and area doubt
+77cccd31 Measure chamfer corner welds and carry their sweeps with cached bodies
+2a7ca175 Derive the moved L's step from the two landings and the final integral
+8a4c115c Count the Shell landing separately from final reach in the exact-volume table
+deb42252 Hold both far Shell figures and the ten recovered Chamfer chain routes
+2a7eb2c3 Merge branch 'ready22f' into shellcover1
+2135230e Check 620 Shell documents, both sides of every bracket, leaning Lofts and the cost of moving
+2863fab8 Expect the covered-face reason at collapsed bevels and keep the rounded lip cavity check
+f2f1f35c Prove air reaches beyond the support plane without parity rays near a seam
+10be15d5 Use the plane solver centre and retain the planar fallback precision limit
+5bf4ee1f Require refusal in both flat tables for lip 2176–2177 and draft 3525 and odd 3533–3549
+e5fa6da1 Refuse each unreachable Shell opening and verify a newly open patch on both routes
+7c769e11 Count the landing of exact Shell offsets even on a sketch drawn in place
+a53ca0d1 Build every triangle Shell in the stock frame and charge both translations

@@ -1,0 +1,15 @@
+crates/engine/tests/shell_far.rs
+crates/engine/tests/shell_flat/places/exact_volume.rs
+crates/engine/tests/shell_flat/table.rs
+crates/model/tests/chamfer_weld/grid.txt
+crates/model/tests/chamfer_weld/main.rs
+crates/model/tests/shell_corners.rs
+crates/model/tests/shell_corners/main.tsv
+crates/model/tests/shell_documents/cover.rs
+crates/model/tests/shell_documents/main.rs
+crates/model/tests/shell_documents/moves.rs
+crates/model/tests/shell_flush/main.rs
+crates/model/tests/shell_mitres/cases.rs
+crates/model/tests/shell_mitres/document.rs
+crates/model/tests/shell_mitres/main.rs
+crates/model/tests/shell_mitres/planes.rs

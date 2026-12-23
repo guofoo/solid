@@ -1,0 +1,18 @@
+name	date	exit	wall_seconds	passed	failed	ignored	time	command
+model_off	Wed Dec 23 01:29:56 PST 2026	101	196	11	3	0	real 196.38 user 697.27 sys 10.10 	cargo test --release --offline -p solid-model --no-fail-fast --test shell_flush --test shell_mitres --test shell_corners
+joined	Wed Dec 23 01:33:17 PST 2026	101	59	5	2	0	real 59.47 user 90.10 sys 4.62 	cargo test --release --offline --no-fail-fast -p solid-model --test shell_flush --test shell_mitres
+guardbuild	Wed Dec 23 01:34:16 PST 2026	0	107	0	0	0	real 107.24 user 389.62 sys 4.68 	cargo test --release --offline --manifest-path /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellflush1/kernel/Cargo.toml --lib --no-run
+probe_both	Wed Dec 23 01:36:03 PST 2026	0	2	1	0	0	real 1.59 user 1.08 sys 0.06 	cargo test --release --offline --manifest-path /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellflush1/kernel/Cargo.toml --lib guard_experiment -- --nocapture
+probe_inset	Wed Dec 23 01:36:05 PST 2026	0	0	1	0	0	real 0.26 user 0.20 sys 0.03 	cargo test --release --offline --manifest-path /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellflush1/kernel/Cargo.toml --lib guard_experiment -- --nocapture
+probe_operation	Wed Dec 23 01:36:05 PST 2026	0	1	1	0	0	real 0.97 user 0.90 sys 0.04 	cargo test --release --offline --manifest-path /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellflush1/kernel/Cargo.toml --lib guard_experiment -- --nocapture
+probe_figures	Wed Dec 23 01:36:10 PST 2026	0	61	2	0	0	real 60.85 user 80.86 sys 3.02 	cargo test --release --offline -p solid-model --test join_readings --test join_reduction -- --nocapture
+recorded	Wed Dec 23 01:37:11 PST 2026	0	143	7	0	0	real 142.73 user 668.01 sys 4.15 	cargo test --release --offline -p solid-model --test shell_corners
+drop_inset	Wed Dec 23 01:39:37 PST 2026	101	98	1	1	0	real 97.43 user 359.72 sys 3.74 	cargo test --release --offline --manifest-path /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellflush1/kernel/Cargo.toml --lib inset_fix_leaves
+drop_operation	Wed Dec 23 01:41:15 PST 2026	101	13	1	1	0	real 13.45 user 28.88 sys 1.43 	cargo test --release --offline --manifest-path /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellflush1/kernel/Cargo.toml --lib inset_fix_leaves
+kernel_off	Wed Dec 23 01:41:43 PST 2026	101	96	2	1	0	real 96.19 user 347.16 sys 4.07 	cargo test --release --offline --manifest-path /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellflush1/kernel/Cargo.toml --lib inset_mitre
+final_off	Wed Dec 23 01:43:20 PST 2026	101	83	4	3	0	real 83.53 user 124.70 sys 4.21 	cargo test --release --offline --no-fail-fast -p solid-model --test shell_flush --test shell_mitres
+kernel	Wed Dec 23 01:44:44 PST 2026	0	173	2593	0	0	real 173.18 user 631.92 sys 7.86 	cargo test --release --offline --manifest-path /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellflush1/kernel/Cargo.toml
+final_model	Wed Dec 23 01:47:37 PST 2026	0	728	66	0	0	real 728.06 user 2698.11 sys 22.80 	cargo test --release --offline -p solid-model --no-fail-fast --test shell_flush --test shell_mitres --test shell_corners --test shell_documents --test shell_walls --test chamfer_runs
+roundtrip	Wed Dec 23 01:59:45 PST 2026	0	25	1	0	0	real 24.95 user 16.64 sys 0.80 	cargo test --release --offline -p solid-model --test sketch_file_roundtrip every_tracked_part_round_trips
+volumes	Wed Dec 23 02:00:10 PST 2026	0	123	39	0	0	real 123.04 user 288.39 sys 3.13 	tools/gate/volumes.sh
+engine	Wed Dec 23 02:02:13 PST 2026	0	1812	557	0	0	real 1811.97 user 2890.14 sys 48.13 	cargo test --release --offline --no-fail-fast -p solid-engine
