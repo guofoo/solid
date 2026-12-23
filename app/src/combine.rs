@@ -394,9 +394,17 @@ impl State {
             .or_else(|| self.failures.get(&id).and_then(solid_engine::BuildError::given_up))
     }
 
+    /// Whether the exact build of this row's body ended because its worker could not start or
+    /// stopped: Rebuild tries again (workersay1).
+    pub(super) fn exact_worker_failed(&self, id: ItemId) -> bool {
+        self.bodies.get(&id).filter(|b| b.current).is_some_and(|b| b.mesh.exact_worker_failed())
+    }
+
     pub(super) fn panel_rebuild_target(&self) -> Option<ItemId> {
         let id = self.props_item?;
-        self.exact_given_up(id)?;
+        if self.exact_given_up(id).is_none() && !self.exact_worker_failed(id) {
+            return None;
+        }
         let root = root_of(&self.doc, id)?;
         (!self.root_builds.pending.contains(&root.id) && !self.rolled_rows().contains(&id))
             .then_some(root.id)

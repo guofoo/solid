@@ -628,80 +628,142 @@ fn top_level_width(body: &str) -> Option<&str> {
     found
 }
 
-/// Every full-width label in `property_scroll` (`Label` or any `let` template inheriting from
-/// `Label`, with `width: Fill` directly or inherited from its template chain) is in
-/// `PROPERTIES_LABELS`, and every entry of `PROPERTIES_LABELS` is in `property_scroll`.
+/// Every full-width text widget in `property_scroll` (`Label`, `Markdown`, `Html`, `LinkLabel`,
+/// `TextFlow`, etc., or any `let` / `mod.widgets.` template declared anywhere in `app/src/`
+/// inheriting from one, with `width: Fill` directly or inherited from its template chain) is in
+/// `PROPERTIES_LABELS`, and every entry of `PROPERTIES_LABELS` is in `property_scroll`
+/// (propsrows1 item 4, settleguard2 item 3e).
 #[test]
 fn every_full_width_label_in_properties_is_in_the_table() {
-    let layout = include_str!("../layout.rs");
-    let full_code = crate::tests::sources::code_alone(layout);
+    let root = crate::tests::sources::root();
+    let app_src = root.join("app/src");
+    let app_files: Vec<std::path::PathBuf> = crate::tests::sources::rust_files()
+        .into_iter()
+        .filter(|p| p.starts_with(&app_src))
+        .collect();
+    let test_only_app = crate::tests::sources::test_only_modules(&app_files);
 
-    // Collect every `let Name = Base{ ... }` template in `layout.rs` (including chained templates
-    // and any template declared inside `property_scroll`).
-    let mut templates: std::collections::HashMap<&str, (&str, Option<&str>)> =
+    // Collect every `let Name = Base{ ... }` and `mod.widgets.Name = [set_type_default() do ]Base{ ... }`
+    // template across all production `.rs` files in `app/src/`.
+    let mut templates: std::collections::HashMap<String, (String, Option<String>)> =
         std::collections::HashMap::new();
-    let mut tcursor = 0usize;
-    while let Some(rel) = full_code[tcursor..].find("let ") {
-        let at = tcursor + rel;
-        let prev_ok = at == 0
-            || !full_code[..at]
-                .chars()
-                .next_back()
-                .is_some_and(|c| c.is_alphanumeric() || c == '_');
-        tcursor = at + 4;
-        if !prev_ok {
-            continue;
-        }
-        let after_let = full_code[tcursor..].trim_start();
-        let name = after_let
-            .split(|c: char| !(c.is_alphanumeric() || c == '_'))
-            .next()
-            .unwrap_or("");
-        if name.is_empty() {
-            continue;
-        }
-        let after_name = after_let[name.len()..].trim_start();
-        let Some(after_eq) = after_name.strip_prefix('=') else {
-            continue;
-        };
-        let after_eq = after_eq.trim_start();
-        let base = after_eq
-            .split(|c: char| !(c.is_alphanumeric() || c == '_'))
-            .next()
-            .unwrap_or("");
-        if base.is_empty() {
-            continue;
-        }
-        let after_base = after_eq[base.len()..].trim_start();
-        if let Some(bs) = after_base.find('{') {
-            if bs == 0 {
-                let body = brace_block(after_base, 0);
-                templates.insert(name, (base, top_level_width(body)));
+    let mut collect_templates = |code: &str| {
+        for (marker, is_mod_widget) in [("let ", false), ("mod.widgets.", true)] {
+            let mut tcursor = 0usize;
+            while let Some(rel) = code[tcursor..].find(marker) {
+                let at = tcursor + rel;
+                let prev_ok = at == 0
+                    || !code[..at]
+                        .chars()
+                        .next_back()
+                        .is_some_and(|c| c.is_alphanumeric() || c == '_');
+                tcursor = at + marker.len();
+                if !prev_ok {
+                    continue;
+                }
+                let after_marker = if is_mod_widget {
+                    &code[tcursor..]
+                } else {
+                    code[tcursor..].trim_start()
+                };
+                let name = after_marker
+                    .split(|c: char| !(c.is_alphanumeric() || c == '_'))
+                    .next()
+                    .unwrap_or("");
+                if name.is_empty() {
+                    continue;
+                }
+                let after_name = after_marker[name.len()..].trim_start();
+                let Some(after_eq) = after_name.strip_prefix('=') else {
+                    continue;
+                };
+                if after_eq.starts_with('=') {
+                    continue;
+                }
+                let mut rhs = after_eq.trim_start();
+                if let Some(after_def) = rhs.strip_prefix("set_type_default()") {
+                    let after_def = after_def.trim_start();
+                    if let Some(after_do) = after_def.strip_prefix("do") {
+                        if after_do.starts_with(char::is_whitespace) {
+                            rhs = after_do.trim_start();
+                        }
+                    }
+                }
+                let base_full = rhs
+                    .split(|c: char| !(c.is_alphanumeric() || c == '_' || c == '.'))
+                    .next()
+                    .unwrap_or("");
+                if base_full.is_empty() {
+                    continue;
+                }
+                let after_base = rhs[base_full.len()..].trim_start();
+                if after_base.starts_with('{') {
+                    let body = brace_block(after_base, 0);
+                    let base = base_full.rsplit('.').next().unwrap_or(base_full);
+                    templates.insert(
+                        name.to_string(),
+                        (base.to_string(), top_level_width(body).map(str::to_string)),
+                    );
+                }
             }
         }
+    };
+
+    for path in &app_files {
+        if test_only_app.contains(path) {
+            continue;
+        }
+        let raw = std::fs::read_to_string(path).unwrap();
+        let code = crate::tests::sources::code_alone(&raw);
+        collect_templates(&code);
     }
 
+    let layout = include_str!("../layout.rs");
+    let full_code = crate::tests::sources::code_alone(layout);
+    collect_templates(&full_code);
+
+    let is_text_widget_base = |name: &str| {
+        matches!(
+            name,
+            "Label"
+                | "Markdown"
+                | "Html"
+                | "LinkLabel"
+                | "TextFlow"
+                | "TextFlowLink"
+                | "LabelGradientX"
+                | "LabelGradientY"
+                | "H1"
+                | "H2"
+                | "H3"
+                | "H4"
+                | "P"
+                | "Pbold"
+                | "Pitalic"
+                | "Pbolditalic"
+        )
+    };
     let is_label_kind = |start: &str| -> bool {
-        let mut cur = start;
+        let mut cur = start.rsplit('.').next().unwrap_or(start);
         for _ in 0..32 {
-            if cur == "Label" {
+            if is_text_widget_base(cur) {
                 return true;
             }
-            let Some(&(base, _)) = templates.get(cur) else {
+            let Some((base, _)) = templates.get(cur) else {
                 return false;
             };
-            cur = base;
+            cur = base.as_str();
         }
         false
     };
     let template_width = |start: &str| -> Option<&str> {
-        let mut cur = start;
+        let mut cur = start.rsplit('.').next().unwrap_or(start);
         for _ in 0..32 {
-            let &(base, w) = templates.get(cur)?;
-            if w.is_some() {
-                return w;
+            let (base, w) = templates.get(cur)?;
+            if let Some(w) = w.as_deref() {
+                return Some(w);
             }
-            cur = base;
+            cur = base.as_str();
         }
         None
     };
@@ -713,7 +775,7 @@ fn every_full_width_label_in_properties_is_in_the_table() {
     let code = brace_block(&full_code[start..], open);
 
     // Scan every `name := Kind{ ... }` declaration across one or multiple lines (review DB note),
-    // resolving `Kind` through `let` templates (review DI item 7 / propsrows1 item 4).
+    // resolving `Kind` (including `mod.widgets.Kind`) through templates across `app/src/`.
     let mut found = Vec::new();
     let mut cursor = 0usize;
     while let Some(rel) = code[cursor..].find(":=") {
@@ -725,7 +787,7 @@ fn every_full_width_label_in_properties_is_in_the_table() {
             .unwrap_or("");
         let after = code[at + 2..].trim_start();
         let kind: &str = after
-            .split(|c: char| !(c.is_alphanumeric() || c == '_'))
+            .split(|c: char| !(c.is_alphanumeric() || c == '_' || c == '.'))
             .next()
             .unwrap_or("");
         if let Some(bs) = after.find('{') {
@@ -744,7 +806,7 @@ fn every_full_width_label_in_properties_is_in_the_table() {
     assert_eq!(
         found,
         PROPERTIES_LABELS.to_vec(),
-        "full-width labels of property_scroll in layout.rs must match PROPERTIES_LABELS"
+        "full-width text widgets of property_scroll in layout.rs must match PROPERTIES_LABELS"
     );
     for label in PROPERTIES_LABELS {
         assert!(

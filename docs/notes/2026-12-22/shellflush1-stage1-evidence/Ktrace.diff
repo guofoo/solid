@@ -1,0 +1,15 @@
+diff --git a/vendor/csg_brep/src/offset/offset_executive/p2.rs b/vendor/csg_brep/src/offset/offset_executive/p2.rs
+index 4f780f2e..c86e455d 100644
+--- a/vendor/csg_brep/src/offset/offset_executive/p2.rs
++++ b/vendor/csg_brep/src/offset/offset_executive/p2.rs
+@@ -790,6 +790,10 @@ impl OffsetExecutive {
+             // the edges that run past a step wall's corner
+             let step_walls = kernel.fixes.local_operation_step_walls
+                 && self.operation() == OffsetOperation::LocalOperation;
++            eprintln!("MODE {:?} {}",self.operation(),self.approximation_tol_3d());
++            if self.extend_convex_edges() {
++                self.close_loop_gaps(kernel, notifications)?;
++            }
+             if step_walls {
+                 self.close_loop_gaps(kernel, notifications)?;
+                 self.split_edges_at_step_corners(kernel, notifications)?;

@@ -1,0 +1,23 @@
+Tue Dec 22 20:25:21 PST 2026	warm	0	12.03	35.84	cargo test --release --offline -p solid-model --test volumes --no-run
+Tue Dec 22 20:26:36 PST 2026	baseTracked	0	1066.34	1062.06	cargo test --release --offline -p solid-model --test flare_probe -- --nocapture --test-threads=1
+Tue Dec 22 20:44:26 PST 2026	base	0	21.21	23.24	cargo test --release --offline -p solid-model --test flare_probe -- --nocapture --test-threads=1
+Tue Dec 22 20:44:50 PST 2026	E	0	31.70	52.34	cargo test --release --offline -p solid-model --test flare_probe -- --nocapture --test-threads=1
+Tue Dec 22 20:45:28 PST 2026	T	0	28.36	30.77	cargo test --release --offline -p solid-model --test flare_probe -- --nocapture --test-threads=1
+Tue Dec 22 20:46:00 PST 2026	D	0	33.42	40.93	cargo test --release --offline -p solid-model --test flare_probe -- --nocapture --test-threads=1
+Tue Dec 22 20:46:42 PST 2026	linksbase	0	9.72	20.77	cargo test --release --offline -p solid-model --test flare_probe -- --nocapture --test-threads=1
+Tue Dec 22 20:46:52 PST 2026	linksskip	0	2.74	2.76	cargo test --release --offline -p solid-model --test flare_probe -- --nocapture --test-threads=1
+Tue Dec 22 20:46:55 PST 2026	linkslegacy	0	2.69	2.76	cargo test --release --offline -p solid-model --test flare_probe -- --nocapture --test-threads=1
+Tue Dec 22 20:46:57 PST 2026	wide	0	24.47	25.51	cargo test --release --offline -p solid-model --test flare_probe -- --nocapture --test-threads=1
+Tue Dec 22 20:47:25 PST 2026	sharedTracked	0	1181.64	1165.88	cargo test --release --offline -p solid-model --test flare_probe -- --nocapture --test-threads=1
+Tue Dec 22 21:07:09 PST 2026	stressbase	0	8.01	8.27	cargo test --release --offline -p solid-model --test flare_probe -- --nocapture --test-threads=1
+Tue Dec 22 21:07:17 PST 2026	stresswide	0	8.51	8.68	cargo test --release --offline -p solid-model --test flare_probe -- --nocapture --test-threads=1
+Tue Dec 22 21:07:26 PST 2026	EGate	0	73.97	249.07	cargo test --release --offline -p solid-model --test volumes -- --nocapture
+Tue Dec 22 21:08:40 PST 2026	TGate	0	73.34	246.43	cargo test --release --offline -p solid-model --test volumes -- --nocapture
+Tue Dec 22 21:09:53 PST 2026	DGate	0	83.26	239.24	cargo test --release --offline -p solid-model --test volumes -- --nocapture
+Tue Dec 22 21:11:17 PST 2026	EEngine	0	23.46	51.32	cargo test --release --offline -p solid-engine --no-fail-fast --test chamfer_size --test chamferabout1 --test finish --test by_hand --test slit_chamfers
+Tue Dec 22 21:11:40 PST 2026	TEngine	0	19.40	41.69	cargo test --release --offline -p solid-engine --no-fail-fast --test chamfer_size --test chamferabout1 --test finish --test by_hand --test slit_chamfers
+Tue Dec 22 21:12:00 PST 2026	DEngine	0	20.55	44.85	cargo test --release --offline -p solid-engine --no-fail-fast --test chamfer_size --test chamferabout1 --test finish --test by_hand --test slit_chamfers
+Tue Dec 22 21:12:23 PST 2026	fullT	0	3.13	3.38	cargo test --release --offline -p solid-model --test flare_probe -- --nocapture --test-threads=1
+Tue Dec 22 21:12:26 PST 2026	EEnd	0	70.76	35.66	cargo test --release --offline -p solid-model --test chamferend -- --nocapture
+Tue Dec 22 21:13:37 PST 2026	TEnd	0	70.07	34.18	cargo test --release --offline -p solid-model --test chamferend -- --nocapture
+Tue Dec 22 21:14:47 PST 2026	DEnd	0	71.00	35.72	cargo test --release --offline -p solid-model --test chamferend -- --nocapture

@@ -1,0 +1,56 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewS/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewS/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewS/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.16s
+     Running tests/shell_corners.rs (target/release/build/solid-model/cb2a69271a3375d1/out/shell_corners-cb2a69271a3375d1)
+
+running 7 tests
+test hand_figures_hold_worked_examples ... ok
+test cross_corners has been running for over 60 seconds
+test l_corners has been running for over 60 seconds
+test neck_corners has been running for over 60 seconds
+test stepped_corners has been running for over 60 seconds
+test cross_corners ... ok
+test l_corners ... ok
+test neck_corners ... FAILED
+test stepped_corners ... ok
+test t_corners has been running for over 60 seconds
+test t_corners ... ok
+test u_corners has been running for over 60 seconds
+test u_corners ... ok
+
+failures:
+
+---- neck_corners stdout ----
+N: 72 rows; not exact on main and exact today: ["N_-1-0", "N_-1-1", "N_-1-2", "N_-2-1", "N_-2-2", "N_-4.9-0", "N_-4.9-1", "N_-4.9-2", "NJ-0.5-0"]
+
+thread 'neck_corners' (339125650) panicked at crates/model/tests/shell_corners.rs:376:5:
+16 of 72 rows:
+N_-1-0: named not exact, and not built as on main (today N_-1-0	exact	3009.132741226	R	3016.000000000	3009.132741229	; main N_-1-0	not	3016.000000000	approx	3016.000000000	3009.132741229	the exact kernel could not offset the shell walls inward by 1 mm)
+N_-1-0: a flat stock built otherwise than on main (today N_-1-0	exact	3009.132741226	R	3016.000000000	3009.132741229	; main N_-1-0	not	3016.000000000	approx	3016.000000000	3009.132741229	the exact kernel could not offset the shell walls inward by 1 mm)
+N_-1-1: named not exact, and not built as on main (today N_-1-1	exact	2360.274333889	R	2368.000000000	2360.274333882	; main N_-1-1	not	2368.000000000	approx	2368.000000000	2360.274333882	the exact kernel could not offset the shell walls inward by 1 mm)
+N_-1-1: a flat stock built otherwise than on main (today N_-1-1	exact	2360.274333889	R	2368.000000000	2360.274333882	; main N_-1-1	not	2368.000000000	approx	2368.000000000	2360.274333882	the exact kernel could not offset the shell walls inward by 1 mm)
+N_-1-2: named not exact, and not built as on main (today N_-1-2	exact	1711.415926542	R	1720.000000000	1711.415926536	; main N_-1-2	not	1720.000000000	approx	1720.000000000	1711.415926536	the exact kernel could not offset the shell walls inward by 1 mm)
+N_-1-2: a flat stock built otherwise than on main (today N_-1-2	exact	1711.415926542	R	1720.000000000	1711.415926536	; main N_-1-2	not	1720.000000000	approx	1720.000000000	1711.415926536	the exact kernel could not offset the shell walls inward by 1 mm)
+N_-2-1: named not exact, and not built as on main (today N_-2-1	exact	4101.223134560	R	4104.000000000	4101.223134559	; main N_-2-1	not	4104.000000000	approx	4104.000000000	4101.223134559	the exact kernel could not offset the shell walls inward by 2 mm)
+N_-2-1: a flat stock built otherwise than on main (today N_-2-1	exact	4101.223134560	R	4104.000000000	4101.223134559	; main N_-2-1	not	4104.000000000	approx	4104.000000000	4101.223134559	the exact kernel could not offset the shell walls inward by 2 mm)
+N_-2-2: named not exact, and not built as on main (today N_-2-2	exact	3076.528918199	R	3080.000000000	3076.528918199	; main N_-2-2	not	3080.000000000	approx	3080.000000000	3076.528918199	the exact kernel could not offset the shell walls inward by 2 mm)
+N_-2-2: a flat stock built otherwise than on main (today N_-2-2	exact	3076.528918199	R	3080.000000000	3076.528918199	; main N_-2-2	not	3080.000000000	approx	3080.000000000	3076.528918199	the exact kernel could not offset the shell walls inward by 2 mm)
+N_-4.9-0: named not exact, and not built as on main (today N_-4.9-0	exact	8158.356616537	R	8158.384000000	8158.356616537	; main N_-4.9-0	not	8158.384000000	approx	8158.384000000	8158.356616537	the exact kernel could not offset the shell walls inward by 4.9 mm)
+N_-4.9-0: a flat stock built otherwise than on main (today N_-4.9-0	exact	8158.356616537	R	8158.384000000	8158.356616537	; main N_-4.9-0	not	8158.384000000	approx	8158.384000000	8158.356616537	the exact kernel could not offset the shell walls inward by 4.9 mm)
+N_-4.9-1: named not exact, and not built as on main (today N_-4.9-1	exact	7138.093721700	R	7138.792000000	7138.093721702	; main N_-4.9-1	not	7138.792000000	approx	7138.792000000	7138.093721702	the exact kernel could not offset the shell walls inward by 4.9 mm)
+N_-4.9-1: a flat stock built otherwise than on main (today N_-4.9-1	exact	7138.093721700	R	7138.792000000	7138.093721702	; main N_-4.9-1	not	7138.792000000	approx	7138.792000000	7138.093721702	the exact kernel could not offset the shell walls inward by 4.9 mm)
+N_-4.9-2: named not exact, and not built as on main (today N_-4.9-2	exact	6117.830826864	R	6119.200000000	6117.830826867	; main N_-4.9-2	not	6119.200000000	approx	6119.200000000	6117.830826867	the exact kernel could not offset the shell walls inward by 4.9 mm)
+N_-4.9-2: a flat stock built otherwise than on main (today N_-4.9-2	exact	6117.830826864	R	6119.200000000	6117.830826867	; main N_-4.9-2	not	6119.200000000	approx	6119.200000000	6117.830826867	the exact kernel could not offset the shell walls inward by 4.9 mm)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    neck_corners
+
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 163.11s
+
+error: test failed, to rerun pass `-p solid-model --test shell_corners`
+real 166.93
+user 745.59
+sys 5.47

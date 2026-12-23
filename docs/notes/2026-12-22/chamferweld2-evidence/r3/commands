@@ -1,0 +1,44 @@
+2026-12-22 21:03:22 PST before-build cargo build --release --offline -p solid-model --example weld_probe
+2026-12-22 21:03:24 PST before-parts /usr/bin/time -p target/release/examples/weld_probe parts
+2026-12-22 21:10:18 PST baseline cargo test --release --offline -p solid-model --test chamfer_weld -- along_the_rail --nocapture --test-threads=1
+2026-12-22 21:10:30 PST base cargo test --release --offline -p solid-model --test chamfer_weld -- along_the_rail --nocapture --test-threads=1
+2026-12-22 21:11:47 PST control cargo test --release --offline -p solid-model --test chamfer_weld -- along_the_rail --nocapture --test-threads=1
+2026-12-22 21:13:26 PST sweep cargo test --release --offline -p solid-model --test chamfer_weld -- along_the_rail --nocapture --test-threads=1
+2026-12-22 21:14:35 PST measured-build cargo build --release --offline -p solid-model --example weld_probe
+2026-12-22 21:14:36 PST measured-parts /usr/bin/time -p target/release/examples/weld_probe parts
+2026-12-22 21:19:29 PST local cargo test --release --offline -p solid-model --test chamfer_weld -- along_the_rail --nocapture --test-threads=1
+2026-12-22 21:20:54 PST sample-build cargo build --release --offline -p solid-model --example weld_probe
+2026-12-22 21:20:56 PST sample-parts /usr/bin/time -p target/release/examples/weld_probe parts
+2026-12-22 21:22:50 PST trace6-build cargo build --release --offline -p solid-model --example weld_probe
+2026-12-22 21:22:53 PST trace6-parts /usr/bin/time -p target/release/examples/weld_probe parts
+2026-12-22 21:23:33 PST previous cargo test --release --offline -p solid-model --test chamfer_weld --  --nocapture --test-threads=1
+2026-12-22 21:25:14 PST slide cargo test --release --offline -p makepad-csg-brep-model --lib the_move_along_the_trim -- --nocapture
+2026-12-22 21:25:23 PST refine cargo test --release --offline -p solid-model --test chamfer_weld --  --nocapture --test-threads=1
+2026-12-22 21:27:15 PST triangle cargo test --release --offline -p solid-model --test chamfer_weld -- along_the_rail --nocapture --test-threads=1
+2026-12-22 21:27:31 PST triangle2 cargo test --release --offline -p solid-model --test chamfer_weld -- along_the_rail --nocapture --test-threads=1
+2026-12-22 21:28:30 PST slide2 cargo test --release --offline -p makepad-csg-brep-model --lib the_move_along_the_trim -- --nocapture
+2026-12-22 21:28:38 PST faces cargo test --release --offline -p solid-model --test chamfer_weld --  --nocapture --test-threads=1
+2026-12-22 21:30:15 PST separate cargo test --release --offline -p solid-model --test chamfer_weld --  --nocapture --test-threads=1
+2026-12-22 21:31:51 PST copies cargo test --release --offline -p solid-model --test chamfer_weld -- along_the_rail --nocapture --test-threads=1
+2026-12-22 21:32:13 PST copies2 cargo test --release --offline -p solid-model --test chamfer_weld -- along_the_rail --nocapture --test-threads=1
+2026-12-22 21:32:23 PST reference cargo test --release --offline -p solid-model --test chamfer_weld --  --nocapture --test-threads=1
+2026-12-22 21:34:20 PST proposed cargo test --release --offline -p solid-model --test chamfer_weld --  --nocapture --test-threads=1
+2026-12-22 21:36:12 PST arcs cargo test --release --offline -p solid-model --test chamfer_weld --  --nocapture --test-threads=1
+2026-12-22 21:36:21 PST arcs2 cargo test --release --offline -p solid-model --test chamfer_weld --  --nocapture --test-threads=1
+2026-12-22 21:38:11 PST gap cargo test --release --offline -p makepad-csg-brep-model --lib the_move_along_the_trim -- --nocapture
+2026-12-22 21:38:14 PST old cargo test --release --offline -p solid-model --test chamfer_weld -- along_the_rail --nocapture --test-threads=1
+2026-12-22 21:39:45 PST skin cargo test --release --offline -p solid-model --test chamfer_weld -- along_the_rail --nocapture --test-threads=1
+2026-12-22 21:41:13 PST area cargo test --release --offline -p solid-model --test chamfer_weld -- along_the_rail --nocapture --test-threads=1
+2026-12-22 21:42:39 PST free cargo test --release --offline -p solid-model --test chamfer_weld --  --nocapture --test-threads=1
+2026-12-22 21:44:38 PST restored-slide cargo test --release --offline -p makepad-csg-brep-model --lib the_move_along_the_trim -- --nocapture
+2026-12-22 21:44:40 PST restored cargo test --release --offline -p solid-model --test chamfer_weld --  --nocapture --test-threads=1
+2026-12-22 21:47:06 PST final-build cargo build --release --offline -p solid-model --example weld_probe
+2026-12-22 21:47:07 PST final-parts /usr/bin/time -p target/release/examples/weld_probe parts
+2026-12-22 21:54:28 PST facade cargo test --release --offline -p makepad-csg-brep-model --no-fail-fast
+2026-12-22 22:37:53 PST engine cargo test --release --offline -p solid-engine --no-fail-fast
+2026-12-22 23:09:47 PST model cargo test --release --offline -p solid-model --test chamfer_weld --test chamfer_runs --test chamferend --test shell_documents --test sketch_file_roundtrip --no-fail-fast
+2026-12-22 23:20:08 PST volumes tools/gate/volumes.sh
+2026-12-22 23:22:11 PST initial-build cargo build --release --offline -p solid-model --example weld_probe
+2026-12-22 23:22:26 PST initial-parts /usr/bin/time -p target/release/examples/weld_probe parts
+2026-12-22 23:28:13 PST clocked-build cargo build --release --offline -p solid-model --example weld_probe
+2026-12-22 23:28:22 PST clocked-parts /usr/bin/time -p target/release/examples/weld_probe parts

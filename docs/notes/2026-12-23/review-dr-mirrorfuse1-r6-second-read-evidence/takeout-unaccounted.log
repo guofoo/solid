@@ -1,0 +1,26 @@
+
+running 1 test
+test class::a_cut_and_a_copy_across_the_mirrored_end_fail_in_mains_words ... FAILED
+
+failures:
+
+---- class::a_cut_and_a_copy_across_the_mirrored_end_fail_in_mains_words stdout ----
+
+thread 'class::a_cut_and_a_copy_across_the_mirrored_end_fail_in_mains_words' (340354300) panicked at crates/model/tests/copy_frames/class.rs:288:5:
+assertion `left == right` failed
+  left: At([-3.4875431793320684, 1.013377505876974e-8, 12.500000004791838])
+ right: Gone("Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    class::a_cut_and_a_copy_across_the_mirrored_end_fail_in_mains_words
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 34 filtered out; finished in 1.15s
+
+
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.16s
+     Running tests/copy_frames.rs (target/release/build/solid-model/c2a7ee8511033239/out/copy_frames-c2a7ee8511033239)
+error: test failed, to rerun pass `-p solid-model --test copy_frames`

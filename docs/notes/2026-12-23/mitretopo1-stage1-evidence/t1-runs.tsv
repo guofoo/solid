@@ -1,0 +1,43 @@
+run	start	exit	seconds	stdout_lines	command
+t1_base	2026-12-22 22:33:11 PST	0	60	19	cargo test --offline --release -p solid-model --test shell_mitres --test topo_dt --no-fail-fast -- --nocapture
+t1_farprobe	2026-12-22 22:35:31 PST	0	19	6	cargo test --release --offline -p solid-model --test topo_far -- --nocapture
+t1_red	2026-12-22 22:36:09 PST	101	10	11	cargo test --release --offline -p solid-model --test topo_far -- --nocapture
+t1_green	2026-12-22 22:36:19 PST	0	9	6	cargo test --release --offline -p solid-model --test topo_far -- --nocapture
+t1_Aclass	2026-12-22 22:37:38 PST	101	84	33	cargo test --release --offline --no-fail-fast -p solid-model --test shell_mitres --test topo_dt --test topo_far -- --nocapture
+t1_Amodel	2026-12-22 22:39:02 PST	0	397	2126	cargo test --release --offline --no-fail-fast -p solid-model --test shell_documents --test shell_walls --test chamfer_runs --test topo_tracked -- --nocapture
+t1_Aeng	2026-12-22 22:45:39 PST	0	1148	29	cargo test --release --offline --no-fail-fast -p solid-engine --test shell_flat --test shell_far -- --nocapture
+t1_Avol	2026-12-22 23:04:47 PST	0	102	21	tools/gate/volumes.sh
+t1_tabA	2026-12-22 23:06:35 PST	0	0	12	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/topotables.py A
+t1_pairA	2026-12-22 23:06:35 PST	0	1	1	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/topotables.py pairs A
+t1_Bclass	2026-12-22 23:06:43 PST	101	56	33	cargo test --release --offline --no-fail-fast -p solid-model --test shell_mitres --test topo_dt --test topo_far -- --nocapture
+t1_Bmodel	2026-12-22 23:07:39 PST	0	428	2126	cargo test --release --offline --no-fail-fast -p solid-model --test shell_documents --test shell_walls --test chamfer_runs --test topo_tracked -- --nocapture
+t1_Beng	2026-12-22 23:14:47 PST	0	969	29	cargo test --release --offline --no-fail-fast -p solid-engine --test shell_flat --test shell_far -- --nocapture
+t1_Bvol	2026-12-22 23:30:56 PST	0	81	21	tools/gate/volumes.sh
+t1_tabB	2026-12-22 23:32:25 PST	0	0	15	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/topotables.py A B
+t1_pairB	2026-12-22 23:32:25 PST	0	1	1	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/topotables.py pairs B
+t1_Cclass	2026-12-22 23:32:26 PST	101	58	33	cargo test --release --offline --no-fail-fast -p solid-model --test shell_mitres --test topo_dt --test topo_far -- --nocapture
+t1_Cmodel	2026-12-22 23:33:24 PST	0	360	2126	cargo test --release --offline --no-fail-fast -p solid-model --test shell_documents --test shell_walls --test chamfer_runs --test topo_tracked -- --nocapture
+t1_Ceng	2026-12-22 23:39:24 PST	0	955	29	cargo test --release --offline --no-fail-fast -p solid-engine --test shell_flat --test shell_far -- --nocapture
+t1_Cvol	2026-12-22 23:55:19 PST	0	129	22	tools/gate/volumes.sh
+t1_tabC	2026-12-22 23:57:35 PST	1	0	0	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/topotables.py A B C
+t1_pairC	2026-12-22 23:57:35 PST	0	1	1	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/topotables.py pairs C
+t1_bodyC	2026-12-22 23:57:36 PST	1	0	0	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/tbody.py
+t1_checkC	2026-12-22 23:57:36 PST	1	0	8	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/tcheck.py A B C
+t1_Dclass	2026-12-22 23:57:36 PST	101	43	34	cargo test --release --offline --no-fail-fast -p solid-model --test shell_mitres --test topo_dt --test topo_far -- --nocapture
+t1_Dmodel	2026-12-22 23:58:20 PST	0	341	2126	cargo test --release --offline --no-fail-fast -p solid-model --test shell_documents --test shell_walls --test chamfer_runs --test topo_tracked -- --nocapture
+t1_Deng	2026-12-23 00:04:01 PST	0	980	29	cargo test --release --offline --no-fail-fast -p solid-engine --test shell_flat --test shell_far -- --nocapture
+t1_Dvol	2026-12-23 00:20:21 PST	0	180	21	tools/gate/volumes.sh
+t1_join	2026-12-23 00:23:25 PST	0	0	1	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/tjoin.py
+t1_tabD	2026-12-23 00:23:25 PST	0	0	21	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/topotables.py A B C D
+t1_pairD	2026-12-23 00:23:25 PST	0	0	1	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/topotables.py pairs D
+t1_bodyD	2026-12-23 00:23:25 PST	0	1	1	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/tbodyD.py
+t1_checkD	2026-12-23 00:23:26 PST	0	0	17	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/tcheck.py A B C D
+t1_edge	2026-12-23 00:23:26 PST	0	8	6	cargo test --release --offline -p solid-model --test topo_far inspect_bevel -- --nocapture
+t1_erosion	2026-12-23 00:23:34 PST	101	88	7	cargo test --release --offline -p solid-model --test shell_mitres -- --nocapture
+t1_old	2026-12-23 00:25:09 PST	0	0	130	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/tolds.py
+t1_remainder	2026-12-23 00:25:19 PST	101	30	18	cargo test --release --offline -p solid-model --test shell_mitres -- --nocapture
+t1_old2	2026-12-23 00:25:54 PST	0	0	3	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/tolds2.py
+t1_summary	2026-12-23 00:25:54 PST	0	0	4	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/tsummary.py
+t1_verify	2026-12-23 00:26:25 PST	0	0	17	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/tverify.py
+t1_audit	2026-12-23 00:27:11 PST	0	0	9	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/tcompare.py
+t1_ledger	2026-12-23 00:27:28 PST	0	1	0	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/truns.py

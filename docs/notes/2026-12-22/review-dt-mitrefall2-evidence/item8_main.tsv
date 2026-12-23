@@ -1,0 +1,19 @@
+stock	dist	entry	route	rawV	shownV	stepV	refusal
+oblique_nonconvex	1e6	mesh	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+oblique_nonconvex	1e6	new	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+convex_loft	1e6	mesh	tri	35101.320617	35101.321	0.001000	-
+convex_loft	1e6	new	exact	35101.320616	35101.321	0.001000	-
+ortho_loft	1e6	mesh	tri	111840.220836	111840.221	0.001000	-
+ortho_loft	1e6	new	tri	111840.220836	111840.221	0.001000	-
+oblique_nonconvex	1e8	mesh	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+oblique_nonconvex	1e8	new	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+convex_loft	1e8	mesh	tri	35101.320575	35101.320	0.010000	-
+convex_loft	1e8	new	tri	35101.320575	35101.320	0.010000	-
+ortho_loft	1e8	mesh	refused	-	-	-	The body could not be hollowed with 4.05 mm walls. Try a thinner wall.
+ortho_loft	1e8	new	refused	-	-	-	The body could not be hollowed with 4.05 mm walls. Try a thinner wall.
+oblique_nonconvex	1e9	mesh	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+oblique_nonconvex	1e9	new	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+convex_loft	1e9	mesh	tri	35109.111709	35109.100	0.100000	-
+convex_loft	1e9	new	tri	35109.111709	35109.100	0.100000	-
+ortho_loft	1e9	mesh	refused	-	-	-	The shell walls do not close. Change the thickness or choose another opening.
+ortho_loft	1e9	new	refused	-	-	-	The shell walls do not close. Change the thickness or choose another opening.

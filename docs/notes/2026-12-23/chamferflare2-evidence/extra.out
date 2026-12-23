@@ -1,0 +1,199 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.10s
+     Running tests/chamfer_runs.rs (target/release/build/solid-model/f310c76a71262764/out/chamfer_runs-f310c76a71262764)
+
+running 5 tests
+test a_chamfer_through_each_link_sent_out_and_brought_back_is_written_within_its_step ... FAILED
+test steep_loft_runs_near_the_size_that_fits_far_out_build_wherever_main_builds ... ok
+test loft_runs_near_the_size_that_fits_far_out_build_wherever_main_builds ... FAILED
+test leaning_loft_runs_near_the_size_that_fits_far_out_build_wherever_main_builds ... ok
+test tapered_loft_runs_near_the_size_that_fits_far_out_build_wherever_main_builds ... ok
+
+failures:
+
+---- a_chamfer_through_each_link_sent_out_and_brought_back_is_written_within_its_step stdout ----
+LINK AtSize size 1.8 at 10000000, back by Placed (exact) | shown 10819.159633 +- 77.067117 written 11000 step 1000 truth 10819.180300
+LINK AtSize size 1.8 at 10000000, back by Placed (mesh) | shown 10819.479050 +- 87.235077 written 11000 step 1000 truth 10885.554745
+LINK AtSize size 1.8 at 10000000, back by Mirror (exact) | shown 10819.170137 +- 77.073921 written 11000 step 1000 truth 10819.180300
+LINK AtSize size 1.8 at 10000000, back by Mirror (mesh) | shown 10819.480704 +- 87.236365 written 11000 step 1000 truth 10885.554745
+LINK AtSize size 1.8 at 100000000, back by Placed (exact) | shown 10819.155884 +- 77.091511 written 11000 step 1000 truth 10819.180300
+LINK AtSize size 1.8 at 100000000, back by Placed (mesh) | shown 10819.486513 +- 87.268270 written 11000 step 1000 truth 10885.554745
+LINK AtSize size 1.8 at 100000000, back by Mirror (exact) | shown 10819.165724 +- 77.064154 written 11000 step 1000 truth 10819.180300
+LINK AtSize size 1.8 at 100000000, back by Mirror (mesh) | shown 10819.490001 +- 87.237757 written 11000 step 1000 truth 10885.554745
+LINK AtSize size 1.8 at -334664010.61363024, back by Placed (exact) | shown 10819.159694 +- 77.189613 written 11000 step 1000 truth 10819.180300
+LINK AtSize size 1.8 at -334664010.61363024, back by Placed (mesh) | shown 10819.480349 +- 87.352174 written 11000 step 1000 truth 10885.554745
+LINK AtSize size 1.8 at -334664010.61363024, back by Mirror (exact) | shown 10819.170207 +- 77.074478 written 11000 step 1000 truth 10819.180300
+LINK AtSize size 1.8 at -334664010.61363024, back by Mirror (mesh) | shown 10819.483380 +- 87.233956 written 11000 step 1000 truth 10885.554745
+LINK AtSize size 1.8 at 1000000000, back by Placed (exact) | shown 10819.156766 +- 77.441676 written 11000 step 1000 truth 10819.180300
+LINK AtSize size 1.8 at 1000000000, back by Placed (mesh) | shown 10819.415759 +- 87.689558 written 11000 step 1000 truth 10885.554745
+LINK AtSize size 1.8 at 1000000000, back by Mirror (exact) | shown 10819.166680 +- 77.066196 written 11000 step 1000 truth 10819.180300
+LINK AtSize size 1.8 at 1000000000, back by Mirror (mesh) | shown 10819.415695 +- 87.304507 written 11000 step 1000 truth 10885.554745
+LINK AsBefore size 1.98 at 1000000, back by Placed (exact) | shown 10810.045066 +- 97.445167 written 11000 step 1000 truth 10803.348737
+LINK AsBefore size 1.98 at 1000000, back by Mirror (exact) | shown 10810.045066 +- 97.444796 written 11000 step 1000 truth 10803.348737
+LINK AsBefore size 1.98 at 10000000, back by Placed (exact) | shown 10810.045079 +- 97.448512 written 11000 step 1000 truth 10803.348737
+LINK AsBefore size 1.98 at 10000000, back by Mirror (exact) | shown 10810.045079 +- 97.444805 written 11000 step 1000 truth 10803.348737
+LINK AsBefore size 1.98 at -3346640.1061363025, back by Placed (exact) | shown 10810.045068 +- 97.446039 written 11000 step 1000 truth 10803.348737
+LINK AsBefore size 1.98 at -3346640.1061363025, back by Mirror (exact) | shown 10810.045068 +- 97.444797 written 11000 step 1000 truth 10803.348737
+
+thread 'a_chamfer_through_each_link_sent_out_and_brought_back_is_written_within_its_step' (340146067) panicked at crates/model/tests/chamfer_runs.rs:954:5:
+22 of 44 rows:
+AsBefore size 1.98 at 1000000, back by Placed (mesh): failed (The 1.98 mm chamfer could not be closed as a solid body.)
+AsBefore size 1.98 at 1000000, back by Mirror (mesh): failed (The 1.98 mm chamfer could not be closed as a solid body.)
+AsBefore size 1.98 at 10000000, back by Placed (mesh): failed (The 1.98 mm chamfer could not be closed as a solid body.)
+AsBefore size 1.98 at 10000000, back by Mirror (mesh): failed (The 1.98 mm chamfer could not be closed as a solid body.)
+AsBefore size 1.98 at -3346640.1061363025, back by Placed (mesh): failed (The 1.98 mm chamfer could not be closed as a solid body.)
+AsBefore size 1.98 at -3346640.1061363025, back by Mirror (mesh): failed (The 1.98 mm chamfer could not be closed as a solid body.)
+Plain size 1.98 at 30000000, back by Placed (exact): failed (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.)
+Plain size 1.98 at 30000000, back by Placed (mesh): failed (The 1.98 mm chamfer could not be closed as a solid body.)
+Plain size 1.98 at 30000000, back by Mirror (exact): failed (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.)
+Plain size 1.98 at 30000000, back by Mirror (mesh): failed (The 1.98 mm chamfer could not be closed as a solid body.)
+Plain size 1.98 at 100000000, back by Placed (exact): failed (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.)
+Plain size 1.98 at 100000000, back by Placed (mesh): failed (The 1.98 mm chamfer could not be closed as a solid body.)
+Plain size 1.98 at 100000000, back by Mirror (exact): failed (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.)
+Plain size 1.98 at 100000000, back by Mirror (mesh): failed (The 1.98 mm chamfer could not be closed as a solid body.)
+Plain size 1.98 at -334664010.61363024, back by Placed (exact): failed (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.)
+Plain size 1.98 at -334664010.61363024, back by Placed (mesh): failed (The 1.98 mm chamfer could not be closed as a solid body.)
+Plain size 1.98 at -334664010.61363024, back by Mirror (exact): failed (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.)
+Plain size 1.98 at -334664010.61363024, back by Mirror (mesh): failed (The 1.98 mm chamfer could not be closed as a solid body.)
+Plain size 1.98 at 1000000000, back by Placed (exact): failed (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.)
+Plain size 1.98 at 1000000000, back by Placed (mesh): failed (The 1.98 mm chamfer could not be closed as a solid body.)
+Plain size 1.98 at 1000000000, back by Mirror (exact): failed (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.)
+Plain size 1.98 at 1000000000, back by Mirror (mesh): failed (The 1.98 mm chamfer could not be closed as a solid body.)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- loft_runs_near_the_size_that_fits_far_out_build_wherever_main_builds stdout ----
+BEGIN Loft.Bottom picks=arc size=1.95 p237 after=Nothing
+ROW Loft.Bottom picks=arc size=1.95 p237 after=Nothing | exact=false uncut=[(0, 7), (0, 510), (0, 7)] shown=10812.599710+-94.573716 volume=10811.515765 truth=10806.088831 hand=89.307472 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Loft.Bottom picks=arc size=1.95 p237 after=Nothing | Some(AsBefore)
+BEGIN Loft.Bottom picks=arc size=1.97 p237 after=Nothing
+ROW Loft.Bottom picks=arc size=1.97 p237 after=Nothing | exact=false uncut=[(0, 7), (0, 505), (0, 7)] shown=10810.899461+-96.484498 volume=10809.816984 truth=10804.266605 hand=91.129699 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Loft.Bottom picks=arc size=1.97 p237 after=Nothing | Some(AsBefore)
+BEGIN Loft.Bottom picks=arc size=1.99 p237 after=Nothing
+ROW Loft.Bottom picks=arc size=1.99 p237 after=Nothing | exact=false uncut=[(0, 7), (0, 502), (0, 7)] shown=10809.183620+-98.411812 volume=10808.100764 truth=10802.426369 hand=92.969934 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Loft.Bottom picks=arc size=1.99 p237 after=Nothing | Some(AsBefore)
+BEGIN Loft.Bottom picks=arc size=1.999 p237 after=Nothing
+ROUTE Loft.Bottom picks=arc size=1.999 p237 after=Nothing | failed, as on main (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.)
+BEGIN Loft.Bottom picks=lateral+arc+bottomX size=1.95 p237 after=Nothing
+ROW Loft.Bottom picks=lateral+arc+bottomX size=1.95 p237 after=Nothing | exact=false uncut=[(0, 7), (0, 510), (0, 7)] shown=10812.599710+-94.573716 volume=10811.515765 truth=10806.088831 hand=89.307472 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Loft.Bottom picks=lateral+arc+bottomX size=1.95 p237 after=Nothing | Some(AsBefore)
+BEGIN Loft.Bottom picks=lateral+arc+bottomX size=1.97 p237 after=Nothing
+ROW Loft.Bottom picks=lateral+arc+bottomX size=1.97 p237 after=Nothing | exact=false uncut=[(0, 7), (0, 505), (0, 7)] shown=10810.899461+-96.484498 volume=10809.816984 truth=10804.266605 hand=91.129699 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Loft.Bottom picks=lateral+arc+bottomX size=1.97 p237 after=Nothing | Some(AsBefore)
+BEGIN Loft.Bottom picks=lateral+arc+bottomX size=1.99 p237 after=Nothing
+ROW Loft.Bottom picks=lateral+arc+bottomX size=1.99 p237 after=Nothing | exact=false uncut=[(0, 7), (0, 502), (0, 7)] shown=10809.183620+-98.411812 volume=10808.100764 truth=10802.426369 hand=92.969934 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Loft.Bottom picks=lateral+arc+bottomX size=1.99 p237 after=Nothing | Some(AsBefore)
+BEGIN Loft.Bottom picks=lateral+arc+bottomX size=1.999 p237 after=Nothing
+ROUTE Loft.Bottom picks=lateral+arc+bottomX size=1.999 p237 after=Nothing | failed, as on main (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.)
+BEGIN Loft.Bottom picks=arc size=1.95 p1e3 after=Nothing
+ROW Loft.Bottom picks=arc size=1.95 p1e3 after=Nothing | exact=false uncut=[(0, 7), (0, 510), (0, 7)] shown=10812.599710+-94.573716 volume=10811.515765 truth=10806.088831 hand=89.307472 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Loft.Bottom picks=arc size=1.95 p1e3 after=Nothing | Some(AsBefore)
+BEGIN Loft.Bottom picks=arc size=1.97 p1e3 after=Nothing
+ROW Loft.Bottom picks=arc size=1.97 p1e3 after=Nothing | exact=false uncut=[(0, 7), (0, 505), (0, 7)] shown=10810.899461+-96.484498 volume=10809.816984 truth=10804.266605 hand=91.129699 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Loft.Bottom picks=arc size=1.97 p1e3 after=Nothing | Some(AsBefore)
+BEGIN Loft.Bottom picks=arc size=1.99 p1e3 after=Nothing
+ROW Loft.Bottom picks=arc size=1.99 p1e3 after=Nothing | exact=false uncut=[(0, 7), (0, 502), (0, 7)] shown=10809.183620+-98.411812 volume=10808.100764 truth=10802.426369 hand=92.969934 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Loft.Bottom picks=arc size=1.99 p1e3 after=Nothing | Some(AsBefore)
+BEGIN Loft.Bottom picks=arc size=1.999 p1e3 after=Nothing
+ROUTE Loft.Bottom picks=arc size=1.999 p1e3 after=Nothing | failed, as on main (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.)
+BEGIN Loft.Bottom picks=lateral+arc+bottomX size=1.95 p1e3 after=Nothing
+ROW Loft.Bottom picks=lateral+arc+bottomX size=1.95 p1e3 after=Nothing | exact=false uncut=[(0, 7), (0, 510), (0, 7)] shown=10812.599710+-94.573716 volume=10811.515765 truth=10806.088831 hand=89.307472 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Loft.Bottom picks=lateral+arc+bottomX size=1.95 p1e3 after=Nothing | Some(AsBefore)
+BEGIN Loft.Bottom picks=lateral+arc+bottomX size=1.97 p1e3 after=Nothing
+ROW Loft.Bottom picks=lateral+arc+bottomX size=1.97 p1e3 after=Nothing | exact=false uncut=[(0, 7), (0, 505), (0, 7)] shown=10810.899461+-96.484498 volume=10809.816984 truth=10804.266605 hand=91.129699 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Loft.Bottom picks=lateral+arc+bottomX size=1.97 p1e3 after=Nothing | Some(AsBefore)
+BEGIN Loft.Bottom picks=lateral+arc+bottomX size=1.99 p1e3 after=Nothing
+ROW Loft.Bottom picks=lateral+arc+bottomX size=1.99 p1e3 after=Nothing | exact=false uncut=[(0, 7), (0, 502), (0, 7)] shown=10809.183620+-98.411812 volume=10808.100764 truth=10802.426369 hand=92.969934 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Loft.Bottom picks=lateral+arc+bottomX size=1.99 p1e3 after=Nothing | Some(AsBefore)
+BEGIN Loft.Bottom picks=lateral+arc+bottomX size=1.999 p1e3 after=Nothing
+ROUTE Loft.Bottom picks=lateral+arc+bottomX size=1.999 p1e3 after=Nothing | failed, as on main (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.)
+BEGIN Loft.Bottom picks=arc size=1.95 p1e5 after=Nothing
+ROW Loft.Bottom picks=arc size=1.95 p1e5 after=Nothing | exact=false uncut=[(0, 7), (0, 511), (0, 7)] shown=10806.470674+-100.955099 volume=10806.447817 truth=10806.088831 hand=89.307472 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Loft.Bottom picks=arc size=1.95 p1e5 after=Nothing | Some(AtSize)
+BEGIN Loft.Bottom picks=arc size=1.97 p1e5 after=Nothing
+ROUTE Loft.Bottom picks=arc size=1.97 p1e5 after=Nothing | failed, as on main (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.)
+BEGIN Loft.Bottom picks=arc size=1.99 p1e5 after=Nothing
+ROUTE Loft.Bottom picks=arc size=1.99 p1e5 after=Nothing | failed, as on main (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.)
+BEGIN Loft.Bottom picks=arc size=1.999 p1e5 after=Nothing
+ROUTE Loft.Bottom picks=arc size=1.999 p1e5 after=Nothing | failed, as on main (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.)
+BEGIN Loft.Bottom picks=lateral+arc+bottomX size=1.95 p1e5 after=Nothing
+ROW Loft.Bottom picks=lateral+arc+bottomX size=1.95 p1e5 after=Nothing | exact=false uncut=[(0, 7), (0, 511), (0, 7)] shown=10806.470674+-100.955099 volume=10806.447817 truth=10806.088831 hand=89.307472 reason=Some("The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.")
+ROUTE Loft.Bottom picks=lateral+arc+bottomX size=1.95 p1e5 after=Nothing | Some(AtSize)
+BEGIN Loft.Bottom picks=lateral+arc+bottomX size=1.97 p1e5 after=Nothing
+ROUTE Loft.Bottom picks=lateral+arc+bottomX size=1.97 p1e5 after=Nothing | failed, as on main (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.)
+BEGIN Loft.Bottom picks=lateral+arc+bottomX size=1.99 p1e5 after=Nothing
+ROUTE Loft.Bottom picks=lateral+arc+bottomX size=1.99 p1e5 after=Nothing | failed, as on main (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.)
+BEGIN Loft.Bottom picks=lateral+arc+bottomX size=1.999 p1e5 after=Nothing
+ROUTE Loft.Bottom picks=lateral+arc+bottomX size=1.999 p1e5 after=Nothing | failed, as on main (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.)
+BEGIN Loft.Lateral picks=arc size=1.95 p237 after=Nothing
+ROW Loft.Lateral picks=arc size=1.95 p237 after=Nothing | exact=false uncut=[(0, 7), (0, 523), (0, 7)] shown=10840.694759+-45.110231 volume=10836.720909 truth=10830.510464 hand=42.375545 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Loft.Lateral picks=arc size=1.95 p237 after=Nothing | Some(AsBefore)
+BEGIN Loft.Lateral picks=arc size=1.97 p237 after=Nothing
+ROW Loft.Lateral picks=arc size=1.97 p237 after=Nothing | exact=false uncut=[(0, 7), (0, 519), (0, 7)] shown=10840.004677+-45.943132 volume=10836.033210 truth=10829.650158 hand=43.235851 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Loft.Lateral picks=arc size=1.97 p237 after=Nothing | Some(AsBefore)
+BEGIN Loft.Lateral picks=arc size=1.99 p237 after=Nothing
+ROW Loft.Lateral picks=arc size=1.99 p237 after=Nothing | exact=false uncut=[(0, 7), (0, 516), (0, 7)] shown=10839.308734+-46.785079 volume=10835.338800 truth=10828.781483 hand=44.104525 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Loft.Lateral picks=arc size=1.99 p237 after=Nothing | Some(AsBefore)
+BEGIN Loft.Lateral picks=arc size=1.999 p237 after=Nothing
+ROUTE Loft.Lateral picks=arc size=1.999 p237 after=Nothing | failed, as on main (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.)
+BEGIN Loft.Lateral picks=bottomX+arc+bottomZ size=1.95 p237 after=Nothing
+ROW Loft.Lateral picks=bottomX+arc+bottomZ size=1.95 p237 after=Nothing | exact=false uncut=[(0, 7), (0, 523), (0, 7)] shown=10840.694759+-45.110231 volume=10836.720909 truth=10830.510464 hand=42.375545 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Loft.Lateral picks=bottomX+arc+bottomZ size=1.95 p237 after=Nothing | Some(AsBefore)
+BEGIN Loft.Lateral picks=bottomX+arc+bottomZ size=1.97 p237 after=Nothing
+ROW Loft.Lateral picks=bottomX+arc+bottomZ size=1.97 p237 after=Nothing | exact=false uncut=[(0, 7), (0, 519), (0, 7)] shown=10840.004677+-45.943132 volume=10836.033210 truth=10829.650158 hand=43.235851 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Loft.Lateral picks=bottomX+arc+bottomZ size=1.97 p237 after=Nothing | Some(AsBefore)
+BEGIN Loft.Lateral picks=bottomX+arc+bottomZ size=1.99 p237 after=Nothing
+ROW Loft.Lateral picks=bottomX+arc+bottomZ size=1.99 p237 after=Nothing | exact=false uncut=[(0, 7), (0, 516), (0, 7)] shown=10839.308734+-46.785079 volume=10835.338800 truth=10828.781483 hand=44.104525 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Loft.Lateral picks=bottomX+arc+bottomZ size=1.99 p237 after=Nothing | Some(AsBefore)
+BEGIN Loft.Lateral picks=bottomX+arc+bottomZ size=1.999 p237 after=Nothing
+ROUTE Loft.Lateral picks=bottomX+arc+bottomZ size=1.999 p237 after=Nothing | failed, as on main (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.)
+BEGIN Loft.Lateral picks=arc size=1.95 p1e3 after=Nothing
+ROW Loft.Lateral picks=arc size=1.95 p1e3 after=Nothing | exact=false uncut=[(0, 7), (0, 523), (0, 7)] shown=10840.694759+-45.110231 volume=10836.720909 truth=10830.510464 hand=42.375545 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Loft.Lateral picks=arc size=1.95 p1e3 after=Nothing | Some(AsBefore)
+BEGIN Loft.Lateral picks=arc size=1.97 p1e3 after=Nothing
+ROW Loft.Lateral picks=arc size=1.97 p1e3 after=Nothing | exact=false uncut=[(0, 7), (0, 519), (0, 7)] shown=10840.004677+-45.943132 volume=10836.033210 truth=10829.650158 hand=43.235851 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Loft.Lateral picks=arc size=1.97 p1e3 after=Nothing | Some(AsBefore)
+BEGIN Loft.Lateral picks=arc size=1.99 p1e3 after=Nothing
+ROUTE Loft.Lateral picks=arc size=1.99 p1e3 after=Nothing | failed, as on main (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.)
+BEGIN Loft.Lateral picks=arc size=1.999 p1e3 after=Nothing
+ROUTE Loft.Lateral picks=arc size=1.999 p1e3 after=Nothing | failed, as on main (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.)
+BEGIN Loft.Lateral picks=bottomX+arc+bottomZ size=1.95 p1e3 after=Nothing
+ROW Loft.Lateral picks=bottomX+arc+bottomZ size=1.95 p1e3 after=Nothing | exact=false uncut=[(0, 7), (0, 523), (0, 7)] shown=10840.694759+-45.110231 volume=10836.720909 truth=10830.510464 hand=42.375545 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Loft.Lateral picks=bottomX+arc+bottomZ size=1.95 p1e3 after=Nothing | Some(AsBefore)
+BEGIN Loft.Lateral picks=bottomX+arc+bottomZ size=1.97 p1e3 after=Nothing
+ROW Loft.Lateral picks=bottomX+arc+bottomZ size=1.97 p1e3 after=Nothing | exact=false uncut=[(0, 7), (0, 519), (0, 7)] shown=10840.004677+-45.943132 volume=10836.033210 truth=10829.650158 hand=43.235851 reason=Some("The exact kernel cannot keep this Chamfer at its size along both faces, so it is built as before: set back by less than its size where its faces meet at more than a right angle, and by more where they meet at less.")
+ROUTE Loft.Lateral picks=bottomX+arc+bottomZ size=1.97 p1e3 after=Nothing | Some(AsBefore)
+BEGIN Loft.Lateral picks=bottomX+arc+bottomZ size=1.99 p1e3 after=Nothing
+ROUTE Loft.Lateral picks=bottomX+arc+bottomZ size=1.99 p1e3 after=Nothing | failed, as on main (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.)
+BEGIN Loft.Lateral picks=bottomX+arc+bottomZ size=1.999 p1e3 after=Nothing
+ROUTE Loft.Lateral picks=bottomX+arc+bottomZ size=1.999 p1e3 after=Nothing | failed, as on main (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.)
+BEGIN Loft.Lateral picks=arc size=1.95 p1e5 after=Nothing
+ROUTE Loft.Lateral picks=arc size=1.95 p1e5 after=Nothing | failed, as on main (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.)
+BEGIN Loft.Lateral picks=arc size=1.97 p1e5 after=Nothing
+ROUTE Loft.Lateral picks=arc size=1.97 p1e5 after=Nothing | failed, as on main (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.)
+BEGIN Loft.Lateral picks=arc size=1.99 p1e5 after=Nothing
+ROUTE Loft.Lateral picks=arc size=1.99 p1e5 after=Nothing | failed, as on main (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.)
+BEGIN Loft.Lateral picks=arc size=1.999 p1e5 after=Nothing
+ROUTE Loft.Lateral picks=arc size=1.999 p1e5 after=Nothing | failed, as on main (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.)
+BEGIN Loft.Lateral picks=bottomX+arc+bottomZ size=1.95 p1e5 after=Nothing
+ROUTE Loft.Lateral picks=bottomX+arc+bottomZ size=1.95 p1e5 after=Nothing | failed, as on main (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.)
+BEGIN Loft.Lateral picks=bottomX+arc+bottomZ size=1.97 p1e5 after=Nothing
+ROUTE Loft.Lateral picks=bottomX+arc+bottomZ size=1.97 p1e5 after=Nothing | failed, as on main (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.)
+BEGIN Loft.Lateral picks=bottomX+arc+bottomZ size=1.99 p1e5 after=Nothing
+ROUTE Loft.Lateral picks=bottomX+arc+bottomZ size=1.99 p1e5 after=Nothing | failed, as on main (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.)
+BEGIN Loft.Lateral picks=bottomX+arc+bottomZ size=1.999 p1e5 after=Nothing
+ROUTE Loft.Lateral picks=bottomX+arc+bottomZ size=1.999 p1e5 after=Nothing | failed, as on main (The exact kernel reports that an exact chamfer needs an edge whose angle stays the same along its length.)
+
+thread 'loft_runs_near_the_size_that_fits_far_out_build_wherever_main_builds' (340146069) panicked at crates/model/tests/chamfer_runs.rs:763:5:
+2 bad rows
+Loft.Bottom picks=arc size=1.95 p1e5 after=Nothing: the run as built is None, not the three edges from 1 picks
+Loft.Bottom picks=lateral+arc+bottomX size=1.95 p1e5 after=Nothing: the run as built is None, not the three edges from 3 picks
+
+
+failures:
+    a_chamfer_through_each_link_sent_out_and_brought_back_is_written_within_its_step
+    loft_runs_near_the_size_that_fits_far_out_build_wherever_main_builds
+
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 14 filtered out; finished in 15.01s
+
+error: test failed, to rerun pass `-p solid-model --test chamfer_runs`

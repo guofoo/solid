@@ -1,0 +1,10 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.27s
+     Running tests/chamfer_runs.rs (target/release/build/solid-model/f310c76a71262764/out/chamfer_runs-f310c76a71262764)
+
+running 1 test
+test steep_loft_runs_are_cut_whole_and_held_at_size ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 16.29s
+

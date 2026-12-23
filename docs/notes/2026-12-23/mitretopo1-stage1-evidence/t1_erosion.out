@@ -1,0 +1,7 @@
+
+running 5 tests
+test reviewed_corners ... FAILED
+test square_stock_keeps_a_filled_rib ... ok
+test inward has been running for over 60 seconds
+test loft_and_wedge has been running for over 60 seconds
+test outward has been running for over 60 seconds

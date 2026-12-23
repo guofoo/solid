@@ -1,0 +1,16 @@
+   Compiling makepad-csg-brep v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/chamferM/vendor/csg_brep)
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/chamferM/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/chamferM/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/chamferM/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 10.03s
+     Running tests/sf.rs (target/release/build/solid-model/30c5db0acff6d7ca/out/sf-30c5db0acff6d7ca)
+
+running 1 test
+MIN true 2500.6578965992085 100056.53115439115 2500.6578965987865 [6, 5]
+test one_split_corner ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+real 10.89
+user 9.25
+sys 2.80

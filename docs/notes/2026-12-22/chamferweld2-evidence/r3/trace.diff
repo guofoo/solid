@@ -1,0 +1,15 @@
+diff --git a/vendor/csg_brep_model/src/ops.rs b/vendor/csg_brep_model/src/ops.rs
+index 57790903..bfa30da2 100644
+--- a/vendor/csg_brep_model/src/ops.rs
++++ b/vendor/csg_brep_model/src/ops.rs
+@@ -851,6 +851,10 @@ fn verify_chamfer_rails(
+ ) -> Result<(usize, ChamferWeld), BrepError> {
+     let (stats, surviving) = crate::tess::measure_chamfer_rails(k, b, snap, size, CHAMFER_RAIL_TOL)?;
+     let count = evaluate_chamfer_rail_stats(&stats, size)?;
++    {
++        use makepad_csg_brep::topology::brep::p1;
++        eprintln!("ZZ {size} {stats:?} {:?}",p1::vertices(b,None)?.iter().map(|&v|{let p=b.vertex(v).unwrap().point;[p.x,p.y,p.z]}).collect::<Vec<_>>());
++    }
+     let weld = weld::measure(k, stock, b, edges, size, snap, &surviving)?;
+     Ok((count, weld))
+ }

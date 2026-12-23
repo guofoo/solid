@@ -1,0 +1,4 @@
+a mitred body taken (answer differs from main)          rows 282  main  35.235 s  head  33.848 s  head/main 0.96
+b mitred refused or failed, rolling second (answer = main) rows  74  main  13.394 s  head  18.892 s  head/main 1.41
+c rolling route alone (boss root, two cylinders)        rows  96  main  25.121 s  head  23.254 s  head/main 0.93
+d same answer, sharp = rolled (LH, mitre or second)     rows   4  main   0.584 s  head   0.590 s  head/main 1.01

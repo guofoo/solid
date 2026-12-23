@@ -1,0 +1,12 @@
+--- a/crates/engine/src/finish.rs
++++ b/crates/engine/src/finish.rs
+@@ -513,9 +513,6 @@
+         return Err(mesh_finish_error(format!(
+             "The {size} mm {tool} could not be closed as a solid body."
+         )));
+-    }
+-    if !blend.rails.iter().all(|rail| rail.complete(result, size)) {
+-        return Err(crate::finish_refusal::refusal(round, size, None, None));
+     }
+     for c in &blend.chains {
+         if chain_still_on_mesh(result, c, size, round) {

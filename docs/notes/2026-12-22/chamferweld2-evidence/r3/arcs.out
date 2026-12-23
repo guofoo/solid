@@ -1,0 +1,11 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/crates/model)
+error[E0610]: `f64` is a primitive type and therefore doesn't have fields
+   --> crates/model/tests/chamfer_weld/main.rs:346:28
+    |
+346 |                     (f.v-v.value).abs()/(copies*1e-5)
+    |                            ^^^^^
+
+For more information about this error, try `rustc --explain E0610`.
+error: could not compile `solid-model` (test "chamfer_weld") due to 1 previous error

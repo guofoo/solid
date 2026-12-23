@@ -1,0 +1,203 @@
+diff --git a/crates/engine/src/finish.rs b/crates/engine/src/finish.rs
+index b3284599..71165b54 100644
+--- a/crates/engine/src/finish.rs
++++ b/crates/engine/src/finish.rs
+@@ -315,6 +315,10 @@ pub(super) struct Blend {
+     pub(super) moves: Vec<Moved>,
+ }
+ 
++impl Blend {
++    pub(super) fn extended(&self) -> bool { self.rails.iter().any(|end| end.advance > 1e-7) }
++}
++
+ pub(super) fn mesh_finish_error(message: String) -> BuildError {
+     BuildError {
+         kind: crate::BuildErrorKind::MeshFinish,
+@@ -547,6 +551,7 @@ pub(super) fn blend(
+     size: f64,
+     round: bool,
+     stop: &dyn Fn() -> bool,
++    mitre: bool,
+ ) -> Result<Blend, BuildError> {
+     let what = if round { "fillet" } else { "chamfer" };
+     let bb = mesh.bounding_box();
+@@ -605,7 +610,12 @@ pub(super) fn blend(
+         }
+         fit(&chains, &chosen, i, size, round, stop)?;
+         let op = if round { cad::EdgeOp::Fillet(size) } else { cad::EdgeOp::Chamfer(size) };
+-        let mut tool = if matches!(c.shape, cad::EdgeShape::Line { .. }) {
++        let mut tool = if mitre {
++            if count != 1 || c.closed || c.concave || !matches!(c.shape, cad::EdgeShape::Curve) {
++                return Err(crate::finish_refusal::refusal(round, size, None, None));
++            }
++            crate::shell::bevel_tool(mesh, c, size, stop).ok_or("unsupported mitre".to_string())
++        } else if matches!(c.shape, cad::EdgeShape::Line { .. }) {
+             // Two selected tools meeting at a corner trim each other there.
+             let joined = |p| chains.iter().enumerate().any(|(k, other)| {
+                 k != i && chosen[k] && other.points.iter().any(|q| q.distance(p) < 1e-7)
+@@ -642,7 +652,8 @@ pub(super) fn blend(
+     let translate = |g: &mut Graph, src, at| {
+         push(g, Op::Transform { source: src, at, rotate: [0.; 3], scale: [1.; 3] })
+     };
+-    for (mode, tools) in [(BoolMode::Difference, cuts), (BoolMode::Union, fills)] {
++    let cut = if mitre { BoolMode::Intersection } else { BoolMode::Difference };
++    for (mode, tools) in [(cut, cuts), (BoolMode::Union, fills)] {
+         if let Some((&a, rest)) = tools.split_first() {
+             let next = if shift == [0.; 3] {
+                 let tool = if rest.is_empty() {
+diff --git a/crates/engine/src/finish/rails.rs b/crates/engine/src/finish/rails.rs
+index 430352d2..df6813c5 100644
+--- a/crates/engine/src/finish/rails.rs
++++ b/crates/engine/src/finish/rails.rs
+@@ -64,7 +64,7 @@ pub(super) struct End {
+     point: Vec3d,
+     inward: Vec3d,
+     normal: Vec3d,
+-    advance: f64,
++    pub(super) advance: f64,
+ }
+ impl End {
+     // A point on the stock face alone proves nothing: an uncut
+@@ -248,7 +248,7 @@ fn losing_any_one_of_four_rail_ends_rejects_a_closed_cut() {
+             &[[0., 0., 3.]],
+             2.,
+             round,
+-            &|| false,
++            &|| false, false,
+         )
+         .unwrap();
+         let mut evaluator = Evaluator::new();
+diff --git a/crates/engine/src/mesh_engine.rs b/crates/engine/src/mesh_engine.rs
+index 7a2b783f..2e20b647 100644
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -34,6 +34,8 @@ pub fn placement_matrix(position: P3, rotation: P3) -> [[f64; 4]; 3] {
+ 
+ #[derive(Default)]
+ struct BuildPicks {
++    /// Triangle Fillet whose new rails went past an end of the old edge.
++    extended_round: Option<csg::NodeId>,
+     tangent: crate::sweep::TangentError,
+     spread: crate::finish_spread::FinishSpread,
+     repaired_hole: Option<(crate::FacePick, bool)>,
+@@ -1098,7 +1100,8 @@ fn lower(
+                 return chamfer_chain(graph, engine, stop, picks, body, &stock, edges, *size);
+             }
+             let source = lower(graph, body, engine, stop, picks)?;
+-            let cut = blend_checked(graph, engine, stop, source, edges, *size, round)?;
++            let cut = blend_checked(graph, engine, stop, source, edges, *size, round, !round && picks.extended_round == Some(source))?;
++            if round && cut.extended { picks.extended_round = Some(cut.node); }
+             count_moves(graph, engine, &mut picks.spread, &cut.moves, stop)?;
+             if cut.uncertain { picks.spread.blend(&cut.stock, &cut.result, cut.change); }
+             return Ok(cut.node);
+@@ -1359,6 +1362,7 @@ fn count_moves(graph: &csg::Graph, engine: &mut MeshEngine, spread: &mut crate::
+ /// A Fillet or a Chamfer cut in triangles on the triangles of `source`, with the checks every
+ /// such cut is held to: what it built, before anything of it is counted ([`BuildPicks`]).
+ struct CheckedBlend {
++    extended: bool,
+     node: csg::NodeId,
+     stock: Arc<TriMesh>,
+     result: Arc<TriMesh>,
+@@ -1371,11 +1375,15 @@ struct CheckedBlend {
+ 
+ fn blend_checked(
+     graph: &mut csg::Graph, engine: &mut MeshEngine, stop: &dyn Fn() -> bool,
+-    source: csg::NodeId, edges: &[P3], size: f64, round: bool,
++    source: csg::NodeId, edges: &[P3], size: f64, round: bool, joined_round: bool,
+ ) -> Result<CheckedBlend, BuildError> {
+     let mesh = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
+-    let blend = crate::finish::blend(graph, source, &mesh, edges, size, round, stop)?;
+-    let result = engine.evaluator.mesh(graph, blend.node, Some(stop)).map_err(|e| build_error(graph, e))?;
++    let mut blend = crate::finish::blend(graph, source, &mesh, edges, size, round, stop, false)?;
++    let mut result = engine.evaluator.mesh(graph, blend.node, Some(stop)).map_err(|e| build_error(graph, e))?;
++    if joined_round && !crate::shell::closed(&result) {
++        blend = crate::finish::blend(graph, source, &mesh, edges, size, round, stop, true)?;
++        result = engine.evaluator.mesh(graph, blend.node, Some(stop)).map_err(|e| build_error(graph, e))?;
++    }
+     crate::finish::check_blend_body(&result, &blend, size, round)?;
+     for step in &blend.steps {
+         let stock_m = engine.evaluator.mesh(graph, step.stock, Some(stop)).map_err(|e| build_error(graph, e))?;
+@@ -1413,7 +1421,7 @@ fn blend_checked(
+         .map_err(|e| crate::finish::mesh_finish_error(e.message))?;
+     }
+     let change = crate::finish::check_blend_bounds(&mesh, &result, size, round)?;
+-    Ok(CheckedBlend { node: blend.node, stock: mesh, result, change, uncertain: blend.uncertain, moves: blend.moves })
++    Ok(CheckedBlend { extended: blend.extended(), node: blend.node, stock: mesh, result, change, uncertain: blend.uncertain, moves: blend.moves })
+ }
+ 
+ /// The words a body built by the chain of N-640 after an end of the exact build other than a
+@@ -1462,7 +1470,7 @@ fn chamfer_chain(
+     let passed_over = engine.forced_end.as_ref().is_some_and(|(_, over)| *over);
+     #[cfg(not(test))]
+     let passed_over = false;
+-    let failure = match blend_checked(graph, engine, stop, source, edges, size, false) {
++    let failure = match blend_checked(graph, engine, stop, source, edges, size, false, false) {
+         Ok(_) if passed_over => BuildError::new("Link 2 passed over (test)."),
+         // Only a cut whose whole run it can check: without the run walked on the exact stock
+         // it cannot say every edge is cut, and goes on to link 4 as `main` would.
+diff --git a/crates/engine/src/shell.rs b/crates/engine/src/shell.rs
+index c0d569da..28c5ad42 100644
+--- a/crates/engine/src/shell.rs
++++ b/crates/engine/src/shell.rs
+@@ -13,6 +13,7 @@ use std::sync::Arc;
+ const EPS: f64 = 1e-8; // millimetres, in a frame centred on the source
+ 
+ mod direct;
++pub(crate) use direct::bevel_tool;
+ mod mitres;
+ 
+ fn straight(o: &Outline) -> bool {
+diff --git a/crates/engine/src/shell/direct/convex.rs b/crates/engine/src/shell/direct/convex.rs
+index 8e410d30..5efe485d 100644
+--- a/crates/engine/src/shell/direct/convex.rs
++++ b/crates/engine/src/shell/direct/convex.rs
+@@ -231,3 +231,37 @@ fn triangulate(
+     }
+     paired(&out).then_some(out)
+ }
++
++// An extended round can connect a previously isolated straight edge to a
++// tangent run. Near the radius, the swept bevel tool folds over on its
++// inside rail. On a convex run intersect the bevel planes instead.
++pub(crate) fn bevel_tool(stock:&TriMesh,c:&makepad_csg_cad::EdgeChain,size:f64,stop:&dyn Fn()->bool)->Option<TriMesh>{
++    let bb=stock.bounding_box();
++    let center=(bb.min+bb.max)*0.5;
++    let radius=(bb.max-bb.min).length();
++    let eps=2e-6;
++    let mut planes=Vec::<Plane>::new();
++    for (w,&(n,m)) in c.points.windows(2).zip(&c.segment_normals) {
++        if stop(){return None}
++        let p=w[0]-center;
++        let axis=(w[1]-w[0]).normalize();
++        let normal=(n+m).normalize();
++        let d=normal.dot(p+n.cross(axis).normalize()*size);
++        if planes.iter().any(|a|a.n.dot(normal)>1.-1e-10 && (a.d-d).abs()<eps){continue}
++        if planes.len()>=32 || stock.triangles.iter().flatten().any(|&i|{
++            let v=stock.vertices[i as usize]-w[0];
++            v.dot(n)>eps||v.dot(m)>eps
++        }){return None}
++        planes.push(Plane{n:normal,d,open:false});
++    }
++    for axis in [dvec3(1.,0.,0.),dvec3(0.,1.,0.),dvec3(0.,0.,1.)]{
++        for n in [axis,-axis]{planes.push(Plane{n,d:radius,open:false});}
++    }
++    let pts=corners(&planes,eps,stop)?;
++    let mut polygons=vec![];
++    for plane in planes{
++        let mut face=pts.iter().copied().filter(|&p|plane.distance(p).abs()<eps).collect::<Vec<_>>();
++        if face.len()>=3{order(&mut face,plane.n);polygons.push(face);}
++    }
++    triangulate(polygons,center,eps,stop)
++}
+diff --git a/crates/engine/src/shell/direct/mod.rs b/crates/engine/src/shell/direct/mod.rs
+index 80c4c3fb..ca7268d2 100644
+--- a/crates/engine/src/shell/direct/mod.rs
++++ b/crates/engine/src/shell/direct/mod.rs
+@@ -6,6 +6,7 @@ use makepad_csg_math::{dvec3, Vec3d};
+ 
+ mod cells;
+ mod convex;
++pub(crate) use convex::bevel_tool;
+ 
+ type Pick = (usize, FacePick);
+ 

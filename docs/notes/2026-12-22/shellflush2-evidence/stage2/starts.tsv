@@ -1,0 +1,14 @@
+engine	Tue Dec 22 21:31:40 PST 2026	cargo test --release --offline --no-fail-fast -p solid-engine
+kernel_off	Tue Dec 22 22:00:49 PST 2026	cargo test --release --offline --manifest-path /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellflush1/kernel/Cargo.toml inset_step_has_both_triple_points
+kernel	Tue Dec 22 22:04:43 PST 2026	cargo test --release --offline --manifest-path /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellflush1/kernel/Cargo.toml
+model_off	Tue Dec 22 22:08:18 PST 2026	cargo test --release --offline -p solid-model --test shell_flush
+model_on	Tue Dec 22 22:08:52 PST 2026	cargo test --release --offline -p solid-model --test shell_flush
+probe_mixed	Tue Dec 22 22:10:43 PST 2026	cargo test --release --offline -p makepad-csg-brep-model --test flush_probe -- --nocapture
+probe_tracked	Tue Dec 22 22:10:45 PST 2026	cargo test --release --offline -p solid-model --test flush_probe -- --nocapture
+probe_figures	Tue Dec 22 22:11:22 PST 2026	cargo test --release --offline -p solid-model --test flush_probe -- --nocapture
+roundtrip	Tue Dec 22 22:12:18 PST 2026	cargo test --release --offline -p solid-model --test sketch_file_roundtrip every_tracked_part_round_trips
+volumes	Tue Dec 22 22:12:39 PST 2026	tools/gate/volumes.sh
+model_rest	Tue Dec 22 22:13:59 PST 2026	cargo test --release --offline -p solid-model --no-fail-fast --test shell_documents --test shell_walls --test chamfer_runs
+facade	Tue Dec 22 22:20:07 PST 2026	cargo test --release --offline -p makepad-csg-brep-model
+display_off	Tue Dec 22 23:04:41 PST 2026	cargo test --release --offline -p solid-model --test shell_flush
+display_on	Tue Dec 22 23:05:18 PST 2026	cargo test --release --offline -p solid-model --test shell_flush

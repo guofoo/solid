@@ -1,0 +1,26 @@
+   Compiling makepad-csg-brep v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/chamferM/vendor/csg_brep)
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/chamferM/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/chamferM/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/chamferM/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 18.29s
+     Running tests/sf.rs (target/release/build/solid-model/30c5db0acff6d7ca/out/sf-30c5db0acff6d7ca)
+
+running 1 test
+MIN true 2506.013246813789 100055.01714732335 2423.9751841305842 [0, 6]
+
+thread 'one_split_corner' (339500282) panicked at crates/model/tests/sf.rs:95:5:
+both ends of the new edge are required
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test one_split_corner ... FAILED
+
+failures:
+
+failures:
+    one_split_corner
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+error: test failed, to rerun pass `-p solid-model --test sf`
+real 19.15
+user 28.08
+sys 2.78

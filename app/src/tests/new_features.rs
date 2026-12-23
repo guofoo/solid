@@ -111,6 +111,95 @@ fn the_panel_rebuild_button_restarts_the_build_without_editing_the_document() {
     assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Rebuilding Part 1");
 }
 
+#[test]
+fn the_panel_rebuild_button_recovers_after_the_exact_worker_fails_to_start() {
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    let id = app.s.doc.add(ShapeKind::Box);
+    let worker = display_worker();
+    worker.fail_next_exact_start();
+    app.s.worker = Some(worker);
+    app.s.set_input_rows(vec![id]);
+    app.document_changed(&mut cx);
+    until(&mut cx, &mut app, "worker-start approximation settles", |app| {
+        !app.s.root_builds.pending.contains(&id)
+            && app.s.bodies.get(&id).is_some_and(|b| b.current)
+    });
+    let mesh = &app.s.bodies[&id].mesh;
+    assert!(!mesh.exact);
+    assert!(mesh.exact_worker_failed());
+    assert_eq!(mesh.exact_given_up(), None);
+    assert_eq!(
+        app.ui.label(&cx, ids!(build_state)).text(),
+        "approximate: the exact worker could not start"
+    );
+    assert!(app.ui.label(&cx, ids!(body_mass)).text().contains("about"));
+    let row = app.s.tree_rows().into_iter().find(|r| r.id == id && !r.heading).unwrap();
+    assert_eq!(row.name, "Box 1", "worker failure does not widen given_up row mark");
+    let button = app.ui.widget(&cx, ids!(rebuild));
+    assert!(button.visible(), "Rebuild button must be offered beside WorkerStart");
+
+    let before = app.s.doc.revision();
+    let build = app.s.root_builds.revision;
+    let mut target = makepad_widgets::widget::WidgetActionData::default();
+    target.set(Some(id));
+    let actions = cx.capture_actions(|cx| {
+        cx.widget_action_with_data(&target, button.widget_uid(), ButtonAction::Clicked(Default::default()))
+    });
+    app.apply_actions(&mut cx, &actions);
+    assert_eq!(app.s.doc.revision(), before);
+    assert!(app.s.root_builds.revision > build);
+    assert!(app.s.root_builds.pending.contains(&id));
+    assert!(!button.visible());
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Rebuilding Part 1");
+
+    until(&mut cx, &mut app, "exact body settles after Rebuild", exact);
+    let settled = &app.s.bodies[&id].mesh;
+    assert!(settled.exact);
+    assert!(!settled.exact_worker_failed());
+    assert_eq!(app.ui.label(&cx, ids!(build_state)).text(), "");
+    assert!(!button.visible());
+}
+
+#[test]
+fn the_panel_rebuild_button_recovers_after_the_exact_worker_stops() {
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    let id = app.s.doc.add(ShapeKind::Box);
+    let worker = display_worker();
+    worker.panic_next_exact_stage();
+    app.s.worker = Some(worker);
+    app.s.set_input_rows(vec![id]);
+    app.document_changed(&mut cx);
+    until(&mut cx, &mut app, "worker-stopped approximation settles", |app| {
+        !app.s.root_builds.pending.contains(&id)
+            && app.s.bodies.get(&id).is_some_and(|b| b.current)
+    });
+    let mesh = &app.s.bodies[&id].mesh;
+    assert!(!mesh.exact);
+    assert!(mesh.exact_worker_failed());
+    assert_eq!(mesh.exact_given_up(), None);
+    assert_eq!(
+        app.ui.label(&cx, ids!(build_state)).text(),
+        "approximate: The display refinement worker panicked"
+    );
+    let button = app.ui.widget(&cx, ids!(rebuild));
+    assert!(button.visible(), "Rebuild button must be offered beside WorkerStopped");
+
+    let before = app.s.doc.revision();
+    let mut target = makepad_widgets::widget::WidgetActionData::default();
+    target.set(Some(id));
+    let actions = cx.capture_actions(|cx| {
+        cx.widget_action_with_data(&target, button.widget_uid(), ButtonAction::Clicked(Default::default()))
+    });
+    app.apply_actions(&mut cx, &actions);
+    assert_eq!(app.s.doc.revision(), before);
+    assert!(app.s.root_builds.pending.contains(&id));
+    assert!(!button.visible());
+
+    until(&mut cx, &mut app, "exact body settles on fresh worker after Rebuild", exact);
+    assert!(app.s.bodies[&id].mesh.exact);
+    assert!(!button.visible());
+}
+
 /// The command's CPU from the press to its row: the press and the worker's answer.
 fn command_to_row(cx: &mut Cx, app: &mut App, row: &str, press: impl FnOnce(&mut Cx, &mut App)) -> std::time::Duration {
     let ((), cost) = solid_engine::exact_cost(|| {

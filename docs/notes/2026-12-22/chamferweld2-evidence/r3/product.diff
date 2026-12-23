@@ -1,0 +1,357 @@
+diff --git a/crates/engine/src/exact.rs b/crates/engine/src/exact.rs
+index fe793bc6..41600b20 100644
+--- a/crates/engine/src/exact.rs
++++ b/crates/engine/src/exact.rs
+@@ -523,10 +523,15 @@ impl Exact {
+         );
+         mesh.fitted.standing = moved_through(&steps, [lo, hi]);
+         let weld = properties.chamfer_weld;
+-        if mesh.fitted.standing > 0. || weld.distance > 0. {
++        if mesh.fitted.standing > 0. || (weld.distance > 0. && weld.local.is_none()) {
+             mesh.fitted.edges = crate::finish_spread::area_and_edges(&source)[1];
+         }
+-        if weld.distance > 0. {
++        if let Some([volume, area]) = weld.local {
++            // The independent cut is compared with the final integral,
++            // including any fitted trims on this same bevel.
++            mesh.fitted.volume = mesh.fitted.volume.max(volume);
++            mesh.fitted.area = mesh.fitted.area.max(area);
++        } else if weld.distance > 0. {
+             // N-694. Keep all the stock sweeps, including copies. A later
+             // feature (notably a Shell) can expose more skin. Allow for the
+             // entire final skin too, at the largest local displacement.
+diff --git a/crates/engine/src/mesh_engine.rs b/crates/engine/src/mesh_engine.rs
+index 2a0abf91..c0f8eb06 100644
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -1490,6 +1490,13 @@ fn chamfer_chain(
+     if let Some(run) = run.as_ref().filter(|_| engine.as_before_allowed) {
+         if let Some(before) = engine.chamfer_as_before(run, size, stop)? {
+             picks.spread.volume += as_before_allowance(before.removed, before.angles);
++            // The rolling ball sets each rail back by size / tan(a/2).
++            // Count the strips on both sides and both margins of the
++            // bevel, plus the change of section at both ends of each run.
++            let setback = |a: f64| size / (0.5 * a).tan();
++            let (lo, hi) = (setback(before.angles.1), setback(before.angles.0));
++            let change = (hi - size).abs().max((lo - size).abs());
++            picks.spread.area += change * (4. * run.length() + (size + hi) * run.runs().len() as f64);
+             // Built by the kernel on the same stock where it stands: what the stock's own
+             // placements rounded (N-650, round 5 of `shellwalls1`).
+             picks.spread.rounded(moved, crate::finish_spread::area_and_edges(&before.mesh));
+diff --git a/vendor/csg_brep_model/src/engine.rs b/vendor/csg_brep_model/src/engine.rs
+index 69d86d68..e190f531 100644
+--- a/vendor/csg_brep_model/src/engine.rs
++++ b/vendor/csg_brep_model/src/engine.rs
+@@ -807,6 +807,39 @@ impl Worker {
+         }))
+     }
+ 
++    // Integrals add for separated copies. A further cut can remove
++    // just one of two compensating changes, so keep the unsigned skin
++    // bound unless the operands (including their drift) are disjoint.
++    fn separated_union(&self, step: &BrepStep) -> bool {
++        use makepad_csg_brep::{query::face::p1::calculate_shell_bounding_box, topology::brep::p1::shells};
++        if !matches!(step.op, BrepOp::Boolean { mode: BoolMode::Union })
++            || !step.inputs.iter().all(|key| self.bodies.get(key).is_some_and(|b| b.chamfer_weld.local.is_some())) {
++            return false;
++        }
++        // A circular pattern can fill a previous union's bounding box
++        // without coming close to any of its shells.
++        let mut k = self.kernel.renewed(seed(&step.key));
++        let mut boxes: Vec<([f64; 3], [f64; 3])> = Vec::new();
++        for key in &step.inputs {
++            let input = &self.bodies[key];
++            let pad = input.chamfer_weld.distance;
++            let Ok(parts) = shells(&mut k, &input.body, None) else { return false };
++            if parts.is_empty() { return false; }
++            let previous = boxes.len();
++            for shell in parts {
++                let Ok(b) = calculate_shell_bounding_box(&mut k, &input.body, shell, true) else { return false };
++                let (a, b) = (b.min(), b.max());
++                let lo = [a.x - pad, a.y - pad, a.z - pad];
++                let hi = [b.x + pad, b.y + pad, b.z + pad];
++                if boxes[..previous].iter().any(|(l,h)| !(0..3).any(|j| hi[j] < l[j] || h[j] < lo[j])) {
++                    return false;
++                }
++                boxes.push((lo,hi));
++            }
++        }
++        true
++    }
++
+     fn evict(&mut self, answer: Option<Key>) {
+         if self.body_count > KEEP_BODIES {
+             let committed = self.shared.committed().clone();
+@@ -892,6 +925,7 @@ impl Worker {
+             if Rc::strong_count(&body) == 1 {
+                 self.body_count += 1;
+             }
++            let separated = self.separated_union(step);
+             let mut inherited_unmeasured = 0usize;
+             let mut seen_inputs = HashSet::new();
+             for key in &step.inputs {
+@@ -904,9 +938,21 @@ impl Worker {
+                     // makes its second operand inside this step.
+                     let mut weld = prev.chamfer_weld;
+                     match step.op {
+-                        BrepOp::Mirror { keep: true, .. } => weld.add_copy(),
++                        BrepOp::Mirror { keep: true, plane, center } => {
++                            if weld.local.is_some() {
++                                let n = mirror_normal(plane);
++                                let apart = query::bounds(&self.kernel, &mut (*prev.body).clone()).is_ok_and(|(lo, hi)| {
++                                    (0..3).any(|i| n[i] != 0. && (hi[i] + weld.distance < center[i]
++                                        || lo[i] - weld.distance > center[i]))
++                                });
++                                if !apart { weld.local = None; }
++                            }
++                            weld.add_copy();
++                        }
+                         BrepOp::Place { scale, .. } => weld.scale(scale),
+-                        _ => {}
++                        BrepOp::Mirror { .. } => {}
++                        BrepOp::Boolean { .. } if separated => {}
++                        _ => weld.local = None,
+                     }
+                     self.chamfer_weld.include(weld);
+                 }
+diff --git a/vendor/csg_brep_model/src/ops.rs b/vendor/csg_brep_model/src/ops.rs
+index 57790903..b2860ea6 100644
+--- a/vendor/csg_brep_model/src/ops.rs
++++ b/vendor/csg_brep_model/src/ops.rs
+@@ -849,9 +849,9 @@ fn verify_chamfer_rails(
+     stock: &mut Body,
+     edges: &[EdgeId],
+ ) -> Result<(usize, ChamferWeld), BrepError> {
+-    let (stats, surviving) = crate::tess::measure_chamfer_rails(k, b, snap, size, CHAMFER_RAIL_TOL)?;
++    let (stats, boundary) = crate::tess::measure_chamfer_rails(k, b, snap, size, CHAMFER_RAIL_TOL)?;
+     let count = evaluate_chamfer_rail_stats(&stats, size)?;
+-    let weld = weld::measure(k, stock, b, edges, size, snap, &surviving)?;
++    let weld = weld::measure(k, stock, b, edges, size, snap, &boundary)?;
+     Ok((count, weld))
+ }
+ 
+diff --git a/vendor/csg_brep_model/src/ops/weld.rs b/vendor/csg_brep_model/src/ops/weld.rs
+index 7a3cc601..9a353093 100644
+--- a/vendor/csg_brep_model/src/ops/weld.rs
++++ b/vendor/csg_brep_model/src/ops/weld.rs
+@@ -1,10 +1,12 @@
+ //! A bevel can weld a rail to a stock edge in the blend's intersection
+ //! zone (N-694). This is part of the body's accuracy, independent of the
+ //! test of a measured rail against Size.
++mod planar;
+ use super::{Body, BrepError, EdgeId, Kernel};
+-use crate::tess::ChamferSnapshot;
++use crate::tess::{ChamferSnapshot, ChamferBoundary};
+ use makepad_csg_brep::mass::integrator::properties::{brep_area, edge_length};
+ use makepad_csg_brep::topology::brep::p1;
++use makepad_csg_brep::topology::{edge, VertexId};
+ use std::collections::HashSet;
+ 
+ /// The skin swept by welded corners. Keep the stock contribution even
+@@ -17,10 +19,16 @@ pub struct ChamferWeld {
+     pub area: f64,
+     /// Largest local displacement, for boundaries on the result (mm).
+     pub distance: f64,
++    /// For a single planar cut, an independent integral of its change
++    /// in volume and area. The stock sweeps remain for subsequent cuts.
++    pub local: Option<[f64; 2]>,
+ }
+ 
+ impl ChamferWeld {
+     pub(crate) fn include(&mut self, other: Self) {
++        if other.distance == 0. { return; }
++        if self.distance == 0. { *self = other; return; }
++        self.local = self.local.zip(other.local).map(|(a,b)| [a[0]+b[0],a[1]+b[1]]);
+         self.volume += other.volume;
+         self.area += other.area;
+         self.distance = self.distance.max(other.distance);
+@@ -33,12 +41,38 @@ impl ChamferWeld {
+     pub(crate) fn scale(&mut self, scale: [f64; 3]) {
+         let mut factors = scale.map(f64::abs);
+         factors.sort_by(f64::total_cmp);
++        if scale != [1.; 3] { self.local = None; }
+         self.distance *= factors[2];
+         self.area *= factors[1] * factors[2];
+         self.volume *= factors.iter().product::<f64>();
+     }
+ }
+ 
++// An edge has both a trimmed carrier and topological endpoints. In a
++// weld the vertex can stay on either carrier. Compare *all* incidences
++// at the new faces, including the stock trims terminating there. An
++// interior touch or a pair of merged intersections splits the trim here
++// even when neither rail has a measurable setback error. The distance
++// along an oblique trim may exceed the intersection zone by 1/sin(a).
++fn separation(k: &Kernel, body: &Body, corners: &HashSet<VertexId>, mut distance: f64) -> Result<f64, BrepError> {
++    for id in p1::edges(body, None)? {
++        let (a, b) = edge::start_end_vertices(body, id)?;
++        let interval = body.edge(id)?.interval;
++        for (end, t) in [(a, interval.min()), (b, interval.max())] {
++            let Some(v) = end.filter(|v| corners.contains(v)) else { continue };
++            let Some(curve) = edge::curve(body, id)? else { continue };
++            let p = body.vertex(v)?.point;
++            let Ok(q) = curve.evaluate_point(k,t) else { continue };
++            let shift = p.distance(q);
++            let rounding = 128. * f64::EPSILON * p.length().max(1.);
++            if shift > distance + rounding {
++                distance = shift + rounding;
++            }
++        }
++    }
++    Ok(distance)
++}
++
+ pub(super) fn measure(
+     k: &Kernel,
+     stock: &mut Body,
+@@ -46,7 +80,7 @@ pub(super) fn measure(
+     edges: &[EdgeId],
+     size: f64,
+     snap: &ChamferSnapshot,
+-    surviving: &HashSet<usize>,
++    boundary: &ChamferBoundary,
+ ) -> Result<ChamferWeld, BrepError> {
+     // A single end can weld even when both rails were measured. Compare
+     // uncut corners to the nearest final vertex, ignoring roundoff. The
+@@ -62,7 +96,7 @@ pub(super) fn measure(
+         // A consumed side can leave the old vertex fixed and move the
+         // rail instead. Measure only that side of this edge.
+         for (index, face) in [(target.f1_idx, target.f1_id), (target.f2_idx, target.f2_id)] {
+-            if surviving.contains(&index) {
++            if boundary.surviving.contains(&index) {
+                 continue;
+             }
+             if let Some(width) = crate::query::width_on(k, stock, edges, Some((edge, face)))? {
+@@ -85,25 +119,78 @@ pub(super) fn measure(
+             continue;
+         }
+         let mut gap = f64::INFINITY;
++        let mut on_bevel = false;
+         for &new in &vertices {
+-            gap = gap.min(p.distance(result.vertex(new)?.point));
++            let d = p.distance(result.vertex(new)?.point);
++            if d < gap {
++                gap = d;
++                on_bevel = boundary.corners.contains(&new);
++            }
+         }
+         // edge_solutions uses the rail's four zones plus the boundary's.
+         let rounding = 8. * f64::EPSILON * p.max_dimension().max(1.);
+-        if gap > rounding && gap <= rail_zone + old.tolerance + rounding {
++        if gap <= rounding { continue; }
++        // The zone limits the miss across a rail, never the slide along
++        // its neighbour. For a longer slide require an old side corner
++        // at the requested setback AND a replacement on the bevel.
++        let zone = rail_zone + old.tolerance + rounding;
++        if gap <= zone || (on_bevel && snap.targets.iter().any(|t| {
++            let projection = crate::tess::drop_point_on_curve(k, &t.curve, &t.interval, p, None, size);
++            let Ok(Some((_,_,d))) = projection else {return false};
++            (d - size).abs() <= zone && [t.f1_id, t.f2_id].iter().any(|&side| {
++                makepad_csg_brep::topology::face::p4::vertices(stock,side,None,false,None)
++                    .is_ok_and(|vs| vs.contains(&id))
++            })
++        })) {
+             distance = distance.max(gap + rounding);
+         }
+     }
++    distance = separation(k, result, &boundary.corners, distance)?;
+     if distance == 0. {
+         return Ok(ChamferWeld::default());
+     }
+ 
+     // Charge the entire skin once at the largest displacement. For area,
+     // each old edge bounds two faces. Allow both ends to move as well.
+-    let volume = distance * brep_area(k, stock, 1e-9)?;
++    let stock_area = brep_area(k, stock, 1e-9)?;
++    let volume = distance * stock_area;
++    let local = planar::local(k, stock, result, snap, boundary, size, stock_area);
+     let mut area = 0.;
+     for id in p1::edges(stock, None)? {
+         area += 2. * distance * (edge_length(k, stock, id, 1e-9)? + 2. * distance);
+     }
+-    Ok(ChamferWeld { volume, area, distance })
++    Ok(ChamferWeld { volume, area, distance, local })
++}
++
++#[test]
++fn the_move_along_the_trim() {
++    use crate::{guarded, new_kernel, profile::Frame, query, stack_size, CancelToken};
++    use makepad_csg_cad::{Shape, Sketch};
++    let check = || -> Result<(), BrepError> {
++        let mut k = new_kernel();
++        let frame = Frame {origin: [0.;3], u:[1.,0.,0.], v:[0.,1.,0.]};
++        let mut missed = vec![];
++        for degrees in [15_f64,30.,60.] {
++            let a = degrees.to_radians();
++            let sk = Sketch::new(vec![Shape::Polygon {
++                points: vec![[0.,0.],[30.,0.],[30.,6.],[2./a.tan(),2.]],
++                fillet: 0.,
++            }]);
++            for gap in [1e-5,3e-5,4.5e-5] {
++                let mut b = super::extrude(&mut k,&sk,&frame,[0.,0.,1.],20.)?;
++                let picked = query::edges(&k,&mut b)?.into_iter().find(|e| e.mid == [15.,0.,0.]).unwrap().id;
++                let (_, weld) = super::chamfer_with_weld(&mut k,&mut b,&[picked],2.-gap)?;
++                // Intersection of y = Size with y = x tan(a).
++                let slide = gap/a.sin();
++                if weld.distance < slide - 1e-10 {
++                    missed.push((degrees, gap, slide, weld.distance));
++                }
++            }
++        }
++        assert!(missed.is_empty(), "angle, gap, slide, measured: {missed:?}");
++        Ok(())
++    };
++    std::thread::Builder::new().stack_size(stack_size())
++        .spawn(move || guarded(stack_size(), &CancelToken::new(), None, check).unwrap())
++        .unwrap().join().unwrap();
+ }
+diff --git a/vendor/csg_brep_model/src/tess.rs b/vendor/csg_brep_model/src/tess.rs
+index 3fef9b5a..44c6b236 100644
+--- a/vendor/csg_brep_model/src/tess.rs
++++ b/vendor/csg_brep_model/src/tess.rs
+@@ -1061,7 +1061,7 @@ where
+     Ok(Some(target))
+ }
+ 
+-fn drop_point_on_curve(
++pub(crate) fn drop_point_on_curve(
+     k: &Kernel,
+     curve: &Curve,
+     ivl: &Extent1d,
+@@ -1736,6 +1736,14 @@ fn score_component_for_edges(
+     Ok(if cnt > 0 { sum_d / cnt as f64 } else { f64::INFINITY })
+ }
+ 
++/// Incidences already classified while verifying the rails. A side may
++/// survive in several pieces, or disappear, when two trims are welded.
++pub(crate) struct ChamferBoundary {
++    pub surviving: HashSet<usize>,
++    pub corners: HashSet<VertexId>,
++    pub matches: HashMap<FaceId, Vec<usize>>,
++}
++
+ /// Measure both built rails of every chamfered edge against its pre-chamfer edge and faces
+ /// (decisions N-477 (a), N-511 (d1)-(d3)).
+ pub(crate) fn measure_chamfer_rails(
+@@ -1744,7 +1752,7 @@ pub(crate) fn measure_chamfer_rails(
+     snap: &ChamferSnapshot,
+     size: f64,
+     gap_stop_tol: f64,
+-) -> Result<(Vec<TargetRailStats>, HashSet<usize>), BrepError> {
++) -> Result<(Vec<TargetRailStats>, ChamferBoundary), BrepError> {
+     let mut results: Vec<TargetRailStats> = vec![TargetRailStats::default(); snap.targets.len()];
+ 
+     // Classify every post-blend face geometrically against the pre-blend faces.
+@@ -2010,7 +2018,11 @@ pub(crate) fn measure_chamfer_rails(
+         measure_comp_edges(&comps[ci], adj, &mut results)?;
+     }
+ 
+-    Ok((results, surviving_old))
++    // A weld can be at any split of the rail, including a contact
++    // inside a trim with no vertex at all on the original stock.
++    let corners = face_vertices.into_iter().filter(|(f, _)| is_new(*f))
++        .flat_map(|(_, vertices)| vertices).collect();
++    Ok((results, ChamferBoundary { surviving: surviving_old, corners, matches: matched_old }))
+ }
+ 
+ /// A face's surface kind, and its outward normal when it is flat.

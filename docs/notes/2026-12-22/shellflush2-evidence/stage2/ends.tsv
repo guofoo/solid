@@ -1,0 +1,14 @@
+engine	0	1744	real 1743.78 user 3296.97 sys 83.63 
+kernel_off	101	234	real 234.67 user 741.82 sys 9.97 
+kernel	0	206	real 205.47 user 765.18 sys 7.91 
+model_off	101	32	real 32.05 user 56.63 sys 6.70 
+model_on	0	29	real 29.54 user 57.18 sys 6.07 
+probe_mixed	0	2	real 1.75 user 1.77 sys 0.27 
+probe_tracked	0	37	real 37.61 user 43.49 sys 0.52 
+probe_figures	0	52	real 51.94 user 71.24 sys 3.50 
+roundtrip	0	21	real 20.49 user 19.15 sys 0.63 
+volumes	0	80	real 80.38 user 237.31 sys 2.14 
+model_rest	0	368	real 367.87 user 1302.56 sys 7.37 
+facade	0	2670	real 2670.09 user 5818.78 sys 13.14 
+display_off	101	36	real 36.57 user 58.54 sys 6.06 
+display_on	0	33	real 33.21 user 59.86 sys 6.20 

@@ -1,0 +1,65 @@
+Tue Dec 22 21:38:57 PST 2026	main	0	51.02	71.35	cargo test --release --offline -p solid-model --test flare_probe -- --nocapture --test-threads=1
+Tue Dec 22 21:42:57 PST 2026	firstT	0	36.03	57.86	cargo test --release --offline -p solid-model --test flare_probe -- --nocapture --test-threads=1
+Tue Dec 22 21:43:51 PST 2026	firstTE	0	36.67	51.44	cargo test --release --offline -p solid-model --test flare_probe -- --nocapture --test-threads=1
+Tue Dec 22 21:46:16 PST 2026	caps	0	50.26	76.82	cargo test --release --offline -p solid-model --test flare_probe -- --nocapture --test-threads=1
+Tue Dec 22 21:47:11 PST 2026	narrow	101	35.04	73.03	cargo test --release --offline -p solid-engine --test finish --test chamferabout1 --test chamfer_size --no-fail-fast
+Tue Dec 22 21:48:26 PST 2026	diagnostic	101	29.35	38.51	cargo test --release --offline -p solid-engine --test chamfer_size --test chamferabout1 --no-fail-fast -- varying_angle_edges tiny_finishes moving_the_part far_from_origin
+Tue Dec 22 21:49:18 PST 2026	contacts	101	22.53	36.89	cargo test --release --offline -p solid-engine --test chamfer_size --test chamferabout1 --no-fail-fast -- varying_angle_edges tiny_finishes moving_the_part far_from_origin
+Tue Dec 22 21:49:52 PST 2026	tight	101	17.26	25.43	cargo test --release --offline -p solid-engine --test chamfer_size --test chamferabout1 --no-fail-fast -- varying_angle_edges tiny_finishes moving_the_part far_from_origin
+Tue Dec 22 21:50:41 PST 2026	grid1	101	11.30	26.39	cargo test --release --offline -p solid-model --test chamfer_flare
+Tue Dec 22 21:51:07 PST 2026	grid2	0	18.39	44.52	cargo test --release --offline -p solid-model --test chamfer_flare
+Tue Dec 22 21:51:31 PST 2026	weld	0	9.11	11.65	cargo test --release --offline -p solid-engine --test chamferabout1 -- far_from_origin
+Tue Dec 22 21:51:47 PST 2026	checktest	0	11.77	34.13	cargo test --release --offline -p solid-engine --lib losing_any_one
+Tue Dec 22 21:52:10 PST 2026	loft	0	20.17	21.47	cargo test --release --offline -p solid-model --test chamfer_runs -- steep_loft_runs_are_cut_whole_and_held_at_size
+Tue Dec 22 21:53:22 PST 2026	guard	1	0.03	0.02	cargo test --release --offline -p solid-engine --lib two_finite_strips losing_any_one
+Tue Dec 22 21:53:29 PST 2026	guards	0	9.07	24.55	cargo test --release --offline -p solid-engine --lib -- two_finite_strips losing_any_one
+Tue Dec 22 21:53:47 PST 2026	reachOut	101	12.91	37.81	cargo test --release --offline -p solid-model --test chamfer_flare four_point_trapezoid
+Tue Dec 22 21:54:01 PST 2026	reachIn	0	6.36	6.79	cargo test --release --offline -p solid-model --test chamfer_flare four_point_trapezoid
+Tue Dec 22 21:54:07 PST 2026	checkOut	101	6.68	10.69	cargo test --release --offline -p solid-engine --lib losing_any_one
+Tue Dec 22 21:54:14 PST 2026	checkIn	0	5.54	9.35	cargo test --release --offline -p solid-engine --lib losing_any_one
+Tue Dec 22 21:54:20 PST 2026	envelopeOut	101	5.28	8.41	cargo test --release --offline -p solid-model --test chamfer_flare named_plate_with_hole_first
+Tue Dec 22 21:54:26 PST 2026	envelopeIn	0	6.42	9.02	cargo test --release --offline -p solid-model --test chamfer_flare named_plate_with_hole_first
+Tue Dec 22 21:54:36 PST 2026	engine	101	1852.69	3309.00	cargo test --release --offline -p solid-engine --no-fail-fast
+Tue Dec 22 22:25:41 PST 2026	raildiag	101	10.53	17.41	cargo test --release --offline -p solid-engine --test shell_flat -- flat_stocks_by_wall_bevel_and_openings flat_shells_at_every_scale_and_place_are_written_within_their_step
+Tue Dec 22 22:26:09 PST 2026	scale	0	22.59	44.68	cargo test --release --offline -p solid-engine --test shell_flat -- flat_stocks_by_wall_bevel_and_openings flat_shells_at_every_scale_and_place_are_written_within_their_step large_flat_shells_on_the_exact_route_are_written_within_their_step
+Tue Dec 22 22:26:38 PST 2026	finalreachOut	101	6.96	6.83	cargo test --release --offline -p solid-model --test chamfer_flare four_point_trapezoid
+Tue Dec 22 22:26:45 PST 2026	finalreachIn	0	6.55	6.76	cargo test --release --offline -p solid-model --test chamfer_flare four_point_trapezoid
+Tue Dec 22 22:26:52 PST 2026	finalcheckOut	101	6.76	14.76	cargo test --release --offline -p solid-engine --lib losing_any_one
+Tue Dec 22 22:26:59 PST 2026	finalcheckIn	0	6.13	10.56	cargo test --release --offline -p solid-engine --lib losing_any_one
+Tue Dec 22 22:27:05 PST 2026	finalenvelopeOut	101	6.77	10.46	cargo test --release --offline -p solid-model --test chamfer_flare named_plate_with_hole_first
+Tue Dec 22 22:27:13 PST 2026	finalenvelopeIn	0	6.89	10.20	cargo test --release --offline -p solid-model --test chamfer_flare named_plate_with_hole_first
+Tue Dec 22 22:27:23 PST 2026	head	0	37.15	38.21	cargo test --release --offline -p solid-model --test flare_probe -- --nocapture --test-threads=1
+Tue Dec 22 22:28:04 PST 2026	headTracked	0	1371.88	1280.24	cargo test --release --offline -p solid-model --test flare_probe -- --nocapture --test-threads=1
+Tue Dec 22 22:51:01 PST 2026	model	101	447.53	1374.27	cargo test --release --offline -p solid-model --test chamfer_flare --test chamfer_runs --test chamferend --test shell_documents --no-fail-fast
+Tue Dec 22 22:58:36 PST 2026	extra	101	21.83	54.59	cargo test --release --offline -p solid-model --test chamfer_runs -- a_chamfer_through_each_link_sent_out_and_brought_back_is_written_within_its_step loft_runs_near_the_size_that_fits_far_out_build_wherever_main_builds
+Tue Dec 22 22:59:04 PST 2026	double	101	20.15	52.88	cargo test --release --offline -p solid-model --test chamfer_runs -- a_chamfer_through_each_link_sent_out_and_brought_back_is_written_within_its_step loft_runs_near_the_size_that_fits_far_out_build_wherever_main_builds
+Tue Dec 22 22:59:48 PST 2026	inset	101	19.94	52.20	cargo test --release --offline -p solid-model --test chamfer_runs -- a_chamfer_through_each_link_sent_out_and_brought_back_is_written_within_its_step loft_runs_near_the_size_that_fits_far_out_build_wherever_main_builds
+Tue Dec 22 23:00:53 PST 2026	observe	101	11.49	16.64	cargo test --release --offline -p solid-model --test chamfer_runs a_chamfer_through_each_link_sent_out
+Tue Dec 22 23:03:06 PST 2026	miter	101	17.21	43.15	cargo test --release --offline -p solid-model --test chamfer_runs a_chamfer_through_each_link_sent_out
+Tue Dec 22 23:03:31 PST 2026	observe2	101	11.30	15.86	cargo test --release --offline -p solid-model --test chamfer_runs a_chamfer_through_each_link_sent_out
+Tue Dec 22 23:03:52 PST 2026	miter2	101	8.95	8.77	cargo test --release --offline -p solid-model --test chamfer_runs a_chamfer_through_each_link_sent_out
+Tue Dec 22 23:04:11 PST 2026	miter3	101	11.97	18.11	cargo test --release --offline -p solid-model --test chamfer_runs a_chamfer_through_each_link_sent_out
+Tue Dec 22 23:04:35 PST 2026	miter4	0	11.04	16.36	cargo test --release --offline -p solid-model --test chamfer_runs a_chamfer_through_each_link_sent_out -- --nocapture
+Tue Dec 22 23:05:43 PST 2026	connected	101	58.27	213.28	cargo test --release --offline -p solid-model --test chamfer_runs -- --nocapture
+Tue Dec 22 23:06:46 PST 2026	connected2	101	23.66	59.81	cargo test --release --offline -p solid-model --test chamfer_runs -- a_chamfer_through_each_link_sent_out_and_brought_back_is_written_within_its_step loft_runs_near_the_size_that_fits_far_out_build_wherever_main_builds
+Tue Dec 22 23:08:23 PST 2026	rerun	101	58.43	205.83	cargo test --release --offline -p solid-model --test chamfer_runs -- --nocapture
+Tue Dec 22 23:11:03 PST 2026	loftfinal	0	65.82	217.84	cargo test --release --offline -p solid-model --test chamfer_runs -- --nocapture
+Tue Dec 22 23:12:20 PST 2026	finalengine	0	1715.70	3168.73	cargo test --release --offline -p solid-engine --no-fail-fast
+Tue Dec 22 23:41:01 PST 2026	origloft	0	74.81	240.85	cargo test --release --offline -p solid-model --test chamfer_runs -- --nocapture
+Tue Dec 22 23:42:22 PST 2026	latestreachOut	101	19.04	44.50	cargo test --release --offline -p solid-model --test chamfer_flare four_point_trapezoid
+Tue Dec 22 23:42:44 PST 2026	latestreachIn	0	7.71	5.86	cargo test --release --offline -p solid-model --test chamfer_flare four_point_trapezoid
+Tue Dec 22 23:42:52 PST 2026	latestcheckOut	101	7.04	10.51	cargo test --release --offline -p solid-engine --lib losing_any_one
+Tue Dec 22 23:42:59 PST 2026	latestcheckIn	0	7.10	11.33	cargo test --release --offline -p solid-engine --lib losing_any_one
+Tue Dec 22 23:43:07 PST 2026	latestenvelopeOut	101	7.83	8.56	cargo test --release --offline -p solid-model --test chamfer_flare named_plate_with_hole_first
+Tue Dec 22 23:43:15 PST 2026	latestenvelopeIn	0	7.61	9.58	cargo test --release --offline -p solid-model --test chamfer_flare named_plate_with_hole_first
+Tue Dec 22 23:43:23 PST 2026	finalmodel	0	450.92	1356.21	cargo test --release --offline -p solid-model --test chamfer_flare --test chamfer_runs --test chamferend --test shell_documents --no-fail-fast
+Tue Dec 22 23:50:54 PST 2026	roundtrip	0	16.44	14.68	cargo test --release --offline -p solid-model --test sketch_file_roundtrip every_tracked_part_round_trips
+Tue Dec 22 23:51:10 PST 2026	gate	0	112.83	293.77	tools/gate/volumes.sh
+Tue Dec 22 23:53:07 PST 2026	last	0	26.09	27.96	cargo test --release --offline -p solid-model --test flare_probe -- --nocapture --test-threads=1
+Tue Dec 22 23:53:34 PST 2026	lastTracked	0	1140.73	1119.04	cargo test --release --offline -p solid-model --test flare_probe -- --nocapture --test-threads=1
+Wed Dec 23 00:12:39 PST 2026	side	0	2.99	2.48	cargo test --release --offline -p solid-model --test flare_probe -- --nocapture --test-threads=1
+Wed Dec 23 00:13:00 PST 2026	sideBefore	0	15.98	41.62	cargo test --release --offline -p solid-model --test flare_probe -- --nocapture --test-threads=1
+Wed Dec 23 00:13:16 PST 2026	sideAfter	0	13.98	41.49	cargo test --release --offline -p solid-model --test flare_probe -- --nocapture --test-threads=1
+Wed Dec 23 00:14:15 PST 2026	torusBefore	0	15.61	43.96	cargo test --release --offline -p solid-model --test flare_probe -- --nocapture --test-threads=1
+Wed Dec 23 00:14:31 PST 2026	torusAfter	0	15.60	43.78	cargo test --release --offline -p solid-model --test flare_probe -- --nocapture --test-threads=1
+Wed Dec 23 00:14:47 PST 2026	torusHand	0	1.07	1.05	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferflare1/s2/torus_hand.py

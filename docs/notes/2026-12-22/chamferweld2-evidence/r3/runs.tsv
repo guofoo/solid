@@ -1,0 +1,44 @@
+2026-12-22 21:03:22 PST	before-build	0	2	-
+2026-12-22 21:03:24 PST	before-parts	0	411	237 rows
+2026-12-22 21:10:18 PST	baseline	101	5	-
+2026-12-22 21:10:30 PST	base	101	63	0/1/0
+2026-12-22 21:11:47 PST	control	101	56	0/1/0
+2026-12-22 21:13:26 PST	sweep	0	57	1/0/0
+2026-12-22 21:14:35 PST	measured-build	0	1	-
+2026-12-22 21:14:36 PST	measured-parts	0	290	237 rows
+2026-12-22 21:19:29 PST	local	0	67	1/0/0
+2026-12-22 21:20:54 PST	sample-build	0	2	-
+2026-12-22 21:20:56 PST	sample-parts	0	19	6 rows
+2026-12-22 21:22:50 PST	trace6-build	0	3	-
+2026-12-22 21:22:53 PST	trace6-parts	0	17	6 rows
+2026-12-22 21:23:33 PST	previous	101	97	1/1/0
+2026-12-22 21:25:14 PST	slide	0	4	1/0/0
+2026-12-22 21:25:23 PST	refine	0	110	2/0/0
+2026-12-22 21:27:15 PST	triangle	0	7	1/0/0
+2026-12-22 21:27:31 PST	triangle2	0	7	1/0/0
+2026-12-22 21:28:30 PST	slide2	0	3	1/0/0
+2026-12-22 21:28:38 PST	faces	0	94	2/0/0
+2026-12-22 21:30:15 PST	separate	101	92	1/1/0
+2026-12-22 21:31:51 PST	copies	101	6	0/1/0
+2026-12-22 21:32:13 PST	copies2	0	3	1/0/0
+2026-12-22 21:32:23 PST	reference	101	117	1/1/0
+2026-12-22 21:34:20 PST	proposed	0	112	2/0/0
+2026-12-22 21:36:12 PST	arcs	101	3	-
+2026-12-22 21:36:21 PST	arcs2	0	98	2/0/0
+2026-12-22 21:38:11 PST	gap	101	3	0/1/0
+2026-12-22 21:38:14 PST	old	101	91	0/1/0
+2026-12-22 21:39:45 PST	skin	101	88	0/1/0
+2026-12-22 21:41:13 PST	area	101	86	0/1/0
+2026-12-22 21:42:39 PST	free	101	113	0/2/0
+2026-12-22 21:44:38 PST	restored-slide	0	2	1/0/0
+2026-12-22 21:44:40 PST	restored	0	142	2/0/0
+2026-12-22 21:47:06 PST	final-build	0	1	-
+2026-12-22 21:47:07 PST	final-parts	0	433	237 rows
+2026-12-22 21:54:28 PST	facade	0	2605	91/0/10
+2026-12-22 22:37:53 PST	engine	0	1914	553/0/0
+2026-12-22 23:09:47 PST	model	0	621	55/0/0
+2026-12-22 23:20:08 PST	volumes	0	78	volumes: 39 bodies compared, 0 not compared, all as recorded
+2026-12-22 23:22:11 PST	initial-build	0	15	-
+2026-12-22 23:22:26 PST	initial-parts	0	347	237 rows
+2026-12-22 23:28:13 PST	clocked-build	0	9	-
+2026-12-22 23:28:22 PST	clocked-parts	0	353	237 rows

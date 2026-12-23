@@ -1,0 +1,19 @@
+label	case	entry	route	rawV	rawA	shownV	shownA	stepV	stepA	refusal
+ex1_f1_1mm	f1_1	new	tri	16306.588152	32893.413984	16306.588	32893.414	0.001000	0.001000	-
+ex1_f1_1mm	f1_1	cmd	tri	16306.588152	32893.413984	16306.588	32893.414	0.001000	0.001000	-
+ex1_f1_1mm	f1_1	mesh	tri	16306.588152	32893.413984	16306.588	32893.414	0.001000	0.001000	-
+ex2_f3_2.5mm	f3_2.5	new	tri	37973.149918	31066.012532	37973.150	31066.013	0.001000	0.001000	-
+ex2_f3_2.5mm	f3_2.5	cmd	tri	37973.149918	31066.012532	37973.150	31066.013	0.001000	0.001000	-
+ex2_f3_2.5mm	f3_2.5	mesh	tri	37973.149918	31066.012532	37973.150	31066.013	0.001000	0.001000	-
+ex3a_wedge_one_4.05	wedge_one_4.05	new	tri	165054.872251	83782.759566	165054.872	83782.760	0.001000	0.001000	-
+ex3a_wedge_one_4.05	wedge_one_4.05	cmd	tri	165054.872251	83782.759566	165054.872	83782.760	0.001000	0.001000	-
+ex3a_wedge_one_4.05	wedge_one_4.05	mesh	tri	165054.872251	83782.759566	165054.872	83782.760	0.001000	0.001000	-
+ex3b_wedge_touch_4	wedge_touch_4	new	tri	163937.995866	84011.467508	163937.996	84011.468	0.001000	0.001000	-
+ex3b_wedge_touch_4	wedge_touch_4	cmd	tri	163937.995866	84011.467508	163937.996	84011.468	0.001000	0.001000	-
+ex3b_wedge_touch_4	wedge_touch_4	mesh	tri	163937.995866	84011.467508	163937.996	84011.468	0.001000	0.001000	-
+ex3c_wedge_touch_4.05	wedge_touch_4.05	new	tri	165822.872251	83974.759566	165822.872	83974.760	0.001000	0.001000	-
+ex3c_wedge_touch_4.05	wedge_touch_4.05	cmd	tri	165822.872251	83974.759566	165822.872	83974.760	0.001000	0.001000	-
+ex3c_wedge_touch_4.05	wedge_touch_4.05	mesh	tri	165822.872251	83974.759566	165822.872	83974.760	0.001000	0.001000	-
+win_no_thinner_f8_flush	f8_flush_1	new	refused	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+win_no_thinner_f8_flush	f8_flush_1	cmd	refused	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+win_no_thinner_f8_flush	f8_flush_1	mesh	refused	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.

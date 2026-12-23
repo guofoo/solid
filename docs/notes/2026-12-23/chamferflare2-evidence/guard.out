@@ -1,0 +1,5 @@
+error: unexpected argument 'losing_any_one' found
+
+Usage: cargo test [OPTIONS] [TESTNAME] [-- [ARGS]...]
+
+For more information, try '--help'.

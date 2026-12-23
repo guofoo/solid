@@ -1,0 +1,3 @@
+name	stock_exact	shell_exact	shell_vol	shell_faces	shell_cpu_s	stock_cpu_s	words
+L4a_arc_plate_6p_10h	true	false	40503.477266764	655	53.823401	1.750412	the shell wall measures 1.499999 mm at [109.6 61.1 6.8], thinner than 1.5 mm
+L4b_u_r10_12h	true	true	19215.097034356	57	2.586596	1.701995	

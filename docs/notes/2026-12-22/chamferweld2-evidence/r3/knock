@@ -1,0 +1,19 @@
+set -e
+for name in "$@"; do
+ case "$name" in
+  area) f=crates/engine/src/mesh_engine.rs;;
+  free) f=crates/engine/src/exact.rs;;
+  *) f=vendor/csg_brep_model/src/ops/weld.rs;;
+ esac
+ cp "$f" "$W/$name.good"
+ python3 "$W/take.py" "$name"
+ git diff -- "$f" > "$W/$name.diff"
+ case "$name" in
+  gap) bash "$W/unit" "$name" || code=$?;;
+  free) bash "$W/test" "$name" '' || code=$?;;
+  *) bash "$W/test" "$name" along_the_rail || code=$?;;
+ esac
+ cp "$W/$name.good" "$f"
+ test "$code" = 101 || exit 1
+ rg 'outside, first|angle, gap|rows outside' "$W/$name.out" |cut -c1-145|head -2
+done

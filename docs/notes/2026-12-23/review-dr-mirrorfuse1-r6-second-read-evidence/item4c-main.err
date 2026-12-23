@@ -1,0 +1,12 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/crates/model)
+warning: unused import: `Plane3`
+ --> crates/model/examples/dr2_item4c.rs:4:83
+  |
+4 | ...hHit, MeshPart, Outline, Plane, Plane3, Segment,
+  |                                    ^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (example "dr2_item4c") generated 1 warning (run `cargo fix --example "dr2_item4c" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.79s
+     Running `/Users/edwardtan/git/solid-new/.worktrees/new/reviewQm/tools/gate/cargo-runner.sh target/release/examples/dr2_item4c main`

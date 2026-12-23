@@ -1,0 +1,19 @@
+diff --git a/crates/engine/src/finish.rs b/crates/engine/src/finish.rs
+index b3284599..612651e9 100644
+--- a/crates/engine/src/finish.rs
++++ b/crates/engine/src/finish.rs
+@@ -615,6 +615,14 @@ pub(super) fn blend(
+             cad::edge_tool(c, op, &tol).map(|(m, _)| m)
+         }
+         .map_err(|_| crate::finish_refusal::refusal(round, size, None, None))?;
++        if !round && !c.concave && !c.closed && matches!(c.shape,cad::EdgeShape::Curve) && mesh.tags.contains(&crate::topology::ROUND) {
++            let eta=(size*0.02).max(0.005);
++            for ring in tool.vertices.chunks_exact_mut(5){
++                let step=(ring[4]-ring[3]).normalize()*(eta*0.99);
++                ring[3]=ring[3]+step;
++                ring[4]=ring[4]-step;
++            }
++        }
+         if round {
+             // A round can leave isolated planar facets after the tools intersect.
+             tool.tags = vec![crate::topology::ROUND; tool.triangles.len()];

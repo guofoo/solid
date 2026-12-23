@@ -1,0 +1,23 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.61s
+     Running tests/copy_frames.rs (target/release/build/solid-model/c2a7ee8511033239/out/copy_frames-c2a7ee8511033239)
+
+running 1 test
+test class::a_cut_of_the_whole_section_holds_the_end_under_a_turned_copy ... FAILED
+
+failures:
+
+---- class::a_cut_of_the_whole_section_holds_the_end_under_a_turned_copy stdout ----
+
+thread 'class::a_cut_of_the_whole_section_holds_the_end_under_a_turned_copy' (339527322) panicked at crates/model/tests/copy_frames/class.rs:320:74:
+called `Result::unwrap()` on an `Err` value: BuildError { message: "Pick the cylinder again.", hole_failure: None, feature: None, kind: StalePick, exact_failure: None, beside: None, lost: None }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    class::a_cut_of_the_whole_section_holds_the_end_under_a_turned_copy
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.62s
+
+error: test failed, to rerun pass `-p solid-model --test copy_frames`

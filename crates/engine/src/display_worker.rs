@@ -42,9 +42,7 @@ struct Shared {
     state: Mutex<State>,
     changed: Condvar,
     wake: Box<dyn Fn() + Send + Sync>,
-    #[cfg(test)]
     panic_in: std::sync::atomic::AtomicU8,
-    #[cfg(test)]
     fail_start: std::sync::atomic::AtomicBool,
 }
 
@@ -102,7 +100,6 @@ impl Shared {
         (self.wake)();
     }
 
-    #[cfg(test)]
     fn fail_test_job(&self, stage: u8) {
         use std::sync::atomic::Ordering::Relaxed;
         if self.panic_in.compare_exchange(stage, 0, Relaxed, Relaxed).is_ok() {
@@ -148,9 +145,7 @@ impl DisplayWorker {
             }),
             changed: Condvar::new(),
             wake: Box::new(wake),
-            #[cfg(test)]
             panic_in: Default::default(),
-            #[cfg(test)]
             fail_start: Default::default(),
         });
         let exact = crate::exact::enabled();
@@ -232,6 +227,19 @@ impl DisplayWorker {
         self.start_error.is_some() || self.shared.state().stop
     }
 
+    /// Test hook: fail the next exact-refinement worker spawn once, then allow retries to start.
+    #[doc(hidden)]
+    pub fn fail_next_exact_start(&self) {
+        self.shared.fail_start.store(true, std::sync::atomic::Ordering::Relaxed);
+    }
+
+    /// Test hook: make the next exact-refinement stage panic once so the worker stops with its
+    /// retained preview (`Approximation::WorkerStopped`).
+    #[doc(hidden)]
+    pub fn panic_next_exact_stage(&self) {
+        self.shared.panic_in.store(2, std::sync::atomic::Ordering::Relaxed);
+    }
+
     /// A final reply preserves any preview that made it to the screen. Report the
     /// infrastructure problem separately even when all bodies have previews.
     pub fn take_failure(&self) -> Option<String> {
@@ -308,7 +316,6 @@ fn preview_loop(shared: Arc<Shared>, exact: bool) {
             if stop() {
                 break;
             }
-            #[cfg(test)]
             shared.fail_test_job(1);
             #[cfg(feature = "testtime")]
             let _body = origin.enter(*id);
@@ -362,7 +369,6 @@ fn preview_loop(shared: Arc<Shared>, exact: bool) {
                 || exact_loop(coordinator.clone()),
                 |exit| coordinator.on_exit("display refinement", exit),
             ));
-            #[cfg(test)]
             let spawn = || if shared.fail_start.swap(false, std::sync::atomic::Ordering::Relaxed) {
                 Err(std::io::Error::other("test thread limit"))
             } else { spawn() };
@@ -415,7 +421,6 @@ fn exact_loop(shared: Arc<Shared>) {
             if !shared.wait_until_quiet(gen) {
                 break;
             }
-            #[cfg(test)]
             shared.fail_test_job(2);
             #[cfg(feature = "testtime")]
             let _body = origin.enter(*id);

@@ -1,0 +1,11 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.31s
+     Running tests/shell_flat/main.rs (target/release/build/solid-engine/681582ce56c53c25/out/shell_flat-681582ce56c53c25)
+
+running 3 tests
+test places::large_flat_shells_on_the_exact_route_are_written_within_their_step ... ok
+test places::flat_shells_at_every_scale_and_place_are_written_within_their_step ... ok
+test table::flat_stocks_by_wall_bevel_and_openings ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 15.61s
+

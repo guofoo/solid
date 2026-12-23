@@ -1,0 +1,2 @@
+ulimit -t 300
+bash "$W/run" "$1" cargo test --release --offline -p makepad-csg-brep-model --lib the_move_along_the_trim -- --nocapture

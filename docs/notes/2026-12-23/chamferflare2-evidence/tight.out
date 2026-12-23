@@ -1,0 +1,36 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.69s
+     Running tests/chamfer_size.rs (target/release/build/solid-engine/f66886939e23f987/out/chamfer_size-f66886939e23f987)
+
+running 1 test
+test varying_angle_edges_build_approximately_with_reason ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 2.72s
+
+     Running tests/chamferabout1.rs (target/release/build/solid-engine/cd950df259c5d2ab/out/chamferabout1-cd950df259c5d2ab)
+
+running 3 tests
+test tiny_finishes_build_to_hand_setback_and_unchanged_edges_still_fail ... ok
+test moving_the_part_changes_no_answer ... ok
+test far_from_origin_and_tiny_cutter_table ... FAILED
+
+failures:
+
+---- far_from_origin_and_tiny_cutter_table stdout ----
+
+thread 'far_from_origin_and_tiny_cutter_table' (339794993) panicked at crates/engine/tests/chamferabout1.rs:988:5:
+3 round-4 class faults:
+box100000 Fillet 1e-5: refused right body: The triangle model could not verify the 0.00001 mm fillet.
+box100000 Fillet 5e-5: refused right body: The triangle model could not verify the 0.00005 mm fillet.
+box100000 Chamfer 5e-5: refused right body: The triangle model could not verify the 0.00005 mm chamfer.
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    far_from_origin_and_tiny_cutter_table
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 8.64s
+
+error: test failed, to rerun pass `-p solid-engine --test chamferabout1`
+error: 1 target failed:
+    `-p solid-engine --test chamferabout1`

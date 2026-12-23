@@ -1,0 +1,13 @@
+diff --git a/crates/engine/src/finish.rs b/crates/engine/src/finish.rs
+index b3284599..c2cde3fa 100644
+--- a/crates/engine/src/finish.rs
++++ b/crates/engine/src/finish.rs
+@@ -704,7 +704,7 @@ fn straight_tool(
+             let first = u * (r / (theta / 2.).tan()) - center;
+             let last = f2 * (r / (theta / 2.).tan()) - center;
+             let sweep = first.cross(last).dot(axis).atan2(first.dot(last));
+-            let steps = tol.segments(r, sweep).max(4);
++            let steps = 2 * tol.segments(r, sweep).max(4);
+             let mut arc = Vec::new();
+             for k in 0..=steps {
+                 let (s, co) = (sweep * k as f64 / steps as f64).sin_cos();

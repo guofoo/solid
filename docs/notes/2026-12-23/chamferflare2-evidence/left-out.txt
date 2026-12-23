@@ -1,0 +1,11 @@
+s2/caps.out 584654
+s2/connected.out 333449
+s2/firstT.out 591482
+s2/firstTE.out 584673
+s2/head.out 584543
+s2/last.out 584543
+s2/loftfinal.out 342099
+s2/main.out 546823
+s2/origloft.out 328974
+s2/pairs.tsv 309022
+s2/rerun.out 349631

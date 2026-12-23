@@ -1,0 +1,294 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.78s
+     Running tests/chamfer_runs.rs (target/release/build/solid-model/f310c76a71262764/out/chamfer_runs-f310c76a71262764)
+
+running 1 test
+BEFORE 2 true true false true 156
+AFTER 2 true true false true 156
+BEFORE 1.8 false false false true 380
+AFTER 1.8 false false false true 380
+LINK AtSize size 1.8 at 10000000, back by Placed (exact) | shown 10819.159633 +- 77.067117 written 11000 step 1000 truth 10819.180300
+BEFORE 2 true true false true 156
+AFTER 2 true true false true 156
+SRC NodeId(7) Some(NodeId(6)) Some(NodeId(6))
+BEFORE 1.8 false false false true 460
+AFTER 1.8 false false false true 460
+LINK AtSize size 1.8 at 10000000, back by Placed (mesh) | shown 10819.244255 +- 87.475075 written 11000 step 1000 truth 10885.554745
+BEFORE 1.8 false false false true 380
+AFTER 1.8 false false false true 380
+LINK AtSize size 1.8 at 10000000, back by Mirror (exact) | shown 10819.170137 +- 77.073921 written 11000 step 1000 truth 10819.180300
+BEFORE 2 true true false true 156
+AFTER 2 true true false true 156
+SRC NodeId(7) Some(NodeId(6)) Some(NodeId(6))
+BEFORE 1.8 false false false true 460
+AFTER 1.8 false false false true 460
+LINK AtSize size 1.8 at 10000000, back by Mirror (mesh) | shown 10819.248149 +- 87.475663 written 11000 step 1000 truth 10885.554745
+BEFORE 1.8 false false false true 392
+AFTER 1.8 false false false true 392
+LINK AtSize size 1.8 at 100000000, back by Placed (exact) | shown 10819.155884 +- 77.091511 written 11000 step 1000 truth 10819.180300
+BEFORE 2 true true false true 156
+AFTER 2 true true false true 156
+SRC NodeId(7) Some(NodeId(6)) Some(NodeId(6))
+BEFORE 1.8 false false false true 460
+AFTER 1.8 false false false true 460
+LINK AtSize size 1.8 at 100000000, back by Placed (mesh) | shown 10819.243250 +- 87.487905 written 11000 step 1000 truth 10885.554745
+BEFORE 1.8 false false false true 392
+AFTER 1.8 false false false true 392
+LINK AtSize size 1.8 at 100000000, back by Mirror (exact) | shown 10819.165724 +- 77.064154 written 11000 step 1000 truth 10819.180300
+BEFORE 2 true true false true 156
+AFTER 2 true true false true 156
+SRC NodeId(7) Some(NodeId(6)) Some(NodeId(6))
+BEFORE 1.8 false false false true 460
+AFTER 1.8 false false false true 460
+LINK AtSize size 1.8 at 100000000, back by Mirror (mesh) | shown 10819.244107 +- 87.472007 written 11000 step 1000 truth 10885.554745
+BEFORE 1.8 false false false true 380
+AFTER 1.8 false false false true 380
+LINK AtSize size 1.8 at -334664010.61363024, back by Placed (exact) | shown 10819.159694 +- 77.189613 written 11000 step 1000 truth 10819.180300
+BEFORE 2 true true false true 156
+AFTER 2 true true false true 156
+SRC NodeId(7) Some(NodeId(6)) Some(NodeId(6))
+BEFORE 1.8 false false false true 460
+AFTER 1.8 false false false true 460
+LINK AtSize size 1.8 at -334664010.61363024, back by Placed (mesh) | shown 10819.243936 +- 87.573921 written 11000 step 1000 truth 10885.554745
+BEFORE 1.8 false false false true 380
+AFTER 1.8 false false false true 380
+LINK AtSize size 1.8 at -334664010.61363024, back by Mirror (exact) | shown 10819.170207 +- 77.074478 written 11000 step 1000 truth 10819.180300
+BEFORE 2 true true false true 156
+AFTER 2 true true false true 156
+SRC NodeId(7) Some(NodeId(6)) Some(NodeId(6))
+BEFORE 1.8 false false false true 460
+AFTER 1.8 false false false true 460
+LINK AtSize size 1.8 at -334664010.61363024, back by Mirror (mesh) | shown 10819.244053 +- 87.465576 written 11000 step 1000 truth 10885.554745
+BEFORE 1.8 false false false true 392
+AFTER 1.8 false false false true 392
+LINK AtSize size 1.8 at 1000000000, back by Placed (exact) | shown 10819.156766 +- 77.441676 written 11000 step 1000 truth 10819.180300
+BEFORE 2 true true false true 156
+AFTER 2 true true false true 156
+SRC NodeId(7) Some(NodeId(6)) Some(NodeId(6))
+BEFORE 1.8 false false false true 460
+AFTER 1.8 false false false true 460
+LINK AtSize size 1.8 at 1000000000, back by Placed (mesh) | shown 10819.255875 +- 87.864754 written 11000 step 1000 truth 10885.554745
+BEFORE 1.8 false false false true 392
+AFTER 1.8 false false false true 392
+LINK AtSize size 1.8 at 1000000000, back by Mirror (exact) | shown 10819.166680 +- 77.066196 written 11000 step 1000 truth 10819.180300
+BEFORE 2 true true false true 156
+AFTER 2 true true false true 156
+SRC NodeId(7) Some(NodeId(6)) Some(NodeId(6))
+BEFORE 1.8 false false false true 460
+AFTER 1.8 false false false true 460
+LINK AtSize size 1.8 at 1000000000, back by Mirror (mesh) | shown 10819.255778 +- 87.479447 written 11000 step 1000 truth 10885.554745
+BEFORE 1.98 false false false false 402
+AFTER 1.98 false false false false 402
+LINK AsBefore size 1.98 at 1000000, back by Placed (exact) | shown 10810.045066 +- 97.445167 written 11000 step 1000 truth 10803.348737
+BEFORE 2 true true false true 156
+AFTER 2 true true false true 156
+SRC NodeId(7) Some(NodeId(6)) Some(NodeId(6))
+BEFORE 1.98 false false false false 446
+PLANES 25
+PTS 46
+AFTER 1.98 false false false true 494
+LINK AsBefore size 1.98 at 1000000, back by Placed (mesh) | shown 10803.316044 +- 103.411175 written 11000 step 1000 truth 10883.488018
+BEFORE 1.98 false false false false 402
+AFTER 1.98 false false false false 402
+LINK AsBefore size 1.98 at 1000000, back by Mirror (exact) | shown 10810.045066 +- 97.444796 written 11000 step 1000 truth 10803.348737
+BEFORE 2 true true false true 156
+AFTER 2 true true false true 156
+SRC NodeId(7) Some(NodeId(6)) Some(NodeId(6))
+BEFORE 1.98 false false false false 446
+PLANES 25
+PTS 46
+AFTER 1.98 false false false true 494
+LINK AsBefore size 1.98 at 1000000, back by Mirror (mesh) | shown 10803.316883 +- 103.411642 written 11000 step 1000 truth 10883.488018
+BEFORE 1.98 false false false false 402
+AFTER 1.98 false false false false 402
+LINK AsBefore size 1.98 at 10000000, back by Placed (exact) | shown 10810.045079 +- 97.448512 written 11000 step 1000 truth 10803.348737
+BEFORE 2 true true false true 156
+AFTER 2 true true false true 156
+SRC NodeId(7) Some(NodeId(6)) Some(NodeId(6))
+BEFORE 1.98 false false false false 446
+PLANES 25
+PTS 46
+AFTER 1.98 false false false true 494
+LINK AsBefore size 1.98 at 10000000, back by Placed (mesh) | shown 10803.312246 +- 103.410821 written 11000 step 1000 truth 10883.488018
+BEFORE 1.98 false false false false 402
+AFTER 1.98 false false false false 402
+LINK AsBefore size 1.98 at 10000000, back by Mirror (exact) | shown 10810.045079 +- 97.444805 written 11000 step 1000 truth 10803.348737
+BEFORE 2 true true false true 156
+AFTER 2 true true false true 156
+SRC NodeId(7) Some(NodeId(6)) Some(NodeId(6))
+BEFORE 1.98 false false false false 446
+PLANES 25
+PTS 46
+AFTER 1.98 false false false true 494
+LINK AsBefore size 1.98 at 10000000, back by Mirror (mesh) | shown 10803.313091 +- 103.407958 written 11000 step 1000 truth 10883.488018
+BEFORE 1.98 false false false false 402
+AFTER 1.98 false false false false 402
+LINK AsBefore size 1.98 at -3346640.1061363025, back by Placed (exact) | shown 10810.045068 +- 97.446039 written 11000 step 1000 truth 10803.348737
+BEFORE 2 true true false true 156
+AFTER 2 true true false true 156
+SRC NodeId(7) Some(NodeId(6)) Some(NodeId(6))
+BEFORE 1.98 false false false false 446
+PLANES 25
+PTS 46
+AFTER 1.98 false false false true 494
+LINK AsBefore size 1.98 at -3346640.1061363025, back by Placed (mesh) | shown 10803.304165 +- 103.400194 written 11000 step 1000 truth 10883.488018
+BEFORE 1.98 false false false false 402
+AFTER 1.98 false false false false 402
+LINK AsBefore size 1.98 at -3346640.1061363025, back by Mirror (exact) | shown 10810.045068 +- 97.444797 written 11000 step 1000 truth 10803.348737
+BEFORE 2 true true false true 156
+AFTER 2 true true false true 156
+SRC NodeId(7) Some(NodeId(6)) Some(NodeId(6))
+BEFORE 1.98 false false false false 446
+PLANES 25
+PTS 46
+AFTER 1.98 false false false true 494
+LINK AsBefore size 1.98 at -3346640.1061363025, back by Mirror (mesh) | shown 10803.305883 +- 103.400671 written 11000 step 1000 truth 10883.488018
+BEFORE 1.98 false false false false 402
+AFTER 1.98 false false false false 402
+BEFORE 2 true true false true 156
+AFTER 2 true true false true 156
+SRC NodeId(7) Some(NodeId(6)) Some(NodeId(6))
+BEFORE 1.98 false false false false 447
+PLANES 25
+PTS 46
+AFTER 1.98 false false false true 494
+LINK Plain size 1.98 at 30000000, back by Placed (exact) | shown 10803.319984 +- 103.426224 written 11000 step 1000 truth 10883.488018
+BEFORE 2 true true false true 156
+AFTER 2 true true false true 156
+SRC NodeId(7) Some(NodeId(6)) Some(NodeId(6))
+BEFORE 1.98 false false false false 447
+PLANES 25
+PTS 46
+AFTER 1.98 false false false true 494
+LINK Plain size 1.98 at 30000000, back by Placed (mesh) | shown 10803.319984 +- 103.426224 written 11000 step 1000 truth 10883.488018
+BEFORE 1.98 false false false false 402
+AFTER 1.98 false false false false 402
+BEFORE 2 true true false true 156
+AFTER 2 true true false true 156
+SRC NodeId(7) Some(NodeId(6)) Some(NodeId(6))
+BEFORE 1.98 false false false false 447
+PLANES 25
+PTS 46
+AFTER 1.98 false false false true 494
+LINK Plain size 1.98 at 30000000, back by Mirror (exact) | shown 10803.320793 +- 103.415904 written 11000 step 1000 truth 10883.488018
+BEFORE 2 true true false true 156
+AFTER 2 true true false true 156
+SRC NodeId(7) Some(NodeId(6)) Some(NodeId(6))
+BEFORE 1.98 false false false false 447
+PLANES 25
+PTS 46
+AFTER 1.98 false false false true 494
+LINK Plain size 1.98 at 30000000, back by Mirror (mesh) | shown 10803.320793 +- 103.415904 written 11000 step 1000 truth 10883.488018
+BEFORE 1.98 false false false false 379
+AFTER 1.98 false false false false 379
+BEFORE 2 true true false true 156
+AFTER 2 true true false true 156
+SRC NodeId(7) Some(NodeId(6)) Some(NodeId(6))
+BEFORE 1.98 false false false false 446
+PLANES 25
+PTS 46
+AFTER 1.98 false false false true 494
+LINK Plain size 1.98 at 100000000, back by Placed (exact) | shown 10803.316384 +- 103.449534 written 11000 step 1000 truth 10883.488018
+BEFORE 2 true true false true 156
+AFTER 2 true true false true 156
+SRC NodeId(7) Some(NodeId(6)) Some(NodeId(6))
+BEFORE 1.98 false false false false 446
+PLANES 25
+PTS 46
+AFTER 1.98 false false false true 494
+LINK Plain size 1.98 at 100000000, back by Placed (mesh) | shown 10803.316384 +- 103.449534 written 11000 step 1000 truth 10883.488018
+BEFORE 1.98 false false false false 379
+AFTER 1.98 false false false false 379
+BEFORE 2 true true false true 156
+AFTER 2 true true false true 156
+SRC NodeId(7) Some(NodeId(6)) Some(NodeId(6))
+BEFORE 1.98 false false false false 446
+PLANES 25
+PTS 46
+AFTER 1.98 false false false true 494
+LINK Plain size 1.98 at 100000000, back by Mirror (exact) | shown 10803.318568 +- 103.414522 written 11000 step 1000 truth 10883.488018
+BEFORE 2 true true false true 156
+AFTER 2 true true false true 156
+SRC NodeId(7) Some(NodeId(6)) Some(NodeId(6))
+BEFORE 1.98 false false false false 446
+PLANES 25
+PTS 46
+AFTER 1.98 false false false true 494
+LINK Plain size 1.98 at 100000000, back by Mirror (mesh) | shown 10803.318568 +- 103.414522 written 11000 step 1000 truth 10883.488018
+BEFORE 1.98 false false false false 402
+AFTER 1.98 false false false false 402
+BEFORE 2 true true false true 156
+AFTER 2 true true false true 156
+SRC NodeId(7) Some(NodeId(6)) Some(NodeId(6))
+BEFORE 1.98 false false false false 448
+PLANES 25
+PTS 46
+AFTER 1.98 false false false true 494
+LINK Plain size 1.98 at -334664010.61363024, back by Placed (exact) | shown 10803.317927 +- 103.542346 written 11000 step 1000 truth 10883.488018
+BEFORE 2 true true false true 156
+AFTER 2 true true false true 156
+SRC NodeId(7) Some(NodeId(6)) Some(NodeId(6))
+BEFORE 1.98 false false false false 448
+PLANES 25
+PTS 46
+AFTER 1.98 false false false true 494
+LINK Plain size 1.98 at -334664010.61363024, back by Placed (mesh) | shown 10803.317927 +- 103.542346 written 11000 step 1000 truth 10883.488018
+BEFORE 1.98 false false false false 402
+AFTER 1.98 false false false false 402
+BEFORE 2 true true false true 156
+AFTER 2 true true false true 156
+SRC NodeId(7) Some(NodeId(6)) Some(NodeId(6))
+BEFORE 1.98 false false false false 448
+PLANES 25
+PTS 46
+AFTER 1.98 false false false true 494
+LINK Plain size 1.98 at -334664010.61363024, back by Mirror (exact) | shown 10803.318619 +- 103.417393 written 11000 step 1000 truth 10883.488018
+BEFORE 2 true true false true 156
+AFTER 2 true true false true 156
+SRC NodeId(7) Some(NodeId(6)) Some(NodeId(6))
+BEFORE 1.98 false false false false 448
+PLANES 25
+PTS 46
+AFTER 1.98 false false false true 494
+LINK Plain size 1.98 at -334664010.61363024, back by Mirror (mesh) | shown 10803.318619 +- 103.417393 written 11000 step 1000 truth 10883.488018
+BEFORE 1.98 false false false false 380
+AFTER 1.98 false false false false 380
+BEFORE 2 true true false true 156
+AFTER 2 true true false true 156
+SRC NodeId(7) Some(NodeId(6)) Some(NodeId(6))
+BEFORE 1.98 false false false false 449
+PLANES 25
+PTS 46
+AFTER 1.98 false false false true 494
+LINK Plain size 1.98 at 1000000000, back by Placed (exact) | shown 10803.321040 +- 103.813276 written 11000 step 1000 truth 10883.488018
+BEFORE 2 true true false true 156
+AFTER 2 true true false true 156
+SRC NodeId(7) Some(NodeId(6)) Some(NodeId(6))
+BEFORE 1.98 false false false false 449
+PLANES 25
+PTS 46
+AFTER 1.98 false false false true 494
+LINK Plain size 1.98 at 1000000000, back by Placed (mesh) | shown 10803.321040 +- 103.813276 written 11000 step 1000 truth 10883.488018
+BEFORE 1.98 false false false false 380
+AFTER 1.98 false false false false 380
+BEFORE 2 true true false true 156
+AFTER 2 true true false true 156
+SRC NodeId(7) Some(NodeId(6)) Some(NodeId(6))
+BEFORE 1.98 false false false false 449
+PLANES 25
+PTS 46
+AFTER 1.98 false false false true 494
+LINK Plain size 1.98 at 1000000000, back by Mirror (exact) | shown 10803.322293 +- 103.429138 written 11000 step 1000 truth 10883.488018
+BEFORE 2 true true false true 156
+AFTER 2 true true false true 156
+SRC NodeId(7) Some(NodeId(6)) Some(NodeId(6))
+BEFORE 1.98 false false false false 449
+PLANES 25
+PTS 46
+AFTER 1.98 false false false true 494
+LINK Plain size 1.98 at 1000000000, back by Mirror (mesh) | shown 10803.322293 +- 103.429138 written 11000 step 1000 truth 10883.488018
+test a_chamfer_through_each_link_sent_out_and_brought_back_is_written_within_its_step ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 4.70s
+

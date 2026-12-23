@@ -1,0 +1,8 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 8.21s
+     Running tests/topo_far.rs (target/release/build/solid-model/3fc67c96ce025817/out/topo_far-3fc67c96ce025817)
+MEAS	far_decline_after_closure	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+real 9.11
+user 13.14
+sys 1.34

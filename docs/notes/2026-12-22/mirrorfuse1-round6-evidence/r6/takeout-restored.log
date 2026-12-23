@@ -1,0 +1,43 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.85s
+     Running tests/copy_frames.rs (target/release/build/solid-model/c2a7ee8511033239/out/copy_frames-c2a7ee8511033239)
+
+running 34 tests
+test apart::a_flush_copy_takes_part_of_the_side_and_the_pick_fails_in_mains_words ... ok
+test a_nested_copy_moves_in_recipe_order ... ok
+test a_point_and_a_repeat_can_both_name_a_drill_floor ... ok
+test apart::crossing_copies_centre_a_side_only_while_its_middle_is_the_seeds ... ok
+test apart::a_triangle_between_its_copies_keeps_a_centred_side_hole ... ok
+test class::a_cut_and_a_copy_across_a_joined_cap_fail_in_mains_words ... ok
+test class::a_cut_and_a_copy_across_the_mirrored_end_fail_in_mains_words ... ok
+test apart::overlapping_cylinders_keep_a_radial_hole_on_their_own_ends ... ok
+test class::a_cut_of_the_whole_section_holds_the_end_under_a_turned_copy ... ok
+test class::a_whole_side_of_a_notched_octagon_keeps_its_centred_hole_on_both_copies ... ok
+test damaged_copy_marks_report_an_unreadable_name ... ok
+test extents::an_unmeasured_seed_does_not_borrow_the_joined_extent ... ok
+test apart::six_cylinders_two_millimetres_apart_take_a_radial_hole ... ok
+test extents::centre_and_offset_follow_the_contributing_top ... ok
+test extents::centre_follows_a_turn_about_a_picked_axis ... ok
+test extents::losing_the_two_named_edges_keeps_the_missing_face_sentence ... ok
+test extents::axial_limits_belong_to_one_cylinder ... ok
+test joined::deleting_a_marked_repeat_names_it_but_does_not_retarget_the_pick ... ok
+test joined::keep_joins_the_marked_top_to_the_original ... ok
+test legacy_main_documents_keep_their_open_and_toggle_results ... ok
+test removing_the_last_copy_reference_restores_the_old_file_bytes ... ok
+test the_angular_zero_of_a_radial_hole_stays_on_the_copy ... ok
+test the_copy_grid_reaches_through_later_features ... ok
+test the_hole_anchor_uses_the_resolved_face_mirror ... ok
+test the_mark_belongs_to_the_picked_copy_even_in_a_duplicate ... ok
+test the_new_extrusion_follows_the_repeat ... ok
+test ticking_keep_leaves_the_new_extrusion_on_the_copy ... ok
+test trimmed::a_crossing_copy_cannot_recentre_a_hole ... ok
+test trimmed::only_the_exposed_boss_top_centres_the_hole ... ok
+test apart::cylinders_a_hundred_millionth_apart_in_a_plate_take_a_radial_hole ... ok
+test unticking_keep_leaves_the_new_extrusion_on_the_copy ... ok
+test class::a_later_cut_and_a_copy_across_the_face_keep_the_hand_place_or_fail_in_mains_words ... ok
+test trimmed::visible_ends_of_joined_cylinders ... ok
+test joined::changing_the_sweep_or_count_joins_consecutive_tops ... ok
+
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 55.92s
+

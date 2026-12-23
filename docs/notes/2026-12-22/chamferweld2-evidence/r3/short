@@ -1,0 +1,9 @@
+f=crates/model/tests/chamfer_weld/contact.rs
+cp "$f" "$W/contact-saved"
+sed -i '' '/let c=if name.starts_with("placed")/i\
+ if !(name.starts_with("circular")||name.starts_with("pattern")||name.starts_with("placed")){return;}
+/assert_eq!(routes,include_str/d; /assert_eq!(t.rows/d' "$f"
+bash "$W/test" "$1" along_the_rail
+res=$?
+cp "$W/contact-saved" "$f"
+exit "$res"

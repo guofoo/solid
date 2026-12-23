@@ -1,0 +1,25 @@
+diff --git a/vendor/csg_brep_model/src/ops/shell_check.rs b/vendor/csg_brep_model/src/ops/shell_check.rs
+index fac408e6..cab4fa40 100644
+--- a/vendor/csg_brep_model/src/ops/shell_check.rs
++++ b/vendor/csg_brep_model/src/ops/shell_check.rs
+@@ -2030,6 +2030,20 @@ pub(super) fn verify(
+             }
+         }
+     }
++    // A shared trim vertex must lie on each incident inner plane.
++    // A merge can weld two distinct intersections even with exact carriers.
++    for &id in &inner {
++        let Some(plane) = Carrier::read(k, shell, id)? else { continue };
++        if !matches!(plane.kind, SurfaceType::Plane) {
++            continue;
++        }
++        for v in face::p4::vertices(shell, id, None, false, None)? {
++            let distance = (shell.vertex(v)?.point - plane.origin).dot(plane.axis).abs();
++            if !(distance <= DIST) {
++                return Ok(why());
++            }
++        }
++    }
+     // Each selected face must itself meet the cavity along an edge. A
+     // coincident plane elsewhere, or an untouched cap over a void, cannot pass.
+     let mut at_cavity = HashSet::new();

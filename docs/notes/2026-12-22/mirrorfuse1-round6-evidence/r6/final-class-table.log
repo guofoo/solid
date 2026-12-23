@@ -1,0 +1,32 @@
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.14s
+     Running tests/copy_frames.rs (target/release/build/solid-model/c2a7ee8511033239/out/copy_frames-c2a7ee8511033239)
+
+running 1 test
+Circle Linear copy from +1, side +1: At([-1.0000000003504412, 5.765456980881671e-10, 9.000000000246075])
+Circle Linear copy from +1, side -1: At([1.0000000002629394, 9.091836923883442e-10, 9.00000000011428])
+Circle Linear copy from +1, side +2: At([-3.4875431806965147, 8.122574221491189e-9, 7.000000002761862])
+Circle Linear copy from +1, side -2: Gone("Hole 1: the side of Extrude 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.")
+Circle Linear copy from -1, side +1: At([-1.0000000003214187, 5.661976481765974e-10, 9.000000000224581])
+Circle Linear copy from -1, side -1: At([0.9999999997169402, 5.249469410741008e-10, 9.000000000203446])
+Circle Linear copy from -1, side +2: Gone("Hole 1: the side of Extrude 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.")
+Circle Linear copy from -1, side -2: Gone("Hole 1: the side of Extrude 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.")
+Circle Mirror copy from +1, side +1: At([-1.000000000350803, 5.765415027315746e-10, 9.000000000246294])
+Circle Mirror copy from +1, side -1: At([1.000000000262686, 9.091642315446401e-10, 9.000000000114461])
+Circle Mirror copy from +1, side +2: At([-3.487543180695543, 8.12255541175966e-9, 7.000000002761667])
+Circle Mirror copy from +1, side -2: Gone("Hole 1: the side of Extrude 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.")
+Circle Mirror copy from -1, side +1: At([-1.0000000003213825, 5.662061213215156e-10, 9.000000000224544])
+Circle Mirror copy from -1, side -1: At([0.9999999997169402, 5.24946628616427e-10, 9.000000000203302])
+Circle Mirror copy from -1, side +2: Gone("Hole 1: the side of Extrude 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.")
+Circle Mirror copy from -1, side -2: Gone("Hole 1: the side of Extrude 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.")
+Square Linear copy from +1, side +1: At([-1.0000000003502965, 5.765486916066225e-10, 9.00000000024622])
+Square Linear copy from +1, side -1: At([1.000000000262686, 9.091737817980274e-10, 9.00000000011475])
+Square Linear copy from -1, side +1: At([-1.000000000321274, 5.662002984195899e-10, 9.000000000224581])
+Square Linear copy from -1, side -1: At([0.9999999997172297, 5.249446994517548e-10, 9.000000000203157])
+Square Mirror copy from +1, side +1: At([-1.0000000003502965, 5.765486916066225e-10, 9.00000000024622])
+Square Mirror copy from +1, side -1: At([1.0000000002625413, 9.091800015494046e-10, 9.00000000011475])
+Square Mirror copy from -1, side +1: At([-1.0000000003213825, 5.662002984195693e-10, 9.000000000224544])
+Square Mirror copy from -1, side -1: At([0.9999999997175916, 5.249446994517929e-10, 9.000000000203519])
+test class::a_later_cut_and_a_copy_across_the_face_keep_the_hand_place_or_fail_in_mains_words ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 46.28s
+

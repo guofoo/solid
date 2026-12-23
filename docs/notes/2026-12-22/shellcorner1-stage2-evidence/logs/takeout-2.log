@@ -1,0 +1,183 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewS/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewS/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewS/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.17s
+     Running tests/shell_corners.rs (target/release/build/solid-model/cb2a69271a3375d1/out/shell_corners-cb2a69271a3375d1)
+
+running 7 tests
+test hand_figures_hold_worked_examples ... ok
+test cross_corners has been running for over 60 seconds
+test l_corners has been running for over 60 seconds
+test neck_corners has been running for over 60 seconds
+test stepped_corners has been running for over 60 seconds
+test cross_corners ... FAILED
+test neck_corners ... FAILED
+test l_corners ... FAILED
+test stepped_corners ... FAILED
+test t_corners has been running for over 60 seconds
+test u_corners has been running for over 60 seconds
+test t_corners ... FAILED
+test u_corners ... FAILED
+
+failures:
+
+---- cross_corners stdout ----
+X: 72 rows; not exact on main and exact today: ["XF-4.9-0", "XJ-0.5-0", "XJ-1-0", "XJ-2-0", "XJ-4.9-0"]
+
+thread 'cross_corners' (339119987) panicked at crates/model/tests/shell_corners.rs:376:5:
+8 of 72 rows:
+XE-1-0: exact on main and not today (today XE-1-0	not	6296.434159860	approx	6296.920307032	6290.053048261	the exact kernel could not verify a normal offset of 1 mm on every shell face (one is on its offset at its middle and not proven over the whole face); main XE-1-0	exact	6290.053048256	R	6296.920307032	6290.053048261	)
+XE-1-0: named rolled (a rounded end, whose mitred body fails a check), and not main's exact rolled body (today XE-1-0	not	6296.434159860	approx	6296.920307032	6290.053048261	the exact kernel could not verify a normal offset of 1 mm on every shell face (one is on its offset at its middle and not proven over the whole face); main XE-1-0	exact	6290.053048256	R	6296.920307032	6290.053048261	)
+XE-1-1: exact on main and not today (today XE-1-1	not	4387.388008660	approx	4387.685804561	4379.960138444	the exact kernel could not verify a normal offset of 1 mm on every shell face (one is on its offset at its middle and not proven over the whole face); main XE-1-1	exact	4379.960138445	R	4387.685804561	4379.960138444	)
+XE-1-1: named rolled (a rounded end, whose mitred body fails a check), and not main's exact rolled body (today XE-1-1	not	4387.388008660	approx	4387.685804561	4379.960138444	the exact kernel could not verify a normal offset of 1 mm on every shell face (one is on its offset at its middle and not proven over the whole face); main XE-1-1	exact	4379.960138445	R	4387.685804561	4379.960138444	)
+XE-2-0: exact on main and not today (today XE-2-0	not	11558.670298851	approx	11559.610537306	11539.008760992	the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face); main XE-2-0	exact	11539.008760997	R	11559.610537306	11539.008760992	)
+XE-2-0: named rolled (a rounded end, whose mitred body fails a check), and not main's exact rolled body (today XE-2-0	not	11558.670298851	approx	11559.610537306	11539.008760992	the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face); main XE-2-0	exact	11539.008760997	R	11559.610537306	11539.008760992	)
+XE-2-1: exact on main and not today (today XE-2-1	not	8221.959275315	approx	8222.548607476	8195.079572391	the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face); main XE-2-1	exact	8195.079572412	R	8222.548607476	8195.079572391	)
+XE-2-1: named rolled (a rounded end, whose mitred body fails a check), and not main's exact rolled body (today XE-2-1	not	8221.959275315	approx	8222.548607476	8195.079572391	the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face); main XE-2-1	exact	8195.079572412	R	8222.548607476	8195.079572391	)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- neck_corners stdout ----
+N: 72 rows; not exact on main and exact today: ["NJ-0.5-0"]
+
+thread 'neck_corners' (339119990) panicked at crates/model/tests/shell_corners.rs:376:5:
+60 of 72 rows:
+NF-1-0: exact on main and not today (today NF-1-0	not	3079.965187727	approx	3085.115038379	3078.247779608	the exact kernel could not offset the shell walls inward by 1 mm; main NF-1-0	exact	3078.247779602	R	3085.115038379	3078.247779608	)
+NF-1-0: named rolled (the neck, closed by the walls), and not main's exact rolled body (today NF-1-0	not	3079.965187727	approx	3085.115038379	3078.247779608	the exact kernel could not offset the shell walls inward by 1 mm; main NF-1-0	exact	3078.247779602	R	3085.115038379	3078.247779608	)
+NF-1-1: exact on main and not today (today NF-1-1	not	2443.132174944	approx	2449.681408993	2441.955742876	the exact kernel could not offset the shell walls inward by 1 mm; main NF-1-1	exact	2441.955742883	R	2449.681408993	2441.955742876	)
+NF-1-1: named rolled (the neck, closed by the walls), and not main's exact rolled body (today NF-1-1	not	2443.132174944	approx	2449.681408993	2441.955742876	the exact kernel could not offset the shell walls inward by 1 mm; main NF-1-1	exact	2441.955742883	R	2449.681408993	2441.955742876	)
+NF-1-2: exact on main and not today (today NF-1-2	not		refused	1814.247779608	1805.663706144	This curved multi-opening shell needs the exact kernel.; main NF-1-2	exact	1805.663706154	R	1814.247779608	1805.663706144	)
+NF-1-2: named rolled (the neck, closed by the walls), and not main's exact rolled body (today NF-1-2	not		refused	1814.247779608	1805.663706144	This curved multi-opening shell needs the exact kernel.; main NF-1-2	exact	1805.663706154	R	1814.247779608	1805.663706144	)
+NF-2-1: exact on main and not today (today NF-2-1	not	4298.441709103	approx	4298.778744523	4296.001879082	the exact kernel could not offset the shell walls inward by 2 mm; main NF-2-1	exact	4296.001879089	R	4298.778744523	4296.001879082	)
+NF-2-1: named rolled (the neck, closed by the walls), and not main's exact rolled body (today NF-2-1	not	4298.441709103	approx	4298.778744523	4296.001879082	the exact kernel could not offset the shell walls inward by 2 mm; main NF-2-1	exact	4296.001879089	R	4298.778744523	4296.001879082	)
+NF-2-2: exact on main and not today (today NF-2-2	not		refused	3331.327412287	3327.856330486	This curved multi-opening shell needs the exact kernel.; main NF-2-2	exact	3327.856330496	R	3331.327412287	3327.856330486	)
+NF-2-2: named rolled (the neck, closed by the walls), and not main's exact rolled body (today NF-2-2	not		refused	3331.327412287	3327.856330486	This curved multi-opening shell needs the exact kernel.; main NF-2-2	exact	3327.856330496	R	3331.327412287	3327.856330486	)
+NH-1-1: exact on main and not today (today NH-1-1	not	2411.696085636	approx	2414.404220188	2410.540186511	the exact kernel could not offset the shell walls inward by 1 mm; main NH-1-1	exact	2410.540186501	R	2414.404220188	2410.540186511	)
+NH-1-1: named rolled (the neck, closed by the walls), and not main's exact rolled body (today NH-1-1	not	2411.696085636	approx	2414.404220188	2410.540186511	the exact kernel could not offset the shell walls inward by 1 mm; main NH-1-1	exact	2410.540186501	R	2414.404220188	2410.540186511	)
+NH-1-2: exact on main and not today (today NH-1-2	not		refused	1775.050903158	1770.757532405	This curved multi-opening shell needs the exact kernel.; main NH-1-2	exact	1770.757532389	R	1775.050903158	1770.757532405	)
+NH-1-2: named rolled (the neck, closed by the walls), and not main's exact rolled body (today NH-1-2	not		refused	1775.050903158	1770.757532405	This curved multi-opening shell needs the exact kernel.; main NH-1-2	exact	1770.757532389	R	1775.050903158	1770.757532405	)
+NH-2-1: exact on main and not today (today NH-2-1	not	4196.468486462	approx	4195.274293149	4193.885860424	the exact kernel could not offset the shell walls inward by 2 mm; main NH-2-1	exact	4193.885860439	R	4195.274293149	4193.885860424	)
+NH-2-1: named rolled (the neck, closed by the walls), and not main's exact rolled body (today NH-2-1	not	4196.468486462	approx	4195.274293149	4193.885860424	the exact kernel could not offset the shell walls inward by 2 mm; main NH-2-1	exact	4193.885860439	R	4195.274293149	4193.885860424	)
+NH-2-2: exact on main and not today (today NH-2-2	not		refused	3201.946848070	3200.211307163	This curved multi-opening shell needs the exact kernel.; main NH-2-2	exact	3200.211307173	R	3201.946848070	3200.211307163	)
+NH-2-2: named rolled (the neck, closed by the walls), and not main's exact rolled body (today NH-2-2	not		refused	3201.946848070	3200.211307163	This curved multi-opening shell needs the exact kernel.; main NH-2-2	exact	3200.211307173	R	3201.946848070	3200.211307163	)
+NH-4.9-1: exact on main and not today (today NH-4.9-1	not		refused	7310.532091195	7310.182952045	The body could not be hollowed with 4.9 mm walls. Try a thinner wall.; main NH-4.9-1	exact	7310.182952031	R	7310.532091195	7310.182952045	)
+NH-4.9-1: named rolled (the neck, closed by the walls), and not main's exact rolled body (today NH-4.9-1	not		refused	7310.532091195	7310.182952045	The body could not be hollowed with 4.9 mm walls. Try a thinner wall.; main NH-4.9-1	exact	7310.182952031	R	7310.532091195	7310.182952045	)
+NH-4.9-2: exact on main and not today (today NH-4.9-2	not		refused	6486.129206270	6485.444619701	This curved multi-opening shell needs the exact kernel.; main NH-4.9-2	exact	6485.444619673	R	6486.129206270	6485.444619701	)
+NH-4.9-2: named rolled (the neck, closed by the walls), and not main's exact rolled body (today NH-4.9-2	not		refused	6486.129206270	6485.444619701	This curved multi-opening shell needs the exact kernel.; main NH-4.9-2	exact	6485.444619673	R	6486.129206270	6485.444619701	)
+NJ-1-1: exact on main and not today (today NJ-1-1	not	2438.678730928	approx	2443.795369087	2437.315569789	the exact kernel could not offset the shell walls inward by 1 mm; main NJ-1-1	exact	2437.315569786	R	2443.795369087	2437.315569789	)
+NJ-1-1: named rolled (the neck, closed by the walls), and not main's exact rolled body (today NJ-1-1	not	2438.678730928	approx	2443.795369087	2437.315569789	the exact kernel could not offset the shell walls inward by 1 mm; main NJ-1-1	exact	2437.315569786	R	2443.795369087	2437.315569789	)
+NJ-1-2: exact on main and not today (today NJ-1-2	not		refused	1807.707735267	1800.507958270	This curved multi-opening shell needs the exact kernel.; main NJ-1-2	exact	1800.507958266	R	1807.707735267	1800.507958270	)
+NJ-1-2: named rolled (the neck, closed by the walls), and not main's exact rolled body (today NJ-1-2	not		refused	1807.707735267	1800.507958270	This curved multi-opening shell needs the exact kernel.; main NJ-1-2	exact	1800.507958266	R	1807.707735267	1800.507958270	)
+NJ-2-1: exact on main and not today (today NJ-2-1	not	4282.471140013	approx	4280.849768732	4279.461336007	the exact kernel could not offset the shell walls inward by 2 mm; main NJ-2-1	exact	4279.461336025	R	4280.849768732	4279.461336007	)
+NJ-2-1: named rolled (the neck, closed by the walls), and not main's exact rolled body (today NJ-2-1	not	4282.471140013	approx	4280.849768732	4279.461336007	the exact kernel could not offset the shell walls inward by 2 mm; main NJ-2-1	exact	4279.461336025	R	4280.849768732	4279.461336007	)
+NR-1-0: exact on main and not today (today NR-1-0	not	2976.399696983	approx	2981.663706144	2974.796447372	the exact kernel could not offset the shell walls inward by 1 mm; main NR-1-0	exact	2974.796447368	R	2981.663706144	2974.796447372	)
+NR-1-0: named rolled (the neck, closed by the walls), and not main's exact rolled body (today NR-1-0	not	2976.399696983	approx	2981.663706144	2974.796447372	the exact kernel could not offset the shell walls inward by 1 mm; main NR-1-0	exact	2974.796447368	R	2981.663706144	2974.796447372	)
+NR-1-1: exact on main and not today (today NR-1-1	not	2332.436193780	approx	2339.028752059	2331.303085941	the exact kernel could not offset the shell walls inward by 1 mm; main NR-1-1	exact	2331.303085949	R	2339.028752059	2331.303085941	)
+NR-1-1: named rolled (the neck, closed by the walls), and not main's exact rolled body (today NR-1-1	not	2332.436193780	approx	2339.028752059	2331.303085941	the exact kernel could not offset the shell walls inward by 1 mm; main NR-1-1	exact	2331.303085949	R	2339.028752059	2331.303085941	)
+NR-1-2: exact on main and not today (today NR-1-2	not		refused	1696.393797974	1687.809724510	This curved multi-opening shell needs the exact kernel.; main NR-1-2	exact	1687.809724519	R	1696.393797974	1687.809724510	)
+NR-1-2: named rolled (the neck, closed by the walls), and not main's exact rolled body (today NR-1-2	not		refused	1696.393797974	1687.809724510	This curved multi-opening shell needs the exact kernel.; main NR-1-2	exact	1687.809724519	R	1696.393797974	1687.809724510	)
+NR-2-1: exact on main and not today (today NR-2-1	not	4053.912698369	approx	4054.212373908	4051.435508468	the exact kernel could not offset the shell walls inward by 2 mm; main NR-2-1	exact	4051.435508474	R	4054.212373908	4051.435508468	)
+NR-2-1: named rolled (the neck, closed by the walls), and not main's exact rolled body (today NR-2-1	not	4053.912698369	approx	4054.212373908	4051.435508468	the exact kernel could not offset the shell walls inward by 2 mm; main NR-2-1	exact	4051.435508474	R	4054.212373908	4051.435508468	)
+NR-2-2: exact on main and not today (today NR-2-2	not		refused	3037.079632679	3033.608550879	This curved multi-opening shell needs the exact kernel.; main NR-2-2	exact	3033.608550885	R	3037.079632679	3033.608550879	)
+NR-2-2: named rolled (the neck, closed by the walls), and not main's exact rolled body (today NR-2-2	not		refused	3037.079632679	3033.608550879	This curved multi-opening shell needs the exact kernel.; main NR-2-2	exact	3033.608550885	R	3037.079632679	3033.608550879	)
+NR-4.9-0: exact on main and not today (today NR-4.9-0	not	8091.518381164	approx	8081.179272468	8081.151889005	the exact kernel could not offset the shell walls inward by 4.9 mm; main NR-4.9-0	exact	8081.151889014	R	8081.179272468	8081.151889005	)
+NR-4.9-0: named rolled (the neck, closed by the walls), and not main's exact rolled body (today NR-4.9-0	not	8091.518381164	approx	8081.179272468	8081.151889005	the exact kernel could not offset the shell walls inward by 4.9 mm; main NR-4.9-0	exact	8081.151889014	R	8081.179272468	8081.151889005	)
+NR-4.9-1: exact on main and not today (today NR-4.9-1	not		refused	7062.859646757	7062.161368459	The body could not be hollowed with 4.9 mm walls. Try a thinner wall.; main NR-4.9-1	exact	7062.161368463	R	7062.859646757	7062.161368459	)
+NR-4.9-1: named rolled (the neck, closed by the walls), and not main's exact rolled body (today NR-4.9-1	not		refused	7062.859646757	7062.161368459	The body could not be hollowed with 4.9 mm walls. Try a thinner wall.; main NR-4.9-1	exact	7062.161368463	R	7062.859646757	7062.161368459	)
+NR-4.9-2: exact on main and not today (today NR-4.9-2	not		refused	6044.540021046	6043.170847913	This curved multi-opening shell needs the exact kernel.; main NR-4.9-2	exact	6043.170847916	R	6044.540021046	6043.170847913	)
+NR-4.9-2: named rolled (the neck, closed by the walls), and not main's exact rolled body (today NR-4.9-2	not		refused	6044.540021046	6043.170847913	This curved multi-opening shell needs the exact kernel.; main NR-4.9-2	exact	6043.170847916	R	6044.540021046	6043.170847913	)
+NE-1-0: exact on main and not today (today NE-1-0	not	3419.176476770	approx	3424.920307032	3418.053048261	the exact kernel could not offset the shell walls inward by 1 mm; main NE-1-0	exact	3418.053048252	R	3424.920307032	3418.053048261	)
+NE-1-0: named rolled (the neck, closed by the walls), and not main's exact rolled body (today NE-1-0	not	3419.176476770	approx	3424.920307032	3418.053048261	the exact kernel could not offset the shell walls inward by 1 mm; main NE-1-0	exact	3418.053048252	R	3424.920307032	3418.053048261	)
+NE-1-1: exact on main and not today (today NE-1-1	not	2624.811322435	approx	2631.685804561	2623.960138444	the exact kernel could not offset the shell walls inward by 1 mm; main NE-1-1	exact	2623.960138450	R	2631.685804561	2623.960138444	)
+NE-1-1: named rolled (the neck, closed by the walls), and not main's exact rolled body (today NE-1-1	not	2624.811322435	approx	2631.685804561	2623.960138444	the exact kernel could not offset the shell walls inward by 1 mm; main NE-1-1	exact	2623.960138450	R	2631.685804561	2623.960138444	)
+NE-1-2: exact on main and not today (today NE-1-2	not		refused	1838.451302091	1829.867228627	This curved multi-opening shell needs the exact kernel.; main NE-1-2	exact	1829.867228635	R	1838.451302091	1829.867228627	)
+NE-1-2: named rolled (the neck, closed by the walls), and not main's exact rolled body (today NE-1-2	not		refused	1838.451302091	1829.867228627	This curved multi-opening shell needs the exact kernel.; main NE-1-2	exact	1829.867228635	R	1838.451302091	1829.867228627	)
+NE-2-1: exact on main and not today (today NE-2-1	not	4614.042991572	approx	4614.548607476	4611.771742035	the exact kernel could not offset the shell walls inward by 2 mm; main NE-2-1	exact	4611.771742026	R	4614.548607476	4611.771742035	)
+NE-2-1: named rolled (the neck, closed by the walls), and not main's exact rolled body (today NE-2-1	not	4614.042991572	approx	4614.548607476	4611.771742035	the exact kernel could not offset the shell walls inward by 2 mm; main NE-2-1	exact	4611.771742026	R	4614.548607476	4611.771742035	)
+NE-2-2: exact on main and not today (today NE-2-2	not		refused	3325.486677646	3322.015595845	This curved multi-opening shell needs the exact kernel.; main NE-2-2	exact	3322.015595842	R	3325.486677646	3322.015595845	)
+NE-2-2: named rolled (the neck, closed by the walls), and not main's exact rolled body (today NE-2-2	not		refused	3325.486677646	3322.015595845	This curved multi-opening shell needs the exact kernel.; main NE-2-2	exact	3322.015595842	R	3325.486677646	3322.015595845	)
+NE-4.9-0: exact on main and not today (today NE-4.9-0	not	9725.537496126	approx	9711.013044303	9710.985660840	the exact kernel could not offset the shell walls inward by 4.9 mm; main NE-4.9-0	exact	9710.985660829	R	9711.013044303	9710.985660840	)
+NE-4.9-0: named rolled (the neck, closed by the walls), and not main's exact rolled body (today NE-4.9-0	not	9725.537496126	approx	9711.013044303	9710.985660840	the exact kernel could not offset the shell walls inward by 4.9 mm; main NE-4.9-0	exact	9710.985660829	R	9711.013044303	9710.985660840	)
+NE-4.9-1: exact on main and not today (today NE-4.9-1	not		refused	8246.322623249	8245.624344951	The body could not be hollowed with 4.9 mm walls. Try a thinner wall.; main NE-4.9-1	exact	8245.624344936	R	8246.322623249	8245.624344951	)
+NE-4.9-1: named rolled (the neck, closed by the walls), and not main's exact rolled body (today NE-4.9-1	not		refused	8246.322623249	8245.624344951	The body could not be hollowed with 4.9 mm walls. Try a thinner wall.; main NE-4.9-1	exact	8245.624344936	R	8246.322623249	8245.624344951	)
+NE-4.9-2: exact on main and not today (today NE-4.9-2	not		refused	6781.632202196	6780.263029062	This curved multi-opening shell needs the exact kernel.; main NE-4.9-2	exact	6780.263029058	R	6781.632202196	6780.263029062	)
+NE-4.9-2: named rolled (the neck, closed by the walls), and not main's exact rolled body (today NE-4.9-2	not		refused	6781.632202196	6780.263029062	This curved multi-opening shell needs the exact kernel.; main NE-4.9-2	exact	6780.263029058	R	6781.632202196	6780.263029062	)
+
+---- l_corners stdout ----
+L: 72 rows; not exact on main and exact today: ["LF-4.9-0", "LJ-0.5-0", "LJ-1-0", "LJ-2-0", "LJ-4.9-0"]
+
+thread 'l_corners' (339119989) panicked at crates/model/tests/shell_corners.rs:376:5:
+8 of 72 rows:
+LE-1-0: exact on main and not today (today LE-1-0	not	4056.434159860	approx	4056.920307032	4055.203492339	the exact kernel could not verify a normal offset of 1 mm on every shell face (one is on its offset at its middle and not proven over the whole face); main LE-1-0	exact	4055.203492344	R	4056.920307032	4055.203492339	)
+LE-1-0: named rolled (a rounded end, whose mitred body fails a check), and not main's exact rolled body (today LE-1-0	not	4056.434159860	approx	4056.920307032	4055.203492339	the exact kernel could not verify a normal offset of 1 mm on every shell face (one is on its offset at its middle and not proven over the whole face); main LE-1-0	exact	4055.203492344	R	4056.920307032	4055.203492339	)
+LE-1-1: exact on main and not today (today LE-1-1	not	2867.388008660	approx	2867.685804561	2865.754388032	the exact kernel could not verify a normal offset of 1 mm on every shell face (one is on its offset at its middle and not proven over the whole face); main LE-1-1	exact	2865.754388037	R	2867.685804561	2865.754388032	)
+LE-1-1: named rolled (a rounded end, whose mitred body fails a check), and not main's exact rolled body (today LE-1-1	not	2867.388008660	approx	2867.685804561	2865.754388032	the exact kernel could not verify a normal offset of 1 mm on every shell face (one is on its offset at its middle and not proven over the whole face); main LE-1-1	exact	2865.754388037	R	2867.685804561	2865.754388032	)
+LE-2-0: exact on main and not today (today LE-2-0	not	7398.670298851	approx	7399.610537306	7394.460093227	the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face); main LE-2-0	exact	7394.460093237	R	7399.610537306	7394.460093227	)
+LE-2-0: named rolled (a rounded end, whose mitred body fails a check), and not main's exact rolled body (today LE-2-0	not	7398.670298851	approx	7399.610537306	7394.460093227	the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face); main LE-2-0	exact	7394.460093237	R	7399.610537306	7394.460093227	)
+LE-2-1: exact on main and not today (today LE-2-1	not	5341.959275315	approx	5342.548607476	5335.681348705	the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face); main LE-2-1	exact	5335.681348708	R	5342.548607476	5335.681348705	)
+LE-2-1: named rolled (a rounded end, whose mitred body fails a check), and not main's exact rolled body (today LE-2-1	not	5341.959275315	approx	5342.548607476	5335.681348705	the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face); main LE-2-1	exact	5335.681348708	R	5342.548607476	5335.681348705	)
+
+---- stepped_corners stdout ----
+S: 72 rows; not exact on main and exact today: ["SF-4.9-0", "SJ-0.5-0", "SJ-1-0", "SJ-2-0", "SJ-4.9-0"]
+
+thread 'stepped_corners' (339119991) panicked at crates/model/tests/shell_corners.rs:376:5:
+12 of 72 rows:
+SE-0.5-0: exact on main and not today (today SE-0.5-0	not	3680.170662406	approx	3680.417010356	3679.451302091	the shell wall measures 0.414 mm at [5.7 -9.5 0.5], thinner than 0.5 mm; main SE-0.5-0	exact	3679.451302093	R	3680.417010356	3679.451302091	)
+SE-0.5-0: named rolled (a rounded end, whose mitred body fails a check), and not main's exact rolled body (today SE-0.5-0	not	3680.170662406	approx	3680.417010356	3679.451302091	the shell wall measures 0.414 mm at [5.7 -9.5 0.5], thinner than 0.5 mm; main SE-0.5-0	exact	3679.451302093	R	3680.417010356	3679.451302091	)
+SE-0.5-1: exact on main and not today (today SE-0.5-1	not	2464.135512014	approx	2464.284826109	2463.265467385	the shell wall measures 0.414 mm at [5.7 -9.5 0.5], thinner than 0.5 mm; main SE-0.5-1	exact	2463.265467396	R	2464.284826109	2463.265467385	)
+SE-0.5-1: named rolled (a rounded end, whose mitred body fails a check), and not main's exact rolled body (today SE-0.5-1	not	2464.135512014	approx	2464.284826109	2463.265467385	the shell wall measures 0.414 mm at [5.7 -9.5 0.5], thinner than 0.5 mm; main SE-0.5-1	exact	2463.265467396	R	2464.284826109	2463.265467385	)
+SE-1-0: exact on main and not today (today SE-1-0	not	7096.434159860	approx	7096.920307032	7093.486677646	the exact kernel could not verify a normal offset of 1 mm on every shell face (one is on its offset at its middle and not proven over the whole face); main SE-1-0	exact	7093.486677671	R	7096.920307032	7093.486677646	)
+SE-1-0: named rolled (a rounded end, whose mitred body fails a check), and not main's exact rolled body (today SE-1-0	not	7096.434159860	approx	7096.920307032	7093.486677646	the exact kernel could not verify a normal offset of 1 mm on every shell face (one is on its offset at its middle and not proven over the whole face); main SE-1-0	exact	7093.486677671	R	7096.920307032	7093.486677646	)
+SE-1-1: exact on main and not today (today SE-1-1	not	4787.388008660	approx	4787.685804561	4783.822971503	the exact kernel could not verify a normal offset of 1 mm on every shell face (one is on its offset at its middle and not proven over the whole face); main SE-1-1	exact	4783.822971525	R	4787.685804561	4783.822971503	)
+SE-1-1: named rolled (a rounded end, whose mitred body fails a check), and not main's exact rolled body (today SE-1-1	not	4787.388008660	approx	4787.685804561	4783.822971503	the exact kernel could not verify a normal offset of 1 mm on every shell face (one is on its offset at its middle and not proven over the whole face); main SE-1-1	exact	4783.822971525	R	4787.685804561	4783.822971503	)
+SE-2-0: exact on main and not today (today SE-2-0	not	13158.670298851	approx	13159.610537306	13149.309649149	a wall of 2 mm is thicker than the part allows at [6.4 -8.0 2.0]: its inside faces would cross there; main SE-2-0	exact	13149.309649193	R	13159.610537306	13149.309649149	)
+SE-2-0: named rolled (a rounded end, whose mitred body fails a check), and not main's exact rolled body (today SE-2-0	not	13158.670298851	approx	13159.610537306	13149.309649149	a wall of 2 mm is thicker than the part allows at [6.4 -8.0 2.0]: its inside faces would cross there; main SE-2-0	exact	13149.309649193	R	13159.610537306	13149.309649149	)
+SE-2-1: exact on main and not today (today SE-2-1	not	9021.959275315	approx	9022.548607476	9008.814089933	a wall of 2 mm is thicker than the part allows at [6.4 -8.0 2.0]: its inside faces would cross there; main SE-2-1	exact	9008.814089980	R	9022.548607476	9008.814089933	)
+SE-2-1: named rolled (a rounded end, whose mitred body fails a check), and not main's exact rolled body (today SE-2-1	not	9021.959275315	approx	9022.548607476	9008.814089933	a wall of 2 mm is thicker than the part allows at [6.4 -8.0 2.0]: its inside faces would cross there; main SE-2-1	exact	9008.814089980	R	9022.548607476	9008.814089933	)
+
+---- t_corners stdout ----
+T: 72 rows; not exact on main and exact today: ["TF-4.9-0", "TJ-0.5-0", "TJ-1-0", "TJ-2-0", "TJ-4.9-0"]
+
+thread 't_corners' (339122559) panicked at crates/model/tests/shell_corners.rs:376:5:
+8 of 72 rows:
+TE-1-0: exact on main and not today (today TE-1-0	not	5176.434159860	approx	5176.920307032	5173.486677646	the exact kernel could not verify a normal offset of 1 mm on every shell face (one is on its offset at its middle and not proven over the whole face); main TE-1-0	exact	5173.486677660	R	5176.920307032	5173.486677646	)
+TE-1-0: named rolled (a rounded end, whose mitred body fails a check), and not main's exact rolled body (today TE-1-0	not	5176.434159860	approx	5176.920307032	5173.486677646	the exact kernel could not verify a normal offset of 1 mm on every shell face (one is on its offset at its middle and not proven over the whole face); main TE-1-0	exact	5173.486677660	R	5176.920307032	5173.486677646	)
+TE-1-1: exact on main and not today (today TE-1-1	not	3627.388008660	approx	3627.685804561	3623.822971503	the exact kernel could not verify a normal offset of 1 mm on every shell face (one is on its offset at its middle and not proven over the whole face); main TE-1-1	exact	3623.822971516	R	3627.685804561	3623.822971503	)
+TE-1-1: named rolled (a rounded end, whose mitred body fails a check), and not main's exact rolled body (today TE-1-1	not	3627.388008660	approx	3627.685804561	3623.822971503	the exact kernel could not verify a normal offset of 1 mm on every shell face (one is on its offset at its middle and not proven over the whole face); main TE-1-1	exact	3623.822971516	R	3627.685804561	3623.822971503	)
+TE-2-0: exact on main and not today (today TE-2-0	not	9478.670298851	approx	9479.610537306	9469.309649149	the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face); main TE-2-0	exact	9469.309649172	R	9479.610537306	9469.309649149	)
+TE-2-0: named rolled (a rounded end, whose mitred body fails a check), and not main's exact rolled body (today TE-2-0	not	9478.670298851	approx	9479.610537306	9469.309649149	the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face); main TE-2-0	exact	9469.309649172	R	9479.610537306	9469.309649149	)
+TE-2-1: exact on main and not today (today TE-2-1	not	6781.959275315	approx	6782.548607476	6768.814089933	the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face); main TE-2-1	exact	6768.814089948	R	6782.548607476	6768.814089933	)
+TE-2-1: named rolled (a rounded end, whose mitred body fails a check), and not main's exact rolled body (today TE-2-1	not	6781.959275315	approx	6782.548607476	6768.814089933	the exact kernel could not verify a normal offset of 2 mm on every shell face (one is on its offset at its middle and not proven over the whole face); main TE-2-1	exact	6768.814089948	R	6782.548607476	6768.814089933	)
+
+---- u_corners stdout ----
+U: 72 rows; not exact on main and exact today: ["UF-4.9-0", "UJ-0.5-0", "UJ-1-0", "UJ-2-0", "UJ-4.9-0"]
+
+thread 'u_corners' (339122751) panicked at crates/model/tests/shell_corners.rs:376:5:
+12 of 72 rows:
+UE-0.5-0: exact on main and not today (today UE-0.5-0	not	3280.170662406	approx	3280.417010356	3279.451302091	the shell wall measures 0.414 mm at [5.7 -9.5 0.5], thinner than 0.5 mm; main UE-0.5-0	exact	3279.451302088	R	3280.417010356	3279.451302091	)
+UE-0.5-0: named rolled (a rounded end, whose mitred body fails a check), and not main's exact rolled body (today UE-0.5-0	not	3280.170662406	approx	3280.417010356	3279.451302091	the shell wall measures 0.414 mm at [5.7 -9.5 0.5], thinner than 0.5 mm; main UE-0.5-0	exact	3279.451302088	R	3280.417010356	3279.451302091	)
+UE-0.5-1: exact on main and not today (today UE-0.5-1	not	2264.135512014	approx	2264.284826109	2263.265467385	the shell wall measures 0.414 mm at [5.7 -9.5 0.5], thinner than 0.5 mm; main UE-0.5-1	exact	2263.265467389	R	2264.284826109	2263.265467385	)
+UE-0.5-1: named rolled (a rounded end, whose mitred body fails a check), and not main's exact rolled body (today UE-0.5-1	not	2264.135512014	approx	2264.284826109	2263.265467385	the shell wall measures 0.414 mm at [5.7 -9.5 0.5], thinner than 0.5 mm; main UE-0.5-1	exact	2263.265467389	R	2264.284826109	2263.265467385	)
+UE-1-0: exact on main and not today (today UE-1-0	not	6296.434159860	approx	6296.920307032	6293.486677646	the exact kernel could not verify a normal offset of 1 mm on every shell face (one is on its offset at its middle and not proven over the whole face); main UE-1-0	exact	6293.486677653	R	6296.920307032	6293.486677646	)
+UE-1-0: named rolled (a rounded end, whose mitred body fails a check), and not main's exact rolled body (today UE-1-0	not	6296.434159860	approx	6296.920307032	6293.486677646	the exact kernel could not verify a normal offset of 1 mm on every shell face (one is on its offset at its middle and not proven over the whole face); main UE-1-0	exact	6293.486677653	R	6296.920307032	6293.486677646	)
+UE-1-1: exact on main and not today (today UE-1-1	not	4387.388008660	approx	4387.685804561	4383.822971503	the exact kernel could not verify a normal offset of 1 mm on every shell face (one is on its offset at its middle and not proven over the whole face); main UE-1-1	exact	4383.822971503	R	4387.685804561	4383.822971503	)
+UE-1-1: named rolled (a rounded end, whose mitred body fails a check), and not main's exact rolled body (today UE-1-1	not	4387.388008660	approx	4387.685804561	4383.822971503	the exact kernel could not verify a normal offset of 1 mm on every shell face (one is on its offset at its middle and not proven over the whole face); main UE-1-1	exact	4383.822971503	R	4387.685804561	4383.822971503	)
+UE-2-0: exact on main and not today (today UE-2-0	not	11558.670298851	approx	11559.610537306	11549.309649149	a wall of 2 mm is thicker than the part allows at [6.4 -8.0 2.0]: its inside faces would cross there; main UE-2-0	exact	11549.309649162	R	11559.610537306	11549.309649149	)
+UE-2-0: named rolled (a rounded end, whose mitred body fails a check), and not main's exact rolled body (today UE-2-0	not	11558.670298851	approx	11559.610537306	11549.309649149	a wall of 2 mm is thicker than the part allows at [6.4 -8.0 2.0]: its inside faces would cross there; main UE-2-0	exact	11549.309649162	R	11559.610537306	11549.309649149	)
+UE-2-1: exact on main and not today (today UE-2-1	not	8221.959275315	approx	8222.548607476	8208.814089933	a wall of 2 mm is thicker than the part allows at [6.4 -8.0 2.0]: its inside faces would cross there; main UE-2-1	exact	8208.814089931	R	8222.548607476	8208.814089933	)
+UE-2-1: named rolled (a rounded end, whose mitred body fails a check), and not main's exact rolled body (today UE-2-1	not	8221.959275315	approx	8222.548607476	8208.814089933	a wall of 2 mm is thicker than the part allows at [6.4 -8.0 2.0]: its inside faces would cross there; main UE-2-1	exact	8208.814089931	R	8222.548607476	8208.814089933	)
+
+
+failures:
+    cross_corners
+    l_corners
+    neck_corners
+    stepped_corners
+    t_corners
+    u_corners
+
+test result: FAILED. 1 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 162.39s
+
+error: test failed, to rerun pass `-p solid-model --test shell_corners`
+real 166.18
+user 745.14
+sys 4.99

@@ -1,0 +1,5 @@
+set -e
+mkdir -p vendor/csg_brep_model/src/ops/weld
+cp "$W/planar.rs" vendor/csg_brep_model/src/ops/weld/
+python3 "$W/apply_local.py"
+bash "$W/test" local along_the_rail

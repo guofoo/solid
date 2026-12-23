@@ -1,0 +1,19 @@
+diff --git a/vendor/csg_brep/src/offset/offset_executive/p2.rs b/vendor/csg_brep/src/offset/offset_executive/p2.rs
+index 6d5c1332..2a053ce0 100644
+--- a/vendor/csg_brep/src/offset/offset_executive/p2.rs
++++ b/vendor/csg_brep/src/offset/offset_executive/p2.rs
+@@ -788,6 +788,14 @@ impl OffsetExecutive {
+             // the edges that run past a step wall's corner
+             let step_walls = kernel.fixes.local_operation_step_walls
+                 && self.operation() == OffsetOperation::LocalOperation;
++            // A mitred inward offset can split an old four-face corner into
++            // two triple points. Join the ends before the merge welds them.
++            if self.operation() == OffsetOperation::SolidOffset
++                && self.inset()
++                && self.extend_convex_edges()
++            {
++                self.close_loop_gaps(kernel, notifications)?;
++            }
+             if step_walls {
+                 self.close_loop_gaps(kernel, notifications)?;
+                 self.split_edges_at_step_corners(kernel, notifications)?;

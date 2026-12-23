@@ -1,0 +1,27 @@
+main 630
+C 263 {'exact': 114, 'L2': 101, 'L4': 33, 'refused': 11, 'forced': 4}
+V {'exactRight': 114, 'triOutside': 88, 'triInside': 50, 'refused': 11} [90, 48, 18]
+A {'exactRight': 114, 'triOutside': 85, 'triInside': 53, 'refused': 11} [85, 33, 2]
+F 367 {'exact': 162, 'filletMesh': 192, 'refused': 8, 'L2': 1, 'forced': 4}
+V {'exactRight': 160, 'triOutside': 127, 'triInside': 70, 'refused': 8, 'exactInside': 2} [127, 64, 15]
+A {'exactRight': 162, 'triOutside': 46, 'triInside': 151, 'refused': 8} [47, 39, 2]
+all 630 {'exact': 276, 'L2': 102, 'L4': 33, 'refused': 19, 'forced': 8, 'filletMesh': 192}
+V {'exactRight': 274, 'triOutside': 215, 'triInside': 120, 'refused': 19, 'exactInside': 2} [217, 112, 33]
+A {'exactRight': 276, 'triOutside': 131, 'triInside': 204, 'refused': 19} [132, 72, 4]
+natural 622 {'exact': 276, 'L2': 102, 'L4': 33, 'refused': 19, 'filletMesh': 192}
+V {'exactRight': 274, 'triOutside': 209, 'triInside': 118, 'refused': 19, 'exactInside': 2} [211, 108, 31]
+A {'exactRight': 276, 'triOutside': 125, 'triInside': 202, 'refused': 19} [126, 70, 4]
+firstT 630
+C 263 {'exact': 114, 'L2': 129, 'refused': 11, 'L4': 5, 'forced': 4}
+V {'exactRight': 114, 'triRight': 46, 'triInside': 92, 'refused': 11} [2, 2, 0]
+A {'exactRight': 114, 'triRight': 46, 'triInside': 92, 'refused': 11} [0, 2, 0]
+F 367 {'exact': 162, 'filletMesh': 192, 'refused': 8, 'L2': 1, 'forced': 4}
+V {'exactRight': 160, 'triInside': 136, 'refused': 8, 'exactInside': 2, 'triRight': 2, 'triOutside': 59} [59, 31, 4]
+A {'exactRight': 162, 'triInside': 190, 'refused': 8, 'triRight': 4, 'triOutside': 3} [4, 11, 0]
+all 630 {'exact': 276, 'L2': 130, 'refused': 19, 'L4': 5, 'forced': 8, 'filletMesh': 192}
+V {'exactRight': 274, 'triRight': 48, 'triInside': 228, 'refused': 19, 'exactInside': 2, 'triOutside': 59} [61, 33, 4]
+A {'exactRight': 276, 'triRight': 50, 'triInside': 282, 'refused': 19, 'triOutside': 3} [4, 13, 0]
+natural 622 {'exact': 276, 'L2': 130, 'refused': 19, 'L4': 5, 'filletMesh': 192}
+V {'exactRight': 274, 'triRight': 45, 'triInside': 223, 'refused': 19, 'exactInside': 2, 'triOutside': 59} [61, 33, 4]
+A {'exactRight': 276, 'triRight': 47, 'triInside': 277, 'refused': 19, 'triOutside': 3} [4, 13, 0]
+firstT 630 changed 202 {'exactRight>exactRight': 274, 'triOutside>triRight': 37, 'triInside>triInside': 109, 'triOutside>triInside': 119, 'triInside>triRight': 11, 'refused>refused': 19, 'exactInside>exactInside': 2, 'triOutside>triOutside': 59}

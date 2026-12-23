@@ -1,0 +1,12 @@
+=== Separate at made (gap > 0) ===
+  main: {'AT': 5688, 'MAIN_WORDS': 2016, 'ELSEWHERE': 216}
+  r5:   {'AT': 7128, 'MAIN_WORDS': 792}
+  r6:   {'AT': 7128, 'MAIN_WORDS': 792}
+  LOST from main: 0
+  ELSEWHERE not at main exact place: 0
+=== Joined at made (gap < 0) ===
+  main: {'OTHER': 336, 'AT': 1158, 'MAIN_WORDS': 646, 'ELSEWHERE': 500}
+  r5:   {'OTHER': 336, 'AT': 1188, 'MAIN_WORDS': 680, 'ELSEWHERE': 436}
+  r6:   {'OTHER': 336, 'AT': 1188, 'MAIN_WORDS': 704, 'ELSEWHERE': 412}
+  LOST from main: 0
+  ELSEWHERE not at main exact place: 0

@@ -1,0 +1,59 @@
+diff --git a/crates/engine/src/digits.rs b/crates/engine/src/digits.rs
+index 56d1b5e9..fdb3b25b 100644
+--- a/crates/engine/src/digits.rs
++++ b/crates/engine/src/digits.rs
+@@ -337,6 +337,7 @@ impl Mesh {
+         }
+         let (volume, _, error) = self.facets.unwrap_or_default().shortfall(self.centre);
+         let rounding = FACET_ROUNDING * self.area.abs() * self.size() + self.standing() * self.area.abs();
++        eprintln!("DOUBT {:?} correction {volume} subtotal {error} rounding {rounding} sketch {from_sketch}",self.facets);
+         Bounded { value: self.volume + volume, error: error + rounding + from_sketch }
+     }
+ 
+diff --git a/crates/engine/src/exact.rs b/crates/engine/src/exact.rs
+index 684a283e..01b5cee5 100644
+--- a/crates/engine/src/exact.rs
++++ b/crates/engine/src/exact.rs
+@@ -259,7 +259,8 @@ impl Exact {
+             return Ok(None);
+         }
+         let limit = crate::flare::length(&plan.input, &plan.runs, size, false, plan.length, stock_volume, built.volume);
+-        if plan.composite && acceptance::finish_volume(stock_volume, built.volume, size, limit).is_err() {
++        eprintln!("L3 built {} -> {} old {}", stock_volume, built.volume, size*size*limit);
++        if !crate::flare::trial("legacy") && plan.composite && acceptance::finish_volume(stock_volume, built.volume, size, limit).is_err() {
+             return Ok(None);
+         }
+         let mut mesh = built.mesh.as_ref().clone();
+diff --git a/crates/engine/src/exact/recipe.rs b/crates/engine/src/exact/recipe.rs
+index 5ae1f813..109d37de 100644
+--- a/crates/engine/src/exact/recipe.rs
++++ b/crates/engine/src/exact/recipe.rs
+@@ -527,6 +527,7 @@ pub(super) fn lower(
+                 let before = worker.volume_cancellable(input_steps, stop)?;
+                 let after = worker.volume_cancellable(g::eval::brep_steps(graph, blend), stop)?;
+                 let length = crate::flare::length(&input, &runs, size, matches!(solid, Solid::Fillet { .. }), length, before, after);
++                eprintln!("L1 built {} -> {} limit {}",before,after,size*size*length);
+                 super::acceptance::finish_volume(before, after, size, length)?;
+             }
+             Ok(blend)
+diff --git a/crates/engine/src/mesh_engine.rs b/crates/engine/src/mesh_engine.rs
+index c160e29d..c36137b7 100644
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -362,6 +362,7 @@ impl MeshEngine {
+     /// (decision N-663): why the exact body was not taken, and what was built instead
+     /// ([`chain_words`]); where the chain built nothing of its own (link 4), `why` as before.
+     fn chain_reason(&self, why: Option<Approximation>) -> Option<Approximation> {
++        eprintln!("ROUTE {} {}",self.at_size_built,self.as_before_built);
+         let refused = chamfer_size_refusal(why.as_ref());
+         match why {
+             _ if refused && self.as_before_built => Some(Approximation::FinishDetail(CHAMFER_AS_BEFORE.into())),
+@@ -1473,7 +1474,7 @@ fn chamfer_chain(
+     #[cfg(test)]
+     let passed_over = engine.forced_end.as_ref().is_some_and(|(_, over)| *over);
+     #[cfg(not(test))]
+-    let passed_over = false;
++    let passed_over = matches!(std::env::var("FLARE_TRIAL").as_deref(),Ok("skip"|"legacy"));
+     let failure = match blend_checked(graph, engine, stop, source, edges, size, false) {
+         Ok(_) if passed_over => BuildError::new("Link 2 passed over (test)."),
+         // Only a cut whose whole run it can check: without the run walked on the exact stock

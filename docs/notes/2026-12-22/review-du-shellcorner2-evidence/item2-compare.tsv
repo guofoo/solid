@@ -1,0 +1,34 @@
+key	main_st	main_cls	main_err	main_step	main_ok	trial_st	trial_cls	trial_err	trial_step	trial_ok	hand_vs_eng_sh	hand_vs_eng_ro
+L_-2-1	exact	S	0.000e+00/0.000e+00	0.001	OK	exact	S	0.000e+00/0.000e+00	0.001	OK	0.00e+00	0.00e+00
+LF-2-1	exact	R	1.300e-08/4.858e-04	0.001	OK	exact	S	3.000e-09/2.555e-04	0.001	OK	0.00e+00	0.00e+00
+LF-4.9-0	refused	refused	-	-	ok	exact	S	5.000e-09/4.034e-05	0.001	OK	0.00e+00	0.00e+00
+LH-2-2	exact	SR	6.000e-09/2.941e-04	0.001	OK	exact	SR	3.000e-09/2.941e-04	0.001	OK	1.60e-08	9.00e-09
+LE-2-1	exact	R	3.000e-09/3.487e-04	0.001	OK	exact	R	3.000e-09/3.487e-04	0.001	OK	0.00e+00	0.00e+00
+U_-0.5-0	exact	S	0.000e+00/0.000e+00	0.001	OK	exact	S	0.000e+00/0.000e+00	0.001	OK	0.00e+00	0.00e+00
+UF-1-2	exact	R	9.000e-09/2.571e-04	0.001	OK	exact	S	5.000e-09/2.204e-04	0.001	OK	0.00e+00	0.00e+00
+UJ-1-0	approx	approx	4.801e+01	100	OK	exact	S	2.500e-08/2.370e-04	0.001	OK	9.00e-09	5.00e-09
+UR-2-1	exact	R	3.300e-08/1.436e-04	0.001	OK	exact	S	1.190e-05/3.739e-04	0.001	OK	0.00e+00	0.00e+00
+UE-0.5-1	exact	R	4.000e-09/4.674e-04	0.001	OK	exact	R	4.000e-09/4.674e-04	0.001	OK	0.00e+00	0.00e+00
+T_-1-1	exact	S	0.000e+00/0.000e+00	0.001	OK	exact	S	0.000e+00/0.000e+00	0.001	OK	0.00e+00	0.00e+00
+TF-2-0	exact	R	1.900e-08/1.886e-04	0.001	OK	exact	S	6.001e-09/7.676e-05	0.001	OK	0.00e+00	0.00e+00
+TH-0.5-2	exact	R	6.000e-09/2.095e-04	0.001	OK	exact	S	5.000e-09/2.859e-04	0.001	OK	1.10e-08	7.00e-09
+TR-4.9-1	exact	R	9.000e-09/2.278e-04	0.001	OK	exact	S	3.934e-06/3.532e-04	0.001	OK	0.00e+00	0.00e+00
+TE-0.5-2	exact	R	6.000e-09/3.673e-04	0.001	OK	exact	S	9.000e-09/3.581e-04	0.001	OK	0.00e+00	0.00e+00
+S_-4.9-2	exact	S	0.000e+00/0.000e+00	0.001	OK	exact	S	0.000e+00/0.000e+00	0.001	OK	0.00e+00	0.00e+00
+SF-0.5-1	exact	R	4.000e-09/2.577e-04	0.001	OK	exact	S	1.000e-09/3.836e-04	0.001	OK	0.00e+00	0.00e+00
+SJ-2-0	approx	approx	9.006e-01	100	OK	exact	S	2.400e-08/3.437e-04	0.001	OK	7.00e-09	4.00e-09
+SR-1-2	exact	R	1.300e-08/2.388e-04	0.001	OK	exact	S	4.820e-05/2.020e-04	0.001	OK	0.00e+00	0.00e+00
+SE-2-0	exact	R	4.400e-08/3.509e-04	0.001	OK	exact	R	4.400e-08/3.509e-04	0.001	OK	0.00e+00	0.00e+00
+X_-2-0	exact	S	0.000e+00/0.000e+00	0.001	OK	exact	S	0.000e+00/0.000e+00	0.001	OK	0.00e+00	0.00e+00
+XF-1-1	exact	R	6.000e-09/2.571e-04	0.001	OK	exact	S	2.000e-09/4.090e-04	0.001	OK	0.00e+00	0.00e+00
+XH-4.9-1	exact	R	2.001e-09/5.551e-05	0.001	OK	exact	S	1.200e-08/9.083e-05	0.001	OK	7.00e-09	3.00e-09
+XR-0.5-0	exact	R	2.000e-09/2.723e-04	0.001	OK	exact	S	3.589e-05/3.112e-04	0.001	OK	0.00e+00	0.00e+00
+XE-4.9-2	exact	R	6.999e-09/4.017e-04	0.001	OK	exact	S	4.600e-08/2.022e-04	0.001	OK	0.00e+00	0.00e+00
+N_-0.5-1	exact	S	0.000e+00/0.000e+00	0.001	OK	exact	S	0.000e+00/0.000e+00	0.001	OK	0.00e+00	0.00e+00
+NF-2-1	exact	R	6.999e-09/1.209e-04	0.001	OK	exact	R	6.999e-09/1.209e-04	0.001	OK	0.00e+00	0.00e+00
+NJ-0.5-0	approx	approx	3.191e+01	100	OK	exact	S	8.000e-09/2.030e-04	0.001	OK	3.00e-09	2.00e-09
+NH-4.9-2	exact	R	1.900e-08/3.803e-04	0.001	OK	exact	R	1.900e-08/3.803e-04	0.001	OK	1.10e-08	9.00e-09
+NR-0.5-2	exact	R	4.000e-09/3.760e-04	0.001	OK	exact	S	3.986e-05/3.944e-04	0.001	OK	0.00e+00	0.00e+00
+
+Max |my_hand - eng_hand|: sharp=1.600e-08, rolled=9.000e-09
+Outside-step / unclassified exact rows: 0

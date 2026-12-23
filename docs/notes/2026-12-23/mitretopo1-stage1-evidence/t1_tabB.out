@@ -1,0 +1,15 @@
+matrix total 1128 66 324 348 425 450 250 3 401 474 394 6 728 14 994 6 128 14 1054 6 68 61
+475 total 475 31 234 210 31 444 0 0 15 460 0 0 475 0 405 0 70 0 436 0 39 28
+item2 total 30 2 8 7 10 14 6 0 9 15 14 0 16 0 28 0 2 0 29 0 1 0
+item4 total 90 0 30 6 80 3 7 0 77 6 54 0 36 1 66 0 24 1 66 0 24 1
+notch_extra total 36 0 0 6 30 6 0 0 30 6 30 0 6 0 30 0 6 0 30 0 6 0
+named total 33 0 24 9 32 0 1 0 32 0 0 0 33 0 15 0 18 0 15 0 18 0
+protected total 463 22 228 213 0 463 0 0 0 463 0 0 463 0 408 0 55 0 430 0 33 18
+all total 1284 68 362 367 545 473 263 3 517 501 492 6 786 15 1118 6 160 15 1179 6 99 62
+cpu M 0.0025435799999999997
+cpu A 0.00270959
+cpu B 0.00165545
+changed successful A 0
+rescued raw miss A Counter()
+changed successful B 0
+rescued raw miss B Counter({'flush filled': 24, 'flush split': 23})

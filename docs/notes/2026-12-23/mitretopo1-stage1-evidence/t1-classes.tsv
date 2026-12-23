@@ -1,0 +1,80 @@
+group	class	n	L227	L280	L283	old_in	old_out	old_ref	unknown	rawmatch	rawmiss	M_in	M_out	M_ref	M_rawmiss	A_in	A_out	A_ref	A_rawmiss	B_in	B_out	B_ref	B_rawmiss	C_in	C_out	C_ref	C_rawmiss	D_in	D_out	D_ref	D_rawmiss
+matrix	total	1128	66	324	348	425	450	250	3	401	474	394	6	728	14	994	6	128	14	1054	6	68	61	1062	6	60	61	1062	6	60	61
+matrix	bevel below tolerance	2	0	2	0	0	0	2	0	0	0	0	0	2	0	0	0	2	0	0	0	2	0	2	0	0	0	2	0	0	0
+matrix	boss bevel gone	6	0	6	0	6	0	0	0	0	6	0	0	6	0	0	0	6	0	0	0	6	0	6	0	0	0	6	0	0	0
+matrix	concurrent apex	1	1	0	0	0	0	1	0	0	0	0	0	1	0	0	0	1	0	1	0	0	0	1	0	0	0	1	0	0	0
+matrix	existing build	400	6	4	0	394	6	0	0	386	14	394	6	0	14	394	6	0	14	394	6	0	14	394	6	0	14	394	6	0	14
+matrix	flush filled	30	30	0	0	6	15	9	0	0	21	0	0	30	0	0	0	30	0	30	0	0	24	30	0	0	24	30	0	0	24
+matrix	flush split	29	29	0	0	4	6	19	0	0	10	0	0	29	0	0	0	29	0	29	0	0	23	29	0	0	23	29	0	0	23
+matrix	group fills	60	0	30	30	0	39	21	0	0	39	0	0	60	0	60	0	0	0	60	0	0	0	60	0	0	0	60	0	0	0
+matrix	island fills	60	0	30	30	0	51	9	0	0	51	0	0	60	0	60	0	0	0	60	0	0	0	60	0	0	0	60	0	0	0
+matrix	one-axis slope and filled boss	12	0	6	6	9	0	3	0	9	0	0	0	12	0	12	0	0	0	12	0	0	0	12	0	0	0	12	0	0	0
+matrix	opening closes	60	0	30	30	6	27	27	0	6	27	0	0	60	0	0	0	60	0	0	0	60	0	0	0	60	0	0	0	60	0
+matrix	partly filled group	189	0	126	63	0	102	84	3	0	102	0	0	189	0	189	0	0	0	189	0	0	0	189	0	0	0	189	0	0	0
+matrix	pockets meet	99	0	15	84	0	75	24	0	0	75	0	0	99	0	99	0	0	0	99	0	0	0	99	0	0	0	99	0	0	0
+matrix	pockets meet + rib fills	60	0	15	45	0	54	6	0	0	54	0	0	60	0	60	0	0	0	60	0	0	0	60	0	0	0	60	0	0	0
+matrix	rib or bosses fill	120	0	60	60	0	75	45	0	0	75	0	0	120	0	120	0	0	0	120	0	0	0	120	0	0	0	120	0	0	0
+475	total	475	31	234	210	31	444	0	0	15	460	0	0	475	0	405	0	70	0	436	0	39	28	442	0	33	28	442	0	33	28
+475	boss bevel gone	6	0	6	0	6	0	0	0	0	6	0	0	6	0	0	0	6	0	0	0	6	0	6	0	0	0	6	0	0	0
+475	flush filled	21	21	0	0	6	15	0	0	0	21	0	0	21	0	0	0	21	0	21	0	0	21	21	0	0	21	21	0	0	21
+475	flush split	10	10	0	0	4	6	0	0	0	10	0	0	10	0	0	0	10	0	10	0	0	7	10	0	0	7	10	0	0	7
+475	group fills	39	0	18	21	0	39	0	0	0	39	0	0	39	0	39	0	0	0	39	0	0	0	39	0	0	0	39	0	0	0
+475	island fills	51	0	24	27	0	51	0	0	0	51	0	0	51	0	51	0	0	0	51	0	0	0	51	0	0	0	51	0	0	0
+475	one-axis slope and filled boss	9	0	6	3	9	0	0	0	9	0	0	0	9	0	9	0	0	0	9	0	0	0	9	0	0	0	9	0	0	0
+475	opening closes	33	0	24	9	6	27	0	0	6	27	0	0	33	0	0	0	33	0	0	0	33	0	0	0	33	0	0	0	33	0
+475	partly filled group	102	0	87	15	0	102	0	0	0	102	0	0	102	0	102	0	0	0	102	0	0	0	102	0	0	0	102	0	0	0
+475	pockets meet	75	0	9	66	0	75	0	0	0	75	0	0	75	0	75	0	0	0	75	0	0	0	75	0	0	0	75	0	0	0
+475	pockets meet + rib fills	54	0	12	42	0	54	0	0	0	54	0	0	54	0	54	0	0	0	54	0	0	0	54	0	0	0	54	0	0	0
+475	rib or bosses fill	75	0	48	27	0	75	0	0	0	75	0	0	75	0	75	0	0	0	75	0	0	0	75	0	0	0	75	0	0	0
+item2	total	30	2	8	7	10	14	6	0	9	15	14	0	16	0	28	0	2	0	29	0	1	0	30	0	0	0	30	0	0	0
+item2	boss bevel gone	1	0	1	0	1	0	0	0	0	1	0	0	1	0	0	0	1	0	0	0	1	0	1	0	0	0	1	0	0	0
+item2	existing build	14	1	0	0	7	4	3	0	7	4	14	0	0	0	14	0	0	0	14	0	0	0	14	0	0	0	14	0	0	0
+item2	flush split	1	1	0	0	0	1	0	0	0	1	0	0	1	0	0	0	1	0	1	0	0	0	1	0	0	0	1	0	0	0
+item2	island fills	3	0	1	2	0	3	0	0	0	3	0	0	3	0	3	0	0	0	3	0	0	0	3	0	0	0	3	0	0	0
+item2	one-axis slope and filled boss	2	0	1	1	2	0	0	0	2	0	0	0	2	0	2	0	0	0	2	0	0	0	2	0	0	0	2	0	0	0
+item2	partly filled group	3	0	3	0	0	3	0	0	0	3	0	0	3	0	3	0	0	0	3	0	0	0	3	0	0	0	3	0	0	0
+item2	pockets meet	4	0	1	3	0	2	2	0	0	2	0	0	4	0	4	0	0	0	4	0	0	0	4	0	0	0	4	0	0	0
+item2	rib or bosses fill	2	0	1	1	0	1	1	0	0	1	0	0	2	0	2	0	0	0	2	0	0	0	2	0	0	0	2	0	0	0
+item4	total	90	0	30	6	80	3	7	0	77	6	54	0	36	1	66	0	24	1	66	0	24	1	84	0	6	4	90	0	0	4
+item4	arms fill after bevel	18	0	12	6	17	0	1	0	17	0	0	0	18	0	0	0	18	0	0	0	18	0	15	0	3	0	18	0	0	0
+item4	existing build	54	0	0	0	54	0	0	0	54	0	54	0	0	1	54	0	0	1	54	0	0	1	54	0	0	1	54	0	0	1
+item4	local bevel gone	3	0	3	0	0	0	3	0	0	0	0	0	3	0	0	0	3	0	0	0	3	0	0	0	3	0	3	0	0	0
+item4	one-axis slope and filled boss	6	0	6	0	6	0	0	0	6	0	0	0	6	0	6	0	0	0	6	0	0	0	6	0	0	0	6	0	0	0
+item4	rib or bosses fill	6	0	6	0	0	3	3	0	0	3	0	0	6	0	6	0	0	0	6	0	0	0	6	0	0	0	6	0	0	0
+item4	sloping rib fills	3	0	3	0	3	0	0	0	0	3	0	0	3	0	0	0	3	0	0	0	3	0	3	0	0	3	3	0	0	3
+notch_extra	total	36	0	0	6	30	6	0	0	30	6	30	0	6	0	30	0	6	0	30	0	6	0	36	0	0	0	36	0	0	0
+notch_extra	existing build	30	0	0	0	30	0	0	0	30	0	30	0	0	0	30	0	0	0	30	0	0	0	30	0	0	0	30	0	0	0
+notch_extra	notch separates	6	0	0	6	0	6	0	0	0	6	0	0	6	0	0	0	6	0	0	0	6	0	6	0	0	0	6	0	0	0
+named	total	33	0	24	9	32	0	1	0	32	0	0	0	33	0	15	0	18	0	15	0	18	0	30	0	3	0	33	0	0	0
+named	arms fill after bevel	18	0	12	6	17	0	1	0	17	0	0	0	18	0	0	0	18	0	0	0	18	0	15	0	3	0	18	0	0	0
+named	one-axis slope and filled boss	15	0	12	3	15	0	0	0	15	0	0	0	15	0	15	0	0	0	15	0	0	0	15	0	0	0	15	0	0	0
+protected	total	463	22	228	213	0	463	0	0	0	463	0	0	463	0	408	0	55	0	430	0	33	18	436	0	27	18	436	0	27	18
+protected	flush filled	15	15	0	0	0	15	0	0	0	15	0	0	15	0	0	0	15	0	15	0	0	15	15	0	0	15	15	0	0	15
+protected	flush split	7	7	0	0	0	7	0	0	0	7	0	0	7	0	0	0	7	0	7	0	0	3	7	0	0	3	7	0	0	3
+protected	group fills	39	0	18	21	0	39	0	0	0	39	0	0	39	0	39	0	0	0	39	0	0	0	39	0	0	0	39	0	0	0
+protected	island fills	54	0	25	29	0	54	0	0	0	54	0	0	54	0	54	0	0	0	54	0	0	0	54	0	0	0	54	0	0	0
+protected	notch separates	6	0	0	6	0	6	0	0	0	6	0	0	6	0	0	0	6	0	0	0	6	0	6	0	0	0	6	0	0	0
+protected	opening closes	27	0	21	6	0	27	0	0	0	27	0	0	27	0	0	0	27	0	0	0	27	0	0	0	27	0	0	0	27	0
+protected	partly filled group	105	0	90	15	0	105	0	0	0	105	0	0	105	0	105	0	0	0	105	0	0	0	105	0	0	0	105	0	0	0
+protected	pockets meet	77	0	10	67	0	77	0	0	0	77	0	0	77	0	77	0	0	0	77	0	0	0	77	0	0	0	77	0	0	0
+protected	pockets meet + rib fills	54	0	12	42	0	54	0	0	0	54	0	0	54	0	54	0	0	0	54	0	0	0	54	0	0	0	54	0	0	0
+protected	rib or bosses fill	79	0	52	27	0	79	0	0	0	79	0	0	79	0	79	0	0	0	79	0	0	0	79	0	0	0	79	0	0	0
+all	total	1284	68	362	367	545	473	263	3	517	501	492	6	786	15	1118	6	160	15	1179	6	99	62	1212	6	66	65	1218	6	60	65
+all	arms fill after bevel	18	0	12	6	17	0	1	0	17	0	0	0	18	0	0	0	18	0	0	0	18	0	15	0	3	0	18	0	0	0
+all	bevel below tolerance	2	0	2	0	0	0	2	0	0	0	0	0	2	0	0	0	2	0	0	0	2	0	2	0	0	0	2	0	0	0
+all	boss bevel gone	7	0	7	0	7	0	0	0	0	7	0	0	7	0	0	0	7	0	0	0	7	0	7	0	0	0	7	0	0	0
+all	concurrent apex	1	1	0	0	0	0	1	0	0	0	0	0	1	0	0	0	1	0	1	0	0	0	1	0	0	0	1	0	0	0
+all	existing build	498	7	4	0	485	10	3	0	477	18	492	6	0	15	492	6	0	15	492	6	0	15	492	6	0	15	492	6	0	15
+all	flush filled	30	30	0	0	6	15	9	0	0	21	0	0	30	0	0	0	30	0	30	0	0	24	30	0	0	24	30	0	0	24
+all	flush split	30	30	0	0	4	7	19	0	0	11	0	0	30	0	0	0	30	0	30	0	0	23	30	0	0	23	30	0	0	23
+all	group fills	60	0	30	30	0	39	21	0	0	39	0	0	60	0	60	0	0	0	60	0	0	0	60	0	0	0	60	0	0	0
+all	island fills	63	0	31	32	0	54	9	0	0	54	0	0	63	0	63	0	0	0	63	0	0	0	63	0	0	0	63	0	0	0
+all	local bevel gone	3	0	3	0	0	0	3	0	0	0	0	0	3	0	0	0	3	0	0	0	3	0	0	0	3	0	3	0	0	0
+all	notch separates	6	0	0	6	0	6	0	0	0	6	0	0	6	0	0	0	6	0	0	0	6	0	6	0	0	0	6	0	0	0
+all	one-axis slope and filled boss	20	0	13	7	17	0	3	0	17	0	0	0	20	0	20	0	0	0	20	0	0	0	20	0	0	0	20	0	0	0
+all	opening closes	60	0	30	30	6	27	27	0	6	27	0	0	60	0	0	0	60	0	0	0	60	0	0	0	60	0	0	0	60	0
+all	partly filled group	192	0	129	63	0	105	84	3	0	105	0	0	192	0	192	0	0	0	192	0	0	0	192	0	0	0	192	0	0	0
+all	pockets meet	103	0	16	87	0	77	26	0	0	77	0	0	103	0	103	0	0	0	103	0	0	0	103	0	0	0	103	0	0	0
+all	pockets meet + rib fills	60	0	15	45	0	54	6	0	0	54	0	0	60	0	60	0	0	0	60	0	0	0	60	0	0	0	60	0	0	0
+all	rib or bosses fill	128	0	67	61	0	79	49	0	0	79	0	0	128	0	128	0	0	0	128	0	0	0	128	0	0	0	128	0	0	0
+all	sloping rib fills	3	0	3	0	3	0	0	0	0	3	0	0	3	0	0	0	3	0	0	0	3	0	3	0	0	3	3	0	0	3

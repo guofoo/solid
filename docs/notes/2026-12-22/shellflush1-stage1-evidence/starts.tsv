@@ -1,0 +1,27 @@
+replay	Tue Dec 22 19:30:34 PST 2026	cargo test --release --offline -p solid-model --test sf inspect_flush -- --nocapture
+trace	Tue Dec 22 19:31:42 PST 2026	cargo test --release --offline -p solid-model --test sf one -- --exact --nocapture
+Ktrace	Tue Dec 22 19:32:23 PST 2026	cargo test --release --offline -p solid-model --test sf one -- --exact --nocapture
+Ktrace2	Tue Dec 22 19:32:48 PST 2026	cargo test --release --offline -p solid-model --test sf one -- --exact --nocapture
+Kkernel	Tue Dec 22 19:33:15 PST 2026	cargo test --release --offline --manifest-path /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellflush1/kernel/Cargo.toml
+Kprobe	Tue Dec 22 19:38:00 PST 2026	cargo test --release --offline -p solid-model --test sf matrix -- --exact --nocapture
+Ktrack	Tue Dec 22 19:38:52 PST 2026	cargo test --release --offline -p solid-model --test sf tracked_shells -- --exact --nocapture
+Kvolumes	Tue Dec 22 19:39:32 PST 2026	tools/gate/volumes.sh
+Kfacade	Tue Dec 22 19:40:50 PST 2026	cargo test --release --offline -p makepad-csg-brep-model
+Ksmall	Tue Dec 22 20:22:29 PST 2026	cargo test --release --offline -p solid-model --test sf matrix -- --exact --nocapture
+basesmall	Tue Dec 22 20:22:50 PST 2026	cargo test --release --offline -p solid-model --test sf matrix -- --exact --nocapture
+baseprobe	Tue Dec 22 20:23:02 PST 2026	cargo test --release --offline -p solid-model --test sf matrix -- --exact --nocapture
+basetrack	Tue Dec 22 20:23:52 PST 2026	cargo test --release --offline -p solid-model --test sf tracked_shells -- --exact --nocapture
+gluesmall	Tue Dec 22 20:24:31 PST 2026	cargo test --release --offline -p solid-model --test sf matrix -- --exact --nocapture
+Fsmall	Tue Dec 22 20:24:45 PST 2026	cargo test --release --offline -p solid-model --test sf matrix -- --exact --nocapture
+Fprobe	Tue Dec 22 20:24:57 PST 2026	cargo test --release --offline -p solid-model --test sf matrix -- --exact --nocapture
+Ftrack	Tue Dec 22 20:25:28 PST 2026	cargo test --release --offline -p solid-model --test sf tracked_shells -- --exact --nocapture
+Fvolumes	Tue Dec 22 20:26:02 PST 2026	tools/gate/volumes.sh
+Ffacade	Tue Dec 22 20:27:13 PST 2026	cargo test --release --offline -p makepad-csg-brep-model
+Fendprobe	Tue Dec 22 21:06:48 PST 2026	cargo test --release --offline -p solid-model --test sf matrix -- --exact --nocapture
+Fstep	Tue Dec 22 21:07:30 PST 2026	cargo test --release --offline -p solid-model --test shell_documents step_walls_meet_the_shoulder_at_their_own_planes
+baseendprobe	Tue Dec 22 21:07:45 PST 2026	cargo test --release --offline -p solid-model --test sf matrix -- --exact --nocapture
+Kendprobe	Tue Dec 22 21:08:28 PST 2026	cargo test --release --offline -p solid-model --test sf matrix -- --exact --nocapture
+Kstep	Tue Dec 22 21:09:27 PST 2026	cargo test --release --offline -p solid-model --test shell_documents step_walls_meet_the_shoulder_at_their_own_planes
+Kpinprobe	Tue Dec 22 21:10:08 PST 2026	cargo test --release --offline -p solid-model --test sf -- --nocapture
+basepinprobe	Tue Dec 22 21:10:19 PST 2026	cargo test --release --offline -p solid-model --test sf -- --nocapture
+checksmall	Tue Dec 22 21:10:50 PST 2026	cargo test --release --offline -p solid-model --test sf matrix -- --exact --nocapture

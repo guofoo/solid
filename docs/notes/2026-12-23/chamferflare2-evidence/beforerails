@@ -1,0 +1,197 @@
+//! A straight cut ends at the stock's trims. Measure in the run's
+//! frame, and keep the four expected contacts for the result check.
+use crate::topology::{edge_key, weld_key};
+use makepad_csg_cad::{EdgeChain, EdgeShape};
+use makepad_csg_math::Vec3d;
+use makepad_csg_mesh::TriMesh;
+use std::collections::HashMap;
+
+const EPS: f64 = 1e-7;
+fn key(p: Vec3d) -> [i64; 3] {
+    weld_key([p.x, p.y, p.z])
+}
+
+// The display can chain over a shallow corner: the third edge is
+// below its crease angle. Separate open polygonal runs at turns too
+// large for chords of a sampled arc. Leave tangent runs together.
+pub(super) fn polygon(chain: EdgeChain) -> Vec<EdgeChain> {
+    if chain.closed || chain.concave || !matches!(chain.shape, EdgeShape::Curve) {
+        return vec![chain];
+    }
+    let p = &chain.points;
+    let mut turns = vec![0];
+    for i in 1..p.len() - 1 {
+        let prev = (p[i] - p[i - 1]).normalize();
+        let next = (p[i + 1] - p[i]).normalize();
+        if prev.dot(next) < 1. - 1e-10 {
+            turns.push(i)
+        }
+    }
+    turns.push(p.len() - 1);
+    for w in turns.windows(3) {
+        let [a, b, c] = [p[w[0]], p[w[1]], p[w[2]]];
+        let turn = (b - a)
+            .normalize()
+            .dot((c - b).normalize())
+            .clamp(-1., 1.)
+            .acos();
+        // A chord of length d turning through t has sagitta d/2 tan(t/4).
+        if 0.5 * a.distance(b).min(c.distance(b)) * (turn / 4.).tan() <= crate::exact::DISPLAY_CHORD
+        {
+            return vec![chain];
+        }
+    }
+    turns
+        .windows(2)
+        .map(|w| {
+            let (i, j) = (w[0], w[1]);
+            let (n1, n2) = chain.segment_normals[i];
+            EdgeChain {
+                points: p[i..=j].to_vec(),
+                closed: false,
+                concave: false,
+                n1,
+                n2,
+                segment_normals: chain.segment_normals[i..j].to_vec(),
+                shape: EdgeShape::Line { a: p[i], b: p[j] },
+                bend_deg: n1.dot(n2).clamp(-1., 1.).acos().to_degrees(),
+            }
+        })
+        .collect()
+}
+
+pub(super) struct End {
+    point: Vec3d,
+    inward: Vec3d,
+    normal: Vec3d,
+}
+impl End {
+    // A point on the stock face alone proves nothing: an uncut
+    // corner still contains it. Require a rail of the new bevel
+    // (or chord of the round) running in from the contact.
+    pub(super) fn complete(&self, mesh: &TriMesh) -> bool {
+        mesh.triangles.iter().any(|tri| {
+            let p = tri.map(|i| mesh.vertices[i as usize] - self.point);
+            p.iter().all(|v| v.dot(self.normal).abs() <= EPS)
+                && p.iter().any(|v| v.length() <= EPS)
+                && p.iter()
+                    .any(|v| v.dot(self.inward) > EPS && v.cross(self.inward).length() <= EPS)
+        })
+    }
+}
+
+// Interior diagonals of a planar patch occur twice.
+fn boundary(mesh: &TriMesh, a: Vec3d, normal: Vec3d) -> impl Iterator<Item = (Vec3d, Vec3d)> {
+    let mut edges = HashMap::new();
+    for tri in &mesh.triangles {
+        let p = tri.map(|i| mesh.vertices[i as usize]);
+        if p.iter().any(|v| (*v - a).dot(normal).abs() > EPS) {
+            continue;
+        }
+        for i in 0..3 {
+            let (x, y) = (p[i], p[(i + 1) % 3]);
+            let k = edge_key([key(x), key(y)]);
+            if edges.remove(&k).is_none() {
+                edges.insert(k, (x, y));
+            }
+        }
+    }
+    edges.into_values()
+}
+
+// Walk only from this end, excluding holes, remote copies and the far
+// side of a support. Keep the widest reach even if the trim turns back.
+fn trim(mesh: &TriMesh, start: Vec3d, out: Vec3d, offset: Vec3d) -> Option<(Vec3d, f64)> {
+    let across = offset.normalize();
+    let width = offset.length();
+    let mut edges = HashMap::<_, Vec<_>>::new();
+    for (x, y) in boundary(mesh, start, out.cross(across)) {
+        edges.entry(key(x)).or_default().push(y);
+        edges.entry(key(y)).or_default().push(x);
+    }
+    let mut reach = 0f64;
+    let mut p = start;
+    let mut prev = start;
+    for _ in 0..edges.len() {
+        let mut next = edges
+            .get(&key(p))?
+            .iter()
+            .copied()
+            .filter(|&q| key(q) != key(prev) && (p != start || (q - p).dot(across) > EPS));
+        let q = next.next()?;
+        if next.next().is_some() {
+            return None;
+        }
+        if (q - start).dot(across) >= width - EPS {
+            let end = p + (q - p) * ((width - (p - start).dot(across)) / (q - p).dot(across));
+            return Some((end, reach.max((end - start).dot(out))));
+        }
+        reach = reach.max((q - start).dot(out));
+        prev = p;
+        p = q;
+    }
+    None
+}
+
+// On a cylinder cut flat the first facet may end before the setback.
+// At a square cap find the actual intersection of its rim and the tool
+// section. The two rails must be distinct.
+fn cap(mesh: &TriMesh, start: Vec3d, out: Vec3d, profile: &[Vec3d], first: bool) -> Option<End> {
+    let mut hits = Vec::new();
+    for (a, b) in boundary(mesh, start, out) {
+        let edge = b - a;
+        for (i, w) in profile.windows(2).enumerate() {
+            let u = w[1] - w[0];
+            let denom = u.cross(edge).dot(out);
+            if denom.abs() < 1e-16 {
+                continue;
+            }
+            let d = a - start - w[0];
+            let t = d.cross(edge).dot(out) / denom;
+            let s = d.cross(u).dot(out) / denom;
+            if (-EPS..=1. + EPS).contains(&t) && (-EPS..=1. + EPS).contains(&s) {
+                hits.push((
+                    i as f64 + t,
+                    End {
+                        point: start + w[0] + u * t,
+                        inward: -out,
+                        normal: out.cross(u).normalize(),
+                    },
+                ));
+            }
+        }
+    }
+    hits.sort_by(|a, b| a.0.total_cmp(&b.0));
+    if hits.first()?.1.point.distance(hits.last()?.1.point) < EPS {
+        return None;
+    }
+    if first {
+        Some(hits.remove(0).1)
+    } else {
+        Some(hits.pop()?.1)
+    }
+}
+
+pub(super) fn trace(
+    mesh: &TriMesh,
+    start: Vec3d,
+    out: Vec3d,
+    profile: &[Vec3d],
+    ends: &mut Vec<End>,
+) -> Option<f64> {
+    let n = profile.len();
+    let mut reach = 0f64;
+    for (i, j) in [(0, 1), (n - 1, n - 2)] {
+        if let Some((point, d)) = trim(mesh, start, out, profile[i]) {
+            ends.push(End {
+                point,
+                inward: -out,
+                normal: out.cross(profile[j] - profile[i]).normalize(),
+            });
+            reach = reach.max(d);
+        } else {
+            ends.push(cap(mesh, start, out, profile, i == 0)?);
+        }
+    }
+    Some(reach)
+}

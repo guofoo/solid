@@ -1,0 +1,15 @@
+name	date	exit	wall_seconds	passed	failed	ignored	time	command
+engine	Tue Dec 22 21:31:40 PST 2026	0	1744	554	0	0	real 1743.78 user 3296.97 sys 83.63 	cargo test --release --offline --no-fail-fast -p solid-engine
+kernel_off	Tue Dec 22 22:00:49 PST 2026	101	234	0	1	0	real 234.67 user 741.82 sys 9.97 	cargo test --release --offline --manifest-path /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellflush1/kernel/Cargo.toml inset_step_has_both_triple_points
+kernel	Tue Dec 22 22:04:43 PST 2026	0	206	2591	0	0	real 205.47 user 765.18 sys 7.91 	cargo test --release --offline --manifest-path /private/tmp/claude-501/s/283008210176/scratchpad/codex/shellflush1/kernel/Cargo.toml
+model_off	Tue Dec 22 22:08:18 PST 2026	101	32	0	2	0	real 32.05 user 56.63 sys 6.70 	cargo test --release --offline -p solid-model --test shell_flush
+model_on	Tue Dec 22 22:08:52 PST 2026	0	29	2	0	0	real 29.54 user 57.18 sys 6.07 	cargo test --release --offline -p solid-model --test shell_flush
+probe_mixed	Tue Dec 22 22:10:43 PST 2026	0	2	1	0	0	real 1.75 user 1.77 sys 0.27 	cargo test --release --offline -p makepad-csg-brep-model --test flush_probe -- --nocapture
+probe_tracked	Tue Dec 22 22:10:45 PST 2026	0	37	1	0	0	real 37.61 user 43.49 sys 0.52 	cargo test --release --offline -p solid-model --test flush_probe -- --nocapture
+probe_figures	Tue Dec 22 22:11:22 PST 2026	0	52	1	0	0	real 51.94 user 71.24 sys 3.50 	cargo test --release --offline -p solid-model --test flush_probe -- --nocapture
+roundtrip	Tue Dec 22 22:12:18 PST 2026	0	21	1	0	0	real 20.49 user 19.15 sys 0.63 	cargo test --release --offline -p solid-model --test sketch_file_roundtrip every_tracked_part_round_trips
+volumes	Tue Dec 22 22:12:39 PST 2026	0	80	39	0	0	real 80.38 user 237.31 sys 2.14 	tools/gate/volumes.sh
+model_rest	Tue Dec 22 22:13:59 PST 2026	0	368	47	0	0	real 367.87 user 1302.56 sys 7.37 	cargo test --release --offline -p solid-model --no-fail-fast --test shell_documents --test shell_walls --test chamfer_runs
+facade	Tue Dec 22 22:20:07 PST 2026	0	2670	94	0	10	real 2670.09 user 5818.78 sys 13.14 	cargo test --release --offline -p makepad-csg-brep-model
+display_off	Tue Dec 22 23:04:41 PST 2026	101	36	0	2	0	real 36.57 user 58.54 sys 6.06 	cargo test --release --offline -p solid-model --test shell_flush
+display_on	Tue Dec 22 23:05:18 PST 2026	0	33	2	0	0	real 33.21 user 59.86 sys 6.20 	cargo test --release --offline -p solid-model --test shell_flush

@@ -1,0 +1,28 @@
+diff --git a/crates/engine/src/finish/rails.rs b/crates/engine/src/finish/rails.rs
+index b2d1c26b..d35d83f2 100644
+--- a/crates/engine/src/finish/rails.rs
++++ b/crates/engine/src/finish/rails.rs
+@@ -80,13 +80,21 @@ impl End {
+             let p = self.point;
+             return super::mesh_distance_below(mesh, [p.x, p.y, p.z], weld);
+         }
+-        mesh.triangles.iter().any(|tri| {
++        let ok = mesh.triangles.iter().any(|tri| {
+             let p = tri.map(|i| mesh.vertices[i as usize] - self.point);
+             p.iter().all(|v| v.dot(self.normal).abs() <= EPS)
+                 && p.iter().any(|v| v.length() <= EPS)
+                 && p.iter()
+                     .any(|v| v.dot(self.inward) > EPS && v.cross(self.inward).length() <= EPS)
+-        })
++        });
++        if !ok {
++          eprintln!("CHECK {size} p {:?} normal {:?} inward {:?}",self.point,self.normal,self.inward);
++          for tri in &mesh.triangles{
++            let p=tri.map(|i|mesh.vertices[i as usize]-self.point);
++            if p.iter().any(|v|v.length()<size*0.01){eprintln!("facet {p:?}");}
++          }
++        }
++        ok
+     }
+ }
+ 

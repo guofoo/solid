@@ -1,0 +1,25 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewQ/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.71s
+     Running tests/copy_frames.rs (target/release/build/solid-model/c2a7ee8511033239/out/copy_frames-c2a7ee8511033239)
+
+running 1 test
+test class::a_cut_and_a_copy_across_a_joined_cap_fail_in_mains_words ... FAILED
+
+failures:
+
+---- class::a_cut_and_a_copy_across_a_joined_cap_fail_in_mains_words stdout ----
+
+thread 'class::a_cut_and_a_copy_across_a_joined_cap_fail_in_mains_words' (339526478) panicked at crates/model/tests/copy_frames/class.rs:253:5:
+assertion `left == right` failed
+  left: At([2.182820625238428, 10.000000000554683, 8.73128250151911])
+ right: Gone("Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    class::a_cut_and_a_copy_across_a_joined_cap_fail_in_mains_words
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.25s
+
+error: test failed, to rerun pass `-p solid-model --test copy_frames`

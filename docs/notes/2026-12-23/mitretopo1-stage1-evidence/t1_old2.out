@@ -1,0 +1,3 @@
+787 523
+Counter({('matrix', 'miss', 'outside', '0'): 417, ('matrix', 'miss', 'outside', '1'): 27, ('item4', 'match', 'inside', '0'): 23, ('matrix', 'match', 'inside', '0'): 15, ('item2', 'miss', 'outside', '0'): 10, ('matrix', 'miss', 'inside', '0'): 10, ('matrix', 'match', 'inside', '1'): 6, ('notch_extra', 'miss', 'outside', '0'): 6, ('item4', 'miss', 'outside', '0'): 3, ('item4', 'miss', 'inside', '0'): 3, ('item2', 'match', 'inside', '0'): 2, ('item2', 'miss', 'inside', '0'): 1})
+matches Counter({('one-axis slope and filled boss', 'inside'): 17, ('arms fill after bevel', 'inside'): 17, ('opening closes', 'inside'): 6, ('flush filled', 'inside'): 6})

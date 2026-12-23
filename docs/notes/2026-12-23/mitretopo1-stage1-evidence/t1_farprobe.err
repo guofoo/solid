@@ -1,0 +1,155 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/runR1/crates/model)
+warning: variants `Draft` and `StraightLoft` are never constructed
+  --> crates/model/tests/shell_mitres/cases.rs:8:5
+   |
+ 7 | pub enum Stock {
+   |          ----- variants in this enum
+ 8 |     Draft(f64), // side slope, positive inward
+   |     ^^^^^
+ 9 |     Loft,
+10 |     StraightLoft,
+   |     ^^^^^^^^^^^^
+   |
+   = note: `Stock` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `layout` and `first_event` are never read
+  --> crates/model/tests/shell_mitres/cases.rs:57:9
+   |
+51 | pub struct Case {
+   |            ---- fields in this struct
+...
+57 |     pub layout: &'static str,
+   |         ^^^^^^
+58 |     pub first_event: f64,
+   |         ^^^^^^^^^^^
+   |
+   = note: `Case` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: `solid-model` (test "topo_far") generated 2 warnings
+    Finished `release` profile [optimized + debuginfo] target(s) in 8.44s
+     Running tests/topo_far.rs (target/release/build/solid-model/3fc67c96ce025817/out/topo_far-3fc67c96ce025817)
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR wedge_one_4.05 0 67108864 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR wedge_one_4.05 0 100000000 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+REACHED
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+FAR wedge_one_4.05 0 60000000 Some("The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.")
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR wedge_one_4.05 1 67108864 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR wedge_one_4.05 1 100000000 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+REACHED
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+FAR wedge_one_4.05 1 60000000 Some("The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.")
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR wedge_one_4.05 2 67108864 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR wedge_one_4.05 2 100000000 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+REACHED
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+FAR wedge_one_4.05 2 60000000 Some("The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.")
+REACHED
+MEAS	far_decline	mesh	L283	refused	-	-	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+FAR wedge_touch_4 0 67108864 Some("The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.")
+REACHED
+MEAS	far_decline	mesh	L283	refused	-	-	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+FAR wedge_touch_4 0 100000000 Some("The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.")
+REACHED
+MEAS	far_decline	mesh	L283	refused	-	-	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+FAR wedge_touch_4 0 60000000 Some("The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.")
+MEAS	far_decline	mesh	L283	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR wedge_touch_4 1 67108864 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+REACHED
+MEAS	far_decline	mesh	L283	refused	-	-	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+FAR wedge_touch_4 1 100000000 Some("The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.")
+REACHED
+MEAS	far_decline	mesh	L283	refused	-	-	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+FAR wedge_touch_4 1 60000000 Some("The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.")
+MEAS	far_decline	mesh	L283	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR wedge_touch_4 2 67108864 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+MEAS	far_decline	mesh	L283	refused	-	-	-	-	-	-	-	-	The body could not be hollowed with 4 mm walls. Try a thinner wall.
+FAR wedge_touch_4 2 100000000 Some("The body could not be hollowed with 4 mm walls. Try a thinner wall.")
+MEAS	far_decline	mesh	L283	refused	-	-	-	-	-	-	-	-	The body could not be hollowed with 4 mm walls. Try a thinner wall.
+FAR wedge_touch_4 2 60000000 Some("The body could not be hollowed with 4 mm walls. Try a thinner wall.")
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR f3_2.5 0 67108864 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR f3_2.5 0 100000000 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR f3_2.5 0 60000000 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR f3_2.5 1 67108864 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The body could not be hollowed with 2.5 mm walls. Try a thinner wall.
+FAR f3_2.5 1 100000000 Some("The body could not be hollowed with 2.5 mm walls. Try a thinner wall.")
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR f3_2.5 1 60000000 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR f3_2.5 2 67108864 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR f3_2.5 2 100000000 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR f3_2.5 2 60000000 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+REACHED
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+FAR f4_out_6.5 0 67108864 Some("The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.")
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR f4_out_6.5 0 100000000 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+REACHED
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+FAR f4_out_6.5 0 60000000 Some("The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.")
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR f4_out_6.5 1 67108864 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR f4_out_6.5 1 100000000 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR f4_out_6.5 1 60000000 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+REACHED
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+FAR f4_out_6.5 2 67108864 Some("The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.")
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR f4_out_6.5 2 100000000 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR f4_out_6.5 2 60000000 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR f6_2 0 67108864 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR f6_2 0 100000000 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR f6_2 0 60000000 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR f6_2 1 67108864 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR f6_2 1 100000000 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR f6_2 1 60000000 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+REACHED
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.
+FAR f6_2 2 67108864 Some("The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.")
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR f6_2 2 100000000 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+MEAS	far_decline	mesh	L280	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR f6_2 2 60000000 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+MEAS	far_decline	mesh	L227	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR f8_flush_1 0 67108864 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+MEAS	far_decline	mesh	L227	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR f8_flush_1 0 100000000 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+MEAS	far_decline	mesh	L227	refused	-	-	-	-	-	-	-	-	The body could not be hollowed with 1 mm walls. Try a thinner wall.
+FAR f8_flush_1 0 60000000 Some("The body could not be hollowed with 1 mm walls. Try a thinner wall.")
+MEAS	far_decline	mesh	L227	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR f8_flush_1 1 67108864 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+MEAS	far_decline	mesh	L227	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR f8_flush_1 1 100000000 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+MEAS	far_decline	mesh	L227	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR f8_flush_1 1 60000000 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+MEAS	far_decline	mesh	L227	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR f8_flush_1 2 67108864 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+MEAS	far_decline	mesh	L227	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR f8_flush_1 2 100000000 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+MEAS	far_decline	mesh	L227	refused	-	-	-	-	-	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+FAR f8_flush_1 2 60000000 Some("The shell did not leave the requested walls and cavity. Try another thickness.")
+real 19.29
+user 29.24
+sys 3.49

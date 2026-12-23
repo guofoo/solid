@@ -1,0 +1,79 @@
+case	transform	entry	expect_build	handV	route	rawV	shownV	stepV	refusal
+outside_boss3	base	mesh	true	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+outside_boss3	base	new	true	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+outside_boss3	base	cmd	true	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+outside_in_hole	base	mesh	true	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+outside_in_hole	base	new	true	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+outside_in_hole	base	cmd	true	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+inside_face	base	mesh	false	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+inside_face	base	new	false	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+inside_face	base	cmd	false	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+on_edge	base	mesh	false	59693.607002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+on_edge	base	new	false	59693.607002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+on_edge	base	cmd	false	59693.607002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+on_hole_rim	base	mesh	false	60430.887002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+on_hole_rim	base	new	false	60430.887002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+on_hole_rim	base	cmd	false	60430.887002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+on_second_patch	base	mesh	false	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+on_second_patch	base	new	false	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+on_second_patch	base	cmd	false	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+outside_boss3	rot_x30	mesh	true	59939.367002	tri	59907.626878	59907.627	0.001000	-
+outside_boss3	rot_x45	mesh	true	59939.367002	tri	59907.626864	59907.627	0.001000	-
+outside_boss3	rot_x90	mesh	true	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+outside_boss3	rot_y30	mesh	true	59939.367002	refused	-	-	-	The shell walls do not close. Change the thickness or choose another opening.
+outside_boss3	rot_y45	mesh	true	59939.367002	refused	-	-	-	The shell walls do not close. Change the thickness or choose another opening.
+outside_boss3	rot_y90	mesh	true	59939.367002	tri	59907.626864	59907.627	0.001000	-
+outside_boss3	rot_z30	mesh	true	59939.367002	tri	59907.626864	59907.627	0.001000	-
+outside_boss3	rot_z45	mesh	true	59939.367002	tri	59907.626865	59907.627	0.001000	-
+outside_boss3	rot_z90	mesh	true	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+outside_boss3	mirror_yz	mesh	true	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+outside_boss3	mirror_xz	mesh	true	59939.367002	tri	59907.626864	59907.627	0.001000	-
+outside_boss3	mirror_xy	mesh	true	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+outside_boss3	move_1m	mesh	true	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+outside_boss3	move_1km	mesh	true	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+outside_boss3	move_100km	mesh	true	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+outside_in_hole	rot_x30	mesh	true	59939.367002	refused	-	-	-	The shell walls do not close. Change the thickness or choose another opening.
+outside_in_hole	rot_x45	mesh	true	59939.367002	tri	59907.626861	59907.627	0.001000	-
+outside_in_hole	rot_x90	mesh	true	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+outside_in_hole	rot_y30	mesh	true	59939.367002	tri	59907.626865	59907.627	0.001000	-
+outside_in_hole	rot_y45	mesh	true	59939.367002	refused	-	-	-	The shell walls do not close. Change the thickness or choose another opening.
+outside_in_hole	rot_y90	mesh	true	59939.367002	tri	59907.626864	59907.627	0.001000	-
+outside_in_hole	rot_z30	mesh	true	59939.367002	tri	59907.626864	59907.627	0.001000	-
+outside_in_hole	rot_z45	mesh	true	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+outside_in_hole	rot_z90	mesh	true	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+outside_in_hole	mirror_yz	mesh	true	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+outside_in_hole	mirror_xz	mesh	true	59939.367002	tri	59907.626864	59907.627	0.001000	-
+outside_in_hole	mirror_xy	mesh	true	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+outside_in_hole	move_1m	mesh	true	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+outside_in_hole	move_1km	mesh	true	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+outside_in_hole	move_100km	mesh	true	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+on_hole_rim	rot_x30	mesh	false	60430.887002	refused	-	-	-	The shell walls do not close. Change the thickness or choose another opening.
+on_hole_rim	rot_x45	mesh	false	60430.887002	tri	60300.824351	60300.824	0.001000	-
+on_hole_rim	rot_x90	mesh	false	60430.887002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+on_hole_rim	rot_y30	mesh	false	60430.887002	tri	60397.727247	60397.727	0.001000	-
+on_hole_rim	rot_y45	mesh	false	60430.887002	refused	-	-	-	The shell walls do not close. Change the thickness or choose another opening.
+on_hole_rim	rot_y90	mesh	false	60430.887002	tri	60397.727274	60397.727	0.001000	-
+on_hole_rim	rot_z30	mesh	false	60430.887002	tri	60397.727274	60397.727	0.001000	-
+on_hole_rim	rot_z45	mesh	false	60430.887002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+on_hole_rim	rot_z90	mesh	false	60430.887002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+on_hole_rim	mirror_yz	mesh	false	60430.887002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+on_hole_rim	mirror_xz	mesh	false	60430.887002	tri	60397.727263	60397.727	0.001000	-
+on_hole_rim	mirror_xy	mesh	false	60430.887002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+on_hole_rim	move_1m	mesh	false	60430.887002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+on_hole_rim	move_1km	mesh	false	60430.887002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+on_hole_rim	move_100km	mesh	false	60430.887002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+on_second_patch	rot_x30	mesh	false	59939.367002	tri	59865.731226	59865.731	0.001000	-
+on_second_patch	rot_x45	mesh	false	59939.367002	tri	59807.333270	59807.333	0.001000	-
+on_second_patch	rot_x90	mesh	false	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+on_second_patch	rot_y30	mesh	false	59939.367002	tri	59865.731247	59865.731	0.001000	-
+on_second_patch	rot_y45	mesh	false	59939.367002	refused	-	-	-	The shell walls do not close. Change the thickness or choose another opening.
+on_second_patch	rot_y90	mesh	false	59939.367002	tri	59865.731240	59865.731	0.001000	-
+on_second_patch	rot_z30	mesh	false	59939.367002	tri	59865.731227	59865.731	0.001000	-
+on_second_patch	rot_z45	mesh	false	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+on_second_patch	rot_z90	mesh	false	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+on_second_patch	mirror_yz	mesh	false	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+on_second_patch	mirror_xz	mesh	false	59939.367002	tri	59865.731240	59865.731	0.001000	-
+on_second_patch	mirror_xy	mesh	false	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+on_second_patch	move_1m	mesh	false	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+on_second_patch	move_1km	mesh	false	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.
+on_second_patch	move_100km	mesh	false	59939.367002	refused	-	-	-	The shell did not leave the requested walls and cavity. Try another thickness.

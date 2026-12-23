@@ -1,0 +1,79 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewS/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.72s
+     Running tests/sc2_saved.rs (target/release/build/solid-model/9db06b06e1ce0bc4/out/sc2_saved-9db06b06e1ce0bc4)
+
+running 1 test
+== opened floor
+   item 1 "Sketch 1"
+   item 2 "Extrude 1" builds exact volume 12000.000000
+   item 3 "Hole 1" builds exact volume 11968.584073
+   item 4 "Shell 1" builds exact volume 5026.778745
+   item 5 "Sketch 2" sketch at [0.0, 0.0, 2.0] normal [0.0, 0.0, 1.0]
+   item 6 "Hole 2" builds exact volume 5020.495559
+== opened wall-x
+   item 1 "Sketch 1"
+   item 2 "Extrude 1" builds exact volume 12000.000000
+   item 3 "Hole 1" builds exact volume 11968.584073
+   item 4 "Shell 1" builds exact volume 5026.778745
+   item 5 "Sketch 2" sketch at [18.0, 0.0, 0.0] normal [-1.0, 0.0, 0.0]
+== opened wall-y
+   item 1 "Sketch 1"
+   item 2 "Extrude 1" builds exact volume 12000.000000
+   item 3 "Hole 1" builds exact volume 11968.584073
+   item 4 "Shell 1" builds exact volume 5026.778745
+   item 5 "Sketch 2" sketch at [0.0, 22.0, 0.0] normal [0.0, 1.0, 0.0]
+== opened fillet
+   item 1 "Sketch 1"
+   item 2 "Extrude 1" builds exact volume 12000.000000
+   item 3 "Hole 1" builds exact volume 11968.584073
+   item 4 "Shell 1" builds exact volume 5026.778745
+   item 5 "Fillet 1" builds exact volume 5027.851754
+== opened strip-hole
+   item 1 "Sketch 1"
+   item 2 "Extrude 1" builds exact volume 12000.000000
+   item 3 "Hole 1" builds exact volume 11968.584073
+   item 4 "Shell 1" builds exact volume 5026.778745
+   item 5 "Hole 2" builds exact volume 5026.160013
+== opened strip-radial
+   item 1 "Sketch 1"
+   item 2 "Extrude 1" builds exact volume 12000.000000
+   item 3 "Hole 1" builds exact volume 11968.584073
+   item 4 "Shell 1" builds exact volume 5026.778745
+== opened strip-edge
+   item 1 "Sketch 1"
+   item 2 "Extrude 1" builds exact volume 12000.000000
+   item 3 "Hole 1" builds exact volume 11968.584073
+   item 4 "Shell 1" builds exact volume 5026.778745
+   item 5 "Fillet 1" fails: The edge is no longer at the stored point. Pick it again.
+== opened strip-sketch
+   item 1 "Sketch 1"
+   item 2 "Extrude 1" builds exact volume 12000.000000
+   item 3 "Hole 1" builds exact volume 11968.584073
+   item 4 "Shell 1" builds exact volume 5026.778745
+== undo and redo
+   opened, wall 2: shell exact true volume 5026.778745; sharp 5026.778745, rolled 5019.911486
+   edited, wall 2.5: shell exact true volume 6069.717899; sharp 6069.717899, rolled 6059.658437
+   undone, wall 2: shell exact true volume 5026.778745; sharp 5026.778745, rolled 5019.911486
+   redone, wall 2.5: shell exact true volume 6069.717899; sharp 6069.717899, rolled 6059.658437
+   undone again, wall 2: shell exact true volume 5026.778745; sharp 5026.778745, rolled 5019.911486
+   item 1 "Sketch 1"
+   item 2 "Extrude 1" builds exact volume 12000.000000
+   item 3 "Hole 1" builds exact volume 11968.584073
+   item 4 "Shell 1" builds exact volume 5026.778745
+   item 5 "Sketch 2" sketch at [0.0, 0.0, 2.0] normal [0.0, 0.0, 1.0]
+   item 6 "Hole 2" builds exact volume 5020.495559
+== save: the text is the same as the file opened
+   saved and opened, wall 2: shell exact true volume 5026.778745; sharp 5026.778745, rolled 5019.911486
+   item 1 "Sketch 1"
+   item 2 "Extrude 1" builds exact volume 12000.000000
+   item 3 "Hole 1" builds exact volume 11968.584073
+   item 4 "Shell 1" builds exact volume 5026.778745
+   item 5 "Sketch 2" sketch at [0.0, 0.0, 2.0] normal [0.0, 0.0, 1.0]
+   item 6 "Hole 2" builds exact volume 5020.495559
+test saved_files ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.10s
+
+real 5.31
+user 5.09
+sys 0.34

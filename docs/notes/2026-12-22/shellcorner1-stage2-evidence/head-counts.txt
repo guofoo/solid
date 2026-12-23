@@ -1,0 +1,105 @@
+GAINED LF-4.9-0 S 11886.121959652 (main refused)
+GAINED LJ-0.5-0 S 1941.517797056 (main approx)
+GAINED LJ-1-0 S 3711.993237010 (main approx)
+GAINED LJ-2-0 S 6748.787656261 (main approx)
+GAINED LJ-4.9-0 S 11885.663486019 (main refused)
+ROLLED LE-1-0 4055.203492344 same as main to 9 decimals
+ROLLED LE-1-1 2865.754388037 same as main to 9 decimals
+ROLLED LE-2-0 7394.460093237 same as main to 9 decimals
+ROLLED LE-2-1 5335.681348708 same as main to 9 decimals
+GAINED UF-4.9-0 S 19804.521959656 (main refused)
+GAINED UJ-0.5-0 S 3101.517797064 (main approx)
+GAINED UJ-1-0 S 5951.993237023 (main approx)
+GAINED UJ-2-0 S 10908.787656272 (main approx)
+GAINED UJ-4.9-0 S 19804.063486020 (main refused)
+ROLLED UE-0.5-0 3279.451302088 same as main to 9 decimals
+ROLLED UE-0.5-1 2263.265467389 same as main to 9 decimals
+ROLLED UE-1-0 6293.486677653 same as main to 9 decimals
+ROLLED UE-1-1 4383.822971503 same as main to 9 decimals
+ROLLED UE-2-0 11549.309649162 same as main to 9 decimals
+ROLLED UE-2-1 8208.814089931 same as main to 9 decimals
+GAINED TF-4.9-0 S 15845.321959654 (main refused)
+GAINED TJ-0.5-0 S 2521.517797058 (main approx)
+GAINED TJ-1-0 S 4831.993237016 (main approx)
+GAINED TJ-2-0 S 8828.787656264 (main approx)
+GAINED TJ-4.9-0 S 15844.863486019 (main refused)
+ROLLED TE-1-0 5173.486677660 same as main to 9 decimals
+ROLLED TE-1-1 3623.822971516 same as main to 9 decimals
+ROLLED TE-2-0 9469.309649172 same as main to 9 decimals
+ROLLED TE-2-1 6768.814089948 same as main to 9 decimals
+GAINED SF-4.9-0 S 23724.521959655 (main refused)
+GAINED SJ-0.5-0 S 3501.517797064 (main approx)
+GAINED SJ-1-0 S 6751.993237023 (main approx)
+GAINED SJ-2-0 S 12508.787656274 (main approx)
+GAINED SJ-4.9-0 S 23724.063486020 (main refused)
+ROLLED SE-0.5-0 3679.451302093 same as main to 9 decimals
+ROLLED SE-0.5-1 2463.265467396 same as main to 9 decimals
+ROLLED SE-1-0 7093.486677671 same as main to 9 decimals
+ROLLED SE-1-1 4783.822971525 same as main to 9 decimals
+ROLLED SE-2-0 13149.309649193 same as main to 9 decimals
+ROLLED SE-2-1 9008.814089980 same as main to 9 decimals
+GAINED XF-4.9-0 S 19804.521959654 (main refused)
+GAINED XJ-0.5-0 S 3101.517797058 (main approx)
+GAINED XJ-1-0 S 5951.993237016 (main approx)
+GAINED XJ-2-0 S 10908.787656264 (main approx)
+GAINED XJ-4.9-0 S 19804.063486019 (main refused)
+ROLLED XE-1-0 6290.053048256 same as main to 9 decimals
+ROLLED XE-1-1 4379.960138445 same as main to 9 decimals
+ROLLED XE-2-0 11539.008760997 same as main to 9 decimals
+ROLLED XE-2-1 8195.079572412 same as main to 9 decimals
+NOTEXACT N_-1-0 approx (main not approx)
+NOTEXACT N_-1-1 approx (main not approx)
+NOTEXACT N_-1-2 approx (main not approx)
+NOTEXACT N_-2-0 approx (main not approx)
+NOTEXACT N_-2-1 approx (main not approx)
+NOTEXACT N_-2-2 approx (main not approx)
+NOTEXACT N_-4.9-0 approx (main not approx)
+NOTEXACT N_-4.9-1 approx (main not approx)
+NOTEXACT N_-4.9-2 approx (main not approx)
+ROLLED NF-1-0 3078.247779602 same as main to 9 decimals
+ROLLED NF-1-1 2441.955742883 same as main to 9 decimals
+ROLLED NF-1-2 1805.663706154 same as main to 9 decimals
+NOTEXACT NF-2-0 approx (main not approx)
+ROLLED NF-2-1 4296.001879089 same as main to 9 decimals
+ROLLED NF-2-2 3327.856330496 same as main to 9 decimals
+NOTEXACT NF-4.9-0 approx (main not approx)
+NOTEXACT NF-4.9-1 refused (main not refused)
+NOTEXACT NF-4.9-2 refused (main not refused)
+NOTEXACT NH-1-0 approx (main not approx)
+ROLLED NH-1-1 2410.540186501 same as main to 9 decimals
+ROLLED NH-1-2 1770.757532389 same as main to 9 decimals
+NOTEXACT NH-2-0 approx (main not approx)
+ROLLED NH-2-1 4193.885860439 same as main to 9 decimals
+ROLLED NH-2-2 3200.211307173 same as main to 9 decimals
+NOTEXACT NH-4.9-0 approx (main not approx)
+ROLLED NH-4.9-1 7310.182952031 same as main to 9 decimals
+ROLLED NH-4.9-2 6485.444619673 same as main to 9 decimals
+GAINED NJ-0.5-0 S 1633.517797055 (main approx)
+NOTEXACT NJ-1-0 approx (main not approx)
+ROLLED NJ-1-1 2437.315569786 same as main to 9 decimals
+ROLLED NJ-1-2 1800.507958266 same as main to 9 decimals
+NOTEXACT NJ-2-0 approx (main not approx)
+ROLLED NJ-2-1 4279.461336025 same as main to 9 decimals
+NOTEXACT NJ-2-2 refused (main not refused)
+NOTEXACT NJ-4.9-0 approx (main not approx)
+NOTEXACT NJ-4.9-1 refused (main not refused)
+NOTEXACT NJ-4.9-2 refused (main not refused)
+ROLLED NR-1-0 2974.796447368 same as main to 9 decimals
+ROLLED NR-1-1 2331.303085949 same as main to 9 decimals
+ROLLED NR-1-2 1687.809724519 same as main to 9 decimals
+NOTEXACT NR-2-0 approx (main not approx)
+ROLLED NR-2-1 4051.435508474 same as main to 9 decimals
+ROLLED NR-2-2 3033.608550885 same as main to 9 decimals
+ROLLED NR-4.9-0 8081.151889014 same as main to 9 decimals
+ROLLED NR-4.9-1 7062.161368463 same as main to 9 decimals
+ROLLED NR-4.9-2 6043.170847916 same as main to 9 decimals
+ROLLED NE-1-0 3418.053048252 same as main to 9 decimals
+ROLLED NE-1-1 2623.960138450 same as main to 9 decimals
+ROLLED NE-1-2 1829.867228635 same as main to 9 decimals
+NOTEXACT NE-2-0 approx (main not approx)
+ROLLED NE-2-1 4611.771742026 same as main to 9 decimals
+ROLLED NE-2-2 3322.015595842 same as main to 9 decimals
+ROLLED NE-4.9-0 9710.985660829 same as main to 9 decimals
+ROLLED NE-4.9-1 8245.624344936 same as main to 9 decimals
+ROLLED NE-4.9-2 6780.263029058 same as main to 9 decimals
+rows 432; exact on main and not on head 0; rolled on main and sharp on head, exact on both 256; still rolled on head 54; not exact on main and exact on head 26; not exact on head 24

@@ -1,0 +1,104 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/vendor/csg_brep_model)
+warning: function `twin_kernel` is never used
+   --> vendor/csg_brep_model/src/ops.rs:925:4
+    |
+925 | fn twin_kernel(k: &Kernel) -> Kernel {
+    |    ^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `makepad-csg-brep-model` (lib) generated 1 warning
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.99s
+     Running unittests src/lib.rs (target/release/build/makepad-csg-brep-model/c7a2a8346f875b34/out/makepad_csg_brep_model-c7a2a8346f875b34)
+
+running 3 tests
+test ops::shell_route_tests::the_scan_names_each_route ... ok
+test ops::shell_route_tests::a_mitre_that_passes_is_the_answer ... ok
+test ops::shell_route_tests::a_refused_mitre_leaves_nothing_for_the_rolling_offset ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 41 filtered out; finished in 1.32s
+
+     Running tests/chamfer_size.rs (target/release/build/makepad-csg-brep-model/fc03a32c7baf10ec/out/chamfer_size-fc03a32c7baf10ec)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+     Running tests/corners.rs (target/release/build/makepad-csg-brep-model/a5089c64a4060d74/out/corners-a5089c64a4060d74)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/corpus.rs (target/release/build/makepad-csg-brep-model/0b8dc998d88e767e/out/corpus-0b8dc998d88e767e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+     Running tests/face_width.rs (target/release/build/makepad-csg-brep-model/b40b92b51abbaebe/out/face_width-b40b92b51abbaebe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/fillet_words.rs (target/release/build/makepad-csg-brep-model/3533856ac9db0e24/out/fillet_words-3533856ac9db0e24)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/kept_answer.rs (target/release/build/makepad-csg-brep-model/578b923843539929/out/kept_answer-578b923843539929)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/kept_used.rs (target/release/build/makepad-csg-brep-model/b35957253e3401f7/out/kept_used-b35957253e3401f7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/kernel_close_faces.rs (target/release/build/makepad-csg-brep-model/9f3d18a12dcb4fdb/out/kernel_close_faces-9f3d18a12dcb4fdb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/kernel_faults.rs (target/release/build/makepad-csg-brep-model/6a538b102d6321b5/out/kernel_faults-6a538b102d6321b5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+     Running tests/kernel_fitted_edges.rs (target/release/build/makepad-csg-brep-model/4d31fdc4dfd69450/out/kernel_fitted_edges-4d31fdc4dfd69450)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/kernel_seam_trims.rs (target/release/build/makepad-csg-brep-model/1fb14c4e98f8200f/out/kernel_seam_trims-1fb14c4e98f8200f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/kernel_tangent_end.rs (target/release/build/makepad-csg-brep-model/ee21294054bd2c95/out/kernel_tangent_end-ee21294054bd2c95)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/unmade_refused.rs (target/release/build/makepad-csg-brep-model/12e689a5cddcc989/out/unmade_refused-12e689a5cddcc989)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+   Doc-tests makepad_csg_brep_model
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

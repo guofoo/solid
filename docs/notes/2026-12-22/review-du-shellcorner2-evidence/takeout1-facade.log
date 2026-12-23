@@ -1,0 +1,49 @@
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/vendor/csg_brep_model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.99s
+     Running unittests src/lib.rs (target/release/build/makepad-csg-brep-model/c7a2a8346f875b34/out/makepad_csg_brep_model-c7a2a8346f875b34)
+
+running 3 tests
+test ops::shell_route_tests::the_scan_names_each_route ... FAILED
+test ops::shell_route_tests::a_mitre_that_passes_is_the_answer ... FAILED
+test ops::shell_route_tests::a_refused_mitre_leaves_nothing_for_the_rolling_offset ... FAILED
+
+failures:
+
+---- ops::shell_route_tests::the_scan_names_each_route stdout ----
+
+thread '<unnamed>' (339809886) panicked at vendor/csg_brep_model/src/ops.rs:1588:13:
+assertion `left == right` failed
+  left: Rolling
+ right: MitredFirst
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'ops::shell_route_tests::the_scan_names_each_route' (339809884) panicked at vendor/csg_brep_model/src/ops.rs:1577:94:
+called `Result::unwrap()` on an `Err` value: Any { .. }
+
+---- ops::shell_route_tests::a_mitre_that_passes_is_the_answer stdout ----
+
+thread '<unnamed>' (339809885) panicked at vendor/csg_brep_model/src/ops.rs:1656:13:
+5019.9114857637605, the sharp figure 5026.778744522566
+
+thread 'ops::shell_route_tests::a_mitre_that_passes_is_the_answer' (339809882) panicked at vendor/csg_brep_model/src/ops.rs:1577:94:
+called `Result::unwrap()` on an `Err` value: Any { .. }
+
+---- ops::shell_route_tests::a_refused_mitre_leaves_nothing_for_the_rolling_offset stdout ----
+
+thread '<unnamed>' (339809887) panicked at vendor/csg_brep_model/src/ops.rs:1630:17:
+assertion `left == right` failed
+  left: Rolling
+ right: MitredFirst
+
+thread 'ops::shell_route_tests::a_refused_mitre_leaves_nothing_for_the_rolling_offset' (339809883) panicked at vendor/csg_brep_model/src/ops.rs:1577:94:
+called `Result::unwrap()` on an `Err` value: Any { .. }
+
+
+failures:
+    ops::shell_route_tests::a_mitre_that_passes_is_the_answer
+    ops::shell_route_tests::a_refused_mitre_leaves_nothing_for_the_rolling_offset
+    ops::shell_route_tests::the_scan_names_each_route
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 41 filtered out; finished in 0.50s
+
+error: test failed, to rerun pass `-p makepad-csg-brep-model --lib`

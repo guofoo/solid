@@ -1,0 +1,17 @@
+main old vs noB Counter({('outside', 'outside'): 444, ('inside', 'inside'): 31})
+old not same written V 0
+A Counter({'engine': 23291, 'model': 10028, 'track': 218})
+B Counter({'engine': 23291, 'model': 10028, 'track': 218})
+C Counter({'engine': 23291, 'model': 10028, 'track': 218})
+D Counter({'engine': 23291, 'model': 10028, 'track': 218})
+old noB vs old presence Counter({('outside', 'outside'): 444, ('refused', 'refused'): 250, ('inside', 'inside'): 31, ('missing', 'unknown'): 3})
+max diffs under new routes
+A layers 626 4.6152854338288307e-07 4.630419425666332e-07
+B split 60 2.2482709027826786e-08 2.561137080192566e-09
+B concurrent 1 2.7284841053187847e-12 1.8189894035458565e-12
+C prism 21 4.62518073618412e-07 2.381530066486448e-07
+C layers 10 1.8189894035458565e-11 3.7616337067447603e-07
+C near 2 7.072954758768901e-06 3.600143827497959e-08
+D prism 3 0.0 4.059984348714352e-09
+D original 3 0.0 4.059984348714352e-09
+replayed 475

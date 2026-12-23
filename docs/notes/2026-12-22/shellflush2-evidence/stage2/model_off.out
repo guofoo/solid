@@ -1,0 +1,147 @@
+   Compiling makepad-csg-brep v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/chamferM/vendor/csg_brep)
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/chamferM/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/chamferM/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/chamferM/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 11.12s
+     Running tests/shell_flush/main.rs (target/release/build/solid-model/80ba33217dd88588/out/shell_flush-80ba33217dd88588)
+
+running 2 tests
+test a_step_at_a_slope ... FAILED
+test different_histories_and_related_corners ... FAILED
+
+failures:
+
+---- a_step_at_a_slope stdout ----
+
+thread 'a_step_at_a_slope' (339878465) panicked at crates/model/tests/shell_flush/main.rs:109:5:
+counts [12, 34, 0, 2, 0, 2]
+Case { shape: Loft, slope: 0.2, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 2099.787, 83981.642 at [0.001, 0.001], expected [2098.7927533737384, 83982.22915701184]
+Case { shape: Loft, slope: 0.2, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [71.95900980486407, -3.95, 39.95], nearest vertex 0.04594117081557066 mm away
+Case { shape: Loft, slope: 0.2, wall: 3.95, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 155037.951, 80902.633 at [0.001, 0.001], expected [155037.82387600373, 80902.6325098142]
+Case { shape: Loft, slope: 0.2, wall: 3.95, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [68.7617745842617, -0.04999999999999982, 36.05], nearest vertex 0.10000000000001119 mm away
+Case { shape: Wedge, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 2190.177, 87588.534 at [0.001, 0.001], expected [2188.96698809776, 87589.10962419002]
+Case { shape: Wedge, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [69.96096117967979, -3.95, 39.95], nearest vertex 0.04519410160109859 mm away
+Case { shape: Wedge, slope: 0.25, wall: 3.95, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [66.91593319470256, -0.04999999999999982, 36.05], nearest vertex 0.10000000000001119 mm away
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 2271.483, 90840.551 at [0.001, 0.001], expected [2270.2727948840475, 90841.12708579258]
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [69.96096117967979, -3.95, 39.95], nearest vertex 0.04519410160109859 mm away
+Case { shape: Single, slope: 0.25, wall: 3.95, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [66.91593319470256, -0.04999999999999982, 36.05], nearest vertex 0.10000000000001119 mm away
+Case { shape: Half, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 70.0, height: 12.0 } wrote 2347.337, 93815.633 at [0.001, 0.001], expected [2344.657896599034, 93816.53115439111]
+Case { shape: Half, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 70.0, height: 12.0 } missing [69.96096117967979, 0.05, 39.95], nearest vertex 0.04519410160109859 mm away
+Case { shape: Strip, slope: 0.25, wall: 0.05, inset: 0.0, length: 150.0, width: 8.0, height: 12.0 } wrote 2427.483, 97079.126 at [0.001, 0.001], expected [2426.2727948840475, 97081.12708579258]
+Case { shape: Strip, slope: 0.25, wall: 0.05, inset: 0.0, length: 150.0, width: 8.0, height: 12.0 } missing [69.96096117967979, -3.95, 39.95], nearest vertex 0.04519410160107102 mm away
+Case { shape: Minimum, slope: 0.25, wall: 0.05, inset: 0.0, length: 150.0, width: 70.0, height: 12.0 } wrote 2506.013, 100055.017 at [0.001, 0.001], expected [2500.6578965989174, 100056.53115439111]
+Case { shape: Minimum, slope: 0.25, wall: 0.05, inset: 0.0, length: 150.0, width: 70.0, height: 12.0 } missing [69.96096117967979, 0.05, 39.95], nearest vertex 0.045194101601195094 mm away
+Case { shape: Closed, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 3387.103, 135549.033 at [0.001, 0.001], expected [3388.718812085921, 135548.77327178622]
+Case { shape: Closed, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [69.95, -3.95, 39.99384471871912], nearest vertex 0.04519410160110204 mm away
+Case { shape: Top, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 3379.242, 135237.393 at [0.001, 0.001], expected [3380.858312085853, 135237.1332717862]
+Case { shape: Top, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [69.96096117967979, -3.95, 39.95], nearest vertex 0.04519410160107102 mm away
+Case { shape: Both, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 2263.622, 90528.911 at [0.001, 0.001], expected [2262.4122948839795, 90529.48708579259]
+Case { shape: Both, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [69.96096117967979, -3.95, 39.95], nearest vertex 0.04519410160109859 mm away
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: -0.001, length: 20.0, width: 8.0, height: 12.0 } wrote 2275.919, 90840.014 at [0.001, 0.001], expected [2270.276698881993, 90841.28245735551]
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: -0.001, length: 20.0, width: 8.0, height: 12.0 } missing [69.96096117967979, -3.95, 39.95], nearest vertex 0.08077146458987684 mm away
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: -0.01, length: 20.0, width: 8.0, height: 12.0 } wrote 2275.926, 90840.268 at [0.001, 0.001], expected [2270.2838088818826, 90841.56685735552]
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: -0.01, length: 20.0, width: 8.0, height: 12.0 } missing [69.96096117967979, -3.95, 39.95], nearest vertex 0.08077146458987684 mm away
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: -0.1, length: 20.0, width: 8.0, height: 12.0 } wrote 2270.352, 90844.287 at [0.001, 0.001], expected [2270.354908881942, 90844.4108573555]
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: -0.1, length: 20.0, width: 8.0, height: 12.0 } missing [69.93596117967978, -3.95, 40.050000000000004], nearest vertex 0.014038820320223522 mm away
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: -0.1, length: 20.0, width: 8.0, height: 12.0 } expected Exact, got Triangles
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: -1.0, length: 20.0, width: 8.0, height: 12.0 } wrote 2271.063, 90872.727 at [0.001, 0.001], expected [2271.065908881952, 90872.8508573555]
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: -1.0, length: 20.0, width: 8.0, height: 12.0 } missing [69.93596117967978, -3.95, 40.050000000000004], nearest vertex 0.014038820320223522 mm away
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: -1.0, length: 20.0, width: 8.0, height: 12.0 } expected Exact, got Triangles
+Case { shape: Single, slope: 0.01, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 2348.053, 93949.281 at [0.001, 0.001], expected [2347.998123148107, 93949.92527567034]
+Case { shape: Single, slope: 0.01, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [79.55049750006249, -3.95, 39.95], nearest vertex 0.05000247500186277 mm away
+Case { shape: Single, slope: 0.01, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } expected Triangles, got Exact
+Case { shape: Single, slope: 0.1, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 2317.535, 92709.856 at [0.001, 0.001], expected [2317.0108715269016, 92710.46974969818]
+Case { shape: Single, slope: 0.1, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [75.95475062189439, -3.95, 39.95], nearest vertex 0.04774315916157328 mm away
+Case { shape: Single, slope: 0.2, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 2286.183, 91437.074 at [0.001, 0.001], expected [2285.1880773281446, 91437.66162632791]
+Case { shape: Single, slope: 0.2, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [71.95900980486407, -3.95, 39.95], nearest vertex 0.04594117081551214 mm away
+Case { shape: Single, slope: 0.5, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 2206.857, 88220.285 at [0.001, 0.001], expected [2204.7496836782666, 88220.81306455097]
+Case { shape: Single, slope: 0.5, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [59.96909830056251, -3.95, 39.95], nearest vertex 0.04270509831247568 mm away
+Case { shape: Single, slope: 0.75, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 2154.479, 86100.09 at [0.001, 0.001], expected [2151.7209270832827, 86100.58604166668]
+Case { shape: Single, slope: 0.75, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [49.975, -3.95, 39.95], nearest vertex 0.04166666666664156 mm away
+Case { shape: Single, slope: 1.0, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 2110.935, 84340.587 at [0.001, 0.001], expected [2107.704069994157, 84341.06065257161]
+Case { shape: Single, slope: 1.0, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [39.979289321881346, -3.95, 39.95], nearest vertex 0.041421356237301664 mm away
+Case { shape: Single, slope: 0.25, wall: 0.1, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 4539.043, 90792.457 at [0.001, 0.001], expected [4536.658393843682, 90793.5981689229]
+Case { shape: Single, slope: 0.25, wall: 0.1, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [69.92192235935956, -3.9, 39.9], nearest vertex 0.09038820320214892 mm away
+Case { shape: Single, slope: 0.25, wall: 0.5, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 22538.691, 90409.504 at [0.001, 0.001], expected [22528.164473237586, 90414.79780038333]
+Case { shape: Single, slope: 0.25, wall: 0.5, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [69.6096117967978, -3.5, 39.5], nearest vertex 0.4519410160109824 mm away
+Case { shape: Single, slope: 0.25, wall: 1.0, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 44687.988, 89939.259 at [0.001, 0.001], expected [44670.31191146083, 89944.87475575396]
+Case { shape: Single, slope: 0.25, wall: 1.0, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [69.21922359359559, -3.0, 39.0], nearest vertex 0.9038820320220234 mm away
+Case { shape: Single, slope: 0.25, wall: 2.0, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 87831.15, 89009.722 at [0.001, 0.001], expected [87808.56704910833, 89016.95338664547]
+Case { shape: Single, slope: 0.25, wall: 2.0, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [68.43844718719117, -2.0, 38.0], nearest vertex 1.8077640640441641 mm away
+Case { shape: Single, slope: 0.25, wall: 3.0, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [67.65767078078676, -1.0, 37.0], nearest vertex 2 mm away
+Case { shape: Single, slope: 0.25, wall: 3.99, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [66.88470213844639, -0.009999999999999787, 36.01], nearest vertex 0.019999999999990692 mm away
+Case { shape: Single, slope: 0.25, wall: 3.999, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [66.87767515078875, -0.0009999999999998899, 36.001], nearest vertex 0.0020000000000046647 mm away
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: 0.0, length: 0.5, width: 8.0, height: 12.0 } wrote 2248.083, 89904.765 at [0.001, 0.001], expected [2246.872794884024, 89905.12708579258]
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: 0.0, length: 0.5, width: 8.0, height: 12.0 } missing [69.96096117967979, -3.95, 39.95], nearest vertex 0.04519410160109859 mm away
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: 0.0, length: 2.0, width: 8.0, height: 12.0 } wrote 2249.883, 89976.749 at [0.001, 0.001], expected [2248.6727948840708, 89977.12708579258]
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: 0.0, length: 2.0, width: 8.0, height: 12.0 } missing [69.96096117967979, -3.95, 39.95], nearest vertex 0.04519410160109859 mm away
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: 0.0, length: 8.0, width: 8.0, height: 12.0 } wrote 2257.083, 90264.683 at [0.001, 0.001], expected [2255.872794884024, 90265.12708579258]
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: 0.0, length: 8.0, width: 8.0, height: 12.0 } missing [69.96096117967979, -3.95, 39.95], nearest vertex 0.04519410160109859 mm away
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: 0.0, length: 40.0, width: 8.0, height: 12.0 } wrote 2295.483, 91800.332 at [0.001, 0.001], expected [2294.2727948840475, 91801.12708579258]
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: 0.0, length: 40.0, width: 8.0, height: 12.0 } missing [69.96096117967979, -3.95, 39.95], nearest vertex 0.04519410160109859 mm away
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 0.5, height: 12.0 } wrote 2261.336, 90480.962 at [0.001, 0.001], expected [2261.2745970959077, 90481.19917426856]
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 0.5, height: 12.0 } missing [69.96096117967979, -0.2, 39.95], nearest vertex 0.04519410160109859 mm away
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 2.0, height: 12.0 } wrote 2263.365, 90552.88 at [0.001, 0.001], expected [2263.0742366535123, 90553.18475657336]
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 2.0, height: 12.0 } missing [69.96096117967979, -0.95, 39.95], nearest vertex 0.04519410160109859 mm away
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 20.0, height: 12.0 } wrote 2287.718, 91415.894 at [0.001, 0.001], expected [2284.6699113450013, 91417.01174423103]
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 20.0, height: 12.0 } missing [69.96096117967979, -9.95, 39.95], nearest vertex 0.04519410160109859 mm away
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 100.0, height: 12.0 } wrote 2395.95, 95251.509 at [0.001, 0.001], expected [2380.6506877513602, 95256.24280048719]
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 100.0, height: 12.0 } missing [69.96096117967979, -49.95, 39.95], nearest vertex 0.04519410160109859 mm away
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 0.1 } wrote 2238.797, 89512.73 at [0.001, 0.001], expected [2237.0717948840465, 89513.0870857926]
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 0.1 } missing [69.96096117967979, -3.95, 39.95], nearest vertex 0.04519410160109859 mm away
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 1.0 } wrote 2241.269, 89612.951 at [0.001, 0.001], expected [2239.582794883987, 89613.52708579258]
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 1.0 } missing [69.96096117967979, -3.95, 39.95], nearest vertex 0.04519410160109859 mm away
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 4.0 } wrote 2249.509, 89947.751 at [0.001, 0.001], expected [2247.9527948839823, 89948.3270857926]
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 4.0 } missing [69.96096117967979, -3.95, 39.95], nearest vertex 0.04519410160109859 mm away
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 30.0 } wrote 2320.923, 92849.351 at [0.001, 0.001], expected [2320.4927948840195, 92849.92708579257]
+Case { shape: Single, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 30.0 } missing [69.96096117967979, -3.95, 39.95], nearest vertex 0.04519410160109859 mm away
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- different_histories_and_related_corners stdout ----
+
+thread 'different_histories_and_related_corners' (339878466) panicked at crates/model/tests/shell_flush/main.rs:109:5:
+counts [2, 14, 1, 2, 0, 1]
+Case { shape: Rib, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 2271.483, 90840.901 at [0.001, 0.001], expected [2270.2727948840475, 90841.12708579258]
+Case { shape: Rib, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [69.96096117967979, -3.95, 39.95], nearest vertex 0.04519410160109859 mm away
+Case { shape: Rib, slope: 0.25, wall: 1.0, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 44687.988, 89939.451 at [0.001, 0.001], expected [44670.31191146083, 89944.87475575396]
+Case { shape: Rib, slope: 0.25, wall: 1.0, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [69.21922359359559, -3.0, 39.0], nearest vertex 0.9038820320220234 mm away
+Case { shape: Pocket, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 2270.384, 90845.555 at [0.001, 0.001], expected [2270.3862610472133, 90845.63354008379]
+Case { shape: Pocket, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } expected Exact, got Triangles
+Case { shape: Pocket, slope: 0.25, wall: 1.0, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 44702.504, 89996.19 at [0.001, 0.001], expected [44703.4653270765, 89998.30469261104]
+Case { shape: Pocket, slope: 0.25, wall: 1.0, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } expected Exact, got Triangles
+Case { shape: DraftCut, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 2270.07, 90841.193 at [0.001, 0.001], expected [2270.2727948840475, 90841.12708579258]
+Case { shape: DraftCut, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [69.95, -3.95, 39.99384471871912], nearest vertex 0.04519410160110204 mm away
+Case { shape: DraftCut, slope: 0.25, wall: 1.0, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 44662.195, 89947.586 at [0.001, 0.001], expected [44670.31191146083, 89944.87475575396]
+Case { shape: DraftCut, slope: 0.25, wall: 1.0, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [69.0, -3.0, 39.87689437438234], nearest vertex 0.9038820320220717 mm away
+Case { shape: TwoSlopes, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 2270.246, 90793.926 at [0.001, 0.001], expected [2269.103318554582, 90794.3478091646]
+Case { shape: TwoSlopes, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [69.96096117967979, -3.95, 39.95], nearest vertex 0.042677976238584076 mm away
+Case { shape: TwoSlopes, slope: 0.25, wall: 1.0, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 44666.001, 89897.633 at [0.001, 0.001], expected [44649.3391555167, 89902.83986400449]
+Case { shape: TwoSlopes, slope: 0.25, wall: 1.0, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [69.21922359359559, -3.0, 39.0], nearest vertex 0.8535595247712128 mm away
+Case { shape: Chamfer, slope: 1.0, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 2308.893, 92255.981 at [0.001, 0.001], expected [2305.6613577366807, 92256.4543094733]
+Case { shape: Chamfer, slope: 1.0, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [69.94999999999999, -3.95, 39.979289321881346], nearest vertex 0.04142135623731171 mm away
+Case { shape: Chamfer, slope: 1.0, wall: 1.0, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 45382.262, 91364.182 at [0.001, 0.001], expected [45382.262335608364, 91364.52467121676]
+Case { shape: Chamfer, slope: 1.0, wall: 1.0, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [69.0, -3.0, 39.58578643762691], nearest vertex 0.828427124746174 mm away
+Case { shape: MirrorX, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 2271.483, 90840.726 at [0.001, 0.001], expected [2270.2727948840475, 90841.12708579258]
+Case { shape: MirrorX, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [-69.95, -3.95, 39.99384471871912], nearest vertex 0.04519410160110204 mm away
+Case { shape: MirrorX, slope: 0.25, wall: 1.0, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 44687.988, 89939.355 at [0.001, 0.001], expected [44670.31191146083, 89944.87475575396]
+Case { shape: MirrorX, slope: 0.25, wall: 1.0, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [-69.0, -3.0, 39.87689437438234], nearest vertex 0.9038820320220717 mm away
+Case { shape: MirrorY, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 2271.483, 90840.726 at [0.001, 0.001], expected [2270.2727948840475, 90841.12708579258]
+Case { shape: MirrorY, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [69.96096117967979, -3.95, 39.95], nearest vertex 0.04519410160109859 mm away
+Case { shape: MirrorY, slope: 0.25, wall: 1.0, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 44687.988, 89939.355 at [0.001, 0.001], expected [44670.31191146083, 89944.87475575396]
+Case { shape: MirrorY, slope: 0.25, wall: 1.0, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [69.21922359359559, -3.0, 39.0], nearest vertex 0.9038820320220234 mm away
+Case { shape: Reverse, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 2271.483, 90840.551 at [0.001, 0.001], expected [2270.2727948840475, 90841.12708579258]
+Case { shape: Reverse, slope: 0.25, wall: 0.05, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [69.95, -3.95, 39.99384471871912], nearest vertex 0.04519410160110204 mm away
+Case { shape: Reverse, slope: 0.25, wall: 1.0, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } wrote 44687.988, 89939.259 at [0.001, 0.001], expected [44670.31191146083, 89944.87475575396]
+Case { shape: Reverse, slope: 0.25, wall: 1.0, inset: 0.0, length: 20.0, width: 8.0, height: 12.0 } missing [69.0, -3.0, 39.87689437438234], nearest vertex 0.9038820320220717 mm away
+
+
+failures:
+    a_step_at_a_slope
+    different_histories_and_related_corners
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.42s
+
+error: test failed, to rerun pass `-p solid-model --test shell_flush`
+real 32.05
+user 56.63
+sys 6.70

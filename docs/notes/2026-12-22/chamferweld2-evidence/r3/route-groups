@@ -1,0 +1,23 @@
+eeeeeeeff ang60 size_2000mm
+eeeeeeeef ang90 curved far_1km
+eeeeeffff ang120
+eaeeeffff ang150
+eeeefffff pointed
+eaeeeeeef size_2mm
+aaaafffff far_100km
+eeeeeeeeef oblique5side oblique10side oblique15side oblique20side oblique30side
+eeeeeeef arc6side arc20side
+eeeeef scalehuge
+aaafff scalefar150
+eeeeeef scalelong
+eeeeeefffff meeting20
+eeaaaffffff meeting2
+eeeeeeeeeff bool_strip mid_vnotch Xy mid_vnotch Xz mid_rect_notch Xy mid_rect_notch Xz placed Xy placed Xz slanted5 Xy sla
+eeeeeaaaaff dipfalse
+eeeeeffffff diptrue
+eeeeeeeaaaaaa rim
+eeeeeeeeeaa taper Xy taper Xz notch0_60 Xy notch0_60 Xz notch0_90 Xy notch0_90 Xz notch0_120 Xy notch0_120 Xz notch0_150 X
+eeeeeeeaeaa slanted10 Xy slanted10 Xz
+eeeeeeeeaaa slanted15 Xy slanted15 Xz slanted60 Xy slanted60 Xz
+eeeeeeeaaaa slanted30 Xy slanted30 Xz
+eeeeeeeeeea notch0_30 Xy notch0_30 Xz

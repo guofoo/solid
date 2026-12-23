@@ -1,0 +1,17 @@
+diff --git a/vendor/csg_brep_model/src/ops/weld.rs b/vendor/csg_brep_model/src/ops/weld.rs
+index 7e116b4a..c8f733a7 100644
+--- a/vendor/csg_brep_model/src/ops/weld.rs
++++ b/vendor/csg_brep_model/src/ops/weld.rs
+@@ -172,11 +172,7 @@ pub(super) fn measure(
+     // Below the resolution of the carrier comparison retain the
+     // original corner bound. Subtracting two integrals there can
+     // introduce more noise than the whole displacement.
+-    let local = if distance > 128. * f64::EPSILON * size.max(1.) {
+-        planar::local(k, stock, result, snap, boundary, size, stock_area).filter(|c| c[0] <= volume)
+-    } else {
+-        None
+-    };
++    let local = None;
+     let mut area = 0.;
+     for id in p1::edges(stock, None)? {
+         area += 2. * distance * (edge_length(k, stock, id, 1e-9)? + 2. * distance);

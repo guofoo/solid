@@ -1,0 +1,475 @@
+part_and_root	identical	tree	route	raw	volume	doubt	readable	unmeasured	reason
+app/src/edge_edit/clamp.solid #12	True	c607aee4	exact	42349.601074810584	42349.601074810584	0.017015181890298547	Some(42349.600000000006)	0	-
+app/src/edge_edit/clamp.solid #12	True	repaired	exact	42349.601074810584	42349.601074810584	0.017015181890298547	Some(42349.600000000006)	0	-
+app/src/export/seedfail.solid #17	True	c607aee4	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+app/src/export/seedfail.solid #17	True	repaired	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/copywords/chamfer.solid #6	True	c607aee4	exact	1598.399739113213	1598.399739113213	0.00000015384149212051004	Some(1598.399739113213)	0	-
+crates/model/tests/copywords/chamfer.solid #6	True	repaired	exact	1598.399739113213	1598.399739113213	0.00000015384149212051004	Some(1598.399739113213)	0	-
+crates/model/tests/fixtures/by-hand-5/cap.solid #16	True	c607aee4	exact	85877.94232991379	85877.94232991379	0.00018704354401586148	Some(85877.94232991379)	0	-
+crates/model/tests/fixtures/by-hand-5/cap.solid #16	True	repaired	exact	85877.94232991379	85877.94232991379	0.00018704354401586148	Some(85877.94232991379)	0	-
+crates/model/tests/fixtures/recheck-border.solid #17	True	c607aee4	exact	163441.27343785897	163441.27343785897	0.00007377798124604204	Some(163441.27343785897)	0	-
+crates/model/tests/fixtures/recheck-border.solid #17	True	repaired	exact	163441.27343785897	163441.27343785897	0.00007377798124604204	Some(163441.27343785897)	0	-
+crates/model/tests/refgone/old-after.solid #3	True	c607aee4	failed	-	-	-	-	-	Chamfer 1: the edge between the top of Box 1 and the wall of Hole 1 (owner removed) is gone. The saved pick needs a replacement.
+crates/model/tests/refgone/old-after.solid #3	True	repaired	failed	-	-	-	-	-	Chamfer 1: the edge between the top of Box 1 and the wall of Hole 1 (owner removed) is gone. The saved pick needs a replacement.
+crates/model/tests/refgone/old-before.solid #3	True	c607aee4	exact	102803.37972068769	102803.37972068769	0.000014623702373893408	Some(102803.37972068769)	0	-
+crates/model/tests/refgone/old-before.solid #3	True	repaired	exact	102803.37972068769	102803.37972068769	0.000014623702373893408	Some(102803.37972068769)	0	-
+crates/model/tests/seed_off/by-hand-13-a-shaft.solid #5	True	c607aee4	exact	28279.78152869724	28279.78152869724	0.0009491557952513216	Some(28279.78)	0	-
+crates/model/tests/seed_off/by-hand-13-a-shaft.solid #5	True	repaired	exact	28279.78152869724	28279.78152869724	0.0009491557952513216	Some(28279.78)	0	-
+crates/model/tests/seed_off/enclosure-utn.solid #17	True	c607aee4	exact	77973.77429407294	77973.77429407294	0.00003996180408104542	Some(77973.77429407294)	0	-
+crates/model/tests/seed_off/enclosure-utn.solid #17	True	repaired	exact	77973.77429407294	77973.77429407294	0.00003996180408104542	Some(77973.77429407294)	0	-
+crates/model/tests/seed_off/review_ab/C-m1sup.solid #17	True	c607aee4	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/C-m1sup.solid #17	True	repaired	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/C-on.solid #17	True	c607aee4	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/C-on.solid #17	True	repaired	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/C-seedfail.solid #17	True	c607aee4	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/C-seedfail.solid #17	True	repaired	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/C-seedsup.solid #17	True	c607aee4	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/C-seedsup.solid #17	True	repaired	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/CM-m1sup.solid #17	True	c607aee4	exact	78150.48887995558	78150.48887995558	0.00003950487496844004	Some(78150.48887995558)	0	-
+crates/model/tests/seed_off/review_ab/CM-m1sup.solid #17	True	repaired	exact	78150.48887995558	78150.48887995558	0.00003950487496844004	Some(78150.48887995558)	0	-
+crates/model/tests/seed_off/review_ab/CM-on.solid #17	True	c607aee4	exact	77973.77429407294	77973.77429407294	0.00003996180408104542	Some(77973.77429407294)	0	-
+crates/model/tests/seed_off/review_ab/CM-on.solid #17	True	repaired	exact	77973.77429407294	77973.77429407294	0.00003996180408104542	Some(77973.77429407294)	0	-
+crates/model/tests/seed_off/review_ab/CM-seedfail.solid #17	True	c607aee4	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/CM-seedfail.solid #17	True	repaired	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/CM-seedsup.solid #17	True	c607aee4	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+crates/model/tests/seed_off/review_ab/CM-seedsup.solid #17	True	repaired	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+crates/model/tests/seed_off/review_ab/D6-allsup.solid #17	True	c607aee4	exact	78183.47560249525	78183.47560249525	0.000039339872788886605	Some(78183.47560249525)	0	-
+crates/model/tests/seed_off/review_ab/D6-allsup.solid #17	True	repaired	exact	78183.47560249525	78183.47560249525	0.000039339872788886605	Some(78183.47560249525)	0	-
+crates/model/tests/seed_off/review_ab/D6-seedsup.solid #17	True	c607aee4	exact	78183.47560249525	78183.47560249525	0.000039339872788886605	Some(78183.47560249525)	0	-
+crates/model/tests/seed_off/review_ab/D6-seedsup.solid #17	True	repaired	exact	78183.47560249525	78183.47560249525	0.000039339872788886605	Some(78183.47560249525)	0	-
+crates/model/tests/seed_off/review_ab/F70n-on.solid #17	True	c607aee4	exact	78091.5840179947	78091.5840179947	0.000039657184672641826	Some(78091.5840179947)	0	-
+crates/model/tests/seed_off/review_ab/F70n-on.solid #17	True	repaired	exact	78091.5840179947	78091.5840179947	0.000039657184672641826	Some(78091.5840179947)	0	-
+crates/model/tests/seed_off/review_ab/F70n-seedsup.solid #17	True	c607aee4	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+crates/model/tests/seed_off/review_ab/F70n-seedsup.solid #17	True	repaired	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+crates/model/tests/seed_off/review_ab/F70p-on.solid #17	True	c607aee4	exact	78150.48887995558	78150.48887995558	0.00003950487496844004	Some(78150.48887995558)	0	-
+crates/model/tests/seed_off/review_ab/F70p-on.solid #17	True	repaired	exact	78150.48887995558	78150.48887995558	0.00003950487496844004	Some(78150.48887995558)	0	-
+crates/model/tests/seed_off/review_ab/F70p-seedsup.solid #17	True	c607aee4	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+crates/model/tests/seed_off/review_ab/F70p-seedsup.solid #17	True	repaired	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+crates/model/tests/seed_off/review_ab/L-m1sup.solid #17	True	c607aee4	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/L-m1sup.solid #17	True	repaired	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/L-on.solid #17	True	c607aee4	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/L-on.solid #17	True	repaired	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/L-seedfail.solid #17	True	c607aee4	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/L-seedfail.solid #17	True	repaired	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/L-seedsup.solid #17	True	c607aee4	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/L-seedsup.solid #17	True	repaired	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/LL-m1sup.solid #17	True	c607aee4	exact	78150.48887995558	78150.48887995558	0.00003950487496844004	Some(78150.48887995558)	0	-
+crates/model/tests/seed_off/review_ab/LL-m1sup.solid #17	True	repaired	exact	78150.48887995558	78150.48887995558	0.00003950487496844004	Some(78150.48887995558)	0	-
+crates/model/tests/seed_off/review_ab/LL-on.solid #17	True	c607aee4	exact	78091.5840179947	78091.5840179947	0.000039657184672641826	Some(78091.5840179947)	0	-
+crates/model/tests/seed_off/review_ab/LL-on.solid #17	True	repaired	exact	78091.5840179947	78091.5840179947	0.000039657184672641826	Some(78091.5840179947)	0	-
+crates/model/tests/seed_off/review_ab/LL-seedfail.solid #17	True	c607aee4	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/LL-seedfail.solid #17	True	repaired	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/LL-seedsup.solid #17	True	c607aee4	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+crates/model/tests/seed_off/review_ab/LL-seedsup.solid #17	True	repaired	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+crates/model/tests/seed_off/review_ab/LM-m1sup.solid #17	True	c607aee4	exact	78150.48887995558	78150.48887995558	0.00003950487496844004	Some(78150.48887995558)	0	-
+crates/model/tests/seed_off/review_ab/LM-m1sup.solid #17	True	repaired	exact	78150.48887995558	78150.48887995558	0.00003950487496844004	Some(78150.48887995558)	0	-
+crates/model/tests/seed_off/review_ab/LM-on.solid #17	True	c607aee4	exact	77973.77429407294	77973.77429407294	0.00003996180408104542	Some(77973.77429407294)	0	-
+crates/model/tests/seed_off/review_ab/LM-on.solid #17	True	repaired	exact	77973.77429407294	77973.77429407294	0.00003996180408104542	Some(77973.77429407294)	0	-
+crates/model/tests/seed_off/review_ab/LM-seedfail.solid #17	True	c607aee4	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/LM-seedfail.solid #17	True	repaired	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/LM-seedsup.solid #17	True	c607aee4	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+crates/model/tests/seed_off/review_ab/LM-seedsup.solid #17	True	repaired	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+crates/model/tests/seed_off/review_ab/M-m1sup.solid #17	True	c607aee4	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/M-m1sup.solid #17	True	repaired	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/M-on.solid #17	True	c607aee4	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/M-on.solid #17	True	repaired	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/M-seedfail.solid #17	True	c607aee4	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/M-seedfail.solid #17	True	repaired	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/M-seedsup.solid #17	True	c607aee4	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/M-seedsup.solid #17	True	repaired	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/ML-m1sup.solid #17	True	c607aee4	exact	78150.48887995558	78150.48887995558	0.00003950487496844004	Some(78150.48887995558)	0	-
+crates/model/tests/seed_off/review_ab/ML-m1sup.solid #17	True	repaired	exact	78150.48887995558	78150.48887995558	0.00003950487496844004	Some(78150.48887995558)	0	-
+crates/model/tests/seed_off/review_ab/ML-on.solid #17	True	c607aee4	exact	78091.5840179947	78091.5840179947	0.000039657184672641826	Some(78091.5840179947)	0	-
+crates/model/tests/seed_off/review_ab/ML-on.solid #17	True	repaired	exact	78091.5840179947	78091.5840179947	0.000039657184672641826	Some(78091.5840179947)	0	-
+crates/model/tests/seed_off/review_ab/ML-seedfail.solid #17	True	c607aee4	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/ML-seedfail.solid #17	True	repaired	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/ML-seedsup.solid #17	True	c607aee4	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+crates/model/tests/seed_off/review_ab/ML-seedsup.solid #17	True	repaired	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+crates/model/tests/seed_off/review_ab/MM-m1sup.solid #17	True	c607aee4	exact	78150.48887995558	78150.48887995558	0.00003950487496844004	Some(78150.48887995558)	0	-
+crates/model/tests/seed_off/review_ab/MM-m1sup.solid #17	True	repaired	exact	78150.48887995558	78150.48887995558	0.00003950487496844004	Some(78150.48887995558)	0	-
+crates/model/tests/seed_off/review_ab/MM-on.solid #17	True	c607aee4	exact	77973.77429407294	77973.77429407294	0.00003996180408104542	Some(77973.77429407294)	0	-
+crates/model/tests/seed_off/review_ab/MM-on.solid #17	True	repaired	exact	77973.77429407294	77973.77429407294	0.00003996180408104542	Some(77973.77429407294)	0	-
+crates/model/tests/seed_off/review_ab/MM-seedfail.solid #17	True	c607aee4	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/MM-seedfail.solid #17	True	repaired	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/MM-seedsup.solid #17	True	c607aee4	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+crates/model/tests/seed_off/review_ab/MM-seedsup.solid #17	True	repaired	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+crates/model/tests/seed_off/review_ab/RP-on.solid #17	True	c607aee4	exact	78091.5840179947	78091.5840179947	0.000039657184672641826	Some(78091.5840179947)	0	-
+crates/model/tests/seed_off/review_ab/RP-on.solid #17	True	repaired	exact	78091.5840179947	78091.5840179947	0.000039657184672641826	Some(78091.5840179947)	0	-
+crates/model/tests/seed_off/review_ab/RP-seedsup.solid #17	True	c607aee4	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+crates/model/tests/seed_off/review_ab/RP-seedsup.solid #17	True	repaired	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+crates/model/tests/seed_off/review_ab/RPxy-on.solid #17	True	c607aee4	exact	78091.5840179947	78091.5840179947	0.000039657184672641826	Some(78091.5840179947)	0	-
+crates/model/tests/seed_off/review_ab/RPxy-on.solid #17	True	repaired	exact	78091.5840179947	78091.5840179947	0.000039657184672641826	Some(78091.5840179947)	0	-
+crates/model/tests/seed_off/review_ab/RPxy-seedfail.solid #17	True	c607aee4	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/RPxy-seedfail.solid #17	True	repaired	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/RPxy-seedsup.solid #17	True	c607aee4	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+crates/model/tests/seed_off/review_ab/RPxy-seedsup.solid #17	True	repaired	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+crates/model/tests/seed_off/review_ab/Y-on.solid #17	True	c607aee4	exact	78091.5840179947	78091.5840179947	0.000039657184672641826	Some(78091.5840179947)	0	-
+crates/model/tests/seed_off/review_ab/Y-on.solid #17	True	repaired	exact	78091.5840179947	78091.5840179947	0.000039657184672641826	Some(78091.5840179947)	0	-
+crates/model/tests/seed_off/review_ab/Y-seedsup.solid #17	True	c607aee4	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+crates/model/tests/seed_off/review_ab/Y-seedsup.solid #17	True	repaired	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+crates/model/tests/seed_off/review_ab/allsup.solid #17	True	c607aee4	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+crates/model/tests/seed_off/review_ab/allsup.solid #17	True	repaired	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+crates/model/tests/seed_off/review_ab/none.solid #17	True	c607aee4	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/none.solid #17	True	repaired	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+demos/fixtures/history-plate.solid #13	True	c607aee4	exact	20034.230804636733	20034.230804636733	0.00001872511519515448	Some(20034.230804636733)	0	-
+demos/fixtures/history-plate.solid #13	True	repaired	exact	20034.230804636733	20034.230804636733	0.00001872511519515448	Some(20034.230804636733)	0	-
+demos/fixtures/v034-shaft.solid #3	True	c607aee4	exact	60879.876836606796	60879.876836606796	0.0000118035305566251	Some(60879.876836606796)	0	-
+demos/fixtures/v034-shaft.solid #3	True	repaired	exact	60879.876836606796	60879.876836606796	0.0000118035305566251	Some(60879.876836606796)	0	-
+docs/notes/2026-12-02/by-hand-4/enclosure.solid #17	True	c607aee4	exact	77973.77429407294	77973.77429407294	0.00003996180408104542	Some(77973.77429407294)	0	-
+docs/notes/2026-12-02/by-hand-4/enclosure.solid #17	True	repaired	exact	77973.77429407294	77973.77429407294	0.00003996180408104542	Some(77973.77429407294)	0	-
+docs/notes/2026-12-02/by-hand-4/flange.solid #15	True	c607aee4	exact	255840.37607418367	255840.37607418367	0.00008047658577087998	Some(255840.37607418367)	0	-
+docs/notes/2026-12-02/by-hand-4/flange.solid #15	True	repaired	exact	255840.37607418367	255840.37607418367	0.00008047658577087998	Some(255840.37607418367)	0	-
+docs/notes/2026-12-02/by-hand-4/pb2.solid #15	True	c607aee4	exact	248503.23890801278	248503.23890801278	0.0008065691775464937	Some(248503.24)	0	-
+docs/notes/2026-12-02/by-hand-4/pb2.solid #15	True	repaired	exact	248503.23890801278	248503.23890801278	0.0008065691775464937	Some(248503.24)	0	-
+docs/notes/2026-12-02/by-hand-4/pillow-160-approx.solid #15	True	c607aee4	exact	215555.39784633383	215555.39784633383	0.0008129811870989645	Some(215555.4)	0	-
+docs/notes/2026-12-02/by-hand-4/pillow-160-approx.solid #15	True	repaired	exact	215555.39784633383	215555.39784633383	0.0008129811870989645	Some(215555.4)	0	-
+docs/notes/2026-12-02/by-hand-4/pillow-h60-approx.solid #15	True	c607aee4	exact	222167.66625501122	222167.66625501122	0.000047325219867754806	Some(222167.66625501122)	0	-
+docs/notes/2026-12-02/by-hand-4/pillow-h60-approx.solid #15	True	repaired	exact	222167.66625501122	222167.66625501122	0.000047325219867754806	Some(222167.66625501122)	0	-
+docs/notes/2026-12-02/by-hand-4/pillow-v1.solid #15	True	c607aee4	exact	191555.39784580527	191555.39784580527	0.000794431173852552	Some(191555.4)	0	-
+docs/notes/2026-12-02/by-hand-4/pillow-v1.solid #15	True	repaired	exact	191555.39784580527	191555.39784580527	0.000794431173852552	Some(191555.4)	0	-
+docs/notes/2026-12-02/by-hand-4/pillow.solid #15	True	c607aee4	exact	215555.39784633383	215555.39784633383	0.0008129811870989645	Some(215555.4)	0	-
+docs/notes/2026-12-02/by-hand-4/pillow.solid #15	True	repaired	exact	215555.39784633383	215555.39784633383	0.0008129811870989645	Some(215555.4)	0	-
+docs/notes/2026-12-02/by-hand-5/cap-changed.solid #16	True	c607aee4	exact	54100.53189311979	54100.53189311979	0.00017088187528929727	Some(54100.53189311979)	0	-
+docs/notes/2026-12-02/by-hand-5/cap-changed.solid #16	True	repaired	exact	54100.53189311979	54100.53189311979	0.00017088187528929727	Some(54100.53189311979)	0	-
+docs/notes/2026-12-02/by-hand-5/cap-probe.solid #16	True	c607aee4	exact	85877.94232991379	85877.94232991379	0.00018704354401586148	Some(85877.94232991379)	0	-
+docs/notes/2026-12-02/by-hand-5/cap-probe.solid #16	True	repaired	exact	85877.94232991379	85877.94232991379	0.00018704354401586148	Some(85877.94232991379)	0	-
+docs/notes/2026-12-02/by-hand-5/cap-probe2.solid #16	True	c607aee4	exact	85877.94232991379	85877.94232991379	0.00018704354401586148	Some(85877.94232991379)	0	-
+docs/notes/2026-12-02/by-hand-5/cap-probe2.solid #16	True	repaired	exact	85877.94232991379	85877.94232991379	0.00018704354401586148	Some(85877.94232991379)	0	-
+docs/notes/2026-12-02/by-hand-5/cap-v1.solid #16	True	c607aee4	exact	54100.53189311979	54100.53189311979	0.00017088187528929727	Some(54100.53189311979)	0	-
+docs/notes/2026-12-02/by-hand-5/cap-v1.solid #16	True	repaired	exact	54100.53189311979	54100.53189311979	0.00017088187528929727	Some(54100.53189311979)	0	-
+docs/notes/2026-12-02/by-hand-5/cap.solid #16	True	c607aee4	exact	85877.94232991379	85877.94232991379	0.00018704354401586148	Some(85877.94232991379)	0	-
+docs/notes/2026-12-02/by-hand-5/cap.solid #16	True	repaired	exact	85877.94232991379	85877.94232991379	0.00018704354401586148	Some(85877.94232991379)	0	-
+docs/notes/2026-12-02/by-hand-5/encl-f9.solid #17	True	c607aee4	exact	77973.77429407294	77973.77429407294	0.00003996180408104542	Some(77973.77429407294)	0	-
+docs/notes/2026-12-02/by-hand-5/encl-f9.solid #17	True	repaired	exact	77973.77429407294	77973.77429407294	0.00003996180408104542	Some(77973.77429407294)	0	-
+docs/notes/2026-12-02/by-hand-5/enclosure-utn.solid #17	True	c607aee4	exact	77973.77429407294	77973.77429407294	0.00003996180408104542	Some(77973.77429407294)	0	-
+docs/notes/2026-12-02/by-hand-5/enclosure-utn.solid #17	True	repaired	exact	77973.77429407294	77973.77429407294	0.00003996180408104542	Some(77973.77429407294)	0	-
+docs/notes/2026-12-02/by-hand-5/enclosure.solid #31	True	c607aee4	exact	77379.35742114071	77379.35742114071	0.00003996169420763534	Some(77379.35742114071)	0	-
+docs/notes/2026-12-02/by-hand-5/enclosure.solid #31	True	repaired	exact	77379.35742114071	77379.35742114071	0.00003996169420763534	Some(77379.35742114071)	0	-
+docs/notes/2026-12-02/by-hand-5/pillow-160-h60.solid #15	True	c607aee4	exact	260909.58978260105	260909.58978260105	0.0000660461127870392	Some(260909.58978260105)	0	-
+docs/notes/2026-12-02/by-hand-5/pillow-160-h60.solid #15	True	repaired	exact	260909.58978260105	260909.58978260105	0.0000660461127870392	Some(260909.58978260105)	0	-
+docs/notes/2026-12-02/by-hand-5/pillow.solid #15	True	c607aee4	exact	260909.58978260105	260909.58978260105	0.0000660461127870392	Some(260909.58978260105)	0	-
+docs/notes/2026-12-02/by-hand-5/pillow.solid #15	True	repaired	exact	260909.58978260105	260909.58978260105	0.0000660461127870392	Some(260909.58978260105)	0	-
+docs/notes/2026-12-03/by-hand-6/cap-n1.solid #16	True	c607aee4	exact	85877.94232991379	85877.94232991379	0.00018704354401586148	Some(85877.94232991379)	0	-
+docs/notes/2026-12-03/by-hand-6/cap-n1.solid #16	True	repaired	exact	85877.94232991379	85877.94232991379	0.00018704354401586148	Some(85877.94232991379)	0	-
+docs/notes/2026-12-03/by-hand-6/clevis-changed.solid #14	True	c607aee4	exact	36990.88790815918	36990.88790815918	0.00000968989700175476	Some(36990.88790815918)	0	-
+docs/notes/2026-12-03/by-hand-6/clevis-changed.solid #14	True	repaired	exact	36990.88790815918	36990.88790815918	0.00000968989700175476	Some(36990.88790815918)	0	-
+docs/notes/2026-12-03/by-hand-6/clevis-v1.solid #14	True	c607aee4	exact	26185.3567924984	26185.3567924984	0.000006330260890524361	Some(26185.3567924984)	0	-
+docs/notes/2026-12-03/by-hand-6/clevis-v1.solid #14	True	repaired	exact	26185.3567924984	26185.3567924984	0.000006330260890524361	Some(26185.3567924984)	0	-
+docs/notes/2026-12-03/by-hand-6/clevis.solid #14	True	c607aee4	exact	36990.88790815918	36990.88790815918	0.00000968989700175476	Some(36990.88790815918)	0	-
+docs/notes/2026-12-03/by-hand-6/clevis.solid #14	True	repaired	exact	36990.88790815918	36990.88790815918	0.00000968989700175476	Some(36990.88790815918)	0	-
+docs/notes/2026-12-03/by-hand-6/confuse.solid #12	True	c607aee4	exact	127048.48196456725	127048.48196456725	0.00793596578097263	Some(127048.5)	0	-
+docs/notes/2026-12-03/by-hand-6/confuse.solid #12	True	repaired	exact	127048.48196456725	127048.48196456725	0.00793596578097263	Some(127048.5)	0	-
+docs/notes/2026-12-03/by-hand-6/hub-changed.solid #12	True	c607aee4	exact	127220.22236296523	127220.22236296523	0.00793629873430769	Some(127220.20000000001)	0	-
+docs/notes/2026-12-03/by-hand-6/hub-changed.solid #12	True	repaired	exact	127220.22236296523	127220.22236296523	0.00793629873430769	Some(127220.20000000001)	0	-
+docs/notes/2026-12-03/by-hand-6/hub-final.solid #12	True	c607aee4	exact	127048.48196456725	127048.48196456725	0.00793596578097263	Some(127048.5)	0	-
+docs/notes/2026-12-03/by-hand-6/hub-final.solid #12	True	repaired	exact	127048.48196456725	127048.48196456725	0.00793596578097263	Some(127048.5)	0	-
+docs/notes/2026-12-03/by-hand-6/hub-tapped-utn-fail.solid #12	True	c607aee4	exact	93529.60686791205	93529.60686791205	0.006482217940519029	Some(93529.6)	0	-
+docs/notes/2026-12-03/by-hand-6/hub-tapped-utn-fail.solid #12	True	repaired	exact	93529.60686791205	93529.60686791205	0.006482217940519029	Some(93529.6)	0	-
+docs/notes/2026-12-03/by-hand-6/hub-v1.solid #12	True	c607aee4	exact	93529.60686787462	93529.60686787462	0.006482217944974231	Some(93529.6)	0	-
+docs/notes/2026-12-03/by-hand-6/hub-v1.solid #12	True	repaired	exact	93529.60686787462	93529.60686787462	0.006482217944974231	Some(93529.6)	0	-
+docs/notes/2026-12-03/by-hand-6/hub.solid #12	True	c607aee4	exact	126834.9845638151	126834.9845638151	0.007935797709329166	Some(126835.0)	0	-
+docs/notes/2026-12-03/by-hand-6/hub.solid #12	True	repaired	exact	126834.9845638151	126834.9845638151	0.007935797709329166	Some(126835.0)	0	-
+docs/notes/2026-12-03/by-hand-7/bracket-claims.solid #15	True	c607aee4	exact	95919.5710137341	95919.5710137341	0.000028068364126153196	Some(95919.5710137341)	0	-
+docs/notes/2026-12-03/by-hand-7/bracket-claims.solid #15	True	repaired	exact	95919.5710137341	95919.5710137341	0.000028068364126153196	Some(95919.5710137341)	0	-
+docs/notes/2026-12-03/by-hand-7/bracket.solid #13	True	c607aee4	exact	96115.92055455806	96115.92055455806	0.00002791595725300272	Some(96115.92055455806)	0	-
+docs/notes/2026-12-03/by-hand-7/bracket.solid #13	True	repaired	exact	96115.92055455806	96115.92055455806	0.00002791595725300272	Some(96115.92055455806)	0	-
+docs/notes/2026-12-03/by-hand-7/clevis-v1.solid #17	True	c607aee4	exact	32086.763835885165	32086.763835885165	0.000008487523364778628	Some(32086.763835885165)	0	-
+docs/notes/2026-12-03/by-hand-7/clevis-v1.solid #17	True	repaired	exact	32086.763835885165	32086.763835885165	0.000008487523364778628	Some(32086.763835885165)	0	-
+docs/notes/2026-12-03/by-hand-7/hub-utn.solid #12	True	c607aee4	exact	93529.58038333412	93529.58038333412	0.007803287056746115	Some(93529.6)	0	-
+docs/notes/2026-12-03/by-hand-7/hub-utn.solid #12	True	repaired	exact	93529.58038333412	93529.58038333412	0.007803287056746115	Some(93529.6)	0	-
+docs/notes/2026-12-03/by-hand-7/shaft-v1.solid #12	True	c607aee4	exact	59154.07201837987	59154.07201837987	0.016337537135011168	Some(59154.100000000006)	0	-
+docs/notes/2026-12-03/by-hand-7/shaft-v1.solid #12	True	repaired	exact	59154.07201837987	59154.07201837987	0.016337537135011168	Some(59154.100000000006)	0	-
+docs/notes/2026-12-03/by-hand-7/shaft.solid #12	True	c607aee4	exact	108556.38341864606	108556.38341864606	0.01633901687162404	Some(108556.40000000001)	0	-
+docs/notes/2026-12-03/by-hand-7/shaft.solid #12	True	repaired	exact	108556.38341864606	108556.38341864606	0.01633901687162404	Some(108556.40000000001)	0	-
+docs/notes/2026-12-03/by-hand-8/parts/bracket.solid #13	True	c607aee4	exact	96115.92055455806	96115.92055455806	0.00002791595725300272	Some(96115.92055455806)	0	-
+docs/notes/2026-12-03/by-hand-8/parts/bracket.solid #13	True	repaired	exact	96115.92055455806	96115.92055455806	0.00002791595725300272	Some(96115.92055455806)	0	-
+docs/notes/2026-12-03/by-hand-8/parts/clamp-built-probe.solid #12	True	c607aee4	exact	42349.601074810584	42349.601074810584	0.017015181890298547	Some(42349.600000000006)	0	-
+docs/notes/2026-12-03/by-hand-8/parts/clamp-built-probe.solid #12	True	repaired	exact	42349.601074810584	42349.601074810584	0.017015181890298547	Some(42349.600000000006)	0	-
+docs/notes/2026-12-03/by-hand-8/parts/clamp-built.solid #12	True	c607aee4	exact	42349.601074810584	42349.601074810584	0.017015181890298547	Some(42349.600000000006)	0	-
+docs/notes/2026-12-03/by-hand-8/parts/clamp-built.solid #12	True	repaired	exact	42349.601074810584	42349.601074810584	0.017015181890298547	Some(42349.600000000006)	0	-
+docs/notes/2026-12-03/by-hand-8/parts/clamp-nochamfer.solid #12	True	c607aee4	exact	42412.52403011452	42412.52403011452	0.000005787853957486316	Some(42412.52403011452)	0	-
+docs/notes/2026-12-03/by-hand-8/parts/clamp-nochamfer.solid #12	True	repaired	exact	42412.52403011452	42412.52403011452	0.000005787853957486316	Some(42412.52403011452)	0	-
+docs/notes/2026-12-03/by-hand-8/parts/clamp-pre-resave.solid #12	True	c607aee4	exact	51127.753895613256	51127.753895613256	0.017005267701420107	Some(51127.8)	0	-
+docs/notes/2026-12-03/by-hand-8/parts/clamp-pre-resave.solid #12	True	repaired	exact	51127.753895613256	51127.753895613256	0.017005267701420107	Some(51127.8)	0	-
+docs/notes/2026-12-03/by-hand-8/parts/clamp.solid #12	True	c607aee4	exact	51127.753895613256	51127.753895613256	0.017005267701420107	Some(51127.8)	0	-
+docs/notes/2026-12-03/by-hand-8/parts/clamp.solid #12	True	repaired	exact	51127.753895613256	51127.753895613256	0.017005267701420107	Some(51127.8)	0	-
+docs/notes/2026-12-03/by-hand-8/parts/plate-built.solid #14	True	c607aee4	exact	39761.673309636615	39761.673309636615	0.000015723633656148018	Some(39761.673309636615)	0	-
+docs/notes/2026-12-03/by-hand-8/parts/plate-built.solid #14	True	repaired	exact	39761.673309636615	39761.673309636615	0.000015723633656148018	Some(39761.673309636615)	0	-
+docs/notes/2026-12-03/by-hand-8/parts/plate-delete-only.solid #14	True	c607aee4	failed	-	-	-	-	-	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.
+docs/notes/2026-12-03/by-hand-8/parts/plate-delete-only.solid #14	True	repaired	failed	-	-	-	-	-	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.
+docs/notes/2026-12-03/by-hand-8/parts/plate-pre-resave.solid #14	True	c607aee4	exact	39761.673309636615	39761.673309636615	0.000015723633656148018	Some(39761.673309636615)	0	-
+docs/notes/2026-12-03/by-hand-8/parts/plate-pre-resave.solid #14	True	repaired	exact	39761.673309636615	39761.673309636615	0.000015723633656148018	Some(39761.673309636615)	0	-
+docs/notes/2026-12-03/by-hand-8/parts/plate-repair.solid #14	True	c607aee4	failed	-	-	-	-	-	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.
+docs/notes/2026-12-03/by-hand-8/parts/plate-repair.solid #14	True	repaired	failed	-	-	-	-	-	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.
+docs/notes/2026-12-03/by-hand-8/parts/plate-saved-before-crash.solid #14	True	c607aee4	exact	62517.53062051546	62517.53062051546	0.00002240346020412655	Some(62517.53062051546)	0	-
+docs/notes/2026-12-03/by-hand-8/parts/plate-saved-before-crash.solid #14	True	repaired	exact	62517.53062051546	62517.53062051546	0.00002240346020412655	Some(62517.53062051546)	0	-
+docs/notes/2026-12-03/by-hand-8/parts/plate.solid #14	True	c607aee4	exact	62517.53062051546	62517.53062051546	0.00002240346020412655	Some(62517.53062051546)	0	-
+docs/notes/2026-12-03/by-hand-8/parts/plate.solid #14	True	repaired	exact	62517.53062051546	62517.53062051546	0.00002240346020412655	Some(62517.53062051546)	0	-
+docs/notes/2026-12-03/review-l-probes/win/old-clamp-built.solid #12	True	c607aee4	exact	42349.601074810584	42349.601074810584	0.017015181890298547	Some(42349.600000000006)	0	-
+docs/notes/2026-12-03/review-l-probes/win/old-clamp-built.solid #12	True	repaired	exact	42349.601074810584	42349.601074810584	0.017015181890298547	Some(42349.600000000006)	0	-
+docs/notes/2026-12-03/review-l-probes/win/old-plate-built.solid #14	True	c607aee4	exact	39761.673309636615	39761.673309636615	0.000015723633656148018	Some(39761.673309636615)	0	-
+docs/notes/2026-12-03/review-l-probes/win/old-plate-built.solid #14	True	repaired	exact	39761.673309636615	39761.673309636615	0.000015723633656148018	Some(39761.673309636615)	0	-
+docs/notes/2026-12-04/by-hand-9/parts/bg.solid #13	True	c607aee4	exact	41677.63517516947	41677.63517516947	0.0005962116560988464	Some(41677.64)	0	-
+docs/notes/2026-12-04/by-hand-9/parts/bg.solid #13	True	repaired	exact	41677.63517516947	41677.63517516947	0.0005962116560988464	Some(41677.64)	0	-
+docs/notes/2026-12-04/by-hand-9/parts/block-built.solid #14	True	c607aee4	exact	54480.030281689134	54480.030281689134	0.004187975964422048	Some(54480.03)	0	-
+docs/notes/2026-12-04/by-hand-9/parts/block-built.solid #14	True	repaired	exact	54480.030281689134	54480.030281689134	0.004187975964422048	Some(54480.03)	0	-
+docs/notes/2026-12-04/by-hand-9/parts/block-changed.solid #14	True	c607aee4	exact	62813.88816767286	62813.88816767286	0.004482406286971542	Some(62813.89)	0	-
+docs/notes/2026-12-04/by-hand-9/parts/block-changed.solid #14	True	repaired	exact	62813.88816767286	62813.88816767286	0.004482406286971542	Some(62813.89)	0	-
+docs/notes/2026-12-04/by-hand-9/parts/block.solid #14	True	c607aee4	exact	62813.88816767286	62813.88816767286	0.004482406286971542	Some(62813.89)	0	-
+docs/notes/2026-12-04/by-hand-9/parts/block.solid #14	True	repaired	exact	62813.88816767286	62813.88816767286	0.004482406286971542	Some(62813.89)	0	-
+docs/notes/2026-12-04/by-hand-9/parts/bracket.solid #13	True	c607aee4	exact	96115.92055455806	96115.92055455806	0.00002791595725300272	Some(96115.92055455806)	0	-
+docs/notes/2026-12-04/by-hand-9/parts/bracket.solid #13	True	repaired	exact	96115.92055455806	96115.92055455806	0.00002791595725300272	Some(96115.92055455806)	0	-
+docs/notes/2026-12-04/by-hand-9/parts/bushing-built.solid #13	True	c607aee4	exact	41677.63517516947	41677.63517516947	0.0005962116560988464	Some(41677.64)	0	-
+docs/notes/2026-12-04/by-hand-9/parts/bushing-built.solid #13	True	repaired	exact	41677.63517516947	41677.63517516947	0.0005962116560988464	Some(41677.64)	0	-
+docs/notes/2026-12-04/by-hand-9/parts/bushing-changed.solid #13	True	c607aee4	exact	49074.20039389724	49074.20039389724	0.001169866696782881	Some(49074.200000000004)	0	-
+docs/notes/2026-12-04/by-hand-9/parts/bushing-changed.solid #13	True	repaired	exact	49074.20039389724	49074.20039389724	0.001169866696782881	Some(49074.200000000004)	0	-
+docs/notes/2026-12-04/by-hand-9/parts/bushing.solid #13	True	c607aee4	exact	49074.20039389724	49074.20039389724	0.001169866696782881	Some(49074.200000000004)	0	-
+docs/notes/2026-12-04/by-hand-9/parts/bushing.solid #13	True	repaired	exact	49074.20039389724	49074.20039389724	0.001169866696782881	Some(49074.200000000004)	0	-
+docs/notes/2026-12-04/by-hand-9/parts/clamp.solid #12	True	c607aee4	exact	42349.601074810584	42349.601074810584	0.017015181890298547	Some(42349.600000000006)	0	-
+docs/notes/2026-12-04/by-hand-9/parts/clamp.solid #12	True	repaired	exact	42349.601074810584	42349.601074810584	0.017015181890298547	Some(42349.600000000006)	0	-
+docs/notes/2026-12-04/by-hand-9/parts/lp.solid #14	True	c607aee4	exact	54480.030281689134	54480.030281689134	0.004187975964422048	Some(54480.03)	0	-
+docs/notes/2026-12-04/by-hand-9/parts/lp.solid #14	True	repaired	exact	54480.030281689134	54480.030281689134	0.004187975964422048	Some(54480.03)	0	-
+docs/notes/2026-12-04/by-hand-9/parts/plate-delonly-rib-unmarked.solid #14	True	c607aee4	failed	-	-	-	-	-	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.
+docs/notes/2026-12-04/by-hand-9/parts/plate-delonly-rib-unmarked.solid #14	True	repaired	failed	-	-	-	-	-	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.
+docs/notes/2026-12-04/by-hand-9/parts/plate-repaired.solid #14	True	c607aee4	failed	-	-	-	-	-	Rib is open at its first end: the line does not reach the part.
+docs/notes/2026-12-04/by-hand-9/parts/plate-repaired.solid #14	True	repaired	failed	-	-	-	-	-	Rib is open at its first end: the line does not reach the part.
+docs/notes/2026-12-04/by-hand-9/parts/plate.solid #14	True	c607aee4	failed	-	-	-	-	-	Rib is open at its first end: the line does not reach the part.
+docs/notes/2026-12-04/by-hand-9/parts/plate.solid #14	True	repaired	failed	-	-	-	-	-	Rib is open at its first end: the line does not reach the part.
+docs/notes/2026-12-04/by-hand-9/parts/plate6.solid #14	True	c607aee4	exact	39761.673309636615	39761.673309636615	0.000015723633656148018	Some(39761.673309636615)	0	-
+docs/notes/2026-12-04/by-hand-9/parts/plate6.solid #14	True	repaired	exact	39761.673309636615	39761.673309636615	0.000015723633656148018	Some(39761.673309636615)	0	-
+docs/notes/2026-12-04/by-hand-9/parts/rb.solid #14	True	c607aee4	exact	54860.18001849673	54860.18001849673	0.007645629262915757	Some(54860.200000000004)	0	-
+docs/notes/2026-12-04/by-hand-9/parts/rb.solid #14	True	repaired	exact	54860.18001849673	54860.18001849673	0.007645629262915757	Some(54860.200000000004)	0	-
+docs/notes/2026-12-04/by-hand-9/parts/rs-block-built.solid #14	True	c607aee4	exact	54480.030281689134	54480.030281689134	0.004187975964422048	Some(54480.03)	0	-
+docs/notes/2026-12-04/by-hand-9/parts/rs-block-built.solid #14	True	repaired	exact	54480.030281689134	54480.030281689134	0.004187975964422048	Some(54480.03)	0	-
+docs/notes/2026-12-04/by-hand-9/parts/rs-bushing-built.solid #13	True	c607aee4	exact	41677.63517516947	41677.63517516947	0.0005962116560988464	Some(41677.64)	0	-
+docs/notes/2026-12-04/by-hand-9/parts/rs-bushing-built.solid #13	True	repaired	exact	41677.63517516947	41677.63517516947	0.0005962116560988464	Some(41677.64)	0	-
+docs/notes/2026-12-04/by-hand-9/parts/rs-bushing-changed.solid #13	True	c607aee4	exact	49074.20039389724	49074.20039389724	0.001169866696782881	Some(49074.200000000004)	0	-
+docs/notes/2026-12-04/by-hand-9/parts/rs-bushing-changed.solid #13	True	repaired	exact	49074.20039389724	49074.20039389724	0.001169866696782881	Some(49074.200000000004)	0	-
+docs/notes/2026-12-04/by-hand-9/parts/up.solid #14	True	c607aee4	failed	-	-	-	-	-	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.
+docs/notes/2026-12-04/by-hand-9/parts/up.solid #14	True	repaired	failed	-	-	-	-	-	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.
+docs/notes/2026-12-05/review-t-work/cap-active-trimmed.solid #16	True	c607aee4	exact	85877.94232991333	85877.94232991333	0.00018704354401586148	Some(85877.94232991333)	0	-
+docs/notes/2026-12-05/review-t-work/cap-active-trimmed.solid #16	True	repaired	exact	85877.94232991333	85877.94232991333	0.00018704354401586148	Some(85877.94232991333)	0	-
+docs/notes/2026-12-05/review-t-work/cap-active.solid #16	True	c607aee4	exact	85877.94232991333	85877.94232991333	0.00018704354401586148	Some(85877.94232991333)	0	-
+docs/notes/2026-12-05/review-t-work/cap-active.solid #16	True	repaired	exact	85877.94232991333	85877.94232991333	0.00018704354401586148	Some(85877.94232991333)	0	-
+docs/notes/2026-12-05/review-t-work/cap-driving-trim.solid #16	True	c607aee4	exact	85877.94232991333	85877.94232991333	0.00018704354401586148	Some(85877.94232991333)	0	-
+docs/notes/2026-12-05/review-t-work/cap-driving-trim.solid #16	True	repaired	exact	85877.94232991333	85877.94232991333	0.00018704354401586148	Some(85877.94232991333)	0	-
+docs/notes/2026-12-05/review-t-work/cap-preview.solid #16	True	c607aee4	exact	85877.94232991333	85877.94232991333	0.00018704354401586148	Some(85877.94232991333)	0	-
+docs/notes/2026-12-05/review-t-work/cap-preview.solid #16	True	repaired	exact	85877.94232991333	85877.94232991333	0.00018704354401586148	Some(85877.94232991333)	0	-
+docs/notes/2026-12-05/review-t-work/side/rebuilding-before.solid #16	True	c607aee4	exact	85877.94232991333	85877.94232991333	0.00018704354401586148	Some(85877.94232991333)	0	-
+docs/notes/2026-12-05/review-t-work/side/rebuilding-before.solid #16	True	repaired	exact	85877.94232991333	85877.94232991333	0.00018704354401586148	Some(85877.94232991333)	0	-
+docs/notes/2026-12-05/review-w-work/parts/round-rim-chamfer.solid #2	True	c607aee4	exact	6165.899181449286	6165.899181449286	0.0000006256807145098799	Some(6165.899181449286)	0	-
+docs/notes/2026-12-05/review-w-work/parts/round-rim-chamfer.solid #2	True	repaired	exact	6165.899181449286	6165.899181449286	0.0000006256807145098799	Some(6165.899181449286)	0	-
+docs/notes/2026-12-06/by-hand-10/parts/bush1.solid #13	True	c607aee4	exact	41677.63517516947	41677.63517516947	0.0005962116560988464	Some(41677.64)	0	-
+docs/notes/2026-12-06/by-hand-10/parts/bush1.solid #13	True	repaired	exact	41677.63517516947	41677.63517516947	0.0005962116560988464	Some(41677.64)	0	-
+docs/notes/2026-12-06/by-hand-10/parts/clamp.solid #12	True	c607aee4	exact	42349.601074810584	42349.601074810584	0.017015181890298547	Some(42349.600000000006)	0	-
+docs/notes/2026-12-06/by-hand-10/parts/clamp.solid #12	True	repaired	exact	42349.601074810584	42349.601074810584	0.017015181890298547	Some(42349.600000000006)	0	-
+docs/notes/2026-12-06/by-hand-10/parts/link-before-resave.solid #15	True	c607aee4	exact	58387.077495896876	58387.077495896876	0.3572130205006753	Some(58387.0)	0	-
+docs/notes/2026-12-06/by-hand-10/parts/link-before-resave.solid #15	True	repaired	exact	58387.077495896876	58387.077495896876	0.3572130205006753	Some(58387.0)	0	-
+docs/notes/2026-12-06/by-hand-10/parts/link-built.solid #15	True	c607aee4	exact	40690.89247530052	40690.89247530052	0.22554105073155373	Some(40691.0)	0	-
+docs/notes/2026-12-06/by-hand-10/parts/link-built.solid #15	True	repaired	exact	40690.89247530052	40690.89247530052	0.22554105073155373	Some(40691.0)	0	-
+docs/notes/2026-12-06/by-hand-10/parts/link-r2-fails.solid #15	True	c607aee4	exact	58176.46913947129	58176.46913947129	0.2836261915276761	Some(58176.0)	0	-
+docs/notes/2026-12-06/by-hand-10/parts/link-r2-fails.solid #15	True	repaired	exact	58176.46913947129	58176.46913947129	0.2836261915276761	Some(58176.0)	0	-
+docs/notes/2026-12-06/by-hand-10/parts/link-redraw-broken.solid #15	True	c607aee4	failed	-	-	-	-	-	Sketch 4: Extrude 1 edge (Arc 1 / top) has changed its ends.
+docs/notes/2026-12-06/by-hand-10/parts/link-redraw-broken.solid #15	True	repaired	failed	-	-	-	-	-	Sketch 4: Extrude 1 edge (Arc 1 / top) has changed its ends.
+docs/notes/2026-12-06/by-hand-10/parts/link.solid #15	True	c607aee4	exact	58163.491289848585	58163.491289848585	0.35721308469155755	Some(58163.0)	0	-
+docs/notes/2026-12-06/by-hand-10/parts/link.solid #15	True	repaired	exact	58163.491289848585	58163.491289848585	0.35721308469155755	Some(58163.0)	0	-
+docs/notes/2026-12-06/by-hand-10/parts/plate-before-resave.solid #16	True	c607aee4	exact	94148.33162226128	94148.33162226128	0.00003538274037991091	Some(94148.33162226128)	0	-
+docs/notes/2026-12-06/by-hand-10/parts/plate-before-resave.solid #16	True	repaired	exact	94148.33162226128	94148.33162226128	0.00003538274037991091	Some(94148.33162226128)	0	-
+docs/notes/2026-12-06/by-hand-10/parts/plate-built.solid #16	True	c607aee4	exact	79118.33162200505	79118.33162200505	0.000023829210564426906	Some(79118.33162200505)	0	-
+docs/notes/2026-12-06/by-hand-10/parts/plate-built.solid #16	True	repaired	exact	79118.33162200505	79118.33162200505	0.000023829210564426906	Some(79118.33162200505)	0	-
+docs/notes/2026-12-06/by-hand-10/parts/plate-changed.solid #16	True	c607aee4	exact	94148.33162226128	94148.33162226128	0.00003538274037991091	Some(94148.33162226128)	0	-
+docs/notes/2026-12-06/by-hand-10/parts/plate-changed.solid #16	True	repaired	exact	94148.33162226128	94148.33162226128	0.00003538274037991091	Some(94148.33162226128)	0	-
+docs/notes/2026-12-06/by-hand-10/parts/plate.solid #16	True	c607aee4	exact	94148.33162226128	94148.33162226128	0.00003538274037991091	Some(94148.33162226128)	0	-
+docs/notes/2026-12-06/by-hand-10/parts/plate.solid #16	True	repaired	exact	94148.33162226128	94148.33162226128	0.00003538274037991091	Some(94148.33162226128)	0	-
+docs/notes/2026-12-06/by-hand-10/parts/plate1.solid #14	True	c607aee4	failed	-	-	-	-	-	Rib is open at its first end: the line does not reach the part.
+docs/notes/2026-12-06/by-hand-10/parts/plate1.solid #14	True	repaired	failed	-	-	-	-	-	Rib is open at its first end: the line does not reach the part.
+docs/notes/2026-12-06/by-hand-10/parts/plate6.solid #14	True	c607aee4	failed	-	-	-	-	-	Rib is open at its first end: the line does not reach the part.
+docs/notes/2026-12-06/by-hand-10/parts/plate6.solid #14	True	repaired	failed	-	-	-	-	-	Rib is open at its first end: the line does not reach the part.
+docs/notes/2026-12-06/by-hand-11/parts/bracket.solid #13	True	c607aee4	exact	96115.92055455806	96115.92055455806	0.00002791595725300272	Some(96115.92055455806)	0	-
+docs/notes/2026-12-06/by-hand-11/parts/bracket.solid #13	True	repaired	exact	96115.92055455806	96115.92055455806	0.00002791595725300272	Some(96115.92055455806)	0	-
+docs/notes/2026-12-06/by-hand-11/parts/clamp.solid #12	True	c607aee4	exact	42349.601074810584	42349.601074810584	0.017015181890298547	Some(42349.600000000006)	0	-
+docs/notes/2026-12-06/by-hand-11/parts/clamp.solid #12	True	repaired	exact	42349.601074810584	42349.601074810584	0.017015181890298547	Some(42349.600000000006)	0	-
+docs/notes/2026-12-06/by-hand-11/parts/confuse.solid #12	True	c607aee4	exact	7339.228466565161	7339.228466565161	0.00000471912732567301	Some(7339.228466565161)	0	-
+docs/notes/2026-12-06/by-hand-11/parts/confuse.solid #12	True	repaired	exact	7339.228466565161	7339.228466565161	0.00000471912732567301	Some(7339.228466565161)	0	-
+docs/notes/2026-12-06/by-hand-11/parts/confuse2.solid #12	True	c607aee4	exact	70537.10260931916	70537.10260931916	0.0022891701861304874	Some(70537.1)	0	-
+docs/notes/2026-12-06/by-hand-11/parts/confuse2.solid #12	True	repaired	exact	70537.10260931916	70537.10260931916	0.0022891701861304874	Some(70537.1)	0	-
+docs/notes/2026-12-06/by-hand-11/parts/enc.solid #31	True	c607aee4	exact	77379.35742114071	77379.35742114071	0.00003996169420763534	Some(77379.35742114071)	0	-
+docs/notes/2026-12-06/by-hand-11/parts/enc.solid #31	True	repaired	exact	77379.35742114071	77379.35742114071	0.00003996169420763534	Some(77379.35742114071)	0	-
+docs/notes/2026-12-06/by-hand-11/parts/hinge-a.solid #12	True	c607aee4	exact	14324.385823049406	14324.385823049406	0.0023148875109982392	Some(14324.39)	0	-
+docs/notes/2026-12-06/by-hand-11/parts/hinge-a.solid #12	True	repaired	exact	14324.385823049406	14324.385823049406	0.0023148875109982392	Some(14324.39)	0	-
+docs/notes/2026-12-06/by-hand-11/parts/hinge-built.solid #12	True	c607aee4	exact	7636.894370358217	7636.894370358217	0.000004657155440447755	Some(7636.894370358217)	0	-
+docs/notes/2026-12-06/by-hand-11/parts/hinge-built.solid #12	True	repaired	exact	7636.894370358217	7636.894370358217	0.000004657155440447755	Some(7636.894370358217)	0	-
+docs/notes/2026-12-06/by-hand-11/parts/hinge-changed.solid #12	True	c607aee4	exact	14324.385823049406	14324.385823049406	0.0023148875109982392	Some(14324.39)	0	-
+docs/notes/2026-12-06/by-hand-11/parts/hinge-changed.solid #12	True	repaired	exact	14324.385823049406	14324.385823049406	0.0023148875109982392	Some(14324.39)	0	-
+docs/notes/2026-12-06/by-hand-11/parts/hinge.solid #12	True	c607aee4	exact	14324.385823049406	14324.385823049406	0.0023148875109982392	Some(14324.39)	0	-
+docs/notes/2026-12-06/by-hand-11/parts/hinge.solid #12	True	repaired	exact	14324.385823049406	14324.385823049406	0.0023148875109982392	Some(14324.39)	0	-
+docs/notes/2026-12-06/by-hand-11/parts/link-r2.solid #15	True	c607aee4	exact	58176.46913947129	58176.46913947129	0.2836261915276761	Some(58176.0)	0	-
+docs/notes/2026-12-06/by-hand-11/parts/link-r2.solid #15	True	repaired	exact	58176.46913947129	58176.46913947129	0.2836261915276761	Some(58176.0)	0	-
+docs/notes/2026-12-06/by-hand-11/parts/link-redraw.solid #15	True	c607aee4	failed	-	-	-	-	-	Sketch 4: Extrude 1 edge (Arc 1 / top) has changed its ends.
+docs/notes/2026-12-06/by-hand-11/parts/link-redraw.solid #15	True	repaired	failed	-	-	-	-	-	Sketch 4: Extrude 1 edge (Arc 1 / top) has changed its ends.
+docs/notes/2026-12-06/by-hand-11/parts/link-redraw2.solid #15	True	c607aee4	exact	58163.491289848585	58163.491289848585	0.35721308469155755	Some(58163.0)	0	-
+docs/notes/2026-12-06/by-hand-11/parts/link-redraw2.solid #15	True	repaired	exact	58163.491289848585	58163.491289848585	0.35721308469155755	Some(58163.0)	0	-
+docs/notes/2026-12-06/by-hand-11/parts/shaft-a.solid #12	True	c607aee4	exact	70537.10260931916	70537.10260931916	0.0022891701861304874	Some(70537.1)	0	-
+docs/notes/2026-12-06/by-hand-11/parts/shaft-a.solid #12	True	repaired	exact	70537.10260931916	70537.10260931916	0.0022891701861304874	Some(70537.1)	0	-
+docs/notes/2026-12-06/by-hand-11/parts/shaft-built.solid #12	True	c607aee4	exact	48083.398320768734	48083.398320768734	0.00229024873223135	Some(48083.4)	0	-
+docs/notes/2026-12-06/by-hand-11/parts/shaft-built.solid #12	True	repaired	exact	48083.398320768734	48083.398320768734	0.00229024873223135	Some(48083.4)	0	-
+docs/notes/2026-12-06/by-hand-11/parts/shaft-changed.solid #12	True	c607aee4	exact	70537.10260931916	70537.10260931916	0.0022891701861304874	Some(70537.1)	0	-
+docs/notes/2026-12-06/by-hand-11/parts/shaft-changed.solid #12	True	repaired	exact	70537.10260931916	70537.10260931916	0.0022891701861304874	Some(70537.1)	0	-
+docs/notes/2026-12-06/by-hand-11/parts/shaft-com.solid #12	True	c607aee4	exact	70537.10260931916	70537.10260931916	0.0022891701861304874	Some(70537.1)	0	-
+docs/notes/2026-12-06/by-hand-11/parts/shaft-com.solid #12	True	repaired	exact	70537.10260931916	70537.10260931916	0.0022891701861304874	Some(70537.1)	0	-
+docs/notes/2026-12-06/by-hand-11/parts/shaft.solid #12	True	c607aee4	exact	70537.10260931916	70537.10260931916	0.0022891701861304874	Some(70537.1)	0	-
+docs/notes/2026-12-06/by-hand-11/parts/shaft.solid #12	True	repaired	exact	70537.10260931916	70537.10260931916	0.0022891701861304874	Some(70537.1)	0	-
+docs/notes/2026-12-06/by-hand-11/parts/slant.solid #6	True	c607aee4	exact	21156.000000000004	21156.000000000004	0.0000000006263374258318396	Some(21156.000000000004)	0	-
+docs/notes/2026-12-06/by-hand-11/parts/slant.solid #6	True	repaired	exact	21156.000000000004	21156.000000000004	0.0000000006263374258318396	Some(21156.000000000004)	0	-
+docs/notes/2026-12-06/by-hand-12/parts/o-bracket-60-gone.solid #13	True	c607aee4	exact	106177.72588342353	106177.72588342353	0.000033623533540856156	Some(106177.72588342353)	0	-
+docs/notes/2026-12-06/by-hand-12/parts/o-bracket-60-gone.solid #13	True	repaired	exact	106177.72588342353	106177.72588342353	0.000033623533540856156	Some(106177.72588342353)	0	-
+docs/notes/2026-12-06/by-hand-12/parts/o-bracket.solid #13	True	c607aee4	exact	106177.72588342353	106177.72588342353	0.000033623533540856156	Some(106177.72588342353)	0	-
+docs/notes/2026-12-06/by-hand-12/parts/o-bracket.solid #13	True	repaired	exact	106177.72588342353	106177.72588342353	0.000033623533540856156	Some(106177.72588342353)	0	-
+docs/notes/2026-12-06/by-hand-12/parts/o-enc.solid #31	True	c607aee4	exact	77379.35742114071	77379.35742114071	0.00003996169420763534	Some(77379.35742114071)	0	-
+docs/notes/2026-12-06/by-hand-12/parts/o-enc.solid #31	True	repaired	exact	77379.35742114071	77379.35742114071	0.00003996169420763534	Some(77379.35742114071)	0	-
+docs/notes/2026-12-06/by-hand-12/parts/o-hinge-built.solid #12	True	c607aee4	exact	7636.894370358217	7636.894370358217	0.000004657155440447755	Some(7636.894370358217)	0	-
+docs/notes/2026-12-06/by-hand-12/parts/o-hinge-built.solid #12	True	repaired	exact	7636.894370358217	7636.894370358217	0.000004657155440447755	Some(7636.894370358217)	0	-
+docs/notes/2026-12-06/by-hand-12/parts/o-link-r2.solid #15	True	c607aee4	exact	58176.46913947129	58176.46913947129	0.2836261915276761	Some(58176.0)	0	-
+docs/notes/2026-12-06/by-hand-12/parts/o-link-r2.solid #15	True	repaired	exact	58176.46913947129	58176.46913947129	0.2836261915276761	Some(58176.0)	0	-
+docs/notes/2026-12-06/by-hand-12/parts/o-shaft-built.solid #12	True	c607aee4	exact	48083.398320768734	48083.398320768734	0.00229024873223135	Some(48083.4)	0	-
+docs/notes/2026-12-06/by-hand-12/parts/o-shaft-built.solid #12	True	repaired	exact	48083.398320768734	48083.398320768734	0.00229024873223135	Some(48083.4)	0	-
+docs/notes/2026-12-06/by-hand-12/parts/o-shaft-changed.solid #12	True	c607aee4	exact	70537.10260931916	70537.10260931916	0.0022891701861304874	Some(70537.1)	0	-
+docs/notes/2026-12-06/by-hand-12/parts/o-shaft-changed.solid #12	True	repaired	exact	70537.10260931916	70537.10260931916	0.0022891701861304874	Some(70537.1)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-m1sup.solid #17	True	c607aee4	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-m1sup.solid #17	True	repaired	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-on.solid #17	True	c607aee4	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-on.solid #17	True	repaired	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedfail.solid #17	True	c607aee4	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedfail.solid #17	True	repaired	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedsup.solid #17	True	c607aee4	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedsup.solid #17	True	repaired	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-m1sup.solid #17	True	c607aee4	exact	78150.48887995558	78150.48887995558	0.00003950487496844004	Some(78150.48887995558)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-m1sup.solid #17	True	repaired	exact	78150.48887995558	78150.48887995558	0.00003950487496844004	Some(78150.48887995558)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-on.solid #17	True	c607aee4	exact	77973.77429407294	77973.77429407294	0.00003996180408104542	Some(77973.77429407294)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-on.solid #17	True	repaired	exact	77973.77429407294	77973.77429407294	0.00003996180408104542	Some(77973.77429407294)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedfail.solid #17	True	c607aee4	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedfail.solid #17	True	repaired	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedsup.solid #17	True	c607aee4	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedsup.solid #17	True	repaired	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/D6-allsup.solid #17	True	c607aee4	exact	78183.47560249525	78183.47560249525	0.000039339872788886605	Some(78183.47560249525)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/D6-allsup.solid #17	True	repaired	exact	78183.47560249525	78183.47560249525	0.000039339872788886605	Some(78183.47560249525)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/D6-seedsup.solid #17	True	c607aee4	exact	78183.47560249525	78183.47560249525	0.000039339872788886605	Some(78183.47560249525)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/D6-seedsup.solid #17	True	repaired	exact	78183.47560249525	78183.47560249525	0.000039339872788886605	Some(78183.47560249525)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/F70n-on.solid #17	True	c607aee4	exact	78091.5840179947	78091.5840179947	0.000039657184672641826	Some(78091.5840179947)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/F70n-on.solid #17	True	repaired	exact	78091.5840179947	78091.5840179947	0.000039657184672641826	Some(78091.5840179947)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/F70n-seedsup.solid #17	True	c607aee4	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/F70n-seedsup.solid #17	True	repaired	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/F70p-on.solid #17	True	c607aee4	exact	78150.48887995558	78150.48887995558	0.00003950487496844004	Some(78150.48887995558)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/F70p-on.solid #17	True	repaired	exact	78150.48887995558	78150.48887995558	0.00003950487496844004	Some(78150.48887995558)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/F70p-seedsup.solid #17	True	c607aee4	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/F70p-seedsup.solid #17	True	repaired	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-m1sup.solid #17	True	c607aee4	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-m1sup.solid #17	True	repaired	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-on.solid #17	True	c607aee4	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-on.solid #17	True	repaired	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedfail.solid #17	True	c607aee4	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedfail.solid #17	True	repaired	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedsup.solid #17	True	c607aee4	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedsup.solid #17	True	repaired	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-m1sup.solid #17	True	c607aee4	exact	78150.48887995558	78150.48887995558	0.00003950487496844004	Some(78150.48887995558)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-m1sup.solid #17	True	repaired	exact	78150.48887995558	78150.48887995558	0.00003950487496844004	Some(78150.48887995558)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-on.solid #17	True	c607aee4	exact	78091.5840179947	78091.5840179947	0.000039657184672641826	Some(78091.5840179947)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-on.solid #17	True	repaired	exact	78091.5840179947	78091.5840179947	0.000039657184672641826	Some(78091.5840179947)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedfail.solid #17	True	c607aee4	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedfail.solid #17	True	repaired	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedsup.solid #17	True	c607aee4	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedsup.solid #17	True	repaired	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-m1sup.solid #17	True	c607aee4	exact	78150.48887995558	78150.48887995558	0.00003950487496844004	Some(78150.48887995558)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-m1sup.solid #17	True	repaired	exact	78150.48887995558	78150.48887995558	0.00003950487496844004	Some(78150.48887995558)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-on.solid #17	True	c607aee4	exact	77973.77429407294	77973.77429407294	0.00003996180408104542	Some(77973.77429407294)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-on.solid #17	True	repaired	exact	77973.77429407294	77973.77429407294	0.00003996180408104542	Some(77973.77429407294)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedfail.solid #17	True	c607aee4	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedfail.solid #17	True	repaired	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedsup.solid #17	True	c607aee4	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedsup.solid #17	True	repaired	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-m1sup.solid #17	True	c607aee4	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-m1sup.solid #17	True	repaired	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-on.solid #17	True	c607aee4	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-on.solid #17	True	repaired	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedfail.solid #17	True	c607aee4	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedfail.solid #17	True	repaired	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedsup.solid #17	True	c607aee4	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedsup.solid #17	True	repaired	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-m1sup.solid #17	True	c607aee4	exact	78150.48887995558	78150.48887995558	0.00003950487496844004	Some(78150.48887995558)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-m1sup.solid #17	True	repaired	exact	78150.48887995558	78150.48887995558	0.00003950487496844004	Some(78150.48887995558)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-on.solid #17	True	c607aee4	exact	78091.5840179947	78091.5840179947	0.000039657184672641826	Some(78091.5840179947)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-on.solid #17	True	repaired	exact	78091.5840179947	78091.5840179947	0.000039657184672641826	Some(78091.5840179947)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedfail.solid #17	True	c607aee4	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedfail.solid #17	True	repaired	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedsup.solid #17	True	c607aee4	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedsup.solid #17	True	repaired	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-m1sup.solid #17	True	c607aee4	exact	78150.48887995558	78150.48887995558	0.00003950487496844004	Some(78150.48887995558)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-m1sup.solid #17	True	repaired	exact	78150.48887995558	78150.48887995558	0.00003950487496844004	Some(78150.48887995558)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-on.solid #17	True	c607aee4	exact	77973.77429407294	77973.77429407294	0.00003996180408104542	Some(77973.77429407294)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-on.solid #17	True	repaired	exact	77973.77429407294	77973.77429407294	0.00003996180408104542	Some(77973.77429407294)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedfail.solid #17	True	c607aee4	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedfail.solid #17	True	repaired	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedsup.solid #17	True	c607aee4	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedsup.solid #17	True	repaired	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/RP-on.solid #17	True	c607aee4	exact	78091.5840179947	78091.5840179947	0.000039657184672641826	Some(78091.5840179947)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/RP-on.solid #17	True	repaired	exact	78091.5840179947	78091.5840179947	0.000039657184672641826	Some(78091.5840179947)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/RP-seedsup.solid #17	True	c607aee4	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/RP-seedsup.solid #17	True	repaired	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-on.solid #17	True	c607aee4	exact	78091.5840179947	78091.5840179947	0.000039657184672641826	Some(78091.5840179947)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-on.solid #17	True	repaired	exact	78091.5840179947	78091.5840179947	0.000039657184672641826	Some(78091.5840179947)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedfail.solid #17	True	c607aee4	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedfail.solid #17	True	repaired	failed	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedsup.solid #17	True	c607aee4	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedsup.solid #17	True	repaired	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/Y-on.solid #17	True	c607aee4	exact	78091.5840179947	78091.5840179947	0.000039657184672641826	Some(78091.5840179947)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/Y-on.solid #17	True	repaired	exact	78091.5840179947	78091.5840179947	0.000039657184672641826	Some(78091.5840179947)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/Y-seedsup.solid #17	True	c607aee4	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/Y-seedsup.solid #17	True	repaired	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/allsup.solid #17	True	c607aee4	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/allsup.solid #17	True	repaired	exact	78209.39374191646	78209.39374191646	0.00003935256526423825	Some(78209.39374191646)	0	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/none.solid #17	True	c607aee4	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/none.solid #17	True	repaired	failed	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ad-work/files-two-brackets.solid #13	True	c607aee4	failed	-	-	-	-	-	The face of Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm.
+docs/notes/2026-12-06/review-ad-work/files-two-brackets.solid #13	True	repaired	failed	-	-	-	-	-	The face of Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm.
+docs/notes/2026-12-06/review-ad-work/files-two-brackets.solid #27	True	c607aee4	failed	-	-	-	-	-	The face of Extrude 4 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm.
+docs/notes/2026-12-06/review-ad-work/files-two-brackets.solid #27	True	repaired	failed	-	-	-	-	-	The face of Extrude 4 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm.
+docs/notes/2026-12-06/review-ad-work/files-two-parts.solid #13	True	c607aee4	failed	-	-	-	-	-	The face of Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm.
+docs/notes/2026-12-06/review-ad-work/files-two-parts.solid #13	True	repaired	failed	-	-	-	-	-	The face of Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm.
+docs/notes/2026-12-06/review-ad-work/files-two-parts.solid #16	True	c607aee4	failed	-	-	-	-	-	The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm.
+docs/notes/2026-12-06/review-ad-work/files-two-parts.solid #16	True	repaired	failed	-	-	-	-	-	The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm.
+docs/notes/2026-12-06/review-ag-parts/t1-two-holes-first-deleted.solid #9	True	c607aee4	failed	-	-	-	-	-	Chamfer 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ag-parts/t1-two-holes-first-deleted.solid #9	True	repaired	failed	-	-	-	-	-	Chamfer 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ah-parts/corner-C5R3-chain-r2.solid #4	True	c607aee4	exact	47153.66683021953	47153.66683021953	0.037216781411985034	Some(47153.700000000004)	0	-
+docs/notes/2026-12-06/review-ah-parts/corner-C5R3-chain-r2.solid #4	True	repaired	exact	47153.66683021953	47153.66683021953	0.037216781411985034	Some(47153.700000000004)	0	-
+docs/notes/2026-12-06/review-ai-parts/bracket-draft80.solid #13	True	c607aee4	failed	-	-	-	-	-	Plane 1: could not verify the end of Extrude 1.
+docs/notes/2026-12-06/review-ai-parts/bracket-draft80.solid #13	True	repaired	failed	-	-	-	-	-	Plane 1: could not verify the end of Extrude 1.
+docs/notes/2026-12-07/review-ag-2-parts/b0-bracket-circle-50.solid #13	True	c607aee4	exact	95889.7258835087	95889.7258835087	0.000028037882751523222	Some(95889.7258835087)	0	-
+docs/notes/2026-12-07/review-ag-2-parts/b0-bracket-circle-50.solid #13	True	repaired	exact	95889.7258835087	95889.7258835087	0.000028037882751523222	Some(95889.7258835087)	0	-
+docs/notes/2026-12-07/review-ag-2-parts/b1-bracket-circle-60.solid #13	True	c607aee4	exact	105951.53121235868	105951.53121235868	0.000033749404362588774	Some(105951.53121235868)	0	-
+docs/notes/2026-12-07/review-ag-2-parts/b1-bracket-circle-60.solid #13	True	repaired	exact	105951.53121235868	105951.53121235868	0.000033749404362588774	Some(105951.53121235868)	0	-
+docs/notes/2026-12-07/review-ag-2-parts/t0-two-holes-rebuilt.solid #9	True	c607aee4	exact	78414.18693809291	78414.18693809291	0.00009443468013773529	Some(78414.18693809291)	0	-
+docs/notes/2026-12-07/review-ag-2-parts/t0-two-holes-rebuilt.solid #9	True	repaired	exact	78414.18693809291	78414.18693809291	0.00009443468013773529	Some(78414.18693809291)	0	-
+docs/notes/2026-12-07/review-ag-3-parts/h1-link-curve5-redrawn-says-ends-elsewhere.solid #15	True	c607aee4	exact	58163.491289848585	58163.491289848585	0.35721308469155755	Some(58163.0)	0	-
+docs/notes/2026-12-07/review-ag-3-parts/h1-link-curve5-redrawn-says-ends-elsewhere.solid #15	True	repaired	exact	58163.491289848585	58163.491289848585	0.35721308469155755	Some(58163.0)	0	-
+docs/notes/2026-12-07/review-ag-4-parts/f1-bracket-sketch4-after-replace-reference.solid #13	True	c607aee4	exact	105951.53121235868	105951.53121235868	0.000033749404362588774	Some(105951.53121235868)	0	-
+docs/notes/2026-12-07/review-ag-4-parts/f1-bracket-sketch4-after-replace-reference.solid #13	True	repaired	exact	105951.53121235868	105951.53121235868	0.000033749404362588774	Some(105951.53121235868)	0	-
+samples/bracket.solid #13	True	c607aee4	exact	116586.56762922578	116586.56762922578	0.00003624738347256044	Some(116586.56762922578)	0	-
+samples/bracket.solid #13	True	repaired	exact	116586.56762922578	116586.56762922578	0.00003624738347256044	Some(116586.56762922578)	0	-
+samples/flange.solid #10	True	c607aee4	exact	77851.39346776287	77851.39346776287	0.022906976215643336	Some(77851.40000000001)	0	-
+samples/flange.solid #10	True	repaired	exact	77851.39346776287	77851.39346776287	0.022906976215643336	Some(77851.40000000001)	0	-
+tools/gate/parts/bracket-session8.solid #13	True	c607aee4	exact	96115.92055455806	96115.92055455806	0.00002791595725300272	Some(96115.92055455806)	0	-
+tools/gate/parts/bracket-session8.solid #13	True	repaired	exact	96115.92055455806	96115.92055455806	0.00002791595725300272	Some(96115.92055455806)	0	-
+tools/gate/parts/enclosure.solid #17	True	c607aee4	exact	77973.77429407294	77973.77429407294	0.00003996180408104542	Some(77973.77429407294)	0	-
+tools/gate/parts/enclosure.solid #17	True	repaired	exact	77973.77429407294	77973.77429407294	0.00003996180408104542	Some(77973.77429407294)	0	-
+tools/gate/parts/flange.solid #15	True	c607aee4	exact	255840.37607418367	255840.37607418367	0.00008047658577087998	Some(255840.37607418367)	0	-
+tools/gate/parts/flange.solid #15	True	repaired	exact	255840.37607418367	255840.37607418367	0.00008047658577087998	Some(255840.37607418367)	0	-
+tools/gate/parts/pb2.solid #15	True	c607aee4	exact	248503.23890801278	248503.23890801278	0.0008065691775464937	Some(248503.24)	0	-
+tools/gate/parts/pb2.solid #15	True	repaired	exact	248503.23890801278	248503.23890801278	0.0008065691775464937	Some(248503.24)	0	-
+tools/gate/parts/pillow-160-approx.solid #15	True	c607aee4	exact	215555.39784633383	215555.39784633383	0.0008129811870989645	Some(215555.4)	0	-
+tools/gate/parts/pillow-160-approx.solid #15	True	repaired	exact	215555.39784633383	215555.39784633383	0.0008129811870989645	Some(215555.4)	0	-
+tools/gate/parts/pillow-h60-approx.solid #15	True	c607aee4	exact	222167.66625501122	222167.66625501122	0.000047325219867754806	Some(222167.66625501122)	0	-
+tools/gate/parts/pillow-h60-approx.solid #15	True	repaired	exact	222167.66625501122	222167.66625501122	0.000047325219867754806	Some(222167.66625501122)	0	-
+tools/gate/parts/pillow-v1.solid #15	True	c607aee4	exact	191555.39784580527	191555.39784580527	0.000794431173852552	Some(191555.4)	0	-
+tools/gate/parts/pillow-v1.solid #15	True	repaired	exact	191555.39784580527	191555.39784580527	0.000794431173852552	Some(191555.4)	0	-
+tools/gate/parts/pillow.solid #15	True	c607aee4	exact	215555.39784633383	215555.39784633383	0.0008129811870989645	Some(215555.4)	0	-
+tools/gate/parts/pillow.solid #15	True	repaired	exact	215555.39784633383	215555.39784633383	0.0008129811870989645	Some(215555.4)	0	-
