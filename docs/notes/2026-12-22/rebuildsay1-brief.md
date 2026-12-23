@@ -7,7 +7,7 @@ Your branch `propsrows1` is on `main` (`8931f031`, decision N-717): its review w
 `app/src/readouts.rs` holds `REBUILD_PADDING_X: f64 = 12.0`, and the button's real padding comes from the platform's theme. The reviewer gave the button a padding of 5 a side in the template: every test passed, and the first frame then counts rows in a slot 2 points narrower than the one drawn.
 
 - **Law:** the width the first frame counts with is the width the button is drawn with, whatever padding its template or the theme gives it. The figure is written in one place or read from the button.
-- How is yours. The platform is read-only (`../mp/makepad` is not edited): if a button's padding cannot be read from outside it, say so and take the other way (the app's template states the padding and the count reads the same constant).
+- How is yours, within this: the platform's folder is not among your folders, so do not open it or search it (a refused read ends your run). What the reviewer read there is in its report: the theme gives the button a padding of `mspace_1` with `space_2` left and right. What the widget offers is what the app's code already calls and what the compiler accepts. If the padding cannot be read from the button that way, take the other way: the app's template states the padding, the count uses the same figure, and a test that reads `layout.rs` as text holds the two together.
 - **A row that is red before:** a padding other than the theme's (5 a side, and 14), with a text in the band between the two widths, and the first frame equal to the settled one.
 - Take-out: the constant put back, the row red.
 
