@@ -306,6 +306,7 @@ pub(super) fn placement_spread(body: &TriMesh) -> crate::finish_spread::FinishSp
 pub(super) enum Construction {
     Direct(NodeId),
     Difference(NodeId),
+    Unverified(NodeId),
     Sampled,
 }
 
@@ -342,6 +343,7 @@ pub(super) fn exact_shell(
     } else {
         None
     };
+    let mut difference = Construction::Difference as fn(NodeId) -> Construction;
     let (inner, planar) = if let Some(tool) = prism_tool {
         (push(graph, Op::Mesh { mesh: Arc::new(tool) })?, planar)
     } else {
@@ -384,7 +386,25 @@ pub(super) fn exact_shell(
         }
         if planar || (open.len() <= 1 && display_mesh(mesh)?.face_info.iter().all(|f| f.normal.is_some())) {
             let nested = supported && solid.any_node(|s| matches!(s, Solid::Shell { .. }));
-            (wall_layers(graph, evaluator, source, mesh, t, &opened, nested, stop)?, true)
+            let inner = match mitres::cutter(mesh, t, &opened, stop) {
+                Some(mitres::Offset::Cavity(cavity)) => push(graph, Op::Mesh { mesh: Arc::new(cavity) })?,
+                offset => {
+                    if stop() { return Err(BuildError::cancelled()); }
+                    if offset.is_none() {
+                        // Far from the origin even a convex bevel can lose coplanarity.
+                        // Keep the existing placement and closure diagnostics there,
+                        // but never release an unverified erosion if they pass.
+                        let b = mesh.bounding_box();
+                        let rounding = crate::finish_spread::standing(
+                            [b.min.x, b.min.y, b.min.z], [b.max.x, b.max.y, b.max.z],
+                        );
+                        if rounding <= EPS { return Err(unverified_corners()); }
+                        difference = Construction::Unverified;
+                    }
+                    wall_layers(graph, evaluator, source, mesh, t, &opened, nested, stop)?
+                }
+            };
+            (inner, true)
         } else if split_cap {
             return Err(BuildError::new("The picked flat region cannot be opened on its own on this body."));
         } else {
@@ -395,38 +415,13 @@ pub(super) fn exact_shell(
     // wall, so that the volume measures it against them (`display::cavity_walls`).
     let tag = if planar { crate::topology::PLANAR } else { crate::topology::offset_wall_tag(t) };
     let inner = push(graph, Op::Tag { source: inner, tag })?;
-    push(graph, Op::Boolean { mode: BoolMode::Difference, a: source, b: vec![inner] }).map(Construction::Difference)
+    push(graph, Op::Boolean { mode: BoolMode::Difference, a: source, b: vec![inner] }).map(difference)
 }
 
-// A global offset polyhedron gives the right half-spaces on convex
-// stock. On orthogonal stock it is a box and preserves re-entrant
-// corners too. Otherwise a distant slope can clip a local mitre.
-fn erosion_supported(mesh: &TriMesh, stop: &dyn Fn() -> bool) -> bool {
-    let mut axes = Vec::with_capacity(3);
-    for i in 0..mesh.triangle_count() {
-        if stop() {
-            return false;
-        }
-        let n = mesh.triangle_normal(i);
-        if !n.is_finite() || n.length_sq() < 0.9 {
-            return false;
-        }
-        if axes.iter().any(|&u| n.cross(u).length_sq() <= 1e-24) {
-            continue;
-        }
-        if axes.iter().any(|&u| n.dot(u).abs() > 1e-12) {
-            return (0..mesh.triangle_count()).all(|j| {
-                let normal = mesh.triangle_normal(j);
-                let p = mesh.triangle_vertices(j).0;
-                !stop() && mesh.vertices.iter().all(|&q| (q - p).dot(normal) <= EPS)
-            });
-        }
-        axes.push(n);
-    }
-    true
+pub(super) fn unverified_corners() -> BuildError {
+    BuildError::new("The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners.")
 }
 
-// Build the cavity from the local mitres if the faces keep their neighbours.
 // For changes of topology, erode by a convex polyhedron tangent to the faces.
 // Its sweep over a boundary triangle is the hull of its three translated
 // copies. Subtracting these sweeps leaves the cavity, including where narrow
@@ -441,14 +436,6 @@ fn wall_layers(
     nested: bool,
     stop: &dyn Fn() -> bool,
 ) -> Result<NodeId, BuildError> {
-    if let Some(cavity) = mitres::cutter(mesh, t, opened, stop) {
-        return push(graph, Op::Mesh { mesh: Arc::new(cavity) });
-    }
-    if stop() { return Err(BuildError::cancelled()); }
-    if !erosion_supported(mesh, stop) {
-        if stop() { return Err(BuildError::cancelled()); }
-        return Err(BuildError::new("The shell's inner corners could not be verified. Try a thinner wall or change the shape near the corners."));
-    }
     // Polar dual: each face of the hull of the unit normals gives one
     // intersection of the tangent planes. Its outward normal divided by its
     // distance from the origin is that corner of the unit offset polyhedron.

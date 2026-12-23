@@ -2,7 +2,7 @@
 //! Once redundant bevel planes have been discarded, a cutter with the
 //! same incidence as the remaining faces needs no layer booleans.
 //! If the inset can change that incidence (e.g. a disappearing wall), leave
-//! it to the erosion that can split the cavity.
+//! it to erosion only on convex or orthogonal stock.
 use super::{closed, TriMesh, EPS};
 use makepad_csg_cad::region;
 use makepad_csg_math::Vec3d;
@@ -97,20 +97,9 @@ fn planes(
 fn redundant(
     faces: &[Face],
     incident: &[Vec<usize>],
-    vertices: &[Vec3d],
+    supports: &[bool],
     stop: &dyn Fn() -> bool,
 ) -> Option<Vec<Option<[usize; 2]>>> {
-    let mut supports = vec![];
-    for f in faces {
-        if stop() {
-            return None;
-        }
-        supports.push(vertices.iter().all(|&p| f.height(p) <= EPS));
-    }
-    // A convex stock already has a dedicated half-space construction.
-    if supports.iter().all(|&s| s) {
-        return None;
-    }
     let mut removed = vec![None; faces.len()];
     for (i, f) in faces.iter().enumerate() {
         if stop() {
@@ -152,13 +141,58 @@ fn redundant(
     Some(removed)
 }
 
+pub(super) enum Offset {
+    Cavity(TriMesh),
+    Erode,
+}
+
+// A global offset polyhedron gives the right half-spaces on convex
+// stock. On orthogonal stock it is a box and preserves re-entrant
+// corners too. Otherwise a distant slope can clip a local mitre.
+fn orthogonal(faces: &[Face]) -> bool {
+    let mut axes = Vec::with_capacity(3);
+    for face in faces {
+        let n = face.normal;
+        if axes.iter().any(|&u| n.cross(u).length_sq() <= 1e-24) {
+            continue;
+        }
+        if axes.iter().any(|&u| n.dot(u).abs() > 1e-12) {
+            return false;
+        }
+        axes.push(n);
+    }
+    true
+}
+
 pub(super) fn cutter(
     stock: &TriMesh,
     t: f64,
     opened: &HashSet<usize>,
     stop: &dyn Fn() -> bool,
-) -> Option<TriMesh> {
+) -> Option<Offset> {
     let (faces, vertices) = planes(stock, t, opened, stop)?;
+    let mut supports = Vec::with_capacity(faces.len());
+    for f in &faces {
+        if stop() {
+            return None;
+        }
+        supports.push(vertices.iter().all(|&p| f.height(p) <= EPS));
+    }
+    if supports.iter().all(|&s| s) {
+        return Some(Offset::Erode);
+    }
+    let square = orthogonal(&faces);
+    build(faces, &vertices, &supports, stop)
+        .map(Offset::Cavity)
+        .or_else(|| square.then_some(Offset::Erode))
+}
+
+fn build(
+    faces: Vec<Face>,
+    vertices: &[Vec3d],
+    supports: &[bool],
+    stop: &dyn Fn() -> bool,
+) -> Option<TriMesh> {
     let mut incident = vec![vec![]; vertices.len()];
     for (j, face) in faces.iter().enumerate() {
         for &(a, _) in &face.edges {
@@ -168,7 +202,7 @@ pub(super) fn cutter(
 
     let mut out = TriMesh::new();
     let mut moved = vec![None; vertices.len()];
-    let removed = redundant(&faces, &incident, &vertices, stop)?;
+    let removed = redundant(&faces, &incident, supports, stop)?;
     let mut corners = BTreeMap::new();
     let mut original = vec![];
     for (i, &p) in vertices.iter().enumerate() {
