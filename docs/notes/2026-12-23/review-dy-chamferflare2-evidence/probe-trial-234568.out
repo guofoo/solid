@@ -1,0 +1,33 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/frameM/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.54s
+     Running tests/review_dy_probe.rs (target/release/build/solid-model/0dccd8647f58022a/out/review_dy_probe-0dccd8647f58022a)
+
+running 5 tests
+test item2_named_parts ... [solid-engine] chamfer refused by the exact kernel: chamfer: the 2 mm chamfer cannot end at (-0.250, 0.000, 3.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot end at (-0.250, 0.000, 3.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+item2 wrote /private/tmp/claude-501/s/283008210176/scratchpad/agy/review-dy/tables/item2-trial.tsv
+ok
+test item3_and_5_grid ... 
+thread 'item3_and_5_grid' (342708285) panicked at crates/model/tests/review_dy_probe.rs:721:5:
+assertion `left == right` failed
+  left: 521
+ right: 522
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test item4_saved_files ... item4 wrote /private/tmp/claude-501/s/283008210176/scratchpad/agy/review-dy/tables/item4-saved-trial.tsv
+ok
+test item6_guard_adversarial ... item6 wrote /private/tmp/claude-501/s/283008210176/scratchpad/agy/review-dy/tables/item6-guard-trial.tsv
+ok
+test item8_side_steps ... [solid-engine] chamfer refused by the exact kernel: chamfer: the 2 mm chamfer cannot end at (999999.750, 0.000, 3.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 2 mm chamfer cannot end at (99999999.750, 0.000, 3.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+item8 wrote /private/tmp/claude-501/s/283008210176/scratchpad/agy/review-dy/tables/item8-side-trial.tsv
+ok
+
+failures:
+
+failures:
+    item3_and_5_grid
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 8.43s
+
+error: test failed, to rerun pass `-p solid-model --test review_dy_probe`

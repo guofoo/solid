@@ -1,0 +1,60 @@
+case	route	exact	raw_v	err_v	written_v	hand_v	diff_v	inside_v	raw_a	hand_a	sentence
+flared_hole_h4_chamfer_s3.99996	link2	false	2173.423155	1.724520e1	2200.000	2152.402144	+21.021011	false	1525.362080	1493.583902	The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it.
+flared_hole_h4_chamfer_s4	refused	false	-	-	-	2152.401184	-	-	-	1493.583535	The triangle model could not verify the 4 mm chamfer.
+flared_hole_h4_chamfer_s4.00005	refused	false	-	-	-	-	-	-	-	-	The face is 4 mm wide beside this edge. A 4.00005 mm chamfer needs 4.00005 mm.
+flared_hole_h4_chamfer_s4.0001	refused	false	-	-	-	-	-	-	-	-	The face is 4 mm wide beside this edge. A 4.0001 mm chamfer needs 4.0001 mm.
+flared_hole_h4_chamfer_s4.001	refused	false	-	-	-	-	-	-	-	-	The face is 4 mm wide beside this edge. A 4.001 mm chamfer needs 4.001 mm.
+flared_hole_h4_chamfer_s4.1	refused	false	-	-	-	-	-	-	-	-	The face is 4 mm wide beside this edge. A 4.1 mm chamfer needs 4.1 mm.
+flared_hole_h4_chamfer_s5	refused	false	-	-	-	-	-	-	-	-	The face is 4 mm wide beside this edge. A 5 mm chamfer needs 5 mm.
+flared_hole_h4_chamfer_s6	refused	false	-	-	-	-	-	-	-	-	The face is 4 mm wide beside this edge. A 6 mm chamfer needs 6 mm.
+ledge_w2_chamfer_s1.5	exact	true	4732.500000	1.555476e-10	4732.500	4732.500000	-0.000000	true	5145.029221	-	-
+ledge_w2_chamfer_s2	exact	true	4680.000000	1.549634e-10	4680.000	4680.000000	-0.000000	true	5125.705627	-	-
+ledge_w2_chamfer_s2.001	refused	false	-	-	-	-	-	-	-	-	The face is 2 mm wide beside this edge. A 2.001 mm chamfer needs 2.001 mm.
+ledge_w2_chamfer_s2.5	refused	false	-	-	-	-	-	-	-	-	The face is 2 mm wide beside this edge. A 2.5 mm chamfer needs 2.5 mm.
+ledge_w2_chamfer_s4	refused	false	-	-	-	-	-	-	-	-	The face is 2 mm wide beside this edge. A 4 mm chamfer needs 4 mm.
+split_finger2_chamfer_s2	exact	true	27356.000000	4.282296e-10	27356.000	27356.000000	+0.000000	true	8393.656854	-	-
+split_finger2_fillet_s2	exact	true	27358.283185	3.835528e-7	27358.283	27358.283185	+0.000000	true	8396.566371	-	-
+split_finger2_chamfer_s4	exact	true	27344.000000	4.274979e-10	27344.000	27344.000000	+0.000000	true	8379.313708	-	-
+split_finger2_fillet_s4	exact	true	27353.132741	3.847428e-7	27353.133	27353.132741	+0.000000	true	8389.699112	-	-
+split_finger2_chamfer_s6	exact	true	27324.000000	4.263580e-10	27324.000	27324.000000	+0.000000	true	8356.970563	-	-
+split_finger2_fillet_s6	exact	true	27344.548668	3.823243e-7	27344.549	27344.548668	+0.000000	true	8379.398224	-	-
+split_finger2_chamfer_s8	exact	true	27296.000000	4.248099e-10	27296.000	27296.000000	+0.000000	true	8326.627417	-	-
+split_finger2_fillet_s8	exact	true	27332.530965	3.762972e-7	27332.531	27332.530965	+0.000000	true	8365.663706	-	-
+cyl_C_x-10_s4	link4	false	9560.106081	2.714411e2	10000.000	9556.974673	+3.131408	true	3364.110485	3364.833499	The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.
+cyl_C_x0_s4	link4	false	24819.089124	3.201889e2	25000.000	24804.224946	+14.864178	true	5250.249712	5247.989040	The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.
+cyl_C_x5_s4	link4	false	32737.714186	3.217610e2	33000.000	32722.212731	+15.501455	true	6026.289200	6025.536450	The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.
+cyl_C_x5_s8	link4	false	31870.248907	1.186219e3	30000.000	31694.235587	+176.013320	true	5897.281164	5874.235523	The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.
+cyl_C_x10_s4	link4	false	40149.856746	3.042114e2	40000.000	40136.648477	+13.208268	true	6690.778361	6692.066521	The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.
+cyl_C_x10_s8	link4	false	39349.967516	1.101318e3	40000.000	39148.381431	+201.586085	true	6592.761253	6571.905625	The exact kernel reports that an exact chamfer needs both faces to stay straight across the bevel.
+cyl_F_x-10_s4	link4	false	9387.572916	4.646648e2	9000.000	8870.441159	+517.131757	false	3282.620126	3110.024641	the exact finish could not be verified. Try a smaller size
+cyl_F_x0_s4	exact	true	24934.166365	2.296869e-6	24934.166	24934.166365	-0.000000	true	5269.271825	5269.271825	-
+cyl_F_x5_s4	link4	false	32968.220753	8.203230e1	33000.000	32948.012314	+20.208439	true	6071.184313	6067.517889	the exact kernel could not verify this shape
+cyl_F_x5_s8	exact	true	32424.209937	2.906444e-6	32424.210	32424.209937	-0.000000	true	5957.351640	5957.351797	-
+cyl_F_x10_s4	exact	true	40393.526254	3.489306e-6	40393.526	40393.526254	-0.000000	true	6735.287006	6735.287006	-
+cyl_F_x10_s8	link4	false	40286.131280	1.544803e2	40000.000	40181.080883	+105.050397	true	6707.839592	6690.343796	the exact kernel could not verify this shape
+flared_hole_at_y2_s4	refused	false	-	-	-	-	-	-	-	-	The triangle model could not verify the 4 mm chamfer.
+flared_hole_at_y3_s4	refused	false	-	-	-	-	-	-	-	-	The face is 1 mm wide beside this edge. A 4 mm chamfer needs 4 mm.
+flared_hole_at_y4_s4	refused	false	-	-	-	-	-	-	-	-	The face is 2 mm wide beside this edge. A 4 mm chamfer needs 4 mm.
+flared_hole_at_y4.5_s4	refused	false	-	-	-	-	-	-	-	-	The face is 2.5 mm wide beside this edge. A 4 mm chamfer needs 4 mm.
+flared_hole_at_y5_s4	refused	false	-	-	-	-	-	-	-	-	The face is 3 mm wide beside this edge. A 4 mm chamfer needs 4 mm.
+flared_hole_at_y6_s4	refused	false	-	-	-	6531.870219	-	-	-	2332.388670	The triangle model could not verify the 4 mm chamfer.
+neck_narrow_s1.5	exact	true	5529.328553	4.045203e-7	5529.329	-	-	-	2237.813814	-	-
+neck_narrow_s2	exact	true	5523.870219	4.036647e-7	5523.870	-	-	-	2232.270921	-	-
+neck_narrow_s2.5	exact	true	5517.411886	4.029990e-7	5517.412	-	-	-	2225.813814	-	-
+neck_narrow_s4	link2	false	5492.957616	4.704745e1	5500.000	-	-	-	2201.067488	-	The exact body was not taken (The exact kernel reports that the 4 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge)), so the Chamfer is cut at its size in triangles on the exact body before it.
+dihedral_15_C2	refused	false	-	-	-	1579.910143	-	-	-	-	The hole axis no longer meets the body.
+dihedral_15_F2	refused	false	-	-	-	1290.640641	-	-	-	-	The hole axis no longer meets the body.
+dihedral_30_C2	exact	true	3910.872153	8.903456e-7	3910.872	3910.872153	-0.000000	true	3769.360806	-	-
+dihedral_30_F2	link4	false	3806.568887	1.165643e2	4000.000	3806.565567	+0.003319	true	3671.197415	-	the exact finish could not be verified. Try a smaller size
+dihedral_60_C2	exact	true	9612.083842	1.963432e-6	9612.084	9612.083842	+0.000000	true	4634.309572	-	-
+dihedral_60_F2	exact	true	9599.995496	2.016563e-6	9599.995	9599.995496	+0.000000	true	4623.421891	-	-
+dihedral_120_C2	exact	true	20733.622873	4.093535e-6	20733.623	20733.622873	-0.000000	true	6505.468629	-	-
+dihedral_120_F2	exact	true	20751.827411	4.125829e-6	20751.827	20751.827411	+0.000000	true	6512.353428	-	-
+dihedral_150_C2	exact	true	24695.481844	4.940877e-6	24695.482	24695.481844	-0.000000	true	7267.403546	-	-
+dihedral_150_F2	exact	true	24707.186653	4.957830e-6	24707.187	24707.186653	+0.000000	true	7270.694717	-	-
+flared_slot_y1.5_s1.5	exact	true	6548.625000	6.939957e-11	6548.625	-	-	-	2295.521645	-	-
+flared_slot_y1.5_s2	refused	false	-	-	-	-	-	-	-	-	The face is 1.5 mm wide beside this edge. A 2 mm chamfer needs 2 mm.
+flared_slot_y1.5_s4	refused	false	-	-	-	-	-	-	-	-	The face is 1.5 mm wide beside this edge. A 4 mm chamfer needs 4 mm.
+flared_boss_y2_s2	exact	true	11753.333333	1.066418e-10	11753.333	-	-	-	3493.068109	-	-
+flared_boss_y2_s3	refused	false	-	-	-	-	-	-	-	-	The face is 2 mm wide beside this edge. A 3 mm chamfer needs 3 mm.
+flared_boss_y2_s4	refused	false	-	-	-	-	-	-	-	-	The face is 2 mm wide beside this edge. A 4 mm chamfer needs 4 mm.

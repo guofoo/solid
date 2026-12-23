@@ -1,0 +1,4 @@
+name	route	exact	raw_v	err_v	step_v	written_v	hand_v	inside_v	raw_a	err_a	step_a	written_a	hand_a	inside_a	rail_lo_x	rail_hi_x	sentence
+named_plate_n711	exact	true	6531.870219295	4.777885801e-7	0.001	6531.870	6531.870219294	true	2332.388669612	2.333190785e-6	0.001	2332.389	2332.388669612	true	-5.0000	5.0000	-
+trapezoid_chamfer2	link2	false	311.333333333	3.666666675e0	10	310.000	311.333333333	true	353.267027305	1.165685426e1	100	400.000	353.267027305	true	-2.2500	2.2500	The exact body was not taken (The exact kernel reports that the 2 mm chamfer cannot end at (-0.250, 0.000, 3.000), where the selected edge ends), so the Chamfer is cut at its size in triangles on the exact body before it.
+trapezoid_fillet2	link4	false	313.803253470	1.209567956e0	10	310.000	313.803833608	true	355.565774390	8.447256690e0	100	400.000	355.562038060	true	-2.2500	2.2500	The exact kernel reports that the 2 mm fillet cannot end at (-0.250, 0.000, 3.000), where the selected edge ends.

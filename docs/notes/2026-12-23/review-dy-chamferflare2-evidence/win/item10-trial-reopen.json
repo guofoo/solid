@@ -1,0 +1,8 @@
+{
+  "reopened_chamfer1": {
+    "body.status_bar.status_box.status_ground.status_line.status": "Selected Chamfer 1",
+    "body.1.property_scroll.props.readouts.readout_box.size_note_slot.measure": "22 x 30 x 12 mm, volume 6531.87 mm3",
+    "body.1.property_scroll.props.readouts.readout_box.body_mass": "Mass 6.532 g",
+    "body.1.property_scroll.props.readouts.readout_box.mass_note_slot.mass_note": "area 2332.389 mm2, centre (0, 17.104, 5.972)"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "initial_chamfer1": {
+    "body.status_bar.status_box.status_ground.status_line.status": "Selected Chamfer 1",
+    "body.1.property_scroll.props.readouts.readout_box.size_note_slot.measure": "about 22 x 30 x 12 mm, about 6600 mm3",
+    "body.1.property_scroll.props.readouts.readout_box.body_mass": "Mass about 6.6 g",
+    "body.1.property_scroll.props.readouts.readout_box.mass_note_slot.mass_note": "about 2400 mm2, centre (0, 17, 6) (approximate)",
+    "body.1.property_scroll.props.readouts.readout_box.build_state_row.build_state_slot.build_state": "approximate: The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."
+  },
+  "after_delete_hole1": {
+    "body.status_bar.status_box.status_ground.status_line.status": "Selected Hole 1",
+    "body.1.property_scroll.props.readouts.readout_box.size_note_slot.measure": "22 x 30 x 12 mm, volume 6569.204 mm3",
+    "body.1.property_scroll.props.readouts.readout_box.body_mass": "Mass 6.569 g",
+    "body.1.property_scroll.props.readouts.readout_box.mass_note_slot.mass_note": "area 2353.075 mm2, centre (0, 17.016, 6)"
+  },
+  "after_undo_chamfer1": {
+    "body.status_bar.status_box.status_ground.status_line.status": "Selected Chamfer 1",
+    "body.1.property_scroll.props.readouts.readout_box.size_note_slot.measure": "about 22 x 30 x 12 mm, about 6600 mm3",
+    "body.1.property_scroll.props.readouts.readout_box.body_mass": "Mass about 6.6 g",
+    "body.1.property_scroll.props.readouts.readout_box.mass_note_slot.mass_note": "about 2400 mm2, centre (0, 17, 6) (approximate)",
+    "body.1.property_scroll.props.readouts.readout_box.build_state_row.build_state_slot.build_state": "approximate: The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."
+  },
+  "after_redo_hole1": {
+    "body.status_bar.status_box.status_ground.status_line.status": "Selected Hole 1",
+    "body.1.property_scroll.props.readouts.readout_box.size_note_slot.measure": "22 x 30 x 12 mm, volume 6569.204 mm3",
+    "body.1.property_scroll.props.readouts.readout_box.body_mass": "Mass 6.569 g",
+    "body.1.property_scroll.props.readouts.readout_box.mass_note_slot.mass_note": "area 2353.075 mm2, centre (0, 17.016, 6)"
+  },
+  "after_second_undo_chamfer1": {
+    "body.status_bar.status_box.status_ground.status_line.status": "Selected Chamfer 1",
+    "body.1.property_scroll.props.readouts.readout_box.size_note_slot.measure": "about 22 x 30 x 12 mm, about 6600 mm3",
+    "body.1.property_scroll.props.readouts.readout_box.body_mass": "Mass about 6.6 g",
+    "body.1.property_scroll.props.readouts.readout_box.mass_note_slot.mass_note": "about 2400 mm2, centre (0, 17, 6) (approximate)",
+    "body.1.property_scroll.props.readouts.readout_box.build_state_row.build_state_slot.build_state": "approximate: The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."
+  },
+  "reopened_chamfer1": {
+    "body.status_bar.status_box.status_ground.status_line.status": "Selected Chamfer 1",
+    "body.1.property_scroll.props.readouts.readout_box.size_note_slot.measure": "about 22 x 30 x 12 mm, about 6600 mm3",
+    "body.1.property_scroll.props.readouts.readout_box.body_mass": "Mass about 6.6 g",
+    "body.1.property_scroll.props.readouts.readout_box.mass_note_slot.mass_note": "about 2400 mm2, centre (0, 17, 6) (approximate)",
+    "body.1.property_scroll.props.readouts.readout_box.build_state_row.build_state_slot.build_state": "approximate: The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."
+  }
+}

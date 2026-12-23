@@ -1,0 +1,895 @@
+id	route	exact	raw_v	err_v	step_v	written_v	raw_a	err_a	step_a	written_a	sentence
+app/src/edge_edit/clamp.solid#12	exact	true	42349.601074811	1.701518189e-2	0.1	42349.600	11312.907456172	1.145281395e-3	0.01	11312.910	-
+app/src/export/seedfail.solid#17	refused	false	-	-	-	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+app/src/finish/reach_parts/box.solid#1	exact	true	24000.000000000	1.811883976e-10	0.001	24000.000	6800.000000000	6.800000000e-6	0.001	6800.000	-
+app/src/finish/reach_parts/branch.solid#3	exact	true	27141.592653602	2.266404628e-6	0.001	27141.593	7428.318530716	7.428348734e-6	0.001	7428.319	-
+app/src/finish/reach_parts/plate-r8.solid#2	exact	true	25160.495438663	6.009911326e-6	0.001	25160.495	8100.247719319	8.100247719e-6	0.001	8100.248	-
+app/src/finish/reach_parts/slot.solid#2	exact	true	8410.619298321	1.291128704e-6	0.001	8410.619	2984.778684234	2.984778684e-6	0.001	2984.779	-
+app/src/finish/reach_parts/torus-box.solid#4	link4	false	30257.147769421	1.277279719e0	10	30260.000	9012.625786773	3.847286319e0	10	9010.000	revolving a circle uses triangles
+app/tests/data/exchange-coupon.solid#21	exact	true	89970.099767663	1.211398192e-5	0.001	89970.100	20260.546408008	2.026089340e-5	0.001	20260.546	-
+crates/model/tests/builds-as-tag/f1c-extruded-on-the-tag.solid#2	refused	false	-	-	-	-	-	-	-	-	Two sides of the outline overlap.
+crates/model/tests/builds-as-tag/flat-1000-by-1.1e-7-extruded.solid#2	link4	false	0.001100000	2.002261058e-5	0.001	0.001	20000.000222200	2.001841838e-5	0.001	20000.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/builds-as-tag/flat-200-by-1.5e-8-extruded.solid#2	link4	false	0.000030000	8.018646444e-7	0.001	unreadable	4000.000006300	8.017177651e-7	0.001	4000.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/builds-as-tag/flat-2500-by-2e-7-extruded.solid#2	link4	false	0.005000000	1.251360627e-4	0.001	0.005	50000.001004000	1.251093750e-4	0.001	50000.001	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/builds-as-tag/lobes-with-a-spike-5e-10-extruded.solid#2	link4	false	500.000000050	1.615455540e-8	0.001	500.000	782.842712478	1.615344472e-8	0.001	782.843	an outline crosses itself
+crates/model/tests/builds-as-tag/notch-6000.solid#2	link4	false	6000.000000400	8.989377800e-8	0.001	6000.000	2400.000000120	8.985157870e-8	0.001	2400.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/builds-as-tag/tab-15000.solid#2	link4	false	15000.000003000	3.258983545e-7	0.001	15000.000	4800.000000700	3.256928609e-7	0.001	4800.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/builds-as-tag/tab-500.solid#2	link4	false	500.000000063	9.363914523e-9	0.001	500.000	500.000000017	9.365625979e-9	0.001	500.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/copy_frames/boss-keep-false.solid#9	exact	true	101002.000000000	1.143549255e-9	0.001	101002.000	24408.000000000	2.440801047e-5	0.001	24408.000	-
+crates/model/tests/copy_frames/boss-keep-true.solid#9	exact	true	102002.000000000	1.162289820e-9	0.001	102002.000	24808.000000000	2.480801278e-5	0.001	24808.000	-
+crates/model/tests/copy_frames/drill.solid#7	exact	true	199369.681469292	1.464576554e-5	0.001	199369.681	28259.327412286	2.826268150e-5	0.001	28259.327	-
+crates/model/tests/copywords/chamfer.solid#6	exact	true	1598.399739113	1.538414921e-7	0.001	1598.400	1227.719227459	1.228251739e-6	0.001	1227.719	-
+crates/model/tests/copywords/hole.solid#5	exact	true	1607.300918301	1.557771730e-7	0.001	1607.301	1235.619449020	1.236132354e-6	0.001	1235.619	-
+crates/model/tests/digits/knob-v1.solid#13	exact	true	21954.234545849	4.627098492e-1	1	21954.000	5722.127157403	3.281317431e-2	0.1	5722.100	-
+crates/model/tests/digits/knob.solid#13	exact	true	33409.439437776	7.661468545e-1	10	33410.000	7855.110118549	4.396606125e-2	0.1	7855.100	-
+crates/model/tests/fixtures/bracket-slots.solid#11	exact	true	94200.398494760	2.344951557e-5	0.001	94200.398	34806.030889535	3.481727198e-5	0.001	34806.031	-
+crates/model/tests/fixtures/by-hand-5/cap.solid#16	exact	true	85877.942329914	1.870441685e-4	0.001	85877.942	24683.324328421	1.001560392e-4	0.001	24683.324	-
+crates/model/tests/fixtures/by-hand-5/cover-fresh-hole-timeout.solid#15	exact	true	50774.977578170	4.561652842e-5	0.001	50774.978	30627.980485562	3.065369177e-5	0.001	30627.980	-
+crates/model/tests/fixtures/by-hand-5/cover-mirror-timeout.solid#15	exact	true	61755.921458135	3.790281799e-4	0.001	61755.921	36645.776785141	1.056891270e-4	0.001	36645.777	-
+crates/model/tests/fixtures/by-hand-5/cover-planecut-timeout.solid#15	exact	true	61755.921458135	3.790281799e-4	0.001	61755.921	36645.776785141	1.056891270e-4	0.001	36645.777	-
+crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid#13	exact	true	21954.234545849	4.627098492e-1	1	21954.000	5722.127157403	3.281317431e-2	0.1	5722.100	-
+crates/model/tests/fixtures/coincident-label.solid#2	exact	true	23803.650459151	3.580468628e-6	0.001	23803.650	6917.809724510	6.917895948e-6	0.001	6917.810	-
+crates/model/tests/fixtures/cover-6x4.solid#14	exact	true	90936.681205865	4.005424032e-4	0.001	90936.681	38887.537914401	1.166887684e-4	0.001	38887.538	-
+crates/model/tests/fixtures/cover-v1.solid#14	exact	true	50774.977578170	4.561652842e-5	0.001	50774.978	30627.980485562	3.065369177e-5	0.001	30627.980	-
+crates/model/tests/fixtures/knob2.solid#13	exact	true	22036.265481786	4.624619340e-1	1	22036.000	5639.190757903	3.266287003e-2	0.1	5639.200	-
+crates/model/tests/fixtures/m4-countersink-v0.30.6.solid#2	exact	true	23649.213429492	1.421731137e-6	0.001	23649.213	5439.897785878	5.439917379e-6	0.001	5439.898	-
+crates/model/tests/fixtures/mirror-touch.solid#2	exact	true	23803.650459149	3.580431805e-6	0.001	23803.650	6917.809724510	6.917895238e-6	0.001	6917.810	-
+crates/model/tests/fixtures/nested-save-window.solid#6	exact	true	47987.433629386	1.536130897e-6	0.001	47987.434	10425.132741229	1.042525453e-5	0.001	10425.133	-
+crates/model/tests/fixtures/pattern-checkpoint.solid#3	exact	true	23981.150444079	6.666308575e-7	0.001	23981.150	5237.699111843	5.237733729e-6	0.001	5237.699	-
+crates/model/tests/fixtures/recheck-border.solid#17	exact	true	163441.273437859	7.377798125e-5	0.001	163441.273	40436.236383958	4.047101771e-5	0.001	40436.236	-
+crates/model/tests/fixtures/review-missing-line.solid#3	refused	false	-	-	-	-	-	-	-	-	Fillet 1: Extrude 1 edge (Line 2 / top) is gone. The saved pick needs a replacement.
+crates/model/tests/follows-as-tag/arc-from-tag.solid#5	link4	false	9823.774832103	3.372678649e-1	1	9824.000	3419.883162216	1.271792753e0	10	3420.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/follows-as-tag/arc-tag-release.solid#5	link4	false	9823.774832103	3.372678649e-1	1	9824.000	3419.883162216	1.271792753e0	10	3420.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/follows-as-tag/box-from-tag.solid#4	link4	false	18500.000000613	2.427809918e-7	0.001	18500.000	4500.000000105	2.424780079e-7	0.001	4500.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/follows-as-tag/box-tag-release.solid#4	link4	false	18500.000000613	2.427809918e-7	0.001	18500.000	4500.000000105	2.424780079e-7	0.001	4500.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/follows-as-tag/distance-to-the-right-edge-built-by-hand.solid#4	link4	false	24500.000000079	3.486483329e-7	0.001	24500.000	5800.000000005	3.482184218e-7	0.001	5800.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/follows-as-tag/distance-to-the-right-edge-widened-to-50-released.solid#4	link4	false	30650.000000113	4.637404874e-7	0.001	30650.000	6900.000000005	4.631438598e-7	0.001	6900.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/follows-as-tag/ref2-widened-to-50-centreline-released.solid#4	link4	false	30500.000000063	4.435788784e-7	0.001	30500.000	6600.000000005	4.429951021e-7	0.001	6600.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/follows-as-tag/tied-widened-to-50-centreline-released.solid#4	link4	false	30500.000000025	4.368712995e-7	0.001	30500.000	6500.000000010	4.362619637e-7	0.001	6500.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/lever_fillet/hair-across-1e-8.solid#14	refused	false	-	-	-	-	-	-	-	-	Sketch 3: Extrude 1 edge (Arc 2 / top) has changed its ends.
+crates/model/tests/refgone/old-after.solid#3	refused	false	-	-	-	-	-	-	-	-	Chamfer 1: the edge between the top of Box 1 and the wall of Hole 1 (owner removed) is gone. The saved pick needs a replacement.
+crates/model/tests/refgone/old-before.solid#3	exact	true	102803.379720688	1.462370237e-5	0.001	102803.380	19127.689195517	1.912772612e-5	0.001	19127.689	-
+crates/model/tests/seed_off/by-hand-13-a-shaft.solid#5	exact	true	28279.781528697	9.491557965e-4	0.01	28279.780	6636.688431425	3.843951353e-4	0.001	6636.688	-
+crates/model/tests/seed_off/by-hand-13-b-flange.solid#5	exact	true	103329.313924295	3.916802516e-5	0.001	103329.314	25100.096377980	2.512188772e-5	0.001	25100.096	-
+crates/model/tests/seed_off/by-hand-13-c-link.solid#7	exact	true	20318.583772044	5.193546095e-6	0.001	20318.584	6720.353815838	6.744967668e-6	0.001	6720.354	-
+crates/model/tests/seed_off/enclosure-utn.solid#17	exact	true	77973.774294073	3.996208874e-5	0.001	77973.774	53416.500036930	5.348191923e-5	0.001	53416.500	-
+crates/model/tests/seed_off/review_ab/C-m1sup.solid#17	refused	false	-	-	-	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/C-on.solid#17	refused	false	-	-	-	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/C-seedfail.solid#17	refused	false	-	-	-	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/C-seedsup.solid#17	refused	false	-	-	-	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/CM-m1sup.solid#17	exact	true	78150.488879956	3.950515812e-5	0.001	78150.489	53133.756698107	5.319471086e-5	0.001	53133.757	-
+crates/model/tests/seed_off/review_ab/CM-on.solid#17	exact	true	77973.774294073	3.996208874e-5	0.001	77973.774	53416.500036930	5.348191923e-5	0.001	53416.500	-
+crates/model/tests/seed_off/review_ab/CM-seedfail.solid#17	refused	false	-	-	-	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/CM-seedsup.solid#17	exact	true	78209.393741916	3.935284792e-5	0.001	78209.394	53039.508918500	5.309896544e-5	0.001	53039.509	-
+crates/model/tests/seed_off/review_ab/D6-allsup.solid#17	exact	true	78183.475602495	3.934015540e-5	0.001	78183.476	53031.654936865	5.309092296e-5	0.001	53031.655	-
+crates/model/tests/seed_off/review_ab/D6-seedsup.solid#17	exact	true	78183.475602495	3.934015540e-5	0.001	78183.476	53031.654936865	5.309092296e-5	0.001	53031.655	-
+crates/model/tests/seed_off/review_ab/F70n-on.solid#17	exact	true	78091.584017995	3.965746833e-5	0.001	78091.584	53228.004477715	5.329044240e-5	0.001	53228.004	-
+crates/model/tests/seed_off/review_ab/F70n-seedsup.solid#17	exact	true	78209.393741916	3.935284792e-5	0.001	78209.394	53039.508918500	5.309896544e-5	0.001	53039.509	-
+crates/model/tests/seed_off/review_ab/F70p-on.solid#17	exact	true	78150.488879956	3.950515812e-5	0.001	78150.489	53133.756698107	5.319471086e-5	0.001	53133.757	-
+crates/model/tests/seed_off/review_ab/F70p-seedsup.solid#17	exact	true	78209.393741916	3.935284792e-5	0.001	78209.394	53039.508918500	5.309896544e-5	0.001	53039.509	-
+crates/model/tests/seed_off/review_ab/L-m1sup.solid#17	refused	false	-	-	-	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/L-on.solid#17	refused	false	-	-	-	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/L-seedfail.solid#17	refused	false	-	-	-	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/L-seedsup.solid#17	refused	false	-	-	-	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/LL-m1sup.solid#17	exact	true	78150.488879956	3.950515812e-5	0.001	78150.489	53133.756698107	5.319471086e-5	0.001	53133.757	-
+crates/model/tests/seed_off/review_ab/LL-on.solid#17	exact	true	78091.584017995	3.965746833e-5	0.001	78091.584	53228.004477715	5.329045133e-5	0.001	53228.004	-
+crates/model/tests/seed_off/review_ab/LL-seedfail.solid#17	refused	false	-	-	-	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/LL-seedsup.solid#17	exact	true	78209.393741916	3.935284792e-5	0.001	78209.394	53039.508918500	5.309896544e-5	0.001	53039.509	-
+crates/model/tests/seed_off/review_ab/LM-m1sup.solid#17	exact	true	78150.488879956	3.950515812e-5	0.001	78150.489	53133.756698107	5.319471086e-5	0.001	53133.757	-
+crates/model/tests/seed_off/review_ab/LM-on.solid#17	exact	true	77973.774294073	3.996208874e-5	0.001	77973.774	53416.500036930	5.348191923e-5	0.001	53416.500	-
+crates/model/tests/seed_off/review_ab/LM-seedfail.solid#17	refused	false	-	-	-	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/LM-seedsup.solid#17	exact	true	78209.393741916	3.935284792e-5	0.001	78209.394	53039.508918500	5.309896544e-5	0.001	53039.509	-
+crates/model/tests/seed_off/review_ab/M-m1sup.solid#17	refused	false	-	-	-	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/M-on.solid#17	refused	false	-	-	-	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/M-seedfail.solid#17	refused	false	-	-	-	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/M-seedsup.solid#17	refused	false	-	-	-	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/seed_off/review_ab/ML-m1sup.solid#17	exact	true	78150.488879956	3.950515812e-5	0.001	78150.489	53133.756698107	5.319471086e-5	0.001	53133.757	-
+crates/model/tests/seed_off/review_ab/ML-on.solid#17	exact	true	78091.584017995	3.965746833e-5	0.001	78091.584	53228.004477715	5.329045133e-5	0.001	53228.004	-
+crates/model/tests/seed_off/review_ab/ML-seedfail.solid#17	refused	false	-	-	-	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/ML-seedsup.solid#17	exact	true	78209.393741916	3.935284792e-5	0.001	78209.394	53039.508918500	5.309896544e-5	0.001	53039.509	-
+crates/model/tests/seed_off/review_ab/MM-m1sup.solid#17	exact	true	78150.488879956	3.950515812e-5	0.001	78150.489	53133.756698107	5.319471086e-5	0.001	53133.757	-
+crates/model/tests/seed_off/review_ab/MM-on.solid#17	exact	true	77973.774294073	3.996208874e-5	0.001	77973.774	53416.500036930	5.348191923e-5	0.001	53416.500	-
+crates/model/tests/seed_off/review_ab/MM-seedfail.solid#17	refused	false	-	-	-	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/MM-seedsup.solid#17	exact	true	78209.393741916	3.935284792e-5	0.001	78209.394	53039.508918500	5.309896544e-5	0.001	53039.509	-
+crates/model/tests/seed_off/review_ab/RP-on.solid#17	exact	true	78091.584017995	3.965746833e-5	0.001	78091.584	53228.004477715	5.329044240e-5	0.001	53228.004	-
+crates/model/tests/seed_off/review_ab/RP-seedsup.solid#17	exact	true	78209.393741916	3.935284792e-5	0.001	78209.394	53039.508918500	5.309896544e-5	0.001	53039.509	-
+crates/model/tests/seed_off/review_ab/RPxy-on.solid#17	exact	true	78091.584017995	3.965746833e-5	0.001	78091.584	53228.004477715	5.329045133e-5	0.001	53228.004	-
+crates/model/tests/seed_off/review_ab/RPxy-seedfail.solid#17	refused	false	-	-	-	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+crates/model/tests/seed_off/review_ab/RPxy-seedsup.solid#17	exact	true	78209.393741916	3.935284792e-5	0.001	78209.394	53039.508918500	5.309896544e-5	0.001	53039.509	-
+crates/model/tests/seed_off/review_ab/Y-on.solid#17	exact	true	78091.584017995	3.965746833e-5	0.001	78091.584	53228.004477715	5.329044240e-5	0.001	53228.004	-
+crates/model/tests/seed_off/review_ab/Y-seedsup.solid#17	exact	true	78209.393741916	3.935284792e-5	0.001	78209.394	53039.508918500	5.309896544e-5	0.001	53039.509	-
+crates/model/tests/seed_off/review_ab/allsup.solid#17	exact	true	78209.393741916	3.935284792e-5	0.001	78209.394	53039.508918500	5.309896544e-5	0.001	53039.509	-
+crates/model/tests/seed_off/review_ab/none.solid#17	refused	false	-	-	-	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+crates/model/tests/shown-as-tag/arc7.solid#2	link4	false	2445.862864448	2.126259274e-1	1	2446.000	1043.656118834	7.736392102e-1	10	1040.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/shown-as-tag/arc8.solid#2	link4	false	3141.590377584	2.390183484e-1	1	3142.000	1256.736026482	9.162368956e-1	10	1260.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/shown-as-tag/converted.solid#1	link4	false	0.009000000	2.402632621e-4	0.001	0.009	120000.000609000	2.400907136e-4	0.001	120000.001	a dimension is outside the exact size range
+crates/model/tests/shown-as-tag/cut.solid#4	link4	false	23499.999999942	3.075378948e-7	0.001	23500.000	5700.000000019	3.071165213e-7	0.001	5700.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/shown-as-tag/face.solid#4	link4	false	24500.000000046	3.366264481e-7	0.001	24500.000	5600.000000005	3.362004180e-7	0.001	5600.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/shown-as-tag/gap2.solid#2	link4	false	2858.409622887	2.390183931e-1	1	2858.000	2200.099875495	9.162369402e-1	10	2200.000	the exact surface failed its triangle check
+crates/model/tests/shown-as-tag/holepts.solid#1	exact	true	24000.000000000	9.237055565e-11	0.001	24000.000	5200.000000000	5.200000000e-6	0.001	5200.000	-
+crates/model/tests/shown-as-tag/holes.solid#3	exact	true	23410.951377446	1.094637213e-6	0.001	23410.951	5631.968989869	5.632858112e-6	0.001	5631.969	-
+crates/model/tests/shown-as-tag/ledge1010_456.solid#2	exact	true	7794.228634060	1.257683205e-10	0.001	7794.229	2832.050807569	2.832050808e-6	0.001	2832.051	-
+crates/model/tests/shown-as-tag/ledge1010_456_edit.solid#2	exact	true	8000.000012217	1.272549184e-10	0.001	8000.000	2800.000003665	2.800005559e-6	0.001	2800.000	-
+crates/model/tests/shown-as-tag/ledge1010_456_edit.solid#4	exact	true	70685834.705762550	6.038527537e-1	10	70685830.000	14231414.720746588	1.423298425e-2	0.1	14231414.700	-
+crates/model/tests/shown-as-tag/ledgeview.solid#2	exact	true	7794.228634060	1.257683205e-10	0.001	7794.229	2832.050807569	2.832050808e-6	0.001	2832.051	-
+crates/model/tests/shown-as-tag/loft.solid#3	link4	false	598.658721157	4.914403259e1	100	600.000	562.590400312	1.135864429e0	10	560.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/shown-as-tag/mcut.solid#5	link4	false	22999.999999883	3.290992409e-7	0.001	23000.000	6100.000000027	3.286806035e-7	0.001	6100.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/shown-as-tag/micro.solid#1	link4	false	0.009000000	2.402632621e-4	0.001	0.009	120000.000609000	2.400907136e-4	0.001	120000.001	a dimension is outside the exact size range
+crates/model/tests/shown-as-tag/mirror.solid#2	link4	false	500.000000063	9.363914523e-9	0.001	500.000	500.000000017	9.365625979e-9	0.001	500.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/shown-as-tag/mirror2.solid#3	link4	false	1000.000000125	2.884228433e-8	0.001	1000.000	900.000000025	2.884764518e-8	0.001	900.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/shown-as-tag/newpath.solid#3	link4	false	314.159037760	2.390183968e-2	0.1	314.200	339.341698513	3.115205410e-1	1	339.000	this sweep needs a straight path for an exact build
+crates/model/tests/shown-as-tag/path2.solid#3	link4	false	314.159037760	2.390183968e-2	0.1	314.200	339.341698513	3.115205410e-1	1	339.000	this sweep needs a straight path for an exact build
+crates/model/tests/shown-as-tag/pattern.solid#3	link4	false	1500.000000188	9.906807101e-8	0.001	1500.000	1500.000000052	9.909208926e-8	0.001	1500.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/shown-as-tag/pcut.solid#5	link4	false	22999.999999900	3.129526356e-7	0.001	23000.000	5800.000000020	3.126118649e-7	0.001	5800.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/shown-as-tag/pr615_395.solid#1	exact	true	24000.000000000	9.237055565e-11	0.001	24000.000	5200.000000000	5.200000000e-6	0.001	5200.000	-
+crates/model/tests/shown-as-tag/pr615_395_ex.solid#1	exact	true	24000.000000000	9.237055565e-11	0.001	24000.000	5200.000000000	5.200000000e-6	0.001	5200.000	-
+crates/model/tests/shown-as-tag/pr615_395_ex.solid#3	exact	true	70685834.706582010	6.038085549e-1	10	70685830.000	14231414.720746603	1.423141472e-2	0.1	14231414.700	-
+crates/model/tests/shown-as-tag/projection.solid#4	link4	false	24500.000000063	3.499273564e-7	0.001	24500.000	5630.000000008	3.495104639e-7	0.001	5630.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/shown-as-tag/ref.solid#4	link4	false	24500.000000046	3.366269289e-7	0.001	24500.000	5600.000000005	3.362007977e-7	0.001	5600.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/shown-as-tag/ref2.solid#4	link4	false	24500.000000063	3.366291841e-7	0.001	24500.000	5600.000000005	3.362073323e-7	0.001	5600.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/shown-as-tag/refmove.solid#4	link4	false	30500.000000063	4.435788784e-7	0.001	30500.000	6600.000000005	4.429949331e-7	0.001	6600.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/shown-as-tag/rel-edge.solid#4	link4	false	30500.000000063	4.435788784e-7	0.001	30500.000	6600.000000005	4.429949331e-7	0.001	6600.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/shown-as-tag/rib.solid#1	exact	true	24000.000000000	9.237055565e-11	0.001	24000.000	5200.000000000	5.200000000e-6	0.001	5200.000	-
+crates/model/tests/shown-as-tag/rib2.solid#1	exact	true	24000.000000000	9.237055565e-11	0.001	24000.000	5200.000000000	5.200000000e-6	0.001	5200.000	-
+crates/model/tests/shown-as-tag/ribpts.solid#1	exact	true	24000.000000000	9.237055565e-11	0.001	24000.000	5200.000000000	5.200000000e-6	0.001	5200.000	-
+crates/model/tests/shown-as-tag/rside.solid#2	link4	false	500.000000063	9.363914523e-9	0.001	500.000	500.000000017	9.365625979e-9	0.001	500.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/shown-as-tag/straight.solid#2	link4	false	2000.000000050	2.452049919e-8	0.001	2000.000	1000.000000015	2.450911803e-8	0.001	1000.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/shown-as-tag/sweep.solid#3	link4	false	1250.000000156	3.257267240e-8	0.001	1250.000	1100.000000025	3.256936733e-8	0.001	1100.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/shown-as-tag/tied.solid#4	link4	false	24500.000000025	3.306265854e-7	0.001	24500.000	5500.000000010	3.301789363e-7	0.001	5500.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/shown-as-tag/turn2.solid#2	link4	false	1570.795188962	1.195092292e-1	1	1571.000	1726.928735689	3.804374855e0	10	1730.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/shown-as-tag/type1.solid#2	link4	false	500.000000063	9.363914523e-9	0.001	500.000	500.000000017	9.365625979e-9	0.001	500.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/shown-as-tag/type2.solid#2	link4	false	500.000000063	9.363914523e-9	0.001	500.000	500.000000017	9.365625979e-9	0.001	500.000	a sketch detail is smaller than the exact surface tolerance
+crates/model/tests/step_round/tour.solid#13	exact	true	7152.000000000	1.542358157e-10	0.001	7152.000	7432.000000000	7.432007314e-6	0.001	7432.000	-
+crates/model/tests/step_round/tour.solid#19	exact	true	71563.157104732	8.759203215e-6	0.001	71563.157	13219.151377819	1.322547024e-5	0.001	13219.151	-
+crates/model/tests/step_seams/lever-firstround.solid#14	refused	false	-	-	-	-	-	-	-	-	The wall of Extrude 3 is 1 mm high beside this edge. A 3 mm fillet needs 3 mm.
+crates/model/tests/through_ends/box-throughall-23119.999.solid#4	exact	true	23120.000000000	5.347237845e-10	0.001	23120.000	6072.000000000	6.072164063e-6	0.001	6072.000	-
+crates/model/tests/through_ends/cylinder-slot-through-all.solid#5	exact	true	13257.166941199	1.506294680e-6	0.001	13257.167	4170.672286272	4.171567551e-6	0.001	4170.672	-
+crates/model/tests/trim_meetings/parts/angle-triangle-before.solid#2	exact	true	125.000000000	3.032430806e-12	0.001	125.000	170.710678119	1.707106781e-7	0.001	170.711	-
+crates/model/tests/trim_meetings/parts/replace-2-before.solid#1	exact	true	1200.000000000	3.943512183e-11	0.001	1200.000	1480.000000000	1.480000000e-6	0.001	1480.000	-
+crates/model/tests/trim_meetings/parts/replace-8-before.solid#1	exact	true	4800.000000000	6.181721801e-11	0.001	4800.000	2320.000000000	2.320000000e-6	0.001	2320.000	-
+demos/fixtures/history-plate.solid#13	exact	true	20034.230804637	1.872526617e-5	0.001	20034.231	20737.471600758	2.073884945e-5	0.001	20737.472	-
+demos/fixtures/v034-shaft.solid#3	exact	true	60879.876836607	1.180353056e-5	0.001	60879.877	10321.378983896	1.032934586e-5	0.001	10321.379	-
+demos/fixtures/v034-sheave.solid#2	exact	true	61826.543422568	2.253648954e-5	0.001	61826.543	19251.679781172	1.926010957e-5	0.001	19251.680	-
+docs/notes/2026-12-02/by-hand-4/bracket.solid#7	exact	true	99074.203824304	5.325664531e-5	0.001	99074.204	36509.395551592	3.656506533e-5	0.001	36509.396	-
+docs/notes/2026-12-02/by-hand-4/cover-6x4.solid#14	exact	true	90936.681205865	4.005424032e-4	0.001	90936.681	38887.537914401	1.166887684e-4	0.001	38887.538	-
+docs/notes/2026-12-02/by-hand-4/cover-v1.solid#14	exact	true	50774.977578170	4.561652842e-5	0.001	50774.978	30627.980485562	3.065369177e-5	0.001	30627.980	-
+docs/notes/2026-12-02/by-hand-4/cover.solid#14	exact	true	90936.681205865	4.005424032e-4	0.001	90936.681	38887.537914401	1.166887684e-4	0.001	38887.538	-
+docs/notes/2026-12-02/by-hand-4/enclosure.solid#17	exact	true	77973.774294073	3.996208874e-5	0.001	77973.774	53416.500036930	5.348191923e-5	0.001	53416.500	-
+docs/notes/2026-12-02/by-hand-4/f1.solid#8	exact	true	61265.376788371	1.355532259e-5	0.001	61265.377	20986.710854653	2.098707033e-5	0.001	20986.711	-
+docs/notes/2026-12-02/by-hand-4/f9.solid#5	exact	true	60000.000000000	6.918909889e-10	0.001	60000.000	15200.000000000	1.520000274e-5	0.001	15200.000	-
+docs/notes/2026-12-02/by-hand-4/flange.solid#15	exact	true	255840.376074184	8.047658577e-5	0.001	255840.376	45479.377581671	4.552661182e-5	0.001	45479.378	-
+docs/notes/2026-12-02/by-hand-4/knob-revolve-approx.solid#2	exact	true	25564.710214141	3.224017717e-6	0.001	25564.710	5246.459730766	5.246459759e-6	0.001	5246.460	-
+docs/notes/2026-12-02/by-hand-4/knob.solid#2	exact	true	25564.710214141	3.224017717e-6	0.001	25564.710	5246.459730766	5.246459759e-6	0.001	5246.460	-
+docs/notes/2026-12-02/by-hand-4/knob2.solid#13	exact	true	22036.265481786	4.624619340e-1	1	22036.000	5639.190757903	3.266287003e-2	0.1	5639.200	-
+docs/notes/2026-12-02/by-hand-4/pb2.solid#15	exact	true	248503.238908013	8.065695969e-4	0.01	248503.240	42856.952292184	2.926564425e-4	0.001	42856.952	-
+docs/notes/2026-12-02/by-hand-4/pillow-160-approx.solid#15	exact	true	215555.397846334	8.129833677e-4	0.01	215555.400	37939.686992097	2.887389885e-4	0.001	37939.687	-
+docs/notes/2026-12-02/by-hand-4/pillow-h60-approx.solid#15	exact	true	222167.666255011	4.732547764e-5	0.001	222167.666	36277.682516248	3.633204000e-5	0.001	36277.683	-
+docs/notes/2026-12-02/by-hand-4/pillow-v1.solid#15	exact	true	191555.397845805	7.944311739e-4	0.01	191555.400	32979.686992105	2.837690253e-4	0.001	32979.687	-
+docs/notes/2026-12-02/by-hand-4/pillow.solid#15	exact	true	215555.397846334	8.129833677e-4	0.01	215555.400	37939.686992097	2.887389885e-4	0.001	37939.687	-
+docs/notes/2026-12-02/by-hand-5/cap-changed.solid#16	exact	true	54100.531893120	1.708818753e-4	0.001	54100.532	17148.892319647	9.260967160e-5	0.001	17148.892	-
+docs/notes/2026-12-02/by-hand-5/cap-probe.solid#16	exact	true	85877.942329914	1.870441685e-4	0.001	85877.942	24683.324328421	1.001560392e-4	0.001	24683.324	-
+docs/notes/2026-12-02/by-hand-5/cap-probe2.solid#16	exact	true	85877.942329914	1.870441685e-4	0.001	85877.942	24683.324328421	1.001560392e-4	0.001	24683.324	-
+docs/notes/2026-12-02/by-hand-5/cap-v1.solid#16	exact	true	54100.531893120	1.708818753e-4	0.001	54100.532	17148.892319647	9.260967160e-5	0.001	17148.892	-
+docs/notes/2026-12-02/by-hand-5/cap.solid#16	exact	true	85877.942329914	1.870441685e-4	0.001	85877.942	24683.324328421	1.001560392e-4	0.001	24683.324	-
+docs/notes/2026-12-02/by-hand-5/channel-changed.solid#11	exact	true	74448.791571187	1.348372828e-4	0.001	74448.792	53252.635254813	5.795951969e-5	0.001	53252.635	-
+docs/notes/2026-12-02/by-hand-5/channel-touching-slots.solid#5	link4	false	75784.139652458	4.384407693e0	10	75780.000	53753.573739298	2.734881613e0	10	53750.000	the sketch outlines touch or cross
+docs/notes/2026-12-02/by-hand-5/channel-v1.solid#11	exact	true	74448.791571187	1.348372828e-4	0.001	74448.792	53252.635254813	5.795951969e-5	0.001	53252.635	-
+docs/notes/2026-12-02/by-hand-5/channel.solid#11	exact	true	195020.237840113	8.447416849e-3	0.1	195020.200	104952.599728479	1.138761387e-3	0.01	104952.600	-
+docs/notes/2026-12-02/by-hand-5/cover-fresh-hole-timeout.solid#15	exact	true	50774.977578170	4.561652842e-5	0.001	50774.978	30627.980485562	3.065369177e-5	0.001	30627.980	-
+docs/notes/2026-12-02/by-hand-5/cover-fresh.solid#15	exact	true	50774.977578170	4.561652842e-5	0.001	50774.978	30627.980485562	3.065369177e-5	0.001	30627.980	-
+docs/notes/2026-12-02/by-hand-5/cover-mirror-timeout.solid#15	exact	true	61755.921458135	3.790281799e-4	0.001	61755.921	36645.776785141	1.056891270e-4	0.001	36645.777	-
+docs/notes/2026-12-02/by-hand-5/cover-planecut-timeout.solid#15	exact	true	61755.921458135	3.790281799e-4	0.001	61755.921	36645.776785141	1.056891270e-4	0.001	36645.777	-
+docs/notes/2026-12-02/by-hand-5/cover.solid#15	exact	true	61755.921458135	3.790281799e-4	0.001	61755.921	36645.776785141	1.056891270e-4	0.001	36645.777	-
+docs/notes/2026-12-02/by-hand-5/encl-f9.solid#17	exact	true	77973.774294073	3.996208874e-5	0.001	77973.774	53416.500036930	5.348191923e-5	0.001	53416.500	-
+docs/notes/2026-12-02/by-hand-5/enclosure-utn.solid#17	exact	true	77973.774294073	3.996208874e-5	0.001	77973.774	53416.500036930	5.348191923e-5	0.001	53416.500	-
+docs/notes/2026-12-02/by-hand-5/enclosure.solid#31	exact	true	77379.357421141	3.996197771e-5	0.001	77379.357	53199.663808935	5.326560149e-5	0.001	53199.664	-
+docs/notes/2026-12-02/by-hand-5/knob-hole-timeout.solid#13	exact	true	21954.234545849	4.627098492e-1	1	21954.000	5722.127157403	3.281317431e-2	0.1	5722.100	-
+docs/notes/2026-12-02/by-hand-5/knob-probe.solid#13	exact	true	33409.439437776	7.661468545e-1	10	33410.000	7855.110118549	4.396606125e-2	0.1	7855.100	-
+docs/notes/2026-12-02/by-hand-5/knob-v1.solid#13	exact	true	21954.234545849	4.627098492e-1	1	21954.000	5722.127157403	3.281317431e-2	0.1	5722.100	-
+docs/notes/2026-12-02/by-hand-5/knob.solid#13	exact	true	33409.439437776	7.661468545e-1	10	33410.000	7855.110118549	4.396606125e-2	0.1	7855.100	-
+docs/notes/2026-12-02/by-hand-5/pillow-160-h60.solid#15	exact	true	260909.589782601	6.604772142e-5	0.001	260909.590	41059.735999078	4.112450789e-5	0.001	41059.736	-
+docs/notes/2026-12-02/by-hand-5/pillow.solid#15	exact	true	260909.589782601	6.604772142e-5	0.001	260909.590	41059.735999078	4.112450789e-5	0.001	41059.736	-
+docs/notes/2026-12-03/by-hand-6/cap-n1.solid#16	exact	true	85877.942329914	1.870441685e-4	0.001	85877.942	24683.324328421	1.001560392e-4	0.001	24683.324	-
+docs/notes/2026-12-03/by-hand-6/clevis-changed.solid#14	exact	true	36990.887908159	9.689897002e-6	0.001	36990.888	11801.141861254	1.181443461e-5	0.001	11801.142	-
+docs/notes/2026-12-03/by-hand-6/clevis-v1.solid#14	exact	true	26185.356792498	6.330260891e-6	0.001	26185.357	9221.563392048	9.231620309e-6	0.001	9221.563	-
+docs/notes/2026-12-03/by-hand-6/clevis.solid#14	exact	true	36990.887908159	9.689897002e-6	0.001	36990.888	11801.141861254	1.181443461e-5	0.001	11801.142	-
+docs/notes/2026-12-03/by-hand-6/confuse.solid#12	exact	true	127048.481964567	7.935967148e-3	0.1	127048.500	32800.997311785	7.649547275e-4	0.01	32801.000	-
+docs/notes/2026-12-03/by-hand-6/cover-n1.solid#15	exact	true	61755.921458135	3.790281799e-4	0.001	61755.921	36645.776785141	1.056891270e-4	0.001	36645.777	-
+docs/notes/2026-12-03/by-hand-6/fins-changed.solid#12	exact	true	31658.415944656	5.780116625e-6	0.001	31658.416	26460.994678291	2.646944529e-5	0.001	26460.995	-
+docs/notes/2026-12-03/by-hand-6/fins-probe.solid#12	exact	true	19738.415944638	3.470869660e-6	0.001	19738.416	15300.994678291	1.530603759e-5	0.001	15300.995	-
+docs/notes/2026-12-03/by-hand-6/fins-v1.solid#12	exact	true	19738.415944638	3.470869660e-6	0.001	19738.416	15300.994678291	1.530603759e-5	0.001	15300.995	-
+docs/notes/2026-12-03/by-hand-6/fins.solid#12	exact	true	31658.415944656	5.780116625e-6	0.001	31658.416	26460.994678291	2.646944529e-5	0.001	26460.995	-
+docs/notes/2026-12-03/by-hand-6/hub-changed.solid#12	exact	true	127220.222362965	7.936300110e-3	0.1	127220.200	33004.731862661	7.651566635e-4	0.01	33004.730	-
+docs/notes/2026-12-03/by-hand-6/hub-final.solid#12	exact	true	127048.481964567	7.935967148e-3	0.1	127048.500	32800.997311785	7.649547275e-4	0.01	32801.000	-
+docs/notes/2026-12-03/by-hand-6/hub-tapped-utn-fail.solid#12	exact	true	93529.606867912	6.482217989e-3	0.1	93529.600	23138.996500287	7.599132496e-4	0.01	23139.000	-
+docs/notes/2026-12-03/by-hand-6/hub-v1.solid#12	exact	true	93529.606867875	6.482217993e-3	0.1	93529.600	23138.996499556	7.599132525e-4	0.01	23139.000	-
+docs/notes/2026-12-03/by-hand-6/hub.solid#12	exact	true	126834.984563815	7.935799072e-3	0.1	126835.000	32698.154068633	7.648532508e-4	0.01	32698.150	-
+docs/notes/2026-12-03/by-hand-6/knob-n2.solid#13	exact	true	21954.234545849	4.627098492e-1	1	21954.000	5722.127157403	3.281317431e-2	0.1	5722.100	-
+docs/notes/2026-12-03/by-hand-7/axis-drift-after.solid#2	exact	true	25132.741228735	3.664434513e-6	0.001	25132.741	6283.185307184	6.286526957e-6	0.001	6283.185	-
+docs/notes/2026-12-03/by-hand-7/axis-drift-before.solid#2	exact	true	12566.370614367	1.539394085e-6	0.001	12566.371	3141.592653594	3.142753166e-6	0.001	3141.593	-
+docs/notes/2026-12-03/by-hand-7/axis-drift.solid#2	exact	true	25132.741228735	3.664434513e-6	0.001	25132.741	6283.185307184	6.286526957e-6	0.001	6283.185	-
+docs/notes/2026-12-03/by-hand-7/bracket-claims.solid#15	exact	true	95919.571013734	2.806836413e-5	0.001	95919.571	26850.631532465	2.688546256e-5	0.001	26850.632	-
+docs/notes/2026-12-03/by-hand-7/bracket-v1.solid#13	exact	true	59046.987775666	1.551294775e-5	0.001	59046.988	18595.364891751	1.861540038e-5	0.001	18595.365	-
+docs/notes/2026-12-03/by-hand-7/bracket.solid#13	exact	true	96115.920554558	2.791595725e-5	0.001	96115.921	26732.821807955	2.676460465e-5	0.001	26732.822	-
+docs/notes/2026-12-03/by-hand-7/clevis-v1.solid#17	exact	true	32086.763835885	8.487523365e-6	0.001	32086.764	10859.615087032	1.087278469e-5	0.001	10859.615	-
+docs/notes/2026-12-03/by-hand-7/fins-v1.solid#18	exact	true	19801.247797717	3.595572839e-6	0.001	19801.248	15464.357496279	1.547033606e-5	0.001	15464.357	-
+docs/notes/2026-12-03/by-hand-7/hub-utn.solid#12	exact	true	93529.580383334	7.803287105e-3	0.1	93529.600	23142.766165419	1.612398786e-3	0.01	23142.770	-
+docs/notes/2026-12-03/by-hand-7/probe.solid#11	exact	true	40391.769742386	7.053777766e-6	0.001	40391.770	10536.637061445	1.054114825e-5	0.001	10536.637	-
+docs/notes/2026-12-03/by-hand-7/probe.solid#13	exact	true	84.823001647	1.018206251e-8	0.001	84.823	113.097335529	1.130996494e-7	0.001	113.097	-
+docs/notes/2026-12-03/by-hand-7/shaft-v1.solid#12	exact	true	59154.072018380	1.633753721e-2	0.1	59154.100	10955.741489191	1.903439154e-3	0.01	10955.740	-
+docs/notes/2026-12-03/by-hand-7/shaft.solid#12	exact	true	108556.383418646	1.633901710e-2	0.1	108556.400	16089.734007778	1.905887294e-3	0.01	16089.730	-
+docs/notes/2026-12-03/by-hand-7/tray-v1.solid#18	exact	true	22440.424627279	6.356498630e-6	0.001	22440.425	23282.902543894	2.329062374e-5	0.001	23282.903	-
+docs/notes/2026-12-03/by-hand-7/tray.solid#18	exact	true	35726.924627053	8.487990566e-6	0.001	35726.925	30534.902543891	3.054528148e-5	0.001	30534.903	-
+docs/notes/2026-12-03/by-hand-8/parts/ad-before.solid#2	exact	true	12566.370614367	1.539394085e-6	0.001	12566.371	3141.592653594	3.142753166e-6	0.001	3141.593	-
+docs/notes/2026-12-03/by-hand-8/parts/bracket.solid#13	exact	true	96115.920554558	2.791595725e-5	0.001	96115.921	26732.821807955	2.676460465e-5	0.001	26732.822	-
+docs/notes/2026-12-03/by-hand-8/parts/clamp-built-probe.solid#12	exact	true	42349.601074811	1.701518189e-2	0.1	42349.600	11312.907456172	1.145281395e-3	0.01	11312.910	-
+docs/notes/2026-12-03/by-hand-8/parts/clamp-built.solid#12	exact	true	42349.601074811	1.701518189e-2	0.1	42349.600	11312.907456172	1.145281395e-3	0.01	11312.910	-
+docs/notes/2026-12-03/by-hand-8/parts/clamp-nochamfer.solid#12	exact	true	42412.524030115	5.787853957e-6	0.001	42412.524	11383.579080404	1.138898844e-5	0.001	11383.579	-
+docs/notes/2026-12-03/by-hand-8/parts/clamp-pre-resave.solid#12	exact	true	51127.753895613	1.700526770e-2	0.1	51127.800	13093.929170783	1.146294806e-3	0.01	13093.930	-
+docs/notes/2026-12-03/by-hand-8/parts/clamp.solid#12	exact	true	51127.753895613	1.700526770e-2	0.1	51127.800	13093.929170783	1.146294806e-3	0.01	13093.930	-
+docs/notes/2026-12-03/by-hand-8/parts/fins.solid#18	exact	true	19801.247797717	3.595572839e-6	0.001	19801.248	15464.357496279	1.547033606e-5	0.001	15464.357	-
+docs/notes/2026-12-03/by-hand-8/parts/plate-built.solid#14	exact	true	39761.673309637	1.572363366e-5	0.001	39761.673	16011.543438328	1.602094879e-5	0.001	16011.543	-
+docs/notes/2026-12-03/by-hand-8/parts/plate-delete-only.solid#14	refused	false	-	-	-	-	-	-	-	-	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.
+docs/notes/2026-12-03/by-hand-8/parts/plate-pre-resave.solid#14	exact	true	39761.673309637	1.572363366e-5	0.001	39761.673	16011.543438328	1.602094879e-5	0.001	16011.543	-
+docs/notes/2026-12-03/by-hand-8/parts/plate-repair.solid#14	refused	false	-	-	-	-	-	-	-	-	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.
+docs/notes/2026-12-03/by-hand-8/parts/plate-saved-before-crash.solid#14	exact	true	62517.530620515	2.240353183e-5	0.001	62517.531	20161.399462604	2.017515889e-5	0.001	20161.399	-
+docs/notes/2026-12-03/by-hand-8/parts/plate.solid#14	exact	true	62517.530620515	2.240353183e-5	0.001	62517.531	20161.399462604	2.017515889e-5	0.001	20161.399	-
+docs/notes/2026-12-03/by-hand-8/parts/probe.solid#11	exact	true	40391.769742386	7.053777766e-6	0.001	40391.770	10536.637061445	1.054114825e-5	0.001	10536.637	-
+docs/notes/2026-12-03/by-hand-8/parts/probe.solid#13	exact	true	84.823001647	1.018206251e-8	0.001	84.823	113.097335529	1.130996494e-7	0.001	113.097	-
+docs/notes/2026-12-03/by-hand-8/parts/sheave-built.solid#14	exact	true	53926.874482715	1.689707457e-3	0.01	53926.870	20503.283531184	2.426361455e-4	0.001	20503.284	-
+docs/notes/2026-12-03/by-hand-8/parts/sheave-claims.solid#14	exact	true	76727.341263709	1.791843450e-3	0.01	76727.340	29031.531984920	2.528930179e-4	0.001	29031.532	-
+docs/notes/2026-12-03/by-hand-8/parts/sheave-pre-resave.solid#14	exact	true	76727.341263709	1.791843450e-3	0.01	76727.340	29031.531984920	2.528930179e-4	0.001	29031.532	-
+docs/notes/2026-12-03/by-hand-8/parts/sheave-rc2.solid#14	exact	true	53926.874482715	1.689707457e-3	0.01	53926.870	20503.283531184	2.426361455e-4	0.001	20503.284	-
+docs/notes/2026-12-03/by-hand-8/parts/sheave.solid#14	exact	true	76727.341263709	1.791843450e-3	0.01	76727.340	29031.531984920	2.528930179e-4	0.001	29031.532	-
+docs/notes/2026-12-03/review-i3-probes/i2window/held-fixed-fixture.solid#2	exact	true	24000.000000000	9.237055565e-11	0.001	24000.000	5200.000000000	5.200000000e-6	0.001	5200.000	-
+docs/notes/2026-12-03/review-i3-probes/i2window/held-fixed-fixture.solid#5	exact	true	24000.000000000	1.039168751e-10	0.001	24000.000	5200.000000000	5.200002760e-6	0.001	5200.000	-
+docs/notes/2026-12-03/review-i3-probes/i2window/held-good-fixture.solid#2	exact	true	24000.000000000	9.237055565e-11	0.001	24000.000	5200.000000000	5.200000000e-6	0.001	5200.000	-
+docs/notes/2026-12-03/review-i3-probes/i2window/held-good-fixture.solid#5	exact	true	24037.699111843	6.813048060e-7	0.001	24037.699	5237.699111843	5.237719759e-6	0.001	5237.699	-
+docs/notes/2026-12-03/review-i3-probes/i2window/later-branch-fixture.solid#7	exact	true	47941.150444092	2.673132892e-6	0.001	47941.150	10432.668131856	1.043419132e-5	0.001	10432.668	-
+docs/notes/2026-12-03/review-l-probes/win/face-line-r2.solid#2	exact	true	24000.000000000	9.237055565e-11	0.001	24000.000	5200.000000000	5.200000000e-6	0.001	5200.000	-
+docs/notes/2026-12-03/review-l-probes/win/face-line-w.solid#2	exact	true	24000.000000000	9.237055565e-11	0.001	24000.000	5200.000000000	5.200000000e-6	0.001	5200.000	-
+docs/notes/2026-12-03/review-l-probes/win/face-line.solid#2	exact	true	24000.000000000	9.237055565e-11	0.001	24000.000	5200.000000000	5.200000000e-6	0.001	5200.000	-
+docs/notes/2026-12-03/review-l-probes/win/old-clamp-built.solid#12	exact	true	42349.601074811	1.701518189e-2	0.1	42349.600	11312.907456172	1.145281395e-3	0.01	11312.910	-
+docs/notes/2026-12-03/review-l-probes/win/old-plate-built.solid#14	exact	true	39761.673309637	1.572363366e-5	0.001	39761.673	16011.543438328	1.602094879e-5	0.001	16011.543	-
+docs/notes/2026-12-03/review-l-probes/win/old-sheave-built.solid#14	exact	true	53926.874482715	1.689707457e-3	0.01	53926.870	20503.283531184	2.426361455e-4	0.001	20503.284	-
+docs/notes/2026-12-03/review-l-probes/win/sheave-pattern-w.solid#15	exact	true	53772.330009863	3.483200554e-3	0.01	53772.330	20656.933325069	5.303779771e-4	0.01	20656.930	-
+docs/notes/2026-12-03/review-l-probes/win/sheave-pattern.solid#15	exact	true	53772.330009863	3.483200554e-3	0.01	53772.330	20656.933325069	5.303779771e-4	0.01	20656.930	-
+docs/notes/2026-12-04/by-hand-9/parts/bg.solid#13	exact	true	41677.635175169	5.962116561e-4	0.01	41677.640	15415.633878405	1.286054729e-4	0.001	15415.634	-
+docs/notes/2026-12-04/by-hand-9/parts/block-built.solid#14	exact	true	54480.030281689	4.187975964e-3	0.01	54480.030	16690.546227288	6.328272923e-4	0.01	16690.550	-
+docs/notes/2026-12-04/by-hand-9/parts/block-changed.solid#14	exact	true	62813.888167673	4.482406420e-3	0.01	62813.890	18688.114648200	5.860867313e-4	0.01	18688.110	-
+docs/notes/2026-12-04/by-hand-9/parts/block.solid#14	exact	true	62813.888167673	4.482406420e-3	0.01	62813.890	18688.114648200	5.860867313e-4	0.01	18688.110	-
+docs/notes/2026-12-04/by-hand-9/parts/bracket.solid#13	exact	true	96115.920554558	2.791595725e-5	0.001	96115.921	26732.821807955	2.676460465e-5	0.001	26732.822	-
+docs/notes/2026-12-04/by-hand-9/parts/bushing-built.solid#13	exact	true	41677.635175169	5.962116561e-4	0.01	41677.640	15415.633878405	1.286054729e-4	0.001	15415.634	-
+docs/notes/2026-12-04/by-hand-9/parts/bushing-changed.solid#13	exact	true	49074.200393897	1.169866697e-3	0.01	49074.200	19843.427207243	1.330222842e-4	0.001	19843.427	-
+docs/notes/2026-12-04/by-hand-9/parts/bushing-cp-axisY.solid#8	exact	true	42752.590296748	7.593610839e-3	0.1	42752.600	15346.322176427	4.949341608e-4	0.001	15346.322	-
+docs/notes/2026-12-04/by-hand-9/parts/bushing.solid#13	exact	true	49074.200393897	1.169866697e-3	0.01	49074.200	19843.427207243	1.330222842e-4	0.001	19843.427	-
+docs/notes/2026-12-04/by-hand-9/parts/clamp.solid#12	exact	true	42349.601074811	1.701518189e-2	0.1	42349.600	11312.907456172	1.145281395e-3	0.01	11312.910	-
+docs/notes/2026-12-04/by-hand-9/parts/hf.solid#3	link4	false	2870.943166823	5.461628381e-1	10	2870.000	1970.530733854	2.105195126e0	10	1970.000	this sweep needs a straight path for an exact build
+docs/notes/2026-12-04/by-hand-9/parts/hf.solid#6	link4	false	9737.826188296	3.830263557e1	100	9700.000	2859.001607756	9.318388212e0	100	2900.000	a loft between a round and a straight-sided section uses triangles
+docs/notes/2026-12-04/by-hand-9/parts/hf.solid#8	exact	true	5247.894567709	5.818370957e-7	0.001	5247.895	1679.071423481	1.679194685e-6	0.001	1679.071	-
+docs/notes/2026-12-04/by-hand-9/parts/lever-built.solid#14	refused	false	-	-	-	-	-	-	-	-	The wall of Extrude 3 is 1 mm high beside this edge. A 3 mm fillet needs 3 mm.
+docs/notes/2026-12-04/by-hand-9/parts/lever-changed.solid#14	exact	true	31751.726372847	8.107467373e-2	1	31752.000	11174.383902644	4.529011689e-3	0.01	11174.380	-
+docs/notes/2026-12-04/by-hand-9/parts/lever.solid#14	exact	true	31751.726372847	8.107467373e-2	1	31752.000	11174.383902644	4.529011689e-3	0.01	11174.380	-
+docs/notes/2026-12-04/by-hand-9/parts/lp.solid#14	exact	true	54480.030281689	4.187975964e-3	0.01	54480.030	16690.546227288	6.328272923e-4	0.01	16690.550	-
+docs/notes/2026-12-04/by-hand-9/parts/names.solid#1	exact	true	24000.000000000	9.237055565e-11	0.001	24000.000	5200.000000000	5.200000000e-6	0.001	5200.000	-
+docs/notes/2026-12-04/by-hand-9/parts/names.solid#2	exact	true	28274.333882317	3.022640560e-6	0.001	28274.334	5183.627878429	5.183627878e-6	0.001	5183.628	-
+docs/notes/2026-12-04/by-hand-9/parts/plate-delonly-rib-unmarked.solid#14	refused	false	-	-	-	-	-	-	-	-	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.
+docs/notes/2026-12-04/by-hand-9/parts/plate-repaired.solid#14	refused	false	-	-	-	-	-	-	-	-	Rib is open at its first end: the line does not reach the part.
+docs/notes/2026-12-04/by-hand-9/parts/plate.solid#14	refused	false	-	-	-	-	-	-	-	-	Rib is open at its first end: the line does not reach the part.
+docs/notes/2026-12-04/by-hand-9/parts/plate6.solid#14	exact	true	39761.673309637	1.572363366e-5	0.001	39761.673	16011.543438328	1.602094879e-5	0.001	16011.543	-
+docs/notes/2026-12-04/by-hand-9/parts/rb.solid#14	exact	true	54860.180018497	7.645629263e-3	0.1	54860.200	16285.951866435	8.053425835e-4	0.01	16285.950	-
+docs/notes/2026-12-04/by-hand-9/parts/rs-block-built.solid#14	exact	true	54480.030281689	4.187975964e-3	0.01	54480.030	16690.546227288	6.328272923e-4	0.01	16690.550	-
+docs/notes/2026-12-04/by-hand-9/parts/rs-bushing-built.solid#13	exact	true	41677.635175169	5.962116561e-4	0.01	41677.640	15415.633878405	1.286054729e-4	0.001	15415.634	-
+docs/notes/2026-12-04/by-hand-9/parts/rs-bushing-changed.solid#13	exact	true	49074.200393897	1.169866697e-3	0.01	49074.200	19843.427207243	1.330222842e-4	0.001	19843.427	-
+docs/notes/2026-12-04/by-hand-9/parts/rs-lever-built.solid#14	refused	false	-	-	-	-	-	-	-	-	The wall of Extrude 3 is 1 mm high beside this edge. A 3 mm fillet needs 3 mm.
+docs/notes/2026-12-04/by-hand-9/parts/sh3.solid#14	exact	true	53926.874482715	1.689707457e-3	0.01	53926.870	20503.283531184	2.426361455e-4	0.001	20503.284	-
+docs/notes/2026-12-04/by-hand-9/parts/sheave-rc.solid#14	exact	true	53926.874482715	1.689707457e-3	0.01	53926.870	20503.283531184	2.426361455e-4	0.001	20503.284	-
+docs/notes/2026-12-04/by-hand-9/parts/sheave.solid#14	exact	true	53926.874482715	1.689707457e-3	0.01	53926.870	20503.283531184	2.426361455e-4	0.001	20503.284	-
+docs/notes/2026-12-04/by-hand-9/parts/two.solid#1	exact	true	24000.000000000	9.237055565e-11	0.001	24000.000	5200.000000000	5.200000000e-6	0.001	5200.000	-
+docs/notes/2026-12-04/by-hand-9/parts/two.solid#5	exact	true	23300.000000000	4.443601157e-10	0.001	23300.000	5540.000000000	5.540016763e-6	0.001	5540.000	-
+docs/notes/2026-12-04/by-hand-9/parts/up.solid#14	refused	false	-	-	-	-	-	-	-	-	Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone.
+docs/notes/2026-12-04/review-n-work/context-LinearPattern-delete.solid#1	exact	true	24000.000000000	9.237055565e-11	0.001	24000.000	5200.000000000	5.200000000e-6	0.001	5200.000	-
+docs/notes/2026-12-04/review-n-work/context-LinearPattern-delete.solid#2	exact	true	24000.000000000	9.237055565e-11	0.001	24000.000	5200.000000000	5.200000000e-6	0.001	5200.000	-
+docs/notes/2026-12-04/review-n-work/context-LinearPattern-delete.solid#3	exact	true	24000.000000000	9.237055565e-11	0.001	24000.000	5200.000000000	5.200000000e-6	0.001	5200.000	-
+docs/notes/2026-12-04/review-n-work/cutter-skin-flat-context.solid#1	exact	true	42240.000000000	1.643911673e-10	0.001	42240.000	7712.000000000	7.712000000e-6	0.001	7712.000	-
+docs/notes/2026-12-04/review-n-work/cutter-skin-flat-row.solid#4	exact	true	22376.922432749	1.914760303e-6	0.001	22376.922	9922.204898395	9.922247986e-6	0.001	9922.205	-
+docs/notes/2026-12-04/review-n-work/cutter-skin-flat.solid#1	exact	true	42240.000000000	1.643911673e-10	0.001	42240.000	7712.000000000	7.712000000e-6	0.001	7712.000	-
+docs/notes/2026-12-04/review-n-work/cutter-ui.solid#4	exact	true	22376.922344790	1.914760317e-6	0.001	22376.922	9922.204919677	9.922248006e-6	0.001	9922.205	-
+docs/notes/2026-12-04/review-n-work/minimum-cutter.solid#3	exact	true	23400.000000000	1.087130386e-10	0.001	23400.000	5440.000000000	5.440004051e-6	0.001	5440.000	-
+docs/notes/2026-12-04/review-n-work/multi-ui.solid#4	exact	true	22743.362938553	1.901622309e-6	0.001	22743.363	6330.973355293	6.331147369e-6	0.001	6330.973	-
+docs/notes/2026-12-04/review-n-work/nested-0-1.solid#4	exact	true	22277.787746695	2.689403227e-6	0.001	22277.788	6133.858316914	6.133968583e-6	0.001	6133.858	-
+docs/notes/2026-12-04/review-n-work/partial-author.solid#4	exact	true	22277.787746695	2.689403227e-6	0.001	22277.788	6133.858316914	6.133968583e-6	0.001	6133.858	-
+docs/notes/2026-12-04/review-n-work/placed-step-0-0.0002.solid#5	link4	false	47924.615237320	5.700872343e-3	0.1	47924.600	9275.400891605	1.417095280e-1	1	9275.000	a dimension is outside the exact size range
+docs/notes/2026-12-04/review-n-work/placed-step-1000000-0.0002.solid#5	link4	false	47924.615237320	5.711607692e-3	0.1	47924.600	9275.400891605	1.417154718e-1	1	9275.000	a dimension is outside the exact size range
+docs/notes/2026-12-04/review-n-work/seat-command.solid#3	exact	true	17742.389402409	1.340307778e-6	0.001	17742.389	5575.929188601	5.575985621e-6	0.001	5575.929	-
+docs/notes/2026-12-04/review-n-work/terrace-command-seed.solid#5	exact	true	47796.601776327	1.227021565e-7	0.001	47796.602	9339.398223686	9.339423961e-6	0.001	9339.398	-
+docs/notes/2026-12-04/review-n-work/terrace-command.solid#6	exact	true	47796.601776327	1.227021565e-7	0.001	47796.602	9339.398223686	9.339423961e-6	0.001	9339.398	-
+docs/notes/2026-12-04/review-n-work/tolerance-commands-50.solid#3	exact	true	82146018.366022319	5.198150025e-3	0.1	82146018.400	1678451.302091314	1.678486138e-3	0.01	1678451.300	-
+docs/notes/2026-12-05/review-r-work/parts/cbore-overlap-1e-5.solid#3	exact	true	17871.194701204	1.280645384e-6	0.001	17871.195	5487.964594301	5.488006835e-6	0.001	5487.965	-
+docs/notes/2026-12-05/review-r-work/parts/cbore-overlap-3.solid#3	link4	false	17796.100487464	1.990608489e-1	1	17796.000	5537.905611730	5.415538241e-1	10	5540.000	the exact kernel could not verify this shape
+docs/notes/2026-12-05/review-r-work/parts/cbore-overlap-5.solid#3	exact	true	17768.486959210	1.320868641e-6	0.001	17768.487	5547.267915198	5.547308957e-6	0.001	5547.268	-
+docs/notes/2026-12-05/review-r-work/parts/circular-37.solid#3	exact	true	63717.256661212	3.106074021e-6	0.001	63717.257	11388.495559217	1.138859737e-5	0.001	11388.496	-
+docs/notes/2026-12-05/review-r-work/parts/context-LinearPattern-delete.solid#1	exact	true	24000.000000000	9.237055565e-11	0.001	24000.000	5200.000000000	5.200000000e-6	0.001	5200.000	-
+docs/notes/2026-12-05/review-r-work/parts/context-LinearPattern-delete.solid#2	exact	true	24000.000000000	9.237055565e-11	0.001	24000.000	5200.000000000	5.200000000e-6	0.001	5200.000	-
+docs/notes/2026-12-05/review-r-work/parts/context-LinearPattern-delete.solid#3	exact	true	24000.000000000	9.237055565e-11	0.001	24000.000	5200.000000000	5.200000000e-6	0.001	5200.000	-
+docs/notes/2026-12-05/review-r-work/parts/count-60.solid#3	exact	true	63905.752220388	3.278835290e-6	0.001	63905.752	11576.991118437	1.157725617e-5	0.001	11576.991	-
+docs/notes/2026-12-05/review-r-work/parts/csink-overlap-5.solid#3	exact	true	17831.034852070	8.809161029e-3	0.1	17831.000	5496.353940910	2.826273820e-3	0.01	5496.350	-
+docs/notes/2026-12-05/review-r-work/parts/cutter-skin-flat-context.solid#1	exact	true	42240.000000000	1.643911673e-10	0.001	42240.000	7712.000000000	7.712000000e-6	0.001	7712.000	-
+docs/notes/2026-12-05/review-r-work/parts/cutter-skin-flat-row.solid#4	exact	true	22376.922432749	1.914760303e-6	0.001	22376.922	9922.204898395	9.922247986e-6	0.001	9922.205	-
+docs/notes/2026-12-05/review-r-work/parts/cutter-skin-flat.solid#1	exact	true	42240.000000000	1.643911673e-10	0.001	42240.000	7712.000000000	7.712000000e-6	0.001	7712.000	-
+docs/notes/2026-12-05/review-r-work/parts/cutter-ui.solid#4	exact	true	22376.922344790	1.914760317e-6	0.001	22376.922	9922.204919677	9.922248006e-6	0.001	9922.205	-
+docs/notes/2026-12-05/review-r-work/parts/grid-3x2.solid#3	exact	true	63151.769983592	3.451607532e-6	0.001	63151.770	11765.486677655	1.176568507e-5	0.001	11765.487	-
+docs/notes/2026-12-05/review-r-work/parts/half-off-edge-through.solid#3	exact	true	63151.769983534	6.306700542e-6	0.001	63151.770	11560.663676002	1.156082201e-5	0.001	11560.664	-
+docs/notes/2026-12-05/review-r-work/parts/legacy-block500--1.9.solid#3	exact	true	1599987.433629414	1.638099156e-5	0.001	1599987.434	126412.566370614	1.264139429e-4	0.001	126412.566	-
+docs/notes/2026-12-05/review-r-work/parts/legacy-block500--10.1.solid#3	refused	false	-	-	-	-	-	-	-	-	Hole 1: The face is no longer at the stored point. Pick it again.
+docs/notes/2026-12-05/review-r-work/parts/legacy-block500--2.1.solid#3	exact	true	1599987.433629414	1.638099156e-5	0.001	1599987.434	126412.566370614	1.264139429e-4	0.001	126412.566	-
+docs/notes/2026-12-05/review-r-work/parts/legacy-block500--9.9.solid#3	exact	true	1599987.433629414	1.638099156e-5	0.001	1599987.434	126412.566370614	1.264139429e-4	0.001	126412.566	-
+docs/notes/2026-12-05/review-r-work/parts/legacy-block500-1.9.solid#3	exact	true	1599987.433629414	1.638099156e-5	0.001	1599987.434	126412.566370614	1.264139429e-4	0.001	126412.566	-
+docs/notes/2026-12-05/review-r-work/parts/legacy-block500-2.1.solid#3	refused	false	-	-	-	-	-	-	-	-	Hole 1: The face is no longer at the stored point. Pick it again.
+docs/notes/2026-12-05/review-r-work/parts/legacy-plate1-1.9.solid#3	exact	true	3187.433629387	2.873852196e-6	0.001	3187.434	6652.566370614	6.652642662e-6	0.001	6652.566	-
+docs/notes/2026-12-05/review-r-work/parts/legacy-plate1-2.1.solid#3	refused	false	-	-	-	-	-	-	-	-	Hole 1: The face is no longer at the stored point. Pick it again.
+docs/notes/2026-12-05/review-r-work/parts/lens-4.solid#3	exact	true	63637.834633331	3.099945610e-6	0.001	63637.835	11381.815098355	1.138187714e-5	0.001	11381.815	-
+docs/notes/2026-12-05/review-r-work/parts/main-cbore-overlap-3.solid#3	link4	false	17796.100487464	1.990608489e-1	1	17796.000	5537.905611730	5.415538241e-1	10	5540.000	the exact kernel could not verify this shape
+docs/notes/2026-12-05/review-r-work/parts/main-cbore-overlap-5.solid#3	exact	true	17768.486959210	1.320868641e-6	0.001	17768.487	5547.267915198	5.547308957e-6	0.001	5547.268	-
+docs/notes/2026-12-05/review-r-work/parts/main-csink-overlap-5.solid#3	exact	true	17831.034852070	8.809161029e-3	0.1	17831.000	5496.353940910	2.826273820e-3	0.01	5496.350	-
+docs/notes/2026-12-05/review-r-work/parts/main-lens-4.solid#3	exact	true	63637.834633331	3.099945610e-6	0.001	63637.835	11381.815098355	1.138187714e-5	0.001	11381.815	-
+docs/notes/2026-12-05/review-r-work/parts/main-seat-over-fillet.solid#4	exact	true	17813.252205335	2.126745761e-6	0.001	17813.252	5445.473430655	5.445521480e-6	0.001	5445.473	-
+docs/notes/2026-12-05/review-r-work/parts/main-seat-tangent-edge.solid#3	link4	false	17742.375336532	3.409112559e-1	1	17742.000	5575.824570285	8.019068119e-1	10	5580.000	the exact kernel could not verify this shape
+docs/notes/2026-12-05/review-r-work/parts/main-tangent-6.solid#3	link4	false	63575.295001156	1.128090145e0	10	63580.000	11482.751076675	8.188269191e-1	10	11480.000	the exact kernel could not verify this shape
+docs/notes/2026-12-05/review-r-work/parts/main-three-points-seed.solid#3	exact	true	23497.345175420	1.536179168e-6	0.001	23497.345	5652.389342117	5.652481261e-6	0.001	5652.389	-
+docs/notes/2026-12-05/review-r-work/parts/minimum-cutter.solid#3	exact	true	23400.000000000	1.087130386e-10	0.001	23400.000	5440.000000000	5.440004051e-6	0.001	5440.000	-
+docs/notes/2026-12-05/review-r-work/parts/mirror-own-axis.solid#3	exact	true	63858.628330588	3.019685291e-6	0.001	63858.628	11294.247779608	1.129431574e-5	0.001	11294.248	-
+docs/notes/2026-12-05/review-r-work/parts/multi-3-14-reopen.solid#4	exact	true	22743.362938553	1.901622309e-6	0.001	22743.363	6330.973355293	6.331147369e-6	0.001	6330.973	-
+docs/notes/2026-12-05/review-r-work/parts/multi-3-14.solid#4	exact	true	22743.362938553	1.901622309e-6	0.001	22743.363	6330.973355293	6.331147369e-6	0.001	6330.973	-
+docs/notes/2026-12-05/review-r-work/parts/multi-3-20.solid#4	exact	true	22994.690350841	1.779807928e-6	0.001	22994.690	6104.778684236	6.104935989e-6	0.001	6104.779	-
+docs/notes/2026-12-05/review-r-work/parts/multi-4-14.solid#4	exact	true	22743.362938553	1.901622309e-6	0.001	22743.363	6330.973355293	6.331147369e-6	0.001	6330.973	-
+docs/notes/2026-12-05/review-r-work/parts/multi-ui.solid#4	exact	true	22743.362938553	1.901622309e-6	0.001	22743.363	6330.973355293	6.331147369e-6	0.001	6330.973	-
+docs/notes/2026-12-05/review-r-work/parts/nest-cbore-edge.solid#4	exact	true	63708.053108591	6.067675822e-6	0.001	63708.053	11339.876080053	1.133998585e-5	0.001	11339.876	-
+docs/notes/2026-12-05/review-r-work/parts/nest-legacy-1.9.solid#4	exact	true	63777.168146974	6.079193600e-6	0.001	63777.168	11352.442450668	1.135256765e-5	0.001	11352.442	-
+docs/notes/2026-12-05/review-r-work/parts/nest-pocket.solid#6	exact	true	63040.000000043	5.929966155e-6	0.001	63040.000	11609.610597596	1.160969968e-5	0.001	11609.611	-
+docs/notes/2026-12-05/review-r-work/parts/nested-0-1.solid#4	exact	true	22277.787746695	2.689403227e-6	0.001	22277.788	6133.858316914	6.133968583e-6	0.001	6133.858	-
+docs/notes/2026-12-05/review-r-work/parts/next-nothing-next.solid#5	exact	true	63024.070811399	3.438158599e-6	0.001	63024.071	12270.796447372	1.227090210e-5	0.001	12270.796	-
+docs/notes/2026-12-05/review-r-work/parts/nohole-pad-0.solid#3	link4	false	48000.012800000	8.089459247e-7	0.001	48000.013	9200.006400000	8.077019692e-7	0.001	9200.006	a dimension is outside the exact size range
+docs/notes/2026-12-05/review-r-work/parts/nohole-pad-1000000.solid#3	link4	false	48000.012800000	7.936542829e-6	0.001	48000.013	9200.006400000	2.635373027e-6	0.001	9200.006	a dimension is outside the exact size range
+docs/notes/2026-12-05/review-r-work/parts/nohole-pad-201000.solid#3	link4	false	48000.012800000	2.243080202e-6	0.001	48000.013	9200.006400000	1.175432320e-6	0.001	9200.006	a dimension is outside the exact size range
+docs/notes/2026-12-05/review-r-work/parts/nohole-slot-0.solid#3	exact	true	47520.000000000	3.760916009e-10	0.001	47520.000	9288.000000000	9.288013650e-6	0.001	9288.000	-
+docs/notes/2026-12-05/review-r-work/parts/nohole-slot-1000000.solid#3	exact	true	47520.000000000	9.280947531e-6	0.001	47520.000	9288.000000000	9.593228044e-6	0.001	9288.000	-
+docs/notes/2026-12-05/review-r-work/parts/nohole-slot-201000.solid#3	exact	true	47520.000000000	1.865767062e-6	0.001	47520.000	9288.000000000	9.349360592e-6	0.001	9288.000	-
+docs/notes/2026-12-05/review-r-work/parts/over-deep-pocket-words-branch.solid#5	exact	true	63137.168146929	2.899252290e-6	0.001	63137.168	11582.831853071	1.158287890e-5	0.001	11582.832	-
+docs/notes/2026-12-05/review-r-work/parts/over-deep-pocket-words-main.solid#5	exact	true	63137.168146929	2.899252290e-6	0.001	63137.168	11582.831853071	1.158287890e-5	0.001	11582.832	-
+docs/notes/2026-12-05/review-r-work/parts/over-deep-pocket.solid#5	exact	true	63137.168146929	2.899252290e-6	0.001	63137.168	11582.831853071	1.158287890e-5	0.001	11582.832	-
+docs/notes/2026-12-05/review-r-work/parts/own-axis-360x4.solid#3	exact	true	63858.628330588	3.019685291e-6	0.001	63858.628	11294.247779608	1.129431574e-5	0.001	11294.248	-
+docs/notes/2026-12-05/review-r-work/parts/partial-author-reopen.solid#4	exact	true	22277.787746695	2.689403227e-6	0.001	22277.788	6133.858316914	6.133968583e-6	0.001	6133.858	-
+docs/notes/2026-12-05/review-r-work/parts/partial-author.solid#4	exact	true	22277.787746695	2.689403227e-6	0.001	22277.788	6133.858316914	6.133968583e-6	0.001	6133.858	-
+docs/notes/2026-12-05/review-r-work/parts/placed-step-0-0.0002.solid#5	link4	false	47924.615237320	5.700872343e-3	0.1	47924.600	9275.400891605	1.417095280e-1	1	9275.000	a dimension is outside the exact size range
+docs/notes/2026-12-05/review-r-work/parts/placed-step-1000000-0.0002.solid#5	link4	false	47924.615237320	5.711607692e-3	0.1	47924.600	9275.400891605	1.417154718e-1	1	9275.000	a dimension is outside the exact size range
+docs/notes/2026-12-05/review-r-work/parts/placed-step-1000000-0.002.solid#5	link4	false	47924.730437320	5.711607767e-3	0.1	47924.700	9275.458491605	1.417154791e-1	1	9275.000	a dimension is outside the exact size range
+docs/notes/2026-12-05/review-r-work/parts/placed-step-201000-0.0002.solid#5	link4	false	47924.615237320	5.703033127e-3	0.1	47924.600	9275.400891605	1.417107240e-1	1	9275.000	a dimension is outside the exact size range
+docs/notes/2026-12-05/review-r-work/parts/placed-step-201000-0.002.solid#5	link4	false	47924.730437320	5.703033149e-3	0.1	47924.700	9275.458491605	1.417107254e-1	1	9275.000	a dimension is outside the exact size range
+docs/notes/2026-12-05/review-r-work/parts/round-face-circular4-reopen.solid#3	exact	true	27564.697992343	2.936542540e-3	0.01	27564.700	5819.869970123	4.911211764e-4	0.001	5819.870	-
+docs/notes/2026-12-05/review-r-work/parts/round-face-circular4.solid#3	exact	true	27564.697992343	2.936542540e-3	0.01	27564.700	5819.869970123	4.911211764e-4	0.001	5819.870	-
+docs/notes/2026-12-05/review-r-work/parts/roundseat-cbore-alone.solid#2	link4	false	28128.889340694	2.326690542e0	10	28130.000	5277.280204845	4.670803934e0	10	5280.000	a hole on a curved face needs a flat entry for an exact cut
+docs/notes/2026-12-05/review-r-work/parts/roundseat-cbore-circ4.solid#3	exact	true	27698.200649879	5.759829509e-3	0.1	27698.200	5556.738367951	6.115153611e-4	0.01	5556.740	-
+docs/notes/2026-12-05/review-r-work/parts/roundseat-cbore-liny.solid#3	exact	true	27986.266997142	1.215045239e-3	0.01	27986.270	5370.183123111	3.083501027e-4	0.001	5370.183	-
+docs/notes/2026-12-05/review-r-work/parts/roundseat-csink-alone.solid#2	link4	false	28169.835469881	2.175302514e0	10	28170.000	5247.421103350	4.405060384e0	10	5250.000	a hole on a curved face needs a flat entry for an exact cut
+docs/notes/2026-12-05/review-r-work/parts/roundseat-csink-circ4.solid#3	exact	true	27861.359323181	1.799049877e-1	1	27861.000	5436.806928350	1.938182794e-2	0.1	5436.800	-
+docs/notes/2026-12-05/review-r-work/parts/seat-Counterbore-28.solid#3	exact	true	17742.389402409	1.340307778e-6	0.001	17742.389	5575.929188601	5.575985621e-6	0.001	5575.929	-
+docs/notes/2026-12-05/review-r-work/parts/seat-Countersink-28.solid#3	exact	true	17823.547212624	1.290000834e-6	0.001	17823.547	5501.758928551	5.501810383e-6	0.001	5501.759	-
+docs/notes/2026-12-05/review-r-work/parts/seat-before-fillet.solid#4	exact	true	17684.446906537	2.186408904e-6	0.001	17684.447	5533.438024956	5.533508872e-6	0.001	5533.438	-
+docs/notes/2026-12-05/review-r-work/parts/seat-command.solid#3	exact	true	17742.389402409	1.340307778e-6	0.001	17742.389	5575.929188601	5.575985621e-6	0.001	5575.929	-
+docs/notes/2026-12-05/review-r-work/parts/seat-over-fillet-reopen.solid#4	exact	true	17813.252205335	2.126745761e-6	0.001	17813.252	5445.473430655	5.445521480e-6	0.001	5445.473	-
+docs/notes/2026-12-05/review-r-work/parts/seat-over-fillet.solid#4	exact	true	17813.252205335	2.126745761e-6	0.001	17813.252	5445.473430655	5.445521480e-6	0.001	5445.473	-
+docs/notes/2026-12-05/review-r-work/parts/seat-tangent-edge.solid#3	link4	false	17742.375336532	3.409112559e-1	1	17742.000	5575.824570285	8.019068119e-1	10	5580.000	the exact kernel could not verify this shape
+docs/notes/2026-12-05/review-r-work/parts/seatmatrix-outside-bore-blind-Linear.solid#5	exact	true	26156.526569349	1.869591351e-6	0.001	26156.527	9917.079632680	9.917143938e-6	0.001	9917.080	-
+docs/notes/2026-12-05/review-r-work/parts/seatmatrix-outside-bore-next-Linear.solid#5	exact	true	26142.389402409	2.739933314e-6	0.001	26142.389	9907.654854719	9.907752823e-6	0.001	9907.655	-
+docs/notes/2026-12-05/review-r-work/parts/seatmatrix-outside-sink-blind-Linear.solid#5	exact	true	26237.684379565	1.815368684e-6	0.001	26237.684	9842.909372630	9.842968683e-6	0.001	9842.909	-
+docs/notes/2026-12-05/review-r-work/parts/seatmatrix-outside-sink-next-Linear.solid#5	exact	true	26223.547212624	2.685710647e-6	0.001	26223.547	9833.484594669	9.833577555e-6	0.001	9833.485	-
+docs/notes/2026-12-05/review-r-work/parts/seatmatrix-slot-bore-blind-Linear.solid#7	exact	true	25996.526569349	1.781872716e-6	0.001	25996.527	10069.079632679	1.006914538e-5	0.001	10069.080	-
+docs/notes/2026-12-05/review-r-work/parts/seatmatrix-slot-bore-next-Linear.solid#7	exact	true	25982.389402409	2.652214680e-6	0.001	25982.389	10059.654854719	1.005975377e-5	0.001	10059.655	-
+docs/notes/2026-12-05/review-r-work/parts/seatmatrix-slot-sink-blind-Linear.solid#7	exact	true	26077.684379566	1.727650050e-6	0.001	26077.684	9994.909372629	9.994970129e-6	0.001	9994.909	-
+docs/notes/2026-12-05/review-r-work/parts/seatmatrix-slot-sink-next-Linear.solid#7	exact	true	26063.547212624	2.597992013e-6	0.001	26063.547	9985.484594669	9.985578505e-6	0.001	9985.485	-
+docs/notes/2026-12-05/review-r-work/parts/sink-wider-than-plate.solid#3	exact	true	6764.365818704	2.441561353e-6	0.001	6764.366	4353.017095755	4.353108780e-6	0.001	4353.017	-
+docs/notes/2026-12-05/review-r-work/parts/spacing-neg20.solid#3	exact	true	63787.942495883	3.062875742e-6	0.001	63787.942	11311.371669412	1.131145062e-5	0.001	11311.372	-
+docs/notes/2026-12-05/review-r-work/parts/tangent-6.solid#3	link4	false	63575.295001156	1.128090145e0	10	63580.000	11482.751076675	8.188269191e-1	10	11480.000	the exact kernel could not verify this shape
+docs/notes/2026-12-05/review-r-work/parts/tapped.solid#3	exact	true	63667.493833544	3.223549957e-6	0.001	63667.494	11516.672539482	1.151679569e-5	0.001	11516.673	-
+docs/notes/2026-12-05/review-r-work/parts/terrace-command-seed.solid#5	exact	true	47796.601776327	1.227021565e-7	0.001	47796.602	9339.398223686	9.339423961e-6	0.001	9339.398	-
+docs/notes/2026-12-05/review-r-work/parts/terrace-command.solid#6	exact	true	47796.601776327	1.227021565e-7	0.001	47796.602	9339.398223686	9.339423961e-6	0.001	9339.398	-
+docs/notes/2026-12-05/review-r-work/parts/terrace-face-0-Circular-pattern.solid#6	exact	true	47796.601776327	1.227021565e-7	0.001	47796.602	9339.398223686	9.339423969e-6	0.001	9339.398	-
+docs/notes/2026-12-05/review-r-work/parts/terrace-face-0-Linear-pattern.solid#6	exact	true	47796.601776327	1.227021565e-7	0.001	47796.602	9339.398223686	9.339423969e-6	0.001	9339.398	-
+docs/notes/2026-12-05/review-r-work/parts/terrace-face-0-Mirror-pattern.solid#6	exact	true	47796.601776327	1.227021565e-7	0.001	47796.602	9339.398223686	9.339423969e-6	0.001	9339.398	-
+docs/notes/2026-12-05/review-r-work/parts/terrace-one-0-Circular-pattern-words-branch.solid#6	exact	true	47796.601776327	1.227021565e-7	0.001	47796.602	9339.398223686	9.339423969e-6	0.001	9339.398	-
+docs/notes/2026-12-05/review-r-work/parts/terrace-one-0-Circular-pattern.solid#6	exact	true	47796.601776327	1.227021565e-7	0.001	47796.602	9339.398223686	9.339423969e-6	0.001	9339.398	-
+docs/notes/2026-12-05/review-r-work/parts/terrace-one-0-Linear-pattern-words-branch.solid#6	exact	true	47796.601776327	1.227021565e-7	0.001	47796.602	9339.398223686	9.339423969e-6	0.001	9339.398	-
+docs/notes/2026-12-05/review-r-work/parts/terrace-one-0-Linear-pattern.solid#6	exact	true	47796.601776327	1.227021565e-7	0.001	47796.602	9339.398223686	9.339423969e-6	0.001	9339.398	-
+docs/notes/2026-12-05/review-r-work/parts/terrace-one-0-Mirror-pattern.solid#6	exact	true	47796.601776327	1.227021565e-7	0.001	47796.602	9339.398223686	9.339423969e-6	0.001	9339.398	-
+docs/notes/2026-12-05/review-r-work/parts/three-deep-reopen.solid#5	exact	true	63396.814210605	3.486160883e-6	0.001	63396.814	11803.185789490	1.180344575e-5	0.001	11803.186	-
+docs/notes/2026-12-05/review-r-work/parts/three-deep.solid#5	exact	true	63396.814210605	3.486160883e-6	0.001	63396.814	11803.185789490	1.180344575e-5	0.001	11803.186	-
+docs/notes/2026-12-05/review-r-work/parts/three-points-one-off-reopen.solid#4	exact	true	22994.690350840	1.779807928e-6	0.001	22994.690	6104.778684235	6.104928264e-6	0.001	6104.779	-
+docs/notes/2026-12-05/review-r-work/parts/three-points-one-off.solid#4	exact	true	22994.690350840	1.779807928e-6	0.001	22994.690	6104.778684235	6.104928264e-6	0.001	6104.779	-
+docs/notes/2026-12-05/review-r-work/parts/three-points-seed.solid#3	exact	true	23497.345175420	1.536179168e-6	0.001	23497.345	5652.389342117	5.652481261e-6	0.001	5652.389	-
+docs/notes/2026-12-05/review-r-work/parts/through-stepped.solid#5	exact	true	71497.345175424	5.332981394e-6	0.001	71497.345	12852.389342116	1.285258976e-5	0.001	12852.389	-
+docs/notes/2026-12-05/review-r-work/parts/tilt-x-far.solid#3	exact	true	63575.884991724	3.498938634e-6	0.001	63575.885	11482.743338823	1.157325329e-5	0.001	11482.743	-
+docs/notes/2026-12-05/review-r-work/parts/tilt-z-far.solid#3	exact	true	63575.884991808	3.734673293e-6	0.001	63575.885	11482.743338824	1.157312300e-5	0.001	11482.743	-
+docs/notes/2026-12-05/review-r-work/parts/tolerance-5-200-0.00000100.solid#3	exact	true	164292.036732073	1.620815139e-5	0.001	164292.037	31926.105674498	3.192675104e-5	0.001	31926.106	-
+docs/notes/2026-12-05/review-r-work/parts/tolerance-5-200-0.00000110.solid#3	exact	true	164292.036732073	1.620815139e-5	0.001	164292.037	31926.105674498	3.192675104e-5	0.001	31926.106	-
+docs/notes/2026-12-05/review-r-work/parts/tolerance-5-200-0.00001000.solid#3	exact	true	164292.036732073	1.620815139e-5	0.001	164292.037	31926.105674498	3.192675104e-5	0.001	31926.106	-
+docs/notes/2026-12-05/review-r-work/parts/tolerance-50-1000-0.00000100.solid#3	exact	true	82146018.366022319	5.198150025e-3	0.1	82146018.400	1678451.302091314	1.678486138e-3	0.01	1678451.300	-
+docs/notes/2026-12-05/review-r-work/parts/tolerance-50-1000-0.00000110.solid#3	exact	true	82146018.366022319	5.198150025e-3	0.1	82146018.400	1678451.302091314	1.678486138e-3	0.01	1678451.300	-
+docs/notes/2026-12-05/review-r-work/parts/tolerance-50-1000-0.00001000.solid#3	exact	true	82146018.366022319	5.198150025e-3	0.1	82146018.400	1678451.302091314	1.678486138e-3	0.01	1678451.300	-
+docs/notes/2026-12-05/review-r-work/parts/tolerance-commands-50.solid#3	exact	true	82146018.366022319	5.198150025e-3	0.1	82146018.400	1678451.302091314	1.678486138e-3	0.01	1678451.300	-
+docs/notes/2026-12-05/review-t-work/blank-built.solid#2	exact	true	34749.824304251	1.045867719e-5	0.001	34749.824	9836.014223778	9.836078866e-6	0.001	9836.014	-
+docs/notes/2026-12-05/review-t-work/blank.solid#2	exact	true	34749.824304251	1.045867719e-5	0.001	34749.824	9836.014223778	9.836078866e-6	0.001	9836.014	-
+docs/notes/2026-12-05/review-t-work/cap-active-trimmed.solid#16	exact	true	85877.942329913	1.870514048e-4	0.001	85877.942	24683.324328421	1.001581752e-4	0.001	24683.324	-
+docs/notes/2026-12-05/review-t-work/cap-active.solid#16	exact	true	85877.942329913	1.870514048e-4	0.001	85877.942	24683.324328421	1.001581752e-4	0.001	24683.324	-
+docs/notes/2026-12-05/review-t-work/cap-driving-trim.solid#16	exact	true	85877.942329913	1.870514048e-4	0.001	85877.942	24683.324328421	1.001581752e-4	0.001	24683.324	-
+docs/notes/2026-12-05/review-t-work/cap-preview.solid#16	exact	true	85877.942329913	1.870514048e-4	0.001	85877.942	24683.324328421	1.001581752e-4	0.001	24683.324	-
+docs/notes/2026-12-05/review-t-work/cleaned-resized-built.solid#2	exact	true	34749.824304251	1.045867719e-5	0.001	34749.824	9836.014223778	9.836078866e-6	0.001	9836.014	-
+docs/notes/2026-12-05/review-t-work/cleaned-resized.solid#2	exact	true	34749.824304251	1.045867719e-5	0.001	34749.824	9836.014223778	9.836078866e-6	0.001	9836.014	-
+docs/notes/2026-12-05/review-t-work/construction-reference-window-saved.solid#1	exact	true	48000.000000000	4.405364962e-10	0.001	48000.000	12400.000000000	1.240000000e-5	0.001	12400.000	-
+docs/notes/2026-12-05/review-t-work/construction-reference-window.solid#1	exact	true	48000.000000000	4.405364962e-10	0.001	48000.000	12400.000000000	1.240000000e-5	0.001	12400.000	-
+docs/notes/2026-12-05/review-t-work/face-click-saved.solid#1	exact	true	48000.000000000	4.405364962e-10	0.001	48000.000	12400.000000000	1.240000000e-5	0.001	12400.000	-
+docs/notes/2026-12-05/review-t-work/face-click.solid#1	exact	true	48000.000000000	4.405364962e-10	0.001	48000.000	12400.000000000	1.240000000e-5	0.001	12400.000	-
+docs/notes/2026-12-05/review-t-work/face-probe.solid#1	exact	true	48000.000000000	4.405364962e-10	0.001	48000.000	12400.000000000	1.240000000e-5	0.001	12400.000	-
+docs/notes/2026-12-05/review-t-work/lever-built-branch.solid#14	refused	false	-	-	-	-	-	-	-	-	The wall of Extrude 3 is 1 mm high beside this edge. A 3 mm fillet needs 3 mm.
+docs/notes/2026-12-05/review-t-work/lever-built-main.solid#14	refused	false	-	-	-	-	-	-	-	-	The wall of Extrude 3 is 1 mm high beside this edge. A 3 mm fillet needs 3 mm.
+docs/notes/2026-12-05/review-t-work/lever.solid#2	exact	true	7018.333542564	5.095624326e-5	0.001	7018.334	2854.346660743	1.604193090e-5	0.001	2854.347	-
+docs/notes/2026-12-05/review-t-work/locked-window-branch.solid#2	exact	true	3141.592653587	1.571957328e-6	0.001	3141.593	1256.637061437	1.615123199e-6	0.001	1256.637	-
+docs/notes/2026-12-05/review-t-work/locked-window-main.solid#2	exact	true	3141.592653587	1.571957328e-6	0.001	3141.593	1256.637061437	1.615123199e-6	0.001	1256.637	-
+docs/notes/2026-12-05/review-t-work/locked/locked-123.solid#2	exact	true	3141.592653587	1.571957328e-6	0.001	3141.593	1256.637061437	1.615123199e-6	0.001	1256.637	-
+docs/notes/2026-12-05/review-t-work/locked/locked-231.solid#2	exact	true	3141.592653587	1.571957328e-6	0.001	3141.593	1256.637061437	1.615123199e-6	0.001	1256.637	-
+docs/notes/2026-12-05/review-t-work/locked/locked-312.solid#2	exact	true	3141.592653587	1.571957328e-6	0.001	3141.593	1256.637061437	1.615123199e-6	0.001	1256.637	-
+docs/notes/2026-12-05/review-t-work/old-body-window-branch-saved.solid#2	exact	true	3141.598676125	3.770043984e-7	0.001	3141.599	1256.638868197	1.256638868e-6	0.001	1256.639	-
+docs/notes/2026-12-05/review-t-work/old-body-window-branch.solid#2	exact	true	3141.598676125	3.770043984e-7	0.001	3141.599	1256.638868197	1.256638868e-6	0.001	1256.639	-
+docs/notes/2026-12-05/review-t-work/old-body-window-main-saved.solid#2	exact	true	3141.592653587	1.571957328e-6	0.001	3141.593	1256.637061437	1.615123199e-6	0.001	1256.637	-
+docs/notes/2026-12-05/review-t-work/old-body-window-main.solid#2	exact	true	3141.592653587	1.571957328e-6	0.001	3141.593	1256.637061437	1.615123199e-6	0.001	1256.637	-
+docs/notes/2026-12-05/review-t-work/old-body/tangent-extruded.solid#2	exact	true	3141.592653587	1.571957328e-6	0.001	3141.593	1256.637061437	1.615123199e-6	0.001	1256.637	-
+docs/notes/2026-12-05/review-t-work/resized-extrude.solid#2	exact	true	7018.333542564	5.095624326e-5	0.001	7018.334	2854.346660743	1.604193090e-5	0.001	2854.347	-
+docs/notes/2026-12-05/review-t-work/semicircle-boss-main.solid#2	exact	true	392.699081699	3.534589825e-8	0.001	392.699	335.619449019	3.356194490e-7	0.001	335.619	-
+docs/notes/2026-12-05/review-t-work/semicircle-window-branch.solid#2	exact	true	392.699081699	3.534589825e-8	0.001	392.699	335.619449019	3.356194490e-7	0.001	335.619	-
+docs/notes/2026-12-05/review-t-work/semicircle-window-main-saved.solid#2	exact	true	392.699081699	3.534589825e-8	0.001	392.699	335.619449019	3.356194490e-7	0.001	335.619	-
+docs/notes/2026-12-05/review-t-work/semicircle-window-main.solid#2	exact	true	392.699081699	3.534589825e-8	0.001	392.699	335.619449019	3.356194490e-7	0.001	335.619	-
+docs/notes/2026-12-05/review-t-work/side/attached-window.solid#1	exact	true	48000.000000000	4.405364962e-10	0.001	48000.000	12400.000000000	1.240000000e-5	0.001	12400.000	-
+docs/notes/2026-12-05/review-t-work/side/rebuilding-before.solid#16	exact	true	85877.942329913	1.870514048e-4	0.001	85877.942	24683.324328421	1.001581752e-4	0.001	24683.324	-
+docs/notes/2026-12-05/review-t-work/uninterrupted-lever-built.solid#2	exact	true	34749.824304251	1.045867719e-5	0.001	34749.824	9836.014223778	9.836078866e-6	0.001	9836.014	-
+docs/notes/2026-12-05/review-t-work/uninterrupted-lever.solid#2	exact	true	34749.824304251	1.045867719e-5	0.001	34749.824	9836.014223778	9.836078866e-6	0.001	9836.014	-
+docs/notes/2026-12-05/review-w-work/parts/all-corner.solid#2	exact	true	9822.265361923	3.921426532e-7	0.001	9822.265	2521.876019763	2.521876020e-6	0.001	2521.876	-
+docs/notes/2026-12-05/review-w-work/parts/arc-sweep-hole.solid#4	link4	false	1538.069660689	7.817686941e-1	10	1540.000	963.027976881	1.306517370e0	10	960.000	this sweep needs a straight path for an exact build
+docs/notes/2026-12-05/review-w-work/parts/arc-sweep.solid#3	link4	false	1579.459030509	7.029006268e-1	10	1580.000	889.933669407	1.217003960e0	10	890.000	this sweep needs a straight path for an exact build
+docs/notes/2026-12-05/review-w-work/parts/ball-bore.solid#3	link4	false	6066.549551466	2.546127588e0	10	6070.000	2273.303890543	3.338884185e0	10	2270.000	a ball inside a combination is built from triangles
+docs/notes/2026-12-05/review-w-work/parts/ball-trim-axial.solid#4	exact	true	7092.210434746	6.204584854e-3	0.1	7092.200	1986.588423336	4.137948605e-3	0.01	1986.590	-
+docs/notes/2026-12-05/review-w-work/parts/ball-trim-oblique.solid#4	exact	true	7092.210468830	3.106781216e-2	0.1	7092.200	1986.588428926	4.144284267e-3	0.01	1986.590	-
+docs/notes/2026-12-05/review-w-work/parts/ball-trim-pole.solid#4	exact	true	7147.237504352	4.928224799e-2	0.1	7147.200	1899.350508664	5.820883319e-3	0.1	1899.400	-
+docs/notes/2026-12-05/review-w-work/parts/ball-trim-transverse.solid#4	exact	true	7092.210578115	4.601036130e-2	0.1	7092.200	1986.588427547	4.137949148e-3	0.01	1986.590	-
+docs/notes/2026-12-05/review-w-work/parts/boolean-1e-5.solid#4	exact	true	164292.036731988	1.620785011e-5	0.001	164292.037	31926.105674483	3.192618821e-5	0.001	31926.106	-
+docs/notes/2026-12-05/review-w-work/parts/boolean-3e-5.solid#4	exact	true	164291.976732220	1.620787342e-5	0.001	164291.977	31926.117074469	3.192621517e-5	0.001	31926.117	-
+docs/notes/2026-12-05/review-w-work/parts/breakout.solid#3	exact	true	23015.943286496	1.430418449e-6	0.001	23015.943	5260.065998745	5.260086683e-6	0.001	5260.066	-
+docs/notes/2026-12-05/review-w-work/parts/chart-0.0004-at-1000000.solid#1	exact	true	0.080000000	8.945519153e-8	0.001	0.080	400.024000000	4.000240000e-7	0.001	400.024	-
+docs/notes/2026-12-05/review-w-work/parts/chart-0.0004-at-10000000.solid#1	exact	true	0.080000000	8.945519153e-8	0.001	0.080	400.024000000	4.000240000e-7	0.001	400.024	-
+docs/notes/2026-12-05/review-w-work/parts/chart-0.0004-world-1000000.solid#1	exact	true	0.080000000	4.447478757e-7	0.001	0.080	400.023999999	4.000240000e-7	0.001	400.024	-
+docs/notes/2026-12-05/review-w-work/parts/chart-0.0004-world-10000000.solid#1	exact	true	0.080000000	3.642382033e-6	0.001	0.080	400.023999995	4.000240000e-7	0.001	400.024	-
+docs/notes/2026-12-05/review-w-work/parts/chart-0.0004.solid#1	exact	true	0.080000000	8.945519153e-8	0.001	0.080	400.024000000	4.000240000e-7	0.001	400.024	-
+docs/notes/2026-12-05/review-w-work/parts/chart-0.0009-at-1000000.solid#1	exact	true	0.180000000	8.946190033e-8	0.001	0.180	400.054000000	4.000540000e-7	0.001	400.054	-
+docs/notes/2026-12-05/review-w-work/parts/chart-0.0009-at-10000000.solid#1	exact	true	0.180000000	8.946190033e-8	0.001	0.180	400.054000000	4.000540000e-7	0.001	400.054	-
+docs/notes/2026-12-05/review-w-work/parts/chart-0.0009-world-1000000.solid#1	exact	true	0.180000000	4.447812298e-7	0.001	0.180	400.053999999	4.000540000e-7	0.001	400.054	-
+docs/notes/2026-12-05/review-w-work/parts/chart-0.0009-world-10000000.solid#1	exact	true	0.180000000	3.642655195e-6	0.001	0.180	400.053999995	4.000540000e-7	0.001	400.054	-
+docs/notes/2026-12-05/review-w-work/parts/chart-0.0009.solid#1	exact	true	0.180000000	8.946190033e-8	0.001	0.180	400.054000000	4.000540000e-7	0.001	400.054	-
+docs/notes/2026-12-05/review-w-work/parts/chart-0.0011-at-1000000.solid#1	exact	true	0.220000000	8.946458386e-8	0.001	0.220	400.066000000	4.000660000e-7	0.001	400.066	-
+docs/notes/2026-12-05/review-w-work/parts/chart-0.0011-at-10000000.solid#1	exact	true	0.220000000	8.946458386e-8	0.001	0.220	400.066000000	4.000660000e-7	0.001	400.066	-
+docs/notes/2026-12-05/review-w-work/parts/chart-0.0011-world-1000000.solid#1	exact	true	0.220000000	4.447945715e-7	0.001	0.220	400.065999999	4.000660000e-7	0.001	400.066	-
+docs/notes/2026-12-05/review-w-work/parts/chart-0.0011-world-10000000.solid#1	exact	true	0.220000000	3.642764460e-6	0.001	0.220	400.065999995	4.000660000e-7	0.001	400.066	-
+docs/notes/2026-12-05/review-w-work/parts/chart-0.0011.solid#1	exact	true	0.220000000	8.946458386e-8	0.001	0.220	400.066000000	4.000660000e-7	0.001	400.066	-
+docs/notes/2026-12-05/review-w-work/parts/chart-0.002-at-1000000.solid#1	exact	true	0.400000000	8.947665983e-8	0.001	0.400	400.120000000	4.001200000e-7	0.001	400.120	-
+docs/notes/2026-12-05/review-w-work/parts/chart-0.002-at-10000000.solid#1	exact	true	0.400000000	8.947665983e-8	0.001	0.400	400.120000000	4.001200000e-7	0.001	400.120	-
+docs/notes/2026-12-05/review-w-work/parts/chart-0.002-world-1000000.solid#1	exact	true	0.400000000	4.448546091e-7	0.001	0.400	400.119999999	4.001200000e-7	0.001	400.120	-
+docs/notes/2026-12-05/review-w-work/parts/chart-0.002-world-10000000.solid#1	exact	true	0.400000000	3.643256153e-6	0.001	0.400	400.119999995	4.001200000e-7	0.001	400.120	-
+docs/notes/2026-12-05/review-w-work/parts/chart-0.002.solid#1	exact	true	0.400000000	8.947665983e-8	0.001	0.400	400.120000000	4.001200000e-7	0.001	400.120	-
+docs/notes/2026-12-05/review-w-work/parts/chart-0.02-at-1000000.solid#1	exact	true	4.000000000	8.971820989e-8	0.001	4.000	401.200000000	4.012000000e-7	0.001	401.200	-
+docs/notes/2026-12-05/review-w-work/parts/chart-0.02-at-10000000.solid#1	exact	true	4.000000000	8.971820989e-8	0.001	4.000	401.200000000	4.012000000e-7	0.001	401.200	-
+docs/notes/2026-12-05/review-w-work/parts/chart-0.02-world-1000000.solid#1	exact	true	4.000000000	4.460553919e-7	0.001	4.000	401.199999999	4.012000000e-7	0.001	401.200	-
+docs/notes/2026-12-05/review-w-work/parts/chart-0.02-world-10000000.solid#1	exact	true	4.000000000	3.653090030e-6	0.001	4.000	401.199999995	4.012000000e-7	0.001	401.200	-
+docs/notes/2026-12-05/review-w-work/parts/chart-0.02.solid#1	exact	true	4.000000000	8.971820989e-8	0.001	4.000	401.200000000	4.012000000e-7	0.001	401.200	-
+docs/notes/2026-12-05/review-w-work/parts/chart-0.2-at-1000000.solid#1	exact	true	40.000000000	9.213700423e-8	0.001	40.000	412.000000000	4.120000000e-7	0.001	412.000	-
+docs/notes/2026-12-05/review-w-work/parts/chart-0.2-at-10000000.solid#1	exact	true	40.000000000	9.213700423e-8	0.001	40.000	412.000000000	4.120000000e-7	0.001	412.000	-
+docs/notes/2026-12-05/review-w-work/parts/chart-0.2.solid#1	exact	true	40.000000000	9.213700423e-8	0.001	40.000	412.000000000	4.120000000e-7	0.001	412.000	-
+docs/notes/2026-12-05/review-w-work/parts/circle-square-loft-hole.solid#4	link4	false	1811.494832625	7.499270305e0	100	1800.000	1041.861601531	3.029046269e0	10	1040.000	a loft between a round and a straight-sided section uses triangles
+docs/notes/2026-12-05/review-w-work/parts/circle-square-loft.solid#3	link4	false	1874.246967403	7.499270302e0	100	1900.000	922.458233763	2.907533532e0	10	920.000	a loft between a round and a straight-sided section uses triangles
+docs/notes/2026-12-05/review-w-work/parts/coax-intersection0.solid#5	link4	false	164293.079932530	1.882362723e1	100	164300.000	31926.491007259	4.510905686e0	10	31930.000	the exact kernel could not verify this shape
+docs/notes/2026-12-05/review-w-work/parts/coax-intersection1.solid#5	exact	true	164291.973900157	1.620817580e-5	0.001	164291.974	31926.117612549	3.192676298e-5	0.001	31926.118	-
+docs/notes/2026-12-05/review-w-work/parts/coax-opposed-through-1.solid#3	exact	true	164291.974214322	1.621266945e-5	0.001	164291.974	31926.117863877	3.193500090e-5	0.001	31926.118	-
+docs/notes/2026-12-05/review-w-work/parts/coax-opposed-through-100.solid#3	exact	true	164292.005316198	1.621265673e-5	0.001	164292.005	31926.111643530	3.193500394e-5	0.001	31926.112	-
+docs/notes/2026-12-05/review-w-work/parts/coax-opposed-through-199.solid#3	exact	true	164292.036417918	1.621264401e-5	0.001	164292.036	31926.105423171	3.193504718e-5	0.001	31926.105	-
+docs/notes/2026-12-05/review-w-work/parts/coax-opposed-through-50.solid#3	exact	true	164291.989608181	1.621266315e-5	0.001	164291.990	31926.114785118	3.193499233e-5	0.001	31926.115	-
+docs/notes/2026-12-05/review-w-work/parts/coax-union0.solid#5	exact	true	164292.036732073	1.620815139e-5	0.001	164292.037	31926.105674498	3.192675104e-5	0.001	31926.106	-
+docs/notes/2026-12-05/review-w-work/parts/coax-union1.solid#5	link4	false	164290.459122256	2.150718970e1	100	164300.000	31927.152800568	6.034013134e0	100	31900.000	the exact kernel could not verify this shape
+docs/notes/2026-12-05/review-w-work/parts/concentric-blind.solid#3	exact	true	164292.008457747	1.621443230e-5	0.001	164292.008	31926.111015213	3.193822350e-5	0.001	31926.111	-
+docs/notes/2026-12-05/review-w-work/parts/concentric-tools.solid#4	exact	true	164292.036732073	1.620779694e-5	0.001	164292.037	31926.105674498	3.192610567e-5	0.001	31926.106	-
+docs/notes/2026-12-05/review-w-work/parts/concentric.solid#3	refused	false	-	-	-	-	-	-	-	-	The hole axis no longer meets the body.
+docs/notes/2026-12-05/review-w-work/parts/cone-apex-bore.solid#4	exact	true	1334.129680225	2.785384653e-7	0.001	1334.130	958.742557217	9.587425572e-7	0.001	958.743	-
+docs/notes/2026-12-05/review-w-work/parts/cone-bore.solid#3	link4	false	1334.559587892	2.437872884e0	10	1330.000	958.712595653	7.098877437e-1	10	960.000	a pointed cone inside a combination is built from triangles
+docs/notes/2026-12-05/review-w-work/parts/cone-cross-0.solid#3	exact	true	2056.730762835	1.059235429e-2	0.1	2056.700	1117.656583318	5.298295210e-3	0.1	1117.700	-
+docs/notes/2026-12-05/review-w-work/parts/cone-cross-2.2.solid#3	exact	true	2067.840370241	2.331518374e-2	0.1	2067.800	1103.490835908	5.553207876e-3	0.1	1103.500	-
+docs/notes/2026-12-05/review-w-work/parts/conical-tool-cross.solid#3	exact	true	4858.555064813	1.106713729e-2	0.1	4858.600	1835.589687704	5.112725015e-3	0.1	1835.600	-
+docs/notes/2026-12-05/review-w-work/parts/conical-tool.solid#3	exact	true	5194.099853938	7.870298533e-7	0.001	5194.100	2271.901237834	2.271901238e-6	0.001	2271.901	-
+docs/notes/2026-12-05/review-w-work/parts/cross-block.solid#4	exact	true	45317.533701776	8.817251090e-4	0.01	45317.530	9240.477826251	2.629800618e-4	0.001	9240.478	-
+docs/notes/2026-12-05/review-w-work/parts/cross-near-axis.solid#4	exact	true	45350.055996898	8.135585831e-4	0.01	45350.060	9225.394350870	2.789561085e-4	0.001	9225.394	-
+docs/notes/2026-12-05/review-w-work/parts/cross-near-touch.solid#4	exact	true	45141.150685225	4.491572144e-6	0.001	45141.151	9413.716694119	9.415655925e-6	0.001	9413.717	-
+docs/notes/2026-12-05/review-w-work/parts/decision-0.009.solid#3	exact	true	1000000.000388000	3.241424068e-9	0.001	1000000.000	60000.000022000	6.000005098e-5	0.001	60000.000	-
+docs/notes/2026-12-05/review-w-work/parts/decision-0.01.solid#3	exact	true	1000000.000350000	3.241424068e-9	0.001	1000000.000	60000.000022000	6.000005098e-5	0.001	60000.000	-
+docs/notes/2026-12-05/review-w-work/parts/decision-0.012.solid#3	exact	true	1000000.000262000	3.241424068e-9	0.001	1000000.000	60000.000022000	6.000005098e-5	0.001	60000.000	-
+docs/notes/2026-12-05/review-w-work/parts/decision-0.015.solid#3	exact	true	1000000.000100000	3.241424068e-9	0.001	1000000.000	60000.000022000	6.000005098e-5	0.001	60000.000	-
+docs/notes/2026-12-05/review-w-work/parts/decision-0.018.solid#3	exact	true	999999.999902000	3.241424068e-9	0.001	1000000.000	60000.000022000	6.000005098e-5	0.001	60000.000	-
+docs/notes/2026-12-05/review-w-work/parts/decision-0.023.solid#3	exact	true	999999.999492000	3.241424068e-9	0.001	999999.999	60000.000022000	6.000005098e-5	0.001	60000.000	-
+docs/notes/2026-12-05/review-w-work/parts/decision-stock.solid#1	exact	true	1000000.000550000	2.664535262e-9	0.001	1000000.001	60000.000022000	6.000000002e-5	0.001	60000.000	-
+docs/notes/2026-12-05/review-w-work/parts/draft-pocket.solid#4	exact	true	17594.784013564	4.948588904e-7	0.001	17594.784	4354.480951724	4.354840364e-6	0.001	4354.481	-
+docs/notes/2026-12-05/review-w-work/parts/fillet-axial-bore.solid#4	exact	true	23188.333004645	9.054812644e-7	0.001	23188.333	5360.680169481	5.361305300e-6	0.001	5360.680	-
+docs/notes/2026-12-05/review-w-work/parts/fillet-with-bore.solid#4	link4	false	23620.868145054	1.385040170e2	1000	24000.000	5332.603366153	3.272504311e2	1000	5000.000	the exact kernel could not verify this shape
+docs/notes/2026-12-05/review-w-work/parts/frustum-bore.solid#3	exact	true	1393.689040949	3.061458901e-7	0.001	1393.689	1042.774807124	1.042774807e-6	0.001	1042.775	-
+docs/notes/2026-12-05/review-w-work/parts/grazing.solid#3	exact	true	23999.915697898	1.299351821e-6	0.001	23999.916	5200.000005061	5.200004701e-6	0.001	5200.000	-
+docs/notes/2026-12-05/review-w-work/parts/hundred-metres.solid#3	exact	true	39999999996.858406067	2.828515952e4	100000	40000000000.000	20001600010.995571136	2.000160001e1	100	20001600000.000	-
+docs/notes/2026-12-05/review-w-work/parts/import-export-ball.solid#1	exact	true	4188.790204809	4.353230086e-7	0.001	4188.790	1256.637061444	1.256637061e-6	0.001	1256.637	-
+docs/notes/2026-12-05/review-w-work/parts/import-export-cross.solid#1	exact	true	12316.306495041	1.513452105e-3	0.01	12316.310	3365.127320639	1.545454749e-4	0.001	3365.127	-
+docs/notes/2026-12-05/review-w-work/parts/import-export-frustum.solid#1	exact	true	816.814089933	1.168360908e-7	0.001	816.814	515.828771575	5.158287716e-7	0.001	515.829	-
+docs/notes/2026-12-05/review-w-work/parts/import-hand-bracket.solid#1	exact	true	96115.920922784	2.790632634e-5	0.001	96115.921	26732.821930810	2.673282193e-5	0.001	26732.822	-
+docs/notes/2026-12-05/review-w-work/parts/inclined-15-2.solid#3	link4	false	37389.630849699	6.848884068e2	10000	40000.000	9013.202466266	1.428474366e1	100	9000.000	the exact surface failed its triangle check
+docs/notes/2026-12-05/review-w-work/parts/inclined-30-0.solid#3	exact	true	37198.983013016	4.914262355e-4	0.001	37198.983	8615.210157605	2.490497232e-4	0.001	8615.210	-
+docs/notes/2026-12-05/review-w-work/parts/inclined-30-4.solid#3	exact	true	37241.724889219	1.560582963e-3	0.01	37241.720	8566.805595901	2.669288137e-4	0.001	8566.806	-
+docs/notes/2026-12-05/review-w-work/parts/inclined-30-7.99999.solid#3	link4	false	37694.884551488	3.302706773e2	1000	38000.000	8336.790492930	1.208978252e1	100	8300.000	the exact surface failed its triangle check
+docs/notes/2026-12-05/review-w-work/parts/inclined-45-11.98.solid#3	exact	true	37699.103915027	2.974155105e-4	0.001	37699.104	8168.142492157	3.690692063e-5	0.001	8168.142	-
+docs/notes/2026-12-05/review-w-work/parts/inclined-45-8.solid#3	link4	false	37493.541599526	4.498414970e1	100	37500.000	8286.243058347	7.745309305e0	100	8300.000	the exact kernel could not verify this shape
+docs/notes/2026-12-05/review-w-work/parts/inclined-67-6.solid#3	exact	true	37483.439026891	1.571410502e-3	0.01	37483.440	8346.046358568	2.034963344e-4	0.001	8346.046	-
+docs/notes/2026-12-05/review-w-work/parts/inclined-67-8.00001.solid#3	link4	false	37540.972336424	4.541602391e1	100	37500.000	8259.116083522	7.641265739e0	100	8300.000	the exact surface failed its triangle check
+docs/notes/2026-12-05/review-w-work/parts/inclined-90-9.25.solid#3	exact	true	37617.014864637	2.110282385e-3	0.01	37617.010	8196.338044847	2.182182567e-4	0.001	8196.338	-
+docs/notes/2026-12-05/review-w-work/parts/million-radius-1.5.solid#3	exact	true	23858.628330592	6.756504609e-6	0.001	23858.628	5374.358392273	7.260095712e-6	0.001	5374.358	-
+docs/notes/2026-12-05/review-w-work/parts/million-radius-1.solid#3	exact	true	23937.168146927	6.671963092e-6	0.001	23937.168	5319.380520838	7.226973964e-6	0.001	5319.381	-
+docs/notes/2026-12-05/review-w-work/parts/million-radius-2.5.solid#3	exact	true	23607.300918301	6.911094813e-6	0.001	23607.301	5474.889357188	7.377365170e-6	0.001	5474.889	-
+docs/notes/2026-12-05/review-w-work/parts/million-radius-2.75.solid#3	exact	true	23524.834111145	6.946723024e-6	0.001	23524.834	5498.058603009	7.443314648e-6	0.001	5498.059	-
+docs/notes/2026-12-05/review-w-work/parts/million-radius-2.solid#3	exact	true	23748.672587716	6.836215183e-6	0.001	23748.673	5426.194671058	7.290349473e-6	0.001	5426.195	-
+docs/notes/2026-12-05/review-w-work/parts/million-radius-3.1.solid#3	exact	true	23396.185891981	6.994573522e-6	0.001	23396.186	5529.176078241	7.459548850e-6	0.001	5529.176	-
+docs/notes/2026-12-05/review-w-work/parts/million-radius-3.2.solid#3	exact	true	23356.601824546	7.007810309e-6	0.001	23356.602	5537.784042112	7.463924772e-6	0.001	5537.784	-
+docs/notes/2026-12-05/review-w-work/parts/million-radius-3.25.solid#3	exact	true	23336.338551925	7.014356237e-6	0.001	23336.339	5542.040900159	7.466069043e-6	0.001	5542.041	-
+docs/notes/2026-12-05/review-w-work/parts/million-radius-3.3.solid#3	exact	true	23315.761120025	7.020853857e-6	0.001	23315.761	5546.266342284	7.468184200e-6	0.001	5546.266	-
+docs/notes/2026-12-05/review-w-work/parts/million-radius-3.5.solid#3	exact	true	23230.309799865	7.046361240e-6	0.001	23230.310	5562.853951489	7.476353877e-6	0.001	5562.854	-
+docs/notes/2026-12-05/review-w-work/parts/million-radius-4.5.solid#3	exact	true	22727.654975290	7.162303893e-6	0.001	22727.655	5638.252175175	7.510239277e-6	0.001	5638.252	-
+docs/notes/2026-12-05/review-w-work/parts/million-radius-4.solid#3	exact	true	22994.690350847	7.106748039e-6	0.001	22994.690	5602.123859659	7.494744835e-6	0.001	5602.124	-
+docs/notes/2026-12-05/review-w-work/parts/million-radius-5.5.solid#3	exact	true	22099.336444576	7.258922770e-6	0.001	22099.336	5701.084028247	7.532581700e-6	0.001	5701.084	-
+docs/notes/2026-12-05/review-w-work/parts/million-radius-5.solid#3	exact	true	22429.203673200	7.213028803e-6	0.001	22429.204	5671.238898038	7.522847822e-6	0.001	5671.239	-
+docs/notes/2026-12-05/review-w-work/parts/mirror-cross.solid#4	exact	true	24632.612982954	3.030982131e-3	0.01	24632.610	6730.254640503	3.091024790e-4	0.001	6730.255	-
+docs/notes/2026-12-05/review-w-work/parts/mirror-fillet.solid#3	exact	true	12463.318934759	3.802440548e-6	0.001	12463.319	3658.481924259	3.659255096e-6	0.001	3658.482	-
+docs/notes/2026-12-05/review-w-work/parts/mirror-pole.solid#5	exact	true	14294.475008631	9.856707386e-2	1	14294.000	3798.701017328	1.164177621e-2	0.1	3798.700	-
+docs/notes/2026-12-05/review-w-work/parts/mirror-round.solid#2	exact	true	5541.769440979	1.289123359e-6	0.001	5541.769	2199.114857516	2.199148510e-6	0.001	2199.115	-
+docs/notes/2026-12-05/review-w-work/parts/near-cross--1e-05.solid#4	exact	true	45350.055996902	8.135678331e-4	0.01	45350.060	9225.394350871	2.789591918e-4	0.001	9225.394	-
+docs/notes/2026-12-05/review-w-work/parts/near-cross-0.0001.solid#4	exact	true	45350.055996804	8.135663336e-4	0.01	45350.060	9225.394393417	2.789546486e-4	0.001	9225.394	-
+docs/notes/2026-12-05/review-w-work/parts/near-cross-0.001.solid#4	exact	true	45350.055987400	8.145103113e-4	0.01	45350.060	9225.394397729	2.792291249e-4	0.001	9225.394	-
+docs/notes/2026-12-05/review-w-work/parts/near-cross-0.01.solid#4	exact	true	45350.055048685	8.093274167e-4	0.01	45350.060	9225.394856618	2.771615303e-4	0.001	9225.395	-
+docs/notes/2026-12-05/review-w-work/parts/near-cross-0.1.solid#4	exact	true	45349.961140487	7.955176142e-4	0.01	45349.960	9225.440712906	2.686173950e-4	0.001	9225.441	-
+docs/notes/2026-12-05/review-w-work/parts/near-cross-1e-06.solid#4	exact	true	45350.055996899	8.135577152e-4	0.01	45350.060	9225.394390619	2.789562238e-4	0.001	9225.394	-
+docs/notes/2026-12-05/review-w-work/parts/nurbs-loft-hole.solid#2	exact	true	1865.525984374	2.983579834e-2	0.1	1865.500	946.072627140	4.973538236e-3	0.01	946.070	-
+docs/notes/2026-12-05/review-w-work/parts/nurbs-loft.solid#1	exact	true	1876.808021415	2.038256255e-7	0.001	1876.808	921.015538188	9.210155382e-7	0.001	921.016	-
+docs/notes/2026-12-05/review-w-work/parts/opposed-1e-5.solid#3	refused	false	-	-	-	-	-	-	-	-	The hole axis no longer meets the body.
+docs/notes/2026-12-05/review-w-work/parts/opposed-3e-5.solid#3	refused	false	-	-	-	-	-	-	-	-	The hole axis no longer meets the body.
+docs/notes/2026-12-05/review-w-work/parts/opposed-blind.solid#3	exact	true	164292.036732109	1.621442138e-5	0.001	164292.037	31926.105674506	3.193821816e-5	0.001	31926.106	-
+docs/notes/2026-12-05/review-w-work/parts/parted.solid#3	exact	true	21600.000000000	1.065814104e-10	0.001	21600.000	6000.000000000	6.000000000e-6	0.001	6000.000	-
+docs/notes/2026-12-05/review-w-work/parts/pattern-cross.solid#4	exact	true	36948.919474076	4.550252651e-3	0.01	36948.920	10095.381960754	4.636589533e-4	0.001	10095.382	-
+docs/notes/2026-12-05/review-w-work/parts/pattern-fillet.solid#3	exact	true	18694.978401994	7.838748880e-6	0.001	18694.978	5487.722886388	5.488154304e-6	0.001	5487.723	-
+docs/notes/2026-12-05/review-w-work/parts/pattern-pole.solid#5	exact	true	21441.712512716	1.478528080e-1	1	21442.000	5698.051525992	1.746266932e-2	0.1	5698.100	-
+docs/notes/2026-12-05/review-w-work/parts/pattern-round.solid#2	exact	true	5089.380098844	1.496405899e-6	0.001	5089.380	2375.044046117	2.375128934e-6	0.001	2375.044	-
+docs/notes/2026-12-05/review-w-work/parts/ph-spline-cut.solid#3	exact	true	3174.861360302	1.625519269e-1	1	3175.000	1644.004342915	3.455293542e-2	0.1	1644.000	-
+docs/notes/2026-12-05/review-w-work/parts/ph-spline-end-hole.solid#2	exact	true	3162.857418852	1.617516363e-1	1	3163.000	1665.636520247	3.375274048e-2	0.1	1665.600	-
+docs/notes/2026-12-05/review-w-work/parts/ph-spline-hole.solid#2	link4	false	3175.371803671	1.477036443e1	100	3200.000	1644.063471130	1.697908788e0	10	1640.000	a hole on a curved face needs a flat entry for an exact cut
+docs/notes/2026-12-05/review-w-work/parts/ph-spline.solid#1	exact	true	3199.999999990	1.600006173e-1	1	3200.000	1599.999999999	3.200160018e-2	0.1	1600.000	-
+docs/notes/2026-12-05/review-w-work/parts/placed-million.solid#3	exact	true	23434.513322351	6.981143498e-6	0.001	23434.513	5520.442450666	7.455056357e-6	0.001	5520.442	-
+docs/notes/2026-12-05/review-w-work/parts/placed-zero.solid#3	exact	true	23434.513322347	1.465113415e-6	0.001	23434.513	5520.442450667	5.520481142e-6	0.001	5520.442	-
+docs/notes/2026-12-05/review-w-work/parts/primitive-torus-bore.solid#3	link4	false	1183.189006463	1.637772426e1	100	1200.000	1276.015546995	4.054371740e0	10	1280.000	a torus inside a combination is built from triangles
+docs/notes/2026-12-05/review-w-work/parts/quarter-1mm.solid#2	exact	true	706.858347058	6.199948310e-7	0.001	706.858	1520.840583919	1.520840584e-6	0.001	1520.841	-
+docs/notes/2026-12-05/review-w-work/parts/quarter-thin.solid#2	link4	false	14.139736542	1.457832885e-2	0.1	14.100	1415.804248757	4.589377426e-1	1	1416.000	a sketch detail is smaller than the exact surface tolerance
+docs/notes/2026-12-05/review-w-work/parts/replay-ball.solid#1	exact	true	4188.790204786	4.353230086e-7	0.001	4188.790	1256.637061436	1.256637061e-6	0.001	1256.637	-
+docs/notes/2026-12-05/review-w-work/parts/replay-box.solid#1	exact	true	6000.000000000	2.930988785e-11	0.001	6000.000	2200.000000000	2.200000000e-6	0.001	2200.000	-
+docs/notes/2026-12-05/review-w-work/parts/replay-cone.solid#1	exact	true	816.814089933	1.168360908e-7	0.001	816.814	515.828771575	5.158287716e-7	0.001	515.829	-
+docs/notes/2026-12-05/review-w-work/parts/replay-cross.solid#3	exact	true	12316.306491368	1.513452268e-3	0.01	12316.310	3365.127320251	1.545464119e-4	0.001	3365.127	-
+docs/notes/2026-12-05/review-w-work/parts/replay-fillet.solid#2	exact	true	23965.663706171	7.130589508e-7	0.001	23965.664	5163.946891451	5.163946891e-6	0.001	5163.947	-
+docs/notes/2026-12-05/review-w-work/parts/rib.solid#5	exact	true	219357.887519370	3.627577559e-5	0.001	219357.888	36605.060801315	3.660529864e-5	0.001	36605.061	-
+docs/notes/2026-12-05/review-w-work/parts/round-rim-chamfer.solid#2	exact	true	6165.899181449	6.256807145e-7	0.001	6165.899	1806.138336257	1.806138336e-6	0.001	1806.138	-
+docs/notes/2026-12-05/review-w-work/parts/round-rim-fillet.solid#2	exact	true	6231.659467367	6.336839041e-7	0.001	6231.659	1829.240962129	1.829240962e-6	0.001	1829.241	-
+docs/notes/2026-12-05/review-w-work/parts/saddle-0.0001.solid#4	exact	true	44822.749633094	1.510634925e-3	0.01	44822.750	9302.229948424	3.858603344e-4	0.001	9302.230	-
+docs/notes/2026-12-05/review-w-work/parts/saddle-0.001.solid#4	exact	true	44822.749541198	1.460974638e-3	0.01	44822.750	9302.229972678	3.734656189e-4	0.001	9302.230	-
+docs/notes/2026-12-05/review-w-work/parts/saddle-0.01.solid#4	exact	true	44822.743562221	1.444512656e-3	0.01	44822.740	9302.231664985	3.696133371e-4	0.001	9302.232	-
+docs/notes/2026-12-05/review-w-work/parts/saddle-0.1.solid#4	exact	true	44822.328111073	1.358022186e-3	0.01	44822.330	9302.355336281	3.498251947e-4	0.001	9302.355	-
+docs/notes/2026-12-05/review-w-work/parts/saddle-0.solid#4	exact	true	44822.749539582	1.471376125e-3	0.01	44822.750	9302.230024510	3.760429986e-4	0.001	9302.230	-
+docs/notes/2026-12-05/review-w-work/parts/saddle-1.0.solid#4	exact	true	44799.081814975	1.074669710e-3	0.01	44799.080	9310.172112038	2.980621172e-4	0.001	9310.172	-
+docs/notes/2026-12-05/review-w-work/parts/saddle-1e-05.solid#4	link4	false	44963.524923410	1.403605202e2	1000	45000.000	9304.431208182	4.703798378e0	10	9300.000	the exact kernel could not verify this shape
+docs/notes/2026-12-05/review-w-work/parts/same-pattern-1e-5.solid#3	exact	true	164292.036732073	1.620815139e-5	0.001	164292.037	31926.105674498	3.192675104e-5	0.001	31926.106	-
+docs/notes/2026-12-05/review-w-work/parts/same-pattern-3e-5.solid#3	exact	true	164292.036732073	1.620815139e-5	0.001	164292.037	31926.105674498	3.192675104e-5	0.001	31926.106	-
+docs/notes/2026-12-05/review-w-work/parts/seat-0.002.solid#2	exact	true	17352.834175966	1.002690387e-6	0.001	17352.834	4535.898007181	4.535929958e-6	0.001	4535.898	-
+docs/notes/2026-12-05/review-w-work/parts/seat-0.02.solid#2	exact	true	17352.903424587	1.000968310e-6	0.001	17352.903	4528.562459081	4.528594390e-6	0.001	4528.562	-
+docs/notes/2026-12-05/review-w-work/parts/seat-1e-05.solid#2	exact	true	17352.831914160	1.286799002e-6	0.001	17352.832	4539.052006763	4.739084105e-6	0.001	4539.052	-
+docs/notes/2026-12-05/review-w-work/parts/shallow-0.001.solid#1	exact	true	50267.995773481	5.224224374e-6	0.001	50267.996	7540.073700748	7.540073701e-6	0.001	7540.074	-
+docs/notes/2026-12-05/review-w-work/parts/shallow-1e-05.solid#1	exact	true	50265.507590216	5.223879586e-6	0.001	50265.508	7539.824881898	7.539824882e-6	0.001	7539.825	-
+docs/notes/2026-12-05/review-w-work/parts/shallow-1e-07.solid#1	exact	true	50265.482708798	5.223876138e-6	0.001	50265.483	7539.822393756	7.539822394e-6	0.001	7539.822	-
+docs/notes/2026-12-05/review-w-work/parts/shelled-fillet.solid#3	exact	true	2337.569250766	6.439047778e-7	0.001	2337.569	4679.327291710	4.679382880e-6	0.001	4679.327	-
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-x-10.solid#4	exact	true	142.418779610	5.453686424e-8	0.001	142.419	289.026435035	2.890286315e-7	0.001	289.026	-
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-x-11.9.solid#4	exact	true	0.375943425	6.583574687e-10	0.001	0.376	15.048223728	1.504868541e-8	0.001	15.048	-
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-x-3.solid#4	exact	true	2290.221753831	3.757408621e-7	0.001	2290.222	1102.699138133	1.102707398e-6	0.001	1102.699	-
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-x0.solid#4	exact	true	3619.114736930	4.885967625e-7	0.001	3619.115	1357.168026356	1.357181324e-6	0.001	1357.168	-
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-x10.solid#4	exact	true	7095.810694250	7.268594596e-7	0.001	7095.811	1796.991086959	1.797013034e-6	0.001	1796.991	-
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-x11.9.solid#4	exact	true	7237.853530434	7.511842348e-7	0.001	7237.854	1809.525957635	1.809548714e-6	0.001	1809.526	-
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-x3.solid#4	exact	true	4948.007720029	5.770800250e-7	0.001	4948.008	1555.088246815	1.555104547e-6	0.001	1555.088	-
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-y-10.solid#4	exact	true	142.418866964	5.453688105e-8	0.001	142.419	289.026524130	2.890316284e-7	0.001	289.027	-
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-y-11.9.solid#4	exact	true	0.375943921	6.583576910e-10	0.001	0.376	15.048228811	1.504891709e-8	0.001	15.048	-
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-y-3.solid#4	exact	true	2290.221044461	3.757408223e-7	0.001	2290.221	1102.699021411	1.102709611e-6	0.001	1102.699	-
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-y0.solid#4	exact	true	3619.114736938	4.885967625e-7	0.001	3619.115	1357.168026356	1.357182014e-6	0.001	1357.168	-
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-y10.solid#4	exact	true	7095.810606922	7.268594236e-7	0.001	7095.811	1796.990997860	1.797011647e-6	0.001	1796.991	-
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-y11.9.solid#4	exact	true	7237.853529947	7.511842327e-7	0.001	7237.854	1809.525952553	1.809548073e-6	0.001	1809.526	-
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-y3.solid#4	exact	true	4948.008429407	5.770800683e-7	0.001	4948.008	1555.088363532	1.555104428e-6	0.001	1555.088	-
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-z-10.solid#4	exact	true	142.418124507	5.453686424e-8	0.001	142.418	289.026435035	2.890286020e-7	0.001	289.026	-
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-z-11.9.solid#4	exact	true	0.375883944	6.583574687e-10	0.001	0.376	15.048223728	1.504868191e-8	0.001	15.048	-
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-z-3.solid#4	exact	true	2290.221132010	3.757408621e-7	0.001	2290.221	1102.699138133	1.102707416e-6	0.001	1102.699	-
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-z0.solid#4	exact	true	3619.114736930	4.885967625e-7	0.001	3619.115	1357.168026356	1.357181356e-6	0.001	1357.168	-
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-z10.solid#4	exact	true	7095.811349351	7.268594596e-7	0.001	7095.811	1796.991086959	1.797013074e-6	0.001	1796.991	-
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-z11.9.solid#4	exact	true	7237.853589915	7.511842348e-7	0.001	7237.854	1809.525957635	1.809548695e-6	0.001	1809.526	-
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-z3.solid#4	exact	true	4948.008341850	5.770800250e-7	0.001	4948.008	1555.088246815	1.555104621e-6	0.001	1555.088	-
+docs/notes/2026-12-05/review-w-work/parts/sphere-revolved-bore.solid#4	exact	true	6066.016171569	9.279462893e-7	0.001	6066.016	2274.756063771	2.274756064e-6	0.001	2274.756	-
+docs/notes/2026-12-05/review-w-work/parts/sphere-void-0.solid#5	exact	true	6714.630698261	8.828390628e-7	0.001	6714.631	2123.716633841	2.123755491e-6	0.001	2123.717	-
+docs/notes/2026-12-05/review-w-work/parts/sphere-void-45.solid#5	exact	true	6714.630698260	8.829050958e-7	0.001	6714.631	2123.716633840	2.124396746e-6	0.001	2123.717	-
+docs/notes/2026-12-05/review-w-work/parts/step-near.solid#3	exact	true	18000.000000000	6.061817714e-11	0.001	18000.000	4200.000000000	4.200001219e-6	0.001	4200.000	-
+docs/notes/2026-12-05/review-w-work/parts/tangent.solid#3	link4	false	22429.894109848	1.302521000e0	10	22430.000	5671.482285691	6.196774097e-1	10	5670.000	the exact kernel could not verify this shape
+docs/notes/2026-12-05/review-w-work/parts/tiny.solid#1	link4	false	0.000001000	1.040211196e-17	0.001	unreadable	0.000600000	1.708901823e-17	0.001	0.001	a dimension is outside the exact size range
+docs/notes/2026-12-05/review-w-work/parts/torus-arcs-bore.solid#4	exact	true	1179.014610854	5.468068365e-7	0.001	1179.015	1276.098194531	1.276098195e-6	0.001	1276.098	-
+docs/notes/2026-12-05/review-w-work/parts/torus-bore.solid#4	link4	false	1180.501514900	2.303084006e0	10	1180.000	1275.789395675	1.605701563e0	10	1280.000	revolving a circle uses triangles
+docs/notes/2026-12-05/review-w-work/parts/torus-plane-x-12.solid#4	link4	false	157.085710850	1.614875632e-1	1	157.000	227.092888319	2.190950617e-1	1	227.000	the exact kernel could not verify this shape
+docs/notes/2026-12-05/review-w-work/parts/torus-plane-x-3.solid#4	exact	true	894.355515440	1.008901430e-1	1	894.000	654.675405912	7.671732214e-3	0.1	654.700	-
+docs/notes/2026-12-05/review-w-work/parts/torus-plane-x0.solid#4	exact	true	1065.917275317	2.614094407e-7	0.001	1065.917	767.160184647	7.671743432e-7	0.001	767.160	-
+docs/notes/2026-12-05/review-w-work/parts/torus-plane-x10.solid#4	exact	true	1761.182395960	8.954743943e-2	1	1761.000	1295.453771803	1.018610733e-2	0.1	1295.500	-
+docs/notes/2026-12-05/review-w-work/parts/torus-plane-x12.solid#4	exact	true	1974.728085589	7.437959408e-2	1	1975.000	1380.312820925	8.265717111e-3	0.1	1380.300	-
+docs/notes/2026-12-05/review-w-work/parts/torus-plane-x14.99.solid#4	exact	true	2131.832444269	2.833284166e-4	0.001	2131.832	1421.222611497	5.176807599e-4	0.01	1421.220	-
+docs/notes/2026-12-05/review-w-work/parts/torus-plane-x14.solid#4	exact	true	2111.940470312	2.709442361e-2	0.1	2111.900	1416.922018342	5.032614229e-3	0.1	1416.900	-
+docs/notes/2026-12-05/review-w-work/parts/torus-plane-x3.solid#4	exact	true	1237.479035193	1.008902451e-1	1	1237.000	883.561582963	7.671961107e-3	0.1	883.600	-
+docs/notes/2026-12-05/review-w-work/parts/torus-plane-x9.solid#4	exact	true	1652.276921536	1.083933124e-1	1	1652.000	1212.708659525	1.135890320e-2	0.1	1212.700	-
+docs/notes/2026-12-05/review-w-work/parts/torus-revolved-arcs.solid#2	exact	true	2131.834550634	6.089926891e-7	0.001	2131.835	1421.223033765	1.421223034e-6	0.001	1421.223	-
+docs/notes/2026-12-05/review-w-work/parts/torus-side-inner.solid#4	exact	true	2114.357677052	2.681949379e-3	0.01	2114.360	1448.760793204	2.682982842e-3	0.01	1448.760	-
+docs/notes/2026-12-05/review-w-work/parts/torus-side-outer.solid#4	exact	true	2113.250487034	2.576810907e-3	0.01	2113.250	1451.478248267	2.578768251e-3	0.01	1451.480	-
+docs/notes/2026-12-05/review-w-work/parts/torus-side-seam.solid#4	exact	true	2113.537288346	2.469540607e-3	0.01	2113.540	1450.749320095	2.595831193e-3	0.01	1450.750	-
+docs/notes/2026-12-05/review-w-work/parts/translate-case-1000.solid#3	exact	true	23434.513322347	1.470629445e-6	0.001	23434.513	5520.442450667	5.522415717e-6	0.001	5520.442	-
+docs/notes/2026-12-05/review-w-work/parts/translate-case-100000.solid#3	exact	true	23434.513322347	2.016716423e-6	0.001	23434.513	5520.442450667	5.713938664e-6	0.001	5520.442	-
+docs/notes/2026-12-05/review-w-work/parts/translate-case-1000000-plus.solid#3	exact	true	23434.513682350	6.981143590e-6	0.001	23434.514	5520.442510666	7.455056432e-6	0.001	5520.443	-
+docs/notes/2026-12-05/review-w-work/parts/translate-case-10000000.solid#3	link4	false	23434.746470840	4.847221154e-1	1	23435.000	5520.553991055	3.666688012e-1	1	5521.000	the exact surface failed its triangle check
+docs/notes/2026-12-05/review-w-work/parts/translate-case-million-fraction.solid#3	exact	true	23434.513682350	6.981144969e-6	0.001	23434.514	5520.442510666	7.455056915e-6	0.001	5520.443	-
+docs/notes/2026-12-05/review-w-work/parts/translate-case-minus-million.solid#3	exact	true	23434.513682347	6.981143590e-6	0.001	23434.514	5520.442510667	7.455056432e-6	0.001	5520.443	-
+docs/notes/2026-12-05/review-w-work/parts/translate-case-size-twin.solid#3	exact	true	23434.513682347	1.465113447e-6	0.001	23434.514	5520.442510667	5.520481202e-6	0.001	5520.443	-
+docs/notes/2026-12-05/review-w-work/parts/trihedral-ball-patch.solid#2	exact	true	23830.692428092	1.610279464e-6	0.001	23830.692	5077.046424764	5.077046425e-6	0.001	5077.046	-
+docs/notes/2026-12-05/review-w-work/parts/two-radii-chain.solid#3	exact	true	23781.191032697	1.118063454e-3	0.01	23781.190	5037.949200129	7.952014916e-5	0.001	5037.949	-
+docs/notes/2026-12-05/review-w-work/parts/two-roots.solid#1	exact	true	1320.000000000	3.858247055e-12	0.001	1320.000	724.000000000	7.240000000e-7	0.001	724.000	-
+docs/notes/2026-12-05/review-w-work/parts/two-roots.solid#2	exact	true	282.743338823	3.213833730e-8	0.001	282.743	245.044226980	2.450442270e-7	0.001	245.044	-
+docs/notes/2026-12-05/review-w-work/parts/wall-near-inside.solid#3	exact	true	22429.203675872	1.546107378e-6	0.001	22429.204	5670.438898441	5.670473640e-6	0.001	5670.439	-
+docs/notes/2026-12-05/review-w-work/parts/wall-near-outside.solid#3	exact	true	24000.000000000	1.039168751e-10	0.001	24000.000	5200.000000000	5.200002760e-6	0.001	5200.000	-
+docs/notes/2026-12-06/by-hand-10/parts/box-throughall-23119.999.solid#4	exact	true	23120.000000000	5.347237845e-10	0.001	23120.000	6072.000000000	6.072164063e-6	0.001	6072.000	-
+docs/notes/2026-12-06/by-hand-10/parts/bush1.solid#13	exact	true	41677.635175169	5.962116561e-4	0.01	41677.640	15415.633878405	1.286054729e-4	0.001	15415.634	-
+docs/notes/2026-12-06/by-hand-10/parts/clamp.solid#12	exact	true	42349.601074811	1.701518189e-2	0.1	42349.600	11312.907456172	1.145281395e-3	0.01	11312.910	-
+docs/notes/2026-12-06/by-hand-10/parts/cover-before-resave.solid#14	exact	true	71686.580090293	2.793464609e-5	0.001	71686.580	20889.009684273	2.090903795e-5	0.001	20889.010	-
+docs/notes/2026-12-06/by-hand-10/parts/cover-built.solid#14	exact	true	59299.619327879	2.148309018e-5	0.001	59299.619	17587.445575790	1.760170278e-5	0.001	17587.446	-
+docs/notes/2026-12-06/by-hand-10/parts/cover-changed.solid#14	exact	true	71686.580090293	2.793464609e-5	0.001	71686.580	20889.009684273	2.090903795e-5	0.001	20889.010	-
+docs/notes/2026-12-06/by-hand-10/parts/cover.solid#14	exact	true	71686.580090293	2.793464609e-5	0.001	71686.580	20889.009684273	2.090903795e-5	0.001	20889.010	-
+docs/notes/2026-12-06/by-hand-10/parts/lever-ch.solid#14	exact	true	31751.726372847	8.107467373e-2	1	31752.000	11174.383902644	4.529011689e-3	0.01	11174.380	-
+docs/notes/2026-12-06/by-hand-10/parts/link-before-resave.solid#15	exact	true	58387.077495897	3.572130257e-1	1	58387.000	18375.004704961	1.809251787e-2	0.1	18375.000	-
+docs/notes/2026-12-06/by-hand-10/parts/link-built.solid#15	exact	true	40690.892475301	2.255410507e-1	1	40691.000	13937.065022934	1.357107267e-2	0.1	13937.100	-
+docs/notes/2026-12-06/by-hand-10/parts/link-r2-fails.solid#15	exact	true	58176.469139471	2.836261968e-1	1	58176.000	18441.992306313	1.438171472e-2	0.1	18442.000	-
+docs/notes/2026-12-06/by-hand-10/parts/link-redraw-broken.solid#15	refused	false	-	-	-	-	-	-	-	-	Sketch 4: Extrude 1 edge (Arc 1 / top) has changed its ends.
+docs/notes/2026-12-06/by-hand-10/parts/link.solid#15	exact	true	58163.491289849	3.572130899e-1	1	58163.000	18388.063373221	1.809253272e-2	0.1	18388.100	-
+docs/notes/2026-12-06/by-hand-10/parts/lt1.solid#2	exact	true	40990.439418332	1.336831329e-5	0.001	40990.439	11349.662865395	1.134970134e-5	0.001	11349.663	-
+docs/notes/2026-12-06/by-hand-10/parts/plate-before-resave.solid#16	exact	true	94148.331622261	3.538293580e-5	0.001	94148.332	27502.672246405	2.751737971e-5	0.001	27502.672	-
+docs/notes/2026-12-06/by-hand-10/parts/plate-built.solid#16	exact	true	79118.331622005	2.382921056e-5	0.001	79118.332	22981.819432652	2.299280919e-5	0.001	22981.819	-
+docs/notes/2026-12-06/by-hand-10/parts/plate-changed.solid#16	exact	true	94148.331622261	3.538293580e-5	0.001	94148.332	27502.672246405	2.751737971e-5	0.001	27502.672	-
+docs/notes/2026-12-06/by-hand-10/parts/plate.solid#16	exact	true	94148.331622261	3.538293580e-5	0.001	94148.332	27502.672246405	2.751737971e-5	0.001	27502.672	-
+docs/notes/2026-12-06/by-hand-10/parts/plate1.solid#14	refused	false	-	-	-	-	-	-	-	-	Rib is open at its first end: the line does not reach the part.
+docs/notes/2026-12-06/by-hand-10/parts/plate6.solid#14	refused	false	-	-	-	-	-	-	-	-	Rib is open at its first end: the line does not reach the part.
+docs/notes/2026-12-06/by-hand-10/parts/probe2.solid#4	exact	true	23120.000000000	5.347237845e-10	0.001	23120.000	6072.000000000	6.072164063e-6	0.001	6072.000	-
+docs/notes/2026-12-06/by-hand-11/parts/big800.solid#5	exact	true	184174601.836606443	1.059920715e-2	0.1	184174601.800	2487704.862254833	2.488179163e-3	0.01	2487704.860	-
+docs/notes/2026-12-06/by-hand-11/parts/box-blind.solid#4	exact	true	23119.999120000	5.347238690e-10	0.001	23119.999	6072.000960000	6.072165023e-6	0.001	6072.001	-
+docs/notes/2026-12-06/by-hand-11/parts/box1.solid#13	exact	true	20216.000000000	1.449965982e-9	0.001	20216.000	8888.000000000	8.888794844e-6	0.001	8888.000	-
+docs/notes/2026-12-06/by-hand-11/parts/box2.solid#8	exact	true	21721.814240641	1.613664965e-6	0.001	21721.814	7147.331807856	7.149445755e-6	0.001	7147.332	-
+docs/notes/2026-12-06/by-hand-11/parts/bracket.solid#13	exact	true	96115.920554558	2.791595725e-5	0.001	96115.921	26732.821807955	2.676460465e-5	0.001	26732.822	-
+docs/notes/2026-12-06/by-hand-11/parts/clamp.solid#12	exact	true	42349.601074811	1.701518189e-2	0.1	42349.600	11312.907456172	1.145281395e-3	0.01	11312.910	-
+docs/notes/2026-12-06/by-hand-11/parts/confuse.solid#12	exact	true	7339.228466565	4.719127326e-6	0.001	7339.228	6463.655523159	6.493947589e-6	0.001	6463.656	-
+docs/notes/2026-12-06/by-hand-11/parts/confuse2.solid#12	exact	true	70537.102609319	2.289170186e-3	0.01	70537.100	11959.273861210	3.288482540e-4	0.001	11959.274	-
+docs/notes/2026-12-06/by-hand-11/parts/cyl.solid#9	exact	true	11925.969100980	2.834375801e-3	0.01	11925.970	4882.925461229	1.937122805e-4	0.001	4882.925	-
+docs/notes/2026-12-06/by-hand-11/parts/enc.solid#31	exact	true	77379.357421141	3.996197771e-5	0.001	77379.357	53199.663808935	5.326560149e-5	0.001	53199.664	-
+docs/notes/2026-12-06/by-hand-11/parts/hinge-a.solid#12	exact	true	14324.385823049	2.314887579e-3	0.01	14324.390	9624.930711079	1.564504142e-4	0.001	9624.931	-
+docs/notes/2026-12-06/by-hand-11/parts/hinge-built.solid#12	exact	true	7636.894370358	4.657155440e-6	0.001	7636.894	6392.891851428	6.423154025e-6	0.001	6392.892	-
+docs/notes/2026-12-06/by-hand-11/parts/hinge-changed.solid#12	exact	true	14324.385823049	2.314887579e-3	0.01	14324.390	9624.930711079	1.564504142e-4	0.001	9624.931	-
+docs/notes/2026-12-06/by-hand-11/parts/hinge.solid#12	exact	true	14324.385823049	2.314887579e-3	0.01	14324.390	9624.930711079	1.564504142e-4	0.001	9624.931	-
+docs/notes/2026-12-06/by-hand-11/parts/holes-built.solid#7	exact	true	57926.548848830	1.576739118e-5	0.001	57926.549	16670.265361872	1.667113018e-5	0.001	16670.265	-
+docs/notes/2026-12-06/by-hand-11/parts/holes-m2.solid#7	exact	true	57926.548848830	1.576739118e-5	0.001	57926.549	16670.265361872	1.667113018e-5	0.001	16670.265	-
+docs/notes/2026-12-06/by-hand-11/parts/holes-seedoff.solid#7	exact	true	59434.513322423	1.435530795e-5	0.001	59434.513	15463.893782897	1.546419158e-5	0.001	15463.894	-
+docs/notes/2026-12-06/by-hand-11/parts/holes.solid#7	exact	true	59434.513322423	1.435530795e-5	0.001	59434.513	15463.893782897	1.546419158e-5	0.001	15463.894	-
+docs/notes/2026-12-06/by-hand-11/parts/link-r2.solid#15	exact	true	58176.469139471	2.836261968e-1	1	58176.000	18441.992306313	1.438171472e-2	0.1	18442.000	-
+docs/notes/2026-12-06/by-hand-11/parts/link-redraw.solid#15	refused	false	-	-	-	-	-	-	-	-	Sketch 4: Extrude 1 edge (Arc 1 / top) has changed its ends.
+docs/notes/2026-12-06/by-hand-11/parts/link-redraw2.solid#15	exact	true	58163.491289849	3.572130899e-1	1	58163.000	18388.063373221	1.809253272e-2	0.1	18388.100	-
+docs/notes/2026-12-06/by-hand-11/parts/shaft-a.solid#12	exact	true	70537.102609319	2.289170186e-3	0.01	70537.100	11959.273861210	3.288482540e-4	0.001	11959.274	-
+docs/notes/2026-12-06/by-hand-11/parts/shaft-built.solid#12	exact	true	48083.398320769	2.290248732e-3	0.01	48083.400	9398.398505944	3.280106794e-4	0.001	9398.399	-
+docs/notes/2026-12-06/by-hand-11/parts/shaft-changed.solid#12	exact	true	70537.102609319	2.289170186e-3	0.01	70537.100	11959.273861210	3.288482540e-4	0.001	11959.274	-
+docs/notes/2026-12-06/by-hand-11/parts/shaft-com.solid#12	exact	true	70537.102609319	2.289170186e-3	0.01	70537.100	11959.273861210	3.288482540e-4	0.001	11959.274	-
+docs/notes/2026-12-06/by-hand-11/parts/shaft.solid#12	exact	true	70537.102609319	2.289170186e-3	0.01	70537.100	11959.273861210	3.288482540e-4	0.001	11959.274	-
+docs/notes/2026-12-06/by-hand-11/parts/slant.solid#6	exact	true	21156.000000000	6.263374258e-10	0.001	21156.000	5684.714862201	5.684954472e-6	0.001	5684.715	-
+docs/notes/2026-12-06/by-hand-11/parts/small2.solid#4	exact	true	7.520000000	2.365057104e-13	0.001	7.520	29.120000000	2.912098357e-8	0.001	29.120	-
+docs/notes/2026-12-06/by-hand-11/parts/small5.solid#4	exact	true	117.500000000	3.695401725e-12	0.001	117.500	182.000000000	1.820061473e-7	0.001	182.000	-
+docs/notes/2026-12-06/by-hand-11/parts/twofail.solid#3	refused	false	-	-	-	-	-	-	-	-	The face of Box 1 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm.
+docs/notes/2026-12-06/by-hand-11/parts/twofail.solid#5	refused	false	-	-	-	-	-	-	-	-	The face of Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm.
+docs/notes/2026-12-06/by-hand-12/parts/channel.solid#2	exact	true	12688.218786030	2.087645383e-6	0.001	12688.219	5484.522554531	5.484572215e-6	0.001	5484.523	-
+docs/notes/2026-12-06/by-hand-12/parts/lb-face.solid#2	exact	true	8834.336293873	1.563983008e-6	0.001	8834.336	4109.699111842	4.109700061e-6	0.001	4109.699	-
+docs/notes/2026-12-06/by-hand-12/parts/lbracket-70-slanted.solid#2	exact	true	9360.000000000	2.547920635e-10	0.001	9360.000	3984.310562562	3.984312277e-6	0.001	3984.311	-
+docs/notes/2026-12-06/by-hand-12/parts/lbracket-orig.solid#2	exact	true	7360.000000000	1.850253284e-10	0.001	7360.000	3472.000000000	3.472000000e-6	0.001	3472.000	-
+docs/notes/2026-12-06/by-hand-12/parts/lbracket.solid#2	exact	true	8834.336293873	1.563983008e-6	0.001	8834.336	4109.699111842	4.109700061e-6	0.001	4109.699	-
+docs/notes/2026-12-06/by-hand-12/parts/lclick.solid#2	exact	true	7820.000000000	1.905780118e-10	0.001	7820.000	3574.586213843	3.574586236e-6	0.001	3574.586	-
+docs/notes/2026-12-06/by-hand-12/parts/link.solid#2	exact	true	23928.086767732	6.356513483e-6	0.001	23928.087	7280.769220804	7.280794732e-6	0.001	7280.769	-
+docs/notes/2026-12-06/by-hand-12/parts/o-bracket-60-gone.solid#13	exact	true	106177.725883424	3.362353354e-5	0.001	106177.726	29571.343921446	2.960742288e-5	0.001	29571.344	-
+docs/notes/2026-12-06/by-hand-12/parts/o-bracket.solid#13	exact	true	106177.725883424	3.362353354e-5	0.001	106177.726	29571.343921446	2.960742288e-5	0.001	29571.344	-
+docs/notes/2026-12-06/by-hand-12/parts/o-enc.solid#31	exact	true	77379.357421141	3.996197771e-5	0.001	77379.357	53199.663808935	5.326560149e-5	0.001	53199.664	-
+docs/notes/2026-12-06/by-hand-12/parts/o-hinge-built.solid#12	exact	true	7636.894370358	4.657155440e-6	0.001	7636.894	6392.891851428	6.423154025e-6	0.001	6392.892	-
+docs/notes/2026-12-06/by-hand-12/parts/o-holes-built.solid#7	exact	true	57926.548848830	1.576739118e-5	0.001	57926.549	16670.265361872	1.667113018e-5	0.001	16670.265	-
+docs/notes/2026-12-06/by-hand-12/parts/o-link-r2.solid#15	exact	true	58176.469139471	2.836261968e-1	1	58176.000	18441.992306313	1.438171472e-2	0.1	18442.000	-
+docs/notes/2026-12-06/by-hand-12/parts/o-shaft-built.solid#12	exact	true	48083.398320769	2.290248732e-3	0.01	48083.400	9398.398505944	3.280106794e-4	0.001	9398.399	-
+docs/notes/2026-12-06/by-hand-12/parts/o-shaft-changed.solid#12	exact	true	70537.102609319	2.289170186e-3	0.01	70537.100	11959.273861210	3.288482540e-4	0.001	11959.274	-
+docs/notes/2026-12-06/by-hand-12/parts/plate.solid#2	exact	true	91315.553213971	2.761303862e-5	0.001	91315.553	23855.632696009	2.385613011e-5	0.001	23855.633	-
+docs/notes/2026-12-06/by-hand-12/parts/shaft12-axis-tilts.solid#2	exact	true	64884.360272418	1.185744670e-5	0.001	64884.360	11133.936627260	1.114171055e-5	0.001	11133.937	-
+docs/notes/2026-12-06/by-hand-12/parts/shaft12.solid#2	exact	true	64884.360272418	1.185744670e-5	0.001	64884.360	11133.936627260	1.114171055e-5	0.001	11133.937	-
+docs/notes/2026-12-06/by-hand-12/parts/stair.solid#11	exact	true	195020.237840113	7.395874303e-3	0.1	195020.200	104952.599728480	1.005176862e-3	0.01	104952.600	-
+docs/notes/2026-12-06/review-ab-work/parts-mid/A-1.solid#12	exact	true	1199623.008881790	2.173678032e-4	0.001	1199623.009	140188.495559208	1.401902273e-4	0.001	140188.496	-
+docs/notes/2026-12-06/review-ab-work/parts-mid/A-12.solid#12	exact	true	1199623.008881790	2.173678032e-4	0.001	1199623.009	140188.495559208	1.401902273e-4	0.001	140188.496	-
+docs/notes/2026-12-06/review-ab-work/parts-mid/A-13.solid#12	exact	true	1199623.008881790	2.173678032e-4	0.001	1199623.009	140188.495559208	1.401902273e-4	0.001	140188.496	-
+docs/notes/2026-12-06/review-ab-work/parts-mid/A-2.solid#12	exact	true	1199481.637212721	2.177081553e-4	0.001	1199481.637	140282.743338808	1.402846326e-4	0.001	140282.743	-
+docs/notes/2026-12-06/review-ab-work/parts-mid/A-23.solid#12	exact	true	1199481.637212721	2.177081553e-4	0.001	1199481.637	140282.743338808	1.402846326e-4	0.001	140282.743	-
+docs/notes/2026-12-06/review-ab-work/parts-mid/A-3.solid#12	exact	true	1199198.893874582	2.183888593e-4	0.001	1199198.894	140471.238898007	1.404735511e-4	0.001	140471.239	-
+docs/notes/2026-12-06/review-ab-work/parts-mid/A-none.solid#12	exact	true	1198633.407198305	2.197502675e-4	0.001	1198633.407	140848.230016429	1.408513301e-4	0.001	140848.230	-
+docs/notes/2026-12-06/review-ab-work/parts-mid/B-1.solid#12	exact	true	1199623.008881790	2.173678032e-4	0.001	1199623.009	140188.495559208	1.401902273e-4	0.001	140188.496	-
+docs/notes/2026-12-06/review-ab-work/parts-mid/B-12.solid#12	exact	true	1199623.008881790	2.173678032e-4	0.001	1199623.009	140188.495559208	1.401902273e-4	0.001	140188.496	-
+docs/notes/2026-12-06/review-ab-work/parts-mid/B-13.solid#12	exact	true	1199623.008881790	2.173678032e-4	0.001	1199623.009	140188.495559208	1.401902273e-4	0.001	140188.496	-
+docs/notes/2026-12-06/review-ab-work/parts-mid/B-2.solid#12	exact	true	1199481.637212721	2.177081553e-4	0.001	1199481.637	140282.743338808	1.402846326e-4	0.001	140282.743	-
+docs/notes/2026-12-06/review-ab-work/parts-mid/B-23.solid#12	exact	true	1199481.637212721	2.177081553e-4	0.001	1199481.637	140282.743338808	1.402846326e-4	0.001	140282.743	-
+docs/notes/2026-12-06/review-ab-work/parts-mid/B-3.solid#12	exact	true	1199198.893874582	2.183888593e-4	0.001	1199198.894	140471.238898007	1.404735511e-4	0.001	140471.239	-
+docs/notes/2026-12-06/review-ab-work/parts-mid/B-none.solid#12	exact	true	1198633.407198305	2.197502675e-4	0.001	1198633.407	140848.230016429	1.408513301e-4	0.001	140848.230	-
+docs/notes/2026-12-06/review-ab-work/parts-mid/C-1.solid#12	exact	true	1199623.008881790	2.173678032e-4	0.001	1199623.009	140188.495559208	1.401902273e-4	0.001	140188.496	-
+docs/notes/2026-12-06/review-ab-work/parts-mid/C-12.solid#12	exact	true	1199623.008881790	2.173678032e-4	0.001	1199623.009	140188.495559208	1.401902273e-4	0.001	140188.496	-
+docs/notes/2026-12-06/review-ab-work/parts-mid/C-13.solid#12	exact	true	1199623.008881790	2.173678032e-4	0.001	1199623.009	140188.495559208	1.401902273e-4	0.001	140188.496	-
+docs/notes/2026-12-06/review-ab-work/parts-mid/C-2.solid#12	exact	true	1199481.637212721	2.177081553e-4	0.001	1199481.637	140282.743338808	1.402846326e-4	0.001	140282.743	-
+docs/notes/2026-12-06/review-ab-work/parts-mid/C-23.solid#12	exact	true	1199481.637212721	2.177081553e-4	0.001	1199481.637	140282.743338808	1.402846326e-4	0.001	140282.743	-
+docs/notes/2026-12-06/review-ab-work/parts-mid/C-3.solid#12	exact	true	1199198.893874582	2.183888593e-4	0.001	1199198.894	140471.238898007	1.404735511e-4	0.001	140471.239	-
+docs/notes/2026-12-06/review-ab-work/parts-mid/C-none.solid#12	exact	true	1198633.407198305	2.197502675e-4	0.001	1198633.407	140848.230016429	1.408513301e-4	0.001	140848.230	-
+docs/notes/2026-12-06/review-ab-work/parts-mid/D-1.solid#12	exact	true	1199623.008881790	2.173678032e-4	0.001	1199623.009	140188.495559208	1.401902273e-4	0.001	140188.496	-
+docs/notes/2026-12-06/review-ab-work/parts-mid/D-12.solid#12	exact	true	1199623.008881790	2.173678032e-4	0.001	1199623.009	140188.495559208	1.401902273e-4	0.001	140188.496	-
+docs/notes/2026-12-06/review-ab-work/parts-mid/D-13.solid#12	exact	true	1199623.008881790	2.173678032e-4	0.001	1199623.009	140188.495559208	1.401902273e-4	0.001	140188.496	-
+docs/notes/2026-12-06/review-ab-work/parts-mid/D-2.solid#12	exact	true	1199481.637212721	2.177081553e-4	0.001	1199481.637	140282.743338808	1.402846326e-4	0.001	140282.743	-
+docs/notes/2026-12-06/review-ab-work/parts-mid/D-23.solid#12	exact	true	1199481.637212721	2.177081553e-4	0.001	1199481.637	140282.743338808	1.402846326e-4	0.001	140282.743	-
+docs/notes/2026-12-06/review-ab-work/parts-mid/D-3.solid#12	exact	true	1199198.893874582	2.183888593e-4	0.001	1199198.894	140471.238898007	1.404735511e-4	0.001	140471.239	-
+docs/notes/2026-12-06/review-ab-work/parts-mid/D-none.solid#12	exact	true	1198633.407198305	2.197502675e-4	0.001	1198633.407	140848.230016438	1.408514294e-4	0.001	140848.230	-
+docs/notes/2026-12-06/review-ab-work/parts-p4/flange-nonotch.solid#5	exact	true	75523.887392246	2.800763569e-5	0.001	75523.887	19754.334605761	1.975509785e-5	0.001	19754.335	-
+docs/notes/2026-12-06/review-ab-work/parts-p4/flange-saved.solid#5	exact	true	72026.542216829	2.665964119e-5	0.001	72026.542	19603.538158386	1.960418637e-5	0.001	19603.538	-
+docs/notes/2026-12-06/review-ab-work/parts-p4/flange.src.solid#5	exact	true	72026.542216829	2.665964119e-5	0.001	72026.542	19603.538158386	1.960418637e-5	0.001	19603.538	-
+docs/notes/2026-12-06/review-ab-work/parts-p4/plate.src.solid#6	exact	true	55995.752280729	1.369843009e-5	0.001	55995.752	16182.654824572	1.618313586e-5	0.001	16182.655	-
+docs/notes/2026-12-06/review-ab-work/parts-p4/why.solid#6	refused	false	-	-	-	-	-	-	-	-	Hole 1: the top of Plate has split. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-side/boss-m1.solid#6	exact	true	1200164.380550860	2.168125232e-4	0.001	1200164.381	140254.247779603	1.402551654e-4	0.001	140254.248	-
+docs/notes/2026-12-06/review-ab-work/parts-side/boss-on.solid#6	exact	true	1201364.380550860	2.157285378e-4	0.001	1201364.381	140734.247779603	1.407349890e-4	0.001	140734.248	-
+docs/notes/2026-12-06/review-ab-work/parts-side/boss-placed-m1.solid#6	exact	true	1200164.380550860	2.168142472e-4	0.001	1200164.381	140254.247779603	1.402557273e-4	0.001	140254.248	-
+docs/notes/2026-12-06/review-ab-work/parts-side/boss-placed-on.solid#6	exact	true	1201364.380550860	2.157302677e-4	0.001	1201364.381	140734.247779603	1.407354038e-4	0.001	140734.248	-
+docs/notes/2026-12-06/review-ab-work/parts-side/boss-placed-seed.solid#6	exact	true	1199764.380550860	2.170291734e-4	0.001	1199764.381	140094.247779603	1.400958161e-4	0.001	140094.248	-
+docs/notes/2026-12-06/review-ab-work/parts-side/boss-seed.solid#6	exact	true	1199764.380550860	2.170274512e-4	0.001	1199764.381	140094.247779603	1.400952199e-4	0.001	140094.248	-
+docs/notes/2026-12-06/review-ab-work/parts-side/cut-m1.solid#6	exact	true	1199564.380550860	2.166663541e-4	0.001	1199564.381	140174.247779603	1.401751637e-4	0.001	140174.248	-
+docs/notes/2026-12-06/review-ab-work/parts-side/cut-on.solid#6	exact	true	1198964.380550860	2.155830626e-4	0.001	1198964.381	140414.247779603	1.404149863e-4	0.001	140414.248	-
+docs/notes/2026-12-06/review-ab-work/parts-side/cut-placed-m1.solid#6	exact	true	1199564.380550860	2.166680772e-4	0.001	1199564.381	140174.247779603	1.401757253e-4	0.001	140174.248	-
+docs/notes/2026-12-06/review-ab-work/parts-side/cut-placed-on.solid#6	exact	true	1198964.380550860	2.155847887e-4	0.001	1198964.381	140414.247779603	1.404154001e-4	0.001	140414.248	-
+docs/notes/2026-12-06/review-ab-work/parts-side/cut-placed-seed.solid#6	exact	true	1199764.380550860	2.170291734e-4	0.001	1199764.381	140094.247779603	1.400958161e-4	0.001	140094.248	-
+docs/notes/2026-12-06/review-ab-work/parts-side/cut-seed.solid#6	exact	true	1199764.380550860	2.170274512e-4	0.001	1199764.381	140094.247779603	1.400952199e-4	0.001	140094.248	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-m1sup.solid#17	refused	false	-	-	-	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-on.solid#17	refused	false	-	-	-	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedfail.solid#17	refused	false	-	-	-	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedsup.solid#17	refused	false	-	-	-	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-m1sup.solid#17	exact	true	78150.488879956	3.950515812e-5	0.001	78150.489	53133.756698107	5.319471086e-5	0.001	53133.757	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-on.solid#17	exact	true	77973.774294073	3.996208874e-5	0.001	77973.774	53416.500036930	5.348191923e-5	0.001	53416.500	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedfail.solid#17	refused	false	-	-	-	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedsup.solid#17	exact	true	78209.393741916	3.935284792e-5	0.001	78209.394	53039.508918500	5.309896544e-5	0.001	53039.509	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/D6-allsup.solid#17	exact	true	78183.475602495	3.934015540e-5	0.001	78183.476	53031.654936865	5.309092296e-5	0.001	53031.655	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/D6-seedsup.solid#17	exact	true	78183.475602495	3.934015540e-5	0.001	78183.476	53031.654936865	5.309092296e-5	0.001	53031.655	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/F70n-on.solid#17	exact	true	78091.584017995	3.965746833e-5	0.001	78091.584	53228.004477715	5.329044240e-5	0.001	53228.004	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/F70n-seedsup.solid#17	exact	true	78209.393741916	3.935284792e-5	0.001	78209.394	53039.508918500	5.309896544e-5	0.001	53039.509	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/F70p-on.solid#17	exact	true	78150.488879956	3.950515812e-5	0.001	78150.489	53133.756698107	5.319471086e-5	0.001	53133.757	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/F70p-seedsup.solid#17	exact	true	78209.393741916	3.935284792e-5	0.001	78209.394	53039.508918500	5.309896544e-5	0.001	53039.509	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-m1sup.solid#17	refused	false	-	-	-	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-on.solid#17	refused	false	-	-	-	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedfail.solid#17	refused	false	-	-	-	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedsup.solid#17	refused	false	-	-	-	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-m1sup.solid#17	exact	true	78150.488879956	3.950515812e-5	0.001	78150.489	53133.756698107	5.319471086e-5	0.001	53133.757	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-on.solid#17	exact	true	78091.584017995	3.965746833e-5	0.001	78091.584	53228.004477715	5.329045133e-5	0.001	53228.004	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedfail.solid#17	refused	false	-	-	-	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedsup.solid#17	exact	true	78209.393741916	3.935284792e-5	0.001	78209.394	53039.508918500	5.309896544e-5	0.001	53039.509	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-m1sup.solid#17	exact	true	78150.488879956	3.950515812e-5	0.001	78150.489	53133.756698107	5.319471086e-5	0.001	53133.757	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-on.solid#17	exact	true	77973.774294073	3.996208874e-5	0.001	77973.774	53416.500036930	5.348191923e-5	0.001	53416.500	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedfail.solid#17	refused	false	-	-	-	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedsup.solid#17	exact	true	78209.393741916	3.935284792e-5	0.001	78209.394	53039.508918500	5.309896544e-5	0.001	53039.509	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-m1sup.solid#17	refused	false	-	-	-	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-on.solid#17	refused	false	-	-	-	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedfail.solid#17	refused	false	-	-	-	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedsup.solid#17	refused	false	-	-	-	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-m1sup.solid#17	exact	true	78150.488879956	3.950515812e-5	0.001	78150.489	53133.756698107	5.319471086e-5	0.001	53133.757	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-on.solid#17	exact	true	78091.584017995	3.965746833e-5	0.001	78091.584	53228.004477715	5.329045133e-5	0.001	53228.004	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedfail.solid#17	refused	false	-	-	-	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedsup.solid#17	exact	true	78209.393741916	3.935284792e-5	0.001	78209.394	53039.508918500	5.309896544e-5	0.001	53039.509	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-m1sup.solid#17	exact	true	78150.488879956	3.950515812e-5	0.001	78150.489	53133.756698107	5.319471086e-5	0.001	53133.757	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-on.solid#17	exact	true	77973.774294073	3.996208874e-5	0.001	77973.774	53416.500036930	5.348191923e-5	0.001	53416.500	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedfail.solid#17	refused	false	-	-	-	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedsup.solid#17	exact	true	78209.393741916	3.935284792e-5	0.001	78209.394	53039.508918500	5.309896544e-5	0.001	53039.509	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/RP-on.solid#17	exact	true	78091.584017995	3.965746833e-5	0.001	78091.584	53228.004477715	5.329044240e-5	0.001	53228.004	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/RP-seedsup.solid#17	exact	true	78209.393741916	3.935284792e-5	0.001	78209.394	53039.508918500	5.309896544e-5	0.001	53039.509	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-on.solid#17	exact	true	78091.584017995	3.965746833e-5	0.001	78091.584	53228.004477715	5.329045133e-5	0.001	53228.004	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedfail.solid#17	refused	false	-	-	-	-	-	-	-	-	Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedsup.solid#17	exact	true	78209.393741916	3.935284792e-5	0.001	78209.394	53039.508918500	5.309896544e-5	0.001	53039.509	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/Y-on.solid#17	exact	true	78091.584017995	3.965746833e-5	0.001	78091.584	53228.004477715	5.329044240e-5	0.001	53228.004	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/Y-seedsup.solid#17	exact	true	78209.393741916	3.935284792e-5	0.001	78209.394	53039.508918500	5.309896544e-5	0.001	53039.509	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/allsup.solid#17	exact	true	78209.393741916	3.935284792e-5	0.001	78209.394	53039.508918500	5.309896544e-5	0.001	53039.509	-
+docs/notes/2026-12-06/review-ab-work/parts-v2/none.solid#17	refused	false	-	-	-	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 1.
+docs/notes/2026-12-06/review-ad-work/files-two-brackets.solid#13	refused	false	-	-	-	-	-	-	-	-	The face of Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm.
+docs/notes/2026-12-06/review-ad-work/files-two-brackets.solid#27	refused	false	-	-	-	-	-	-	-	-	The face of Extrude 4 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm.
+docs/notes/2026-12-06/review-ad-work/files-two-parts.solid#13	refused	false	-	-	-	-	-	-	-	-	The face of Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm.
+docs/notes/2026-12-06/review-ad-work/files-two-parts.solid#16	refused	false	-	-	-	-	-	-	-	-	The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm.
+docs/notes/2026-12-06/review-af-2-parts/channel-chain20-head.solid#11	exact	true	195020.237840113	7.395874303e-3	0.1	195020.200	104952.599728480	1.005176862e-3	0.01	104952.600	-
+docs/notes/2026-12-06/review-af-2-parts/channel-head-stair-touching.solid#11	refused	false	-	-	-	-	-	-	-	-	Sketch 3: could not verify the side of Extrude 1 along Line 2.
+docs/notes/2026-12-06/review-af-3-parts/channel-chain20-head.solid#11	exact	true	195020.237840113	7.395874303e-3	0.1	195020.200	104952.599728480	1.005176862e-3	0.01	104952.600	-
+docs/notes/2026-12-06/review-af-6-parts/channel-staircase-head.solid#11	exact	true	195020.237840113	7.395874303e-3	0.1	195020.200	104952.599728480	1.005176862e-3	0.01	104952.600	-
+docs/notes/2026-12-06/review-af-6-parts/designer-after-merge.solid#2	exact	true	49008.845396217	9.317579224e-6	0.001	49008.845	8953.539062741	8.958828329e-6	0.001	8953.539	-
+docs/notes/2026-12-06/review-ag-parts/h0-as-made.solid#8	exact	true	78675.944060853	1.376796598e-3	0.01	78675.940	13695.286711964	1.503907082e-4	0.001	13695.287	-
+docs/notes/2026-12-06/review-ag-parts/h1-left-cut-away.solid#8	refused	false	-	-	-	-	-	-	-	-	Fillet 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ag-parts/h2-right-cut-away.solid#8	exact	true	41687.767865386	1.370589780e-3	0.01	41687.770	7833.739570617	1.445291022e-4	0.001	7833.740	-
+docs/notes/2026-12-06/review-ag-parts/h3-end-cut-shorter.solid#8	refused	false	-	-	-	-	-	-	-	-	Fillet 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ag-parts/h4-hole-deleted.solid#8	exact	true	79414.159265312	2.095667071e-6	0.001	79414.159	13612.442450667	1.361249272e-5	0.001	13612.442	-
+docs/notes/2026-12-06/review-ag-parts/r1a-left-line-redrawn.solid#8	refused	false	-	-	-	-	-	-	-	-	Fillet 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ag-parts/r1b-redrawn-then-left-cut-away.solid#8	refused	false	-	-	-	-	-	-	-	-	Fillet 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ag-parts/r2-0-notch.solid#9	exact	true	78184.528134318	1.376017167e-3	0.01	78184.530	13503.870785428	1.501991704e-4	0.001	13503.871	-
+docs/notes/2026-12-06/review-ag-parts/r2-1-notch-redrawn-wider.solid#9	refused	false	-	-	-	-	-	-	-	-	Fillet 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ag-parts/t1-two-holes-first-deleted.solid#9	refused	false	-	-	-	-	-	-	-	-	Chamfer 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement.
+docs/notes/2026-12-06/review-ah-parts/corner-C5R3-chain-r2.solid#4	exact	true	47153.666830220	3.721678141e-2	0.1	47153.700	8521.014561613	2.413335564e-3	0.01	8521.010	-
+docs/notes/2026-12-06/review-ah-parts/slantcyl-R1.solid#4	exact	true	6264.264364818	2.626157869e-1	1	6264.000	1894.182295226	2.790229680e-2	0.1	1894.200	-
+docs/notes/2026-12-06/review-ah-parts/slanted-boss15-R1-lean10.solid#6	exact	true	30276.830672855	2.032851576e-2	0.1	30276.800	11587.424273059	6.998201779e-4	0.01	11587.420	-
+docs/notes/2026-12-06/review-ai-parts/bracket-draft80.solid#13	refused	false	-	-	-	-	-	-	-	-	Plane 1: could not verify the end of Extrude 1.
+docs/notes/2026-12-06/review-ai-parts/fivefail.solid#2	refused	false	-	-	-	-	-	-	-	-	The face of Box 1 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm.
+docs/notes/2026-12-06/review-ai-parts/fivefail.solid#4	refused	false	-	-	-	-	-	-	-	-	The face of Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm.
+docs/notes/2026-12-06/review-ai-parts/fivefail.solid#6	refused	false	-	-	-	-	-	-	-	-	The face of Box 3 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm.
+docs/notes/2026-12-06/review-ai-parts/fivefail.solid#8	refused	false	-	-	-	-	-	-	-	-	The face of Box 4 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm.
+docs/notes/2026-12-06/review-ai-parts/fivefail.solid#10	refused	false	-	-	-	-	-	-	-	-	The face of Box 5 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm.
+docs/notes/2026-12-06/review-ai-parts/lone-draft60.solid#2	refused	false	-	-	-	-	-	-	-	-	This draft closes or crosses an outline before the full height. Use a smaller angle or height.
+docs/notes/2026-12-07/review-af-8-parts/w-f4d-head.solid#2	refused	false	-	-	-	-	-	-	-	-	Sketch 1 has no closed outline
+docs/notes/2026-12-07/review-af-9-parts/w-edge2.solid#1	exact	true	24000.000000000	9.237055565e-11	0.001	24000.000	5200.000000000	5.200000000e-6	0.001	5200.000	-
+docs/notes/2026-12-07/review-ag-2-parts/b0-bracket-circle-50.solid#13	exact	true	95889.725883509	2.803788275e-5	0.001	95889.726	26827.069587563	2.686215449e-5	0.001	26827.070	-
+docs/notes/2026-12-07/review-ag-2-parts/b1-bracket-circle-60.solid#13	exact	true	105951.531212359	3.374940436e-5	0.001	105951.531	29665.591701053	2.970720304e-5	0.001	29665.592	-
+docs/notes/2026-12-07/review-ag-2-parts/p1-1-block-left-end-past-hole.solid#4	exact	true	35162.230076801	1.089790529e-6	0.001	35162.230	6840.513262066	6.840534911e-6	0.001	6840.513	-
+docs/notes/2026-12-07/review-ag-2-parts/s1-h0-left-line-dragged-to-6.solid#8	exact	true	34662.230076761	1.089798337e-6	0.001	34662.230	6940.513262066	6.940539830e-6	0.001	6940.513	-
+docs/notes/2026-12-07/review-ag-2-parts/t0-two-holes-rebuilt.solid#9	exact	true	78414.186938093	9.443468014e-5	0.001	78414.187	13652.689713004	2.216686500e-5	0.001	13652.690	-
+docs/notes/2026-12-07/review-ag-3-parts/h1-link-curve5-redrawn-says-ends-elsewhere.solid#15	exact	true	58163.491289849	3.572130899e-1	1	58163.000	18388.063373221	1.809253272e-2	0.1	18388.100	-
+docs/notes/2026-12-07/review-ag-4-parts/f1-bracket-sketch4-after-replace-reference.solid#13	exact	true	105951.531212359	3.374940436e-5	0.001	105951.531	29665.591701053	2.970720304e-5	0.001	29665.592	-
+docs/notes/2026-12-07/review-ag-4-parts/f2-w0-web-20.solid#6	exact	true	28622.007562688	7.345814718e-4	0.01	28622.010	7700.804674971	7.353463900e-4	0.01	7700.800	-
+docs/notes/2026-12-07/review-ag-4-parts/f2-w1-web-40.solid#6	exact	true	47089.110402796	5.370907744e-6	0.001	47089.110	11702.471129320	1.170247113e-5	0.001	11702.471	-
+docs/notes/2026-12-07/review-ag-4-parts/f3-pc0-copy-8-apart.solid#7	exact	true	21490.412710010	8.151822644e-4	0.01	21490.410	9894.225177768	3.340121602e-4	0.001	9894.225	-
+docs/notes/2026-12-07/review-ag-4-parts/f3-pc1-copy-12-apart.solid#7	exact	true	21572.519453988	5.026254161e-6	0.001	21572.519	10021.687821796	1.002181035e-5	0.001	10021.688	-
+docs/notes/2026-12-07/review-ag-5-parts/tc0-left.solid#6	exact	true	78423.836818923	5.177980227e-4	0.01	78423.840	13660.081509413	6.442269340e-5	0.001	13660.082	-
+docs/notes/2026-12-07/review-ag-5-parts/tc0-middle.solid#6	exact	true	78422.762010303	1.051248028e-3	0.01	78422.760	13657.937401859	1.178528726e-4	0.001	13657.937	-
+docs/notes/2026-12-07/review-ag-5-parts/tc1-left-left-circle-deleted.solid#6	exact	true	79200.650909047	5.175649009e-4	0.01	79200.650	13607.293913475	6.436990357e-5	0.001	13607.294	-
+docs/notes/2026-12-07/review-ag-5-parts/tc1-middle-left-circle-deleted.solid#6	refused	false	-	-	-	-	-	-	-	-	Fillet 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement.
+samples/bracket.solid#13	exact	true	116586.567629226	3.624738347e-5	0.001	116586.568	27622.662847427	2.762589435e-5	0.001	27622.663	-
+samples/flange.solid#10	exact	true	77851.393467763	2.290697622e-2	0.1	77851.400	21652.789905228	2.308871748e-3	0.01	21652.790	-
+samples/handle-and-funnel.solid#3	link4	false	2870.943166823	5.461628381e-1	10	2870.000	1970.530733854	2.105195126e0	10	1970.000	this sweep needs a straight path for an exact build
+samples/handle-and-funnel.solid#6	link4	false	9737.826188296	3.830263557e1	100	9700.000	2859.001607756	9.318388212e0	100	2900.000	a loft between a round and a straight-sided section uses triangles
+samples/handle-and-funnel.solid#8	exact	true	5247.894567709	5.818370957e-7	0.001	5247.895	1679.071423481	1.679194685e-6	0.001	1679.071	-
+samples/plate.solid#5	exact	true	39001.150323671	1.262390201e-5	0.001	39001.150	13698.760921095	1.369918476e-5	0.001	13698.761	-
+tools/gate/parts/bracket-session8.solid#13	exact	true	96115.920554558	2.791595725e-5	0.001	96115.921	26732.821807955	2.676460465e-5	0.001	26732.822	-
+tools/gate/parts/bracket.solid#7	exact	true	99074.203824304	5.325664531e-5	0.001	99074.204	36509.395551592	3.656506533e-5	0.001	36509.396	-
+tools/gate/parts/cover-6x4.solid#14	exact	true	90936.681205865	4.005424032e-4	0.001	90936.681	38887.537914401	1.166887684e-4	0.001	38887.538	-
+tools/gate/parts/cover-v1.solid#14	exact	true	50774.977578170	4.561652842e-5	0.001	50774.978	30627.980485562	3.065369177e-5	0.001	30627.980	-
+tools/gate/parts/cover.solid#14	exact	true	90936.681205865	4.005424032e-4	0.001	90936.681	38887.537914401	1.166887684e-4	0.001	38887.538	-
+tools/gate/parts/enclosure.solid#17	exact	true	77973.774294073	3.996208874e-5	0.001	77973.774	53416.500036930	5.348191923e-5	0.001	53416.500	-
+tools/gate/parts/f1.solid#8	exact	true	61265.376788371	1.355532259e-5	0.001	61265.377	20986.710854653	2.098707033e-5	0.001	20986.711	-
+tools/gate/parts/f9.solid#5	exact	true	60000.000000000	6.918909889e-10	0.001	60000.000	15200.000000000	1.520000274e-5	0.001	15200.000	-
+tools/gate/parts/flange.solid#15	exact	true	255840.376074184	8.047658577e-5	0.001	255840.376	45479.377581671	4.552661182e-5	0.001	45479.378	-
+tools/gate/parts/knob-revolve-approx.solid#2	exact	true	25564.710214141	3.224017717e-6	0.001	25564.710	5246.459730766	5.246459759e-6	0.001	5246.460	-
+tools/gate/parts/knob.solid#2	exact	true	25564.710214141	3.224017717e-6	0.001	25564.710	5246.459730766	5.246459759e-6	0.001	5246.460	-
+tools/gate/parts/knob2.solid#13	exact	true	22036.265481786	4.624619340e-1	1	22036.000	5639.190757903	3.266287003e-2	0.1	5639.200	-
+tools/gate/parts/pb2.solid#15	exact	true	248503.238908013	8.065695969e-4	0.01	248503.240	42856.952292184	2.926564425e-4	0.001	42856.952	-
+tools/gate/parts/pillow-160-approx.solid#15	exact	true	215555.397846334	8.129833677e-4	0.01	215555.400	37939.686992097	2.887389885e-4	0.001	37939.687	-
+tools/gate/parts/pillow-h60-approx.solid#15	exact	true	222167.666255011	4.732547764e-5	0.001	222167.666	36277.682516248	3.633204000e-5	0.001	36277.683	-
+tools/gate/parts/pillow-v1.solid#15	exact	true	191555.397845805	7.944311739e-4	0.01	191555.400	32979.686992105	2.837690253e-4	0.001	32979.687	-
+tools/gate/parts/pillow.solid#15	exact	true	215555.397846334	8.129833677e-4	0.01	215555.400	37939.686992097	2.887389885e-4	0.001	37939.687	-

@@ -1,0 +1,10 @@
+[trial/first] started pid=25095
+[trial/first] exited pid=25095 rc=0
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/agy/review-dy/probes/item10_window.py", line 117, in <module>
+    report["after_undo_chamfer1"] = w.settled_props()
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/agy/review-dy/probes/item10_window.py", line 88, in settled_props
+    w = Win(proc)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/agy/review-dy/probes/item10_window.py", line 31, in wait
+    last = read()
+AssertionError: timed out waiting for settled properties; last=None

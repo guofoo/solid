@@ -1,0 +1,25 @@
+id	base_route	base_v	base_err_v	trial_route	trial_v	trial_err_v	trial_w_v	hand_v	trial_in_v	trial_a	trial_err_a	trial_w_a	hand_a	trial_in_a	trial_sentence
+C-none-L2-a45-b45-h2-s2	exact	1113.333333333	4.018632186e-11	exact	1113.333333333	4.018632186e-11	1113.333	1113.333333333	true	1298.225396744	1.298230713e-6	1298.225	1298.225396744	true	-
+C-none-L2-a45-b45-h4-s4	exact	2202.666666667	4.551356065e-11	exact	2202.666666667	4.551356065e-11	2202.667	2202.666666667	true	1468.450793489	1.468456334e-6	1468.451	1468.450793489	true	-
+C-none-L2-a45-b45-h4.001-s4.001	refused	-	-	refused	-	-	-	2203.202661666	false	-	-	-	1468.533905187	false	The exact kernel reports that the 4.001 mm chamfer cannot end at (-1.000, 0.000, 4.001), where the selected edge ends.
+C-none-L2-a45-b45-h4.1-s4.1	refused	-	-	refused	-	-	-	2256.216333333	false	-	-	-	1476.752063326	false	The exact kernel reports that the 4.1 mm chamfer cannot end at (-1.000, 0.000, 4.100), where the selected edge ends.
+C-none-L2-a45-b45-h6-s6	refused	-	-	refused	-	-	-	3252.000000000	false	-	-	-	1630.676190233	false	The exact kernel reports that the 6 mm chamfer cannot end at (-1.000, 0.000, 6.000), where the selected edge ends.
+C-none-L2-a45-b45-h8-s8	refused	-	-	refused	-	-	-	4245.333333333	false	-	-	-	1784.901586978	false	The exact kernel reports that the 8 mm chamfer cannot end at (-1.000, 0.000, 8.000), where the selected edge ends.
+C-hole-L2-a45-b45-h2-s2	exact	1088.200592104	4.144315817e-7	exact	1088.200592104	4.144315817e-7	1088.201	1088.200592105	true	1298.225396744	1.298942894e-6	1298.225	1298.225396744	true	-
+C-hole-L2-a45-b45-h4-s4	refused	-	-	exact	2152.401184210	4.196557739e-7	2152.401	2152.401184209	true	1493.583534718	1.494317385e-6	1493.584	1493.583534718	true	-
+C-hole-L2-a45-b45-h4.001-s4.001	refused	-	-	refused	-	-	-	2152.924612838	false	-	-	-	1493.679212787	false	The exact kernel reports that the 4.001 mm chamfer cannot end at (-1.000, 0.000, 4.001), where the selected edge ends.
+C-hole-L2-a45-b45-h4.1-s4.1	refused	-	-	refused	-	-	-	2204.694213814	false	-	-	-	1503.141441616	false	The exact kernel reports that the 4.1 mm chamfer cannot end at (-1.000, 0.000, 4.100), where the selected edge ends.
+C-hole-L2-a45-b45-h6-s6	refused	-	-	refused	-	-	-	3176.601776314	false	-	-	-	1680.941672691	false	The exact kernel reports that the 6 mm chamfer cannot end at (-1.000, 0.000, 6.000), where the selected edge ends.
+C-hole-L2-a45-b45-h8-s8	refused	-	-	refused	-	-	-	4144.802368418	false	-	-	-	1860.299810664	false	The exact kernel reports that the 8 mm chamfer cannot end at (-1.000, 0.000, 8.000), where the selected edge ends.
+F-none-L2-a45-b45-h2-s2	exact	1117.516214381	2.294543404e-5	exact	1117.516214381	2.294543404e-5	1117.516	1117.516222587	true	1300.990157696	2.422217688e-5	1300.990	1300.990155793	true	-
+F-none-L2-a45-b45-h4-s4	exact	2226.996973812	9.173502073e-5	exact	2226.996973812	9.173502073e-5	2226.997	2226.997039473	true	1478.257175180	4.732063063e-5	1478.257	1478.257167567	true	-
+F-none-L2-a45-b45-h4.001-s4.001	refused	-	-	refused	-	-	-	2227.549002487	false	-	-	-	1478.344869821	false	The exact kernel reports that the 4.001 mm fillet cannot end at (-1.000, 0.000, 4.001), where the selected edge ends.
+F-none-L2-a45-b45-h4.1-s4.1	refused	-	-	refused	-	-	-	2282.177606555	false	-	-	-	1487.022785625	false	The exact kernel reports that the 4.1 mm fillet cannot end at (-1.000, 0.000, 4.100), where the selected edge ends.
+F-none-L2-a45-b45-h6-s6	refused	-	-	refused	-	-	-	3323.840674343	false	-	-	-	1651.801035322	false	The exact kernel reports that the 6 mm fillet cannot end at (-1.000, 0.000, 6.000), where the selected edge ends.
+F-none-L2-a45-b45-h8-s8	refused	-	-	refused	-	-	-	4403.445350884	false	-	-	-	1821.621759059	false	The exact kernel reports that the 8 mm fillet cannot end at (-1.000, 0.000, 8.000), where the selected edge ends.
+F-hole-L2-a45-b45-h2-s2	exact	1092.383473152	2.335982566e-5	exact	1092.383473152	2.335982566e-5	1092.383	1092.383481358	true	1300.990157696	2.422288108e-5	1300.990	1300.990155793	true	-
+F-hole-L2-a45-b45-h4-s4	exact	2176.731491355	9.215463167e-5	exact	2176.731491355	9.215463167e-5	2176.731	2176.731557015	true	1503.389916409	4.734650402e-5	1503.390	1503.389908796	true	-
+F-hole-L2-a45-b45-h4.001-s4.001	refused	-	-	refused	-	-	-	2177.270953659	false	-	-	-	1503.490177421	false	The exact kernel reports that the 4.001 mm fillet cannot end at (-1.000, 0.000, 4.001), where the selected edge ends.
+F-hole-L2-a45-b45-h4.1-s4.1	refused	-	-	refused	-	-	-	2230.655487036	false	-	-	-	1513.412163915	false	The exact kernel reports that the 4.1 mm fillet cannot end at (-1.000, 0.000, 4.100), where the selected edge ends.
+F-hole-L2-a45-b45-h6-s6	refused	-	-	refused	-	-	-	3248.442450657	false	-	-	-	1702.066517780	false	The exact kernel reports that the 6 mm fillet cannot end at (-1.000, 0.000, 6.000), where the selected edge ends.
+F-hole-L2-a45-b45-h8-s8	refused	-	-	refused	-	-	-	4302.914385969	false	-	-	-	1897.019982745	false	The exact kernel reports that the 8 mm fillet cannot end at (-1.000, 0.000, 8.000), where the selected edge ends.

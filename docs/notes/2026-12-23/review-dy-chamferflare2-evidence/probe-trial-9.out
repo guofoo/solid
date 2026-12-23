@@ -1,0 +1,11 @@
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.23s
+     Running tests/review_dy_probe.rs (target/release/build/solid-model/0dccd8647f58022a/out/review_dy_probe-0dccd8647f58022a)
+
+running 1 test
+test item9_tracked_roots ... [brep] the faces' names: topology::face::p2: upstream status 1001; the entities are listed without them
+[brep] the faces' names: tessellating face 2: 3 of 468 boundary edges did not survive triangulation; the entities are listed without them
+item9 wrote /private/tmp/claude-501/s/283008210176/scratchpad/agy/review-dy/tables/item9-roots-trial.tsv (894 roots)
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 591.26s
+
