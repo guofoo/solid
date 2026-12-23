@@ -1,0 +1,43 @@
+== allowance_plate (apart::cylinders_a_hundred_millionth_apart_in_a_plate_take_a_radial_hole) start=Tue Dec 22 23:30:59 PST 2026 rc=0 secs=58.5
+  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 50.54s
+== allowance_law8 (apart::cylinders_a_hundred_millionth_apart_keep_a_radial_hole_above_a_later_cut) start=Tue Dec 22 23:31:57 PST 2026 rc=101 secs=4.1
+  test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 34 filtered out; finished in 0.72s
+  thread 'apart::cylinders_a_hundred_millionth_apart_keep_a_radial_hole_above_a_later_cut' (340353363) panicked at crates/model/tests/copy_frames/apart.rs:45:74:
+    called `Result::unwrap()` on an `Err` value: BuildError { message: "Pick the cylinder again.", hole_failure: None, feature: None, kind: StalePick, exact_failure: None, beside: None, lost: None }
+== unaccounted (class::a_cut_and_a_copy_across_the_mirrored_end_fail_in_mains_words) start=Tue Dec 22 23:32:01 PST 2026 rc=101 secs=6.9
+  test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 34 filtered out; finished in 1.15s
+  thread 'class::a_cut_and_a_copy_across_the_mirrored_end_fail_in_mains_words' (340354300) panicked at crates/model/tests/copy_frames/class.rs:288:5:
+    assertion `left == right` failed
+    left: At([-3.4875431793320684, 1.013377505876974e-8, 12.500000004791838])
+    right: Gone("Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.")
+== given_back (class::a_cut_and_a_copy_across_a_joined_cap_fail_in_mains_words) start=Tue Dec 22 23:32:08 PST 2026 rc=101 secs=5.7
+  test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 34 filtered out; finished in 0.27s
+  thread 'class::a_cut_and_a_copy_across_a_joined_cap_fail_in_mains_words' (340355719) panicked at crates/model/tests/copy_frames/class.rs:253:5:
+    assertion `left == right` failed
+    left: At([2.182820625238428, 10.000000000554683, 8.73128250151911])
+    right: Gone("Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.")
+== moved (class::a_cut_and_a_copy_across_a_joined_cap_fail_in_mains_words) start=Tue Dec 22 23:32:14 PST 2026 rc=101 secs=5.3
+  test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 34 filtered out; finished in 0.26s
+  thread 'class::a_cut_and_a_copy_across_a_joined_cap_fail_in_mains_words' (340357094) panicked at crates/model/tests/copy_frames/class.rs:253:5:
+    assertion `left == right` failed
+    left: At([2.182820625238428, 10.000000000554683, 8.73128250151911])
+    right: Gone("Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.")
+== later_alone (class::a_cut_of_the_whole_section_holds_the_end_under_a_turned_copy) start=Tue Dec 22 23:32:19 PST 2026 rc=101 secs=6.5
+  test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 34 filtered out; finished in 0.72s
+  thread 'class::a_cut_of_the_whole_section_holds_the_end_under_a_turned_copy' (340358732) panicked at crates/model/tests/copy_frames/class.rs:320:74:
+    called `Result::unwrap()` on an `Err` value: BuildError { message: "Pick the cylinder again.", hole_failure: None, feature: None, kind: StalePick, exact_failure: None, beside: None, lost: None }
+== tool (class::a_cut_and_a_copy_across_the_mirrored_end_fail_in_mains_words) start=Tue Dec 22 23:32:26 PST 2026 rc=101 secs=7.0
+  test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 34 filtered out; finished in 1.24s
+  thread 'class::a_cut_and_a_copy_across_the_mirrored_end_fail_in_mains_words' (340360067) panicked at crates/model/tests/copy_frames/class.rs:288:5:
+    assertion `left == right` failed
+    left: At([-3.4875431793320684, 1.013377505876974e-8, 12.500000004791838])
+    right: Gone("Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.")
+== joined_inside (apart::a_flush_copy_takes_part_of_the_side_and_the_pick_fails_in_mains_words) start=Tue Dec 22 23:32:33 PST 2026 rc=101 secs=7.5
+  test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 34 filtered out; finished in 0.10s
+  thread 'apart::a_flush_copy_takes_part_of_the_side_and_the_pick_fails_in_mains_words' (340362102) panicked at crates/model/tests/copy_frames/apart.rs:209:5:
+== whole (class::a_whole_side_of_a_notched_octagon_keeps_its_centred_hole_on_both_copies) start=Tue Dec 22 23:32:41 PST 2026 rc=101 secs=5.7
+  test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 34 filtered out; finished in 0.11s
+  thread 'class::a_whole_side_of_a_notched_octagon_keeps_its_centred_hole_on_both_copies' (340362999) panicked at crates/model/tests/copy_frames.rs:12:9:
+    row 4 failed: Some("Hole 1: the side of Extrude 1 along Line 8 is gone. The saved pick needs a replacement.")
+== restored (copy_frames) start=Tue Dec 22 23:32:46 PST 2026 rc=0 secs=78.0
+  test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 72.37s

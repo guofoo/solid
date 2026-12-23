@@ -1,0 +1,79 @@
+# r2_item7 mode=trial
+## 7A_circ6_cut
+7A_edit	origin	tol=2.274e-13	mult=0.5x	gap=1.137e-13	FAIL	Hole 1: could not verify the side of Extrude 1 along Circle 1 on the exact input.
+7A_edit	origin	tol=2.274e-13	mult=0.9x	gap=2.046e-13	FAIL	Hole 1: could not verify the side of Extrude 1 along Circle 1 on the exact input.
+7A_edit	origin	tol=2.274e-13	mult=1.1x	gap=2.501e-13	FAIL	Hole 1: could not verify the side of Extrude 1 along Circle 1 on the exact input.
+7A_edit	origin	tol=2.274e-13	mult=2x	gap=4.547e-13	FAIL	Hole 1: could not verify the side of Extrude 1 along Circle 1 on the exact input.
+7A_edit	origin	tol=2.274e-13	mult=10x	gap=2.274e-12	FAIL	Hole 1: could not verify the side of Extrude 1 along Circle 1 on the exact input.
+7A_edit	origin	tol=2.274e-13	mult=1000x	gap=2.274e-10	OK	dv=-9.345839450e0	at=(13.487543,-0.000000,5.000000)	exact=true
+7A_edit	origin	tol=2.274e-13	mult=1e-8_abs	gap=1.000e-8	OK	dv=-9.345839450e0	at=(13.487543,-0.000000,5.000000)	exact=true
+7A_edit	at_1000	tol=1.444e-11	mult=0.5x	gap=7.219e-12	FAIL	Hole 1: could not verify the side of Extrude 1 along Circle 1 on the exact input.
+7A_edit	at_1000	tol=1.444e-11	mult=0.9x	gap=1.299e-11	FAIL	Hole 1: could not verify the side of Extrude 1 along Circle 1 on the exact input.
+7A_edit	at_1000	tol=1.444e-11	mult=1.1x	gap=1.588e-11	FAIL	Hole 1: could not verify the side of Extrude 1 along Circle 1 on the exact input.
+7A_edit	at_1000	tol=1.444e-11	mult=2x	gap=2.888e-11	OK	dv=-9.345839450e0	at=(1013.487543,-0.000000,5.000000)	exact=true
+7A_edit	at_1000	tol=1.444e-11	mult=10x	gap=1.444e-10	OK	dv=-9.345839450e0	at=(1013.487543,-0.000000,5.000000)	exact=true
+7A_edit	at_1000	tol=1.444e-11	mult=1000x	gap=1.444e-8	OK	dv=-9.345839450e0	at=(1013.487543,-0.000000,5.000000)	exact=true
+7A_edit	at_1000	tol=1.444e-11	mult=1e-8_abs	gap=1.000e-8	OK	dv=-9.345839450e0	at=(1013.487543,-0.000000,5.000000)	exact=true
+7A_edit	at_1000000	tol=1.421e-8	mult=0.5x	gap=7.106e-9	MAKE_ERR	Wait for the exact face before placing a round Hole.
+7A_edit	at_1000000	tol=1.421e-8	mult=0.9x	gap=1.279e-8	MAKE_ERR	Wait for the exact face before placing a round Hole.
+7A_edit	at_1000000	tol=1.421e-8	mult=1.1x	gap=1.563e-8	MAKE_ERR	Wait for the exact face before placing a round Hole.
+7A_edit	at_1000000	tol=1.421e-8	mult=2x	gap=2.842e-8	MAKE_ERR	Wait for the exact face before placing a round Hole.
+7A_edit	at_1000000	tol=1.421e-8	mult=10x	gap=1.421e-7	MAKE_ERR	Wait for the exact face before placing a round Hole.
+7A_edit	at_1000000	tol=1.421e-8	mult=1000x	gap=1.421e-5	MAKE_ERR	Wait for the exact face before placing a round Hole.
+7A_edit	at_1000000	tol=1.421e-8	mult=1e-8_abs	gap=1.000e-8	MAKE_ERR	Wait for the exact face before placing a round Hole.
+7A_edit	size_1e-3	tol=1.442e-14	mult=0.5x	gap=7.212e-15	MAKE_ERR	Wait for the exact face before placing a round Hole.
+7A_edit	size_1e-3	tol=1.442e-14	mult=0.9x	gap=1.298e-14	MAKE_ERR	Wait for the exact face before placing a round Hole.
+7A_edit	size_1e-3	tol=1.442e-14	mult=1.1x	gap=1.587e-14	MAKE_ERR	Wait for the exact face before placing a round Hole.
+7A_edit	size_1e-3	tol=1.442e-14	mult=2x	gap=2.885e-14	MAKE_ERR	Wait for the exact face before placing a round Hole.
+7A_edit	size_1e-3	tol=1.442e-14	mult=10x	gap=1.442e-13	MAKE_ERR	Wait for the exact face before placing a round Hole.
+7A_edit	size_1e-3	tol=1.442e-14	mult=1000x	gap=1.442e-11	MAKE_ERR	Wait for the exact face before placing a round Hole.
+7A_edit	size_1e-3	tol=1.442e-14	mult=1e-8_abs	gap=1.000e-8	MAKE_ERR	Wait for the exact face before placing a round Hole.
+7A_edit	size_1e-2	tol=1.634e-14	mult=0.5x	gap=8.171e-15	MAKE_ERR	Wait for the exact face before placing a round Hole.
+7A_edit	size_1e-2	tol=1.634e-14	mult=0.9x	gap=1.471e-14	MAKE_ERR	Wait for the exact face before placing a round Hole.
+7A_edit	size_1e-2	tol=1.634e-14	mult=1.1x	gap=1.798e-14	MAKE_ERR	Wait for the exact face before placing a round Hole.
+7A_edit	size_1e-2	tol=1.634e-14	mult=2x	gap=3.268e-14	MAKE_ERR	Wait for the exact face before placing a round Hole.
+7A_edit	size_1e-2	tol=1.634e-14	mult=10x	gap=1.634e-13	MAKE_ERR	Wait for the exact face before placing a round Hole.
+7A_edit	size_1e-2	tol=1.634e-14	mult=1000x	gap=1.634e-11	MAKE_ERR	Wait for the exact face before placing a round Hole.
+7A_edit	size_1e-2	tol=1.634e-14	mult=1e-8_abs	gap=1.000e-8	MAKE_ERR	Wait for the exact face before placing a round Hole.
+7A_edit	size_1e-1	tol=3.553e-14	mult=0.5x	gap=1.776e-14	FAIL	Hole 1: could not verify the side of Extrude 1 along Circle 1 on the exact input.
+7A_edit	size_1e-1	tol=3.553e-14	mult=0.9x	gap=3.197e-14	FAIL	Hole 1: could not verify the side of Extrude 1 along Circle 1 on the exact input.
+7A_edit	size_1e-1	tol=3.553e-14	mult=1.1x	gap=3.908e-14	FAIL	Hole 1: could not verify the side of Extrude 1 along Circle 1 on the exact input.
+7A_edit	size_1e-1	tol=3.553e-14	mult=2x	gap=7.105e-14	FAIL	Hole 1: could not verify the side of Extrude 1 along Circle 1 on the exact input.
+7A_edit	size_1e-1	tol=3.553e-14	mult=10x	gap=3.553e-13	FAIL	Hole 1: could not verify the side of Extrude 1 along Circle 1 on the exact input.
+7A_edit	size_1e-1	tol=3.553e-14	mult=1000x	gap=3.553e-11	OK	dv=-9.345837017e-3	at=(1.348754,-0.000000,0.500000)	exact=true
+7A_edit	size_1e-1	tol=3.553e-14	mult=1e-8_abs	gap=1.000e-8	OK	dv=-9.345837017e-3	at=(1.348754,-0.000000,0.500000)	exact=true
+## 7B_sq_edit_tilted
+7B_sq	origin	tol=2.984e-13	mult=0.5x	gap=1.492e-13	OK	dv=-6.283185306e0	at=(3.152963,0.000000,8.488747)	exact=true
+7B_sq	origin	tol=2.984e-13	mult=0.9x	gap=2.686e-13	OK	dv=-6.283185306e0	at=(3.152963,0.000000,8.488747)	exact=true
+7B_sq	origin	tol=2.984e-13	mult=1.1x	gap=3.283e-13	OK	dv=-6.283185306e0	at=(3.152963,0.000000,8.488747)	exact=true
+7B_sq	origin	tol=2.984e-13	mult=2x	gap=5.969e-13	OK	dv=-6.283185306e0	at=(3.152963,0.000000,8.488747)	exact=true
+7B_sq	origin	tol=2.984e-13	mult=10x	gap=2.984e-12	OK	dv=-6.283185306e0	at=(3.152963,0.000000,8.488747)	exact=true
+7B_sq	origin	tol=2.984e-13	mult=1000x	gap=2.984e-10	OK	dv=-6.283185306e0	at=(3.152963,0.000000,8.488747)	exact=true
+7B_sq	at_1000	tol=1.451e-11	mult=0.5x	gap=7.255e-12	OK	dv=-6.283185306e0	at=(1003.152963,0.000000,8.488747)	exact=true
+7B_sq	at_1000	tol=1.451e-11	mult=0.9x	gap=1.306e-11	OK	dv=-6.283185306e0	at=(1003.152963,0.000000,8.488747)	exact=true
+7B_sq	at_1000	tol=1.451e-11	mult=1.1x	gap=1.596e-11	OK	dv=-6.283185306e0	at=(1003.152963,0.000000,8.488747)	exact=true
+7B_sq	at_1000	tol=1.451e-11	mult=2x	gap=2.902e-11	OK	dv=-6.283185306e0	at=(1003.152963,0.000000,8.488747)	exact=true
+7B_sq	at_1000	tol=1.451e-11	mult=10x	gap=1.451e-10	OK	dv=-6.283185306e0	at=(1003.152963,0.000000,8.488747)	exact=true
+7B_sq	at_1000	tol=1.451e-11	mult=1000x	gap=1.451e-8	OK	dv=-6.283185306e0	at=(1003.152963,0.000000,8.488747)	exact=true
+7B_sq	at_1000000	tol=1.421e-8	mult=0.5x	gap=7.106e-9	OK	dv=-6.283185307e0	at=(1000003.152963,0.000000,8.488747)	exact=true
+7B_sq	at_1000000	tol=1.421e-8	mult=0.9x	gap=1.279e-8	OK	dv=-6.283185306e0	at=(1000003.152963,0.000000,8.488747)	exact=true
+7B_sq	at_1000000	tol=1.421e-8	mult=1.1x	gap=1.563e-8	OK	dv=-6.283185307e0	at=(1000003.152963,0.000000,8.488747)	exact=true
+7B_sq	at_1000000	tol=1.421e-8	mult=2x	gap=2.842e-8	OK	dv=-6.283185306e0	at=(1000003.152963,0.000000,8.488747)	exact=true
+7B_sq	at_1000000	tol=1.421e-8	mult=10x	gap=1.421e-7	OK	dv=-6.283185307e0	at=(1000003.152963,0.000000,8.488747)	exact=true
+7B_sq	at_1000000	tol=1.421e-8	mult=1000x	gap=1.421e-5	FAIL	Hole 1: could not verify the end of Extrude 1 on its input.
+7B_sq	size_1e-3	tol=1.450e-14	mult=0.5x	gap=7.248e-15	MAKE_ERR	no face_name
+7B_sq	size_1e-3	tol=1.450e-14	mult=0.9x	gap=1.305e-14	MAKE_ERR	no face_name
+7B_sq	size_1e-3	tol=1.450e-14	mult=1.1x	gap=1.594e-14	MAKE_ERR	no face_name
+7B_sq	size_1e-3	tol=1.450e-14	mult=2x	gap=2.899e-14	MAKE_ERR	no face_name
+7B_sq	size_1e-3	tol=1.450e-14	mult=10x	gap=1.450e-13	MAKE_ERR	no face_name
+7B_sq	size_1e-3	tol=1.450e-14	mult=1000x	gap=1.450e-11	MAKE_ERR	no face_name
+7B_sq	size_1e-1	tol=4.263e-14	mult=0.5x	gap=2.132e-14	OK	dv=-6.283185306e-3	at=(0.315296,0.000000,0.848875)	exact=true
+7B_sq	size_1e-1	tol=4.263e-14	mult=0.9x	gap=3.837e-14	OK	dv=-6.283185306e-3	at=(0.315296,0.000000,0.848875)	exact=true
+7B_sq	size_1e-1	tol=4.263e-14	mult=1.1x	gap=4.690e-14	OK	dv=-6.283185306e-3	at=(0.315296,0.000000,0.848875)	exact=true
+7B_sq	size_1e-1	tol=4.263e-14	mult=2x	gap=8.527e-14	OK	dv=-6.283185306e-3	at=(0.315296,0.000000,0.848875)	exact=true
+7B_sq	size_1e-1	tol=4.263e-14	mult=10x	gap=4.263e-13	OK	dv=-6.283185306e-3	at=(0.315296,0.000000,0.848875)	exact=true
+7B_sq	size_1e-1	tol=4.263e-14	mult=1000x	gap=4.263e-11	OK	dv=-6.283185306e-3	at=(0.315296,0.000000,0.848875)	exact=true
+## SUSPECT_B_PURE_STOCK
+  S_B pick0=CylinderLocation { from_end: 3.0, angle: 180.0, upper: false, exact_end: false }
+S_B_pure_stock:before(hand z=16.5)	FAIL	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+S_B_pure_stock:after(hand z=14.5 or FAIL, jump=12.0)	FAIL	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.

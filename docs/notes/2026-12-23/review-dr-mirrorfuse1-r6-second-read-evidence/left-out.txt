@@ -1,0 +1,9 @@
+r2/item2-trial-r6.tsv 1399782
+r2/win/data/recent 103
+r2/win/data/recent.lock 0
+r2/win/finding1-after.png 149260
+r2/win/finding1-before.png 226581
+r2/win/locks/c9333a38a173c255 0
+r2/win/locks/gate 0
+r2/win/locks/inode-1000012-115a506d 0
+r2/win/locks/inode-1000012-115a6afd 0

@@ -1,0 +1,85 @@
+# r2_item5_6_7 mode=trial
+## ITEM5_CLASS_TABLE
+I5	Circle	Linear	toward=+1	Cap(side=+1)	hand=(-1.000000,0.000000,9.000000)	MADE:OK	dv=-6.283185	at=(-1.000000,0.000000,9.000000)	exact=true	EDIT:OK	dv=-6.283185	at=(-1.000000,0.000000,9.000000)	exact=true
+I5	Circle	Linear	toward=+1	Cap(side=-1)	hand=(1.000000,0.000000,9.000000)	MADE:OK	dv=-6.283185	at=(1.000000,0.000000,9.000000)	exact=true	EDIT:OK	dv=-6.283185	at=(1.000000,0.000000,9.000000)	exact=true
+I5	Circle	Linear	toward=+1	Radial(whole=true)	hand=(-3.487543,0.000000,7.000000)	MADE:OK	dv=-9.345839	at=(-3.487543,0.000000,7.000000)	exact=true	EDIT:OK	dv=-9.345839	at=(-3.487543,0.000000,7.000000)	exact=true
+I5	Circle	Linear	toward=+1	Radial(whole=false)	hand=(-3.487543,0.000000,5.000000)	MADE:OK	dv=-9.345839	at=(-3.487543,-0.000000,5.000000)	exact=true	EDIT:FAIL	Hole 1: the side of Extrude 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+I5	Circle	Linear	toward=-1	Cap(side=+1)	hand=(-1.000000,0.000000,9.000000)	MADE:OK	dv=-6.283185	at=(-1.000000,0.000000,9.000000)	exact=true	EDIT:OK	dv=-6.283185	at=(-1.000000,0.000000,9.000000)	exact=true
+I5	Circle	Linear	toward=-1	Cap(side=-1)	hand=(1.000000,0.000000,9.000000)	MADE:OK	dv=-6.283185	at=(1.000000,0.000000,9.000000)	exact=true	EDIT:OK	dv=-6.283185	at=(1.000000,0.000000,9.000000)	exact=true
+I5	Circle	Linear	toward=-1	Radial(whole=true)	hand=(3.487543,0.000000,7.000000)	MADE:OK	dv=-9.345839	at=(3.487543,-0.000000,7.000000)	exact=true	EDIT:FAIL	Hole 1: the side of Extrude 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.
+I5	Circle	Linear	toward=-1	Radial(whole=false)	hand=(3.487543,0.000000,5.000000)	MADE:OK	dv=-9.345839	at=(3.487543,-0.000000,5.000000)	exact=true	EDIT:FAIL	Hole 1: the side of Extrude 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.
+I5	Circle	Mirror	toward=+1	Cap(side=+1)	hand=(-1.000000,0.000000,9.000000)	MADE:OK	dv=-6.283185	at=(-1.000000,0.000000,9.000000)	exact=true	EDIT:OK	dv=-6.283185	at=(-1.000000,0.000000,9.000000)	exact=true
+I5	Circle	Mirror	toward=+1	Cap(side=-1)	hand=(1.000000,0.000000,9.000000)	MADE:OK	dv=-6.283185	at=(1.000000,0.000000,9.000000)	exact=true	EDIT:OK	dv=-6.283185	at=(1.000000,0.000000,9.000000)	exact=true
+I5	Circle	Mirror	toward=+1	Radial(whole=true)	hand=(-3.487543,0.000000,7.000000)	MADE:OK	dv=-9.345839	at=(-3.487543,0.000000,7.000000)	exact=true	EDIT:OK	dv=-9.345839	at=(-3.487543,0.000000,7.000000)	exact=true
+I5	Circle	Mirror	toward=+1	Radial(whole=false)	hand=(-3.487543,0.000000,5.000000)	MADE:OK	dv=-9.345839	at=(-3.487543,-0.000000,5.000000)	exact=true	EDIT:FAIL	Hole 1: the side of Extrude 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+I5	Circle	Mirror	toward=-1	Cap(side=+1)	hand=(-1.000000,0.000000,9.000000)	MADE:OK	dv=-6.283185	at=(-1.000000,0.000000,9.000000)	exact=true	EDIT:OK	dv=-6.283185	at=(-1.000000,0.000000,9.000000)	exact=true
+I5	Circle	Mirror	toward=-1	Cap(side=-1)	hand=(1.000000,0.000000,9.000000)	MADE:OK	dv=-6.283185	at=(1.000000,0.000000,9.000000)	exact=true	EDIT:OK	dv=-6.283185	at=(1.000000,0.000000,9.000000)	exact=true
+I5	Circle	Mirror	toward=-1	Radial(whole=true)	hand=(3.487543,0.000000,7.000000)	MADE:OK	dv=-9.345839	at=(3.487543,-0.000000,7.000000)	exact=true	EDIT:FAIL	Hole 1: the side of Extrude 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.
+I5	Circle	Mirror	toward=-1	Radial(whole=false)	hand=(3.487543,0.000000,5.000000)	MADE:OK	dv=-9.345839	at=(3.487543,-0.000000,5.000000)	exact=true	EDIT:FAIL	Hole 1: the side of Extrude 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.
+I5	Square	Linear	toward=+1	Cap(side=+1)	hand=(-1.000000,0.000000,9.000000)	MADE:OK	dv=-6.283185	at=(-1.000000,0.000000,9.000000)	exact=true	EDIT:OK	dv=-6.283185	at=(-1.000000,0.000000,9.000000)	exact=true
+I5	Square	Linear	toward=+1	Cap(side=-1)	hand=(1.000000,0.000000,9.000000)	MADE:OK	dv=-6.283185	at=(1.000000,0.000000,9.000000)	exact=true	EDIT:OK	dv=-6.283185	at=(1.000000,0.000000,9.000000)	exact=true
+I5	Square	Linear	toward=-1	Cap(side=+1)	hand=(-1.000000,0.000000,9.000000)	MADE:OK	dv=-6.283185	at=(-1.000000,0.000000,9.000000)	exact=true	EDIT:OK	dv=-6.283185	at=(-1.000000,0.000000,9.000000)	exact=true
+I5	Square	Linear	toward=-1	Cap(side=-1)	hand=(1.000000,0.000000,9.000000)	MADE:OK	dv=-6.283185	at=(1.000000,0.000000,9.000000)	exact=true	EDIT:OK	dv=-6.283185	at=(1.000000,0.000000,9.000000)	exact=true
+I5	Square	Mirror	toward=+1	Cap(side=+1)	hand=(-1.000000,0.000000,9.000000)	MADE:OK	dv=-6.283185	at=(-1.000000,0.000000,9.000000)	exact=true	EDIT:OK	dv=-6.283185	at=(-1.000000,0.000000,9.000000)	exact=true
+I5	Square	Mirror	toward=+1	Cap(side=-1)	hand=(1.000000,0.000000,9.000000)	MADE:OK	dv=-6.283185	at=(1.000000,0.000000,9.000000)	exact=true	EDIT:OK	dv=-6.283185	at=(1.000000,0.000000,9.000000)	exact=true
+I5	Square	Mirror	toward=-1	Cap(side=+1)	hand=(-1.000000,0.000000,9.000000)	MADE:OK	dv=-6.283185	at=(-1.000000,0.000000,9.000000)	exact=true	EDIT:OK	dv=-6.283185	at=(-1.000000,0.000000,9.000000)	exact=true
+I5	Square	Mirror	toward=-1	Cap(side=-1)	hand=(1.000000,0.000000,9.000000)	MADE:OK	dv=-6.283185	at=(1.000000,0.000000,9.000000)	exact=true	EDIT:OK	dv=-6.283185	at=(1.000000,0.000000,9.000000)	exact=true
+## ITEM6_APART_JOINED_INSIDE
+I6	gap=1e-12	FAIL	Hole 1: the side of Extrude 1 along Line 2 is gone. The saved pick needs a replacement.
+I6	gap=1e-10	FAIL	Hole 1: the side of Extrude 1 along Line 2 is gone. The saved pick needs a replacement.
+I6	gap=1e-8	FAIL	Hole 1: the side of Extrude 1 along Line 2 is gone. The saved pick needs a replacement.
+I6	gap=2e-8	FAIL	Hole 1: the side of Extrude 1 along Line 2 is gone. The saved pick needs a replacement.
+I6	gap=1e-7	FAIL	Hole 1: the side of Extrude 1 along Line 2 is gone. The saved pick needs a replacement.
+I6	gap=1e-6	MAKE_ERR	no face_name
+I6	gap=1e-5	MAKE_ERR	no face_name
+## ITEM7_ALLOWANCE
+I7_cyl	origin_10	tol=2.274e-13	mult=0x	gap=0.000e0	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	origin_10	tol=2.274e-13	mult=0.5x	gap=1.137e-13	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	origin_10	tol=2.274e-13	mult=0.9x	gap=2.046e-13	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	origin_10	tol=2.274e-13	mult=1.1x	gap=2.501e-13	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	origin_10	tol=2.274e-13	mult=2x	gap=4.547e-13	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	origin_10	tol=2.274e-13	mult=10x	gap=2.274e-12	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	origin_10	tol=2.274e-13	mult=1000x	gap=2.274e-10	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	at_1000	tol=1.444e-11	mult=0x	gap=0.000e0	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	at_1000	tol=1.444e-11	mult=0.5x	gap=7.219e-12	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	at_1000	tol=1.444e-11	mult=0.9x	gap=1.299e-11	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	at_1000	tol=1.444e-11	mult=1.1x	gap=1.588e-11	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	at_1000	tol=1.444e-11	mult=2x	gap=2.888e-11	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	at_1000	tol=1.444e-11	mult=10x	gap=1.444e-10	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	at_1000	tol=1.444e-11	mult=1000x	gap=1.444e-8	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	at_1000000	tol=1.421e-8	mult=0x	gap=0.000e0	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	at_1000000	tol=1.421e-8	mult=0.5x	gap=7.106e-9	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	at_1000000	tol=1.421e-8	mult=0.9x	gap=1.279e-8	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	at_1000000	tol=1.421e-8	mult=1.1x	gap=1.563e-8	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	at_1000000	tol=1.421e-8	mult=2x	gap=2.842e-8	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	at_1000000	tol=1.421e-8	mult=10x	gap=1.421e-7	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	at_1000000	tol=1.421e-8	mult=1000x	gap=1.421e-5	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	size_1e-3	tol=1.442e-14	mult=0x	gap=0.000e0	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	size_1e-3	tol=1.442e-14	mult=0.5x	gap=7.212e-15	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	size_1e-3	tol=1.442e-14	mult=0.9x	gap=1.298e-14	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	size_1e-3	tol=1.442e-14	mult=1.1x	gap=1.587e-14	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	size_1e-3	tol=1.442e-14	mult=2x	gap=2.885e-14	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	size_1e-3	tol=1.442e-14	mult=10x	gap=1.442e-13	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	size_1e-3	tol=1.442e-14	mult=1000x	gap=1.442e-11	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	size_1e-2	tol=1.634e-14	mult=0x	gap=0.000e0	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	size_1e-2	tol=1.634e-14	mult=0.5x	gap=8.171e-15	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	size_1e-2	tol=1.634e-14	mult=0.9x	gap=1.471e-14	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	size_1e-2	tol=1.634e-14	mult=1.1x	gap=1.798e-14	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	size_1e-2	tol=1.634e-14	mult=2x	gap=3.268e-14	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	size_1e-2	tol=1.634e-14	mult=10x	gap=1.634e-13	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_cyl	size_1e-2	tol=1.634e-14	mult=1000x	gap=1.634e-11	MAKE_ERR	Wait for the exact face before placing a round Hole.
+I7_sq	origin_10	tol=2.274e-13	mult=0.5x	gap=1.137e-13	OK	dv=-6.283185307	at=(6.000000000,0.000000001,9.000000000)	exact=true
+I7_sq	origin_10	tol=2.274e-13	mult=2x	gap=4.547e-13	OK	dv=-6.283185307	at=(6.000000000,0.000000001,9.000000000)	exact=true
+I7_sq	origin_10	tol=2.274e-13	mult=100x	gap=2.274e-11	OK	dv=-6.283185307	at=(6.000000000,0.000000001,9.000000000)	exact=true
+I7_sq	at_1000	tol=1.444e-11	mult=0.5x	gap=7.219e-12	OK	dv=-6.283185307	at=(1006.000000000,0.000000001,9.000000000)	exact=true
+I7_sq	at_1000	tol=1.444e-11	mult=2x	gap=2.888e-11	OK	dv=-6.283185307	at=(1006.000000000,0.000000001,9.000000000)	exact=true
+I7_sq	at_1000	tol=1.444e-11	mult=100x	gap=1.444e-9	OK	dv=-6.283185307	at=(1006.000000000,0.000000001,9.000000000)	exact=true
+I7_sq	at_1000000	tol=1.421e-8	mult=0.5x	gap=7.106e-9	OK	dv=-6.275213478	at=(1000006.000000013,0.000000000,9.000000000)	exact=false
+I7_sq	at_1000000	tol=1.421e-8	mult=2x	gap=2.842e-8	OK	dv=-6.275213478	at=(1000006.000000050,0.000000000,9.000000000)	exact=false
+I7_sq	at_1000000	tol=1.421e-8	mult=100x	gap=1.421e-6	MAKE_ERR	no face_name
+I7_sq	size_1e-3	tol=1.442e-14	mult=0.5x	gap=7.212e-15	MAKE_ERR	no face_name
+I7_sq	size_1e-3	tol=1.442e-14	mult=2x	gap=2.885e-14	MAKE_ERR	no face_name
+I7_sq	size_1e-3	tol=1.442e-14	mult=100x	gap=1.442e-12	MAKE_ERR	no face_name
+## SUSPECT_B_NO_WRAP_CHECK
+S_B_linZ_fe7:before(hand z=15)	FAIL	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+S_B_linZ_fe7:after(hand z=13 or FAIL, jump=10.5)	FAIL	Hole 1: the drill extends past the end of the cylindrical face. Change From end or reduce the diameter.

@@ -1,0 +1,23 @@
+# r2_item9_11 mode=trial
+## ITEM9_FILES
+I9	finding1-main.solid.unchecked	len=3945	resave_diff=false	FAIL	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+I9	finding1-trial.solid.unchecked	len=3945	resave_diff=false	FAIL	Hole 1: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+I9	finding2-main.solid.unchecked	len=3341	resave_diff=false	FAIL	Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+I9	finding2-trial.solid.unchecked	len=3341	resave_diff=false	FAIL	Hole 1: the side of Extrude 1, the copy of Mirror 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+I9	finding3-main.solid.unchecked	len=3021	resave_diff=false	OK	dv=-9.345839	at=(13.487543,-0.000000,7.000000)	exact=true
+I9	finding3-trial.solid.unchecked	len=3021	resave_diff=false	OK	dv=-9.345839	at=(13.487543,-0.000000,7.000000)	exact=true
+## ITEM11_CHANGELOG
+I11_S1a_before_pat	OK	dv=-9.345839	at=(-3.487543,0.000000,7.000000)	exact=true
+I11_S1a_after_linZ(hand z=7, main=17)	OK	dv=-9.345839	at=(-3.487543,-0.000000,7.000000)	exact=true
+I11_S1b_before_pat(hand z=5)	OK	dv=-9.345839	at=(-3.487543,-0.000000,5.000000)	exact=true
+I11_S1b_after_cross(hand z=5 or FAIL, jump=7.5)	OK	dv=-9.345839	at=(-3.487543,0.000000,7.500000)	exact=true
+I11_S2a_old_whole	stripped=false	OK	dv=-9.345839	at=(-3.487543,-0.000000,5.000000)	exact=true
+I11_S2b_old_unaccounted	stripped=false	FAIL	Hole 1: the side of Extrude 1 along Circle 1 is gone. Press Replace Reference, then click the new cylindrical face.
+I11_S2c_old_c2_apart	stripped=true	FAIL	Hole 1: the end of Extrude 1 is gone. The saved pick needs a replacement.
+I11_S2c_old_c2_joined	OK	dv=-6.283185	at=(5.000000,0.000000,9.000000)	exact=true
+## SUSPECT_B_BOTTOM_STEP
+  S_B_bot pick0=CylinderLocation { from_end: 5.0, angle: 180.0, upper: false, exact_end: false }
+S_B_bot_ufalse:before	FAIL	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+S_B_bot_ufalse:after	FAIL	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+S_B_bot_utrue:before	FAIL	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+S_B_bot_utrue:after	FAIL	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
