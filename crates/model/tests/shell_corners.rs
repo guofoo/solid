@@ -373,7 +373,8 @@ fn table(stock: char) {
         }
     }
     eprintln!("{stock}: {} rows; not exact on main and exact today: {gained:?}", rows.len());
-    assert!(failures.is_empty(), "{} of {} rows:\n{}", failures.len(), rows.len(), failures.join("\n"));
+    let red: std::collections::BTreeSet<&str> = failures.iter().filter_map(|f| f.split(':').next()).collect();
+    assert!(failures.is_empty(), "{} of {} rows red ({} findings):\n{}", red.len(), rows.len(), failures.len(), failures.join("\n"));
 }
 
 #[test]
