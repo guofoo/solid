@@ -1,0 +1,35 @@
+run	start	exit	seconds	stdout_lines	command
+clean_engine	2026-12-22 16:24:53 PST	0	934	28	cargo test --release --offline -p solid-engine --test shell_flat --test shell_far
+clean_docs	2026-12-22 16:40:27 PST	0	284	36	cargo test --release --offline -p solid-model --test shell_documents
+manifest	2026-12-22 16:45:15 PST	0	1	1	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/m-tracked.py
+base_probe	2026-12-22 16:45:17 PST	101	781	3	cargo test --offline --release --no-fail-fast -p solid-model --test mitre_measure matrix -- --nocapture
+rest_probe	2026-12-22 16:58:33 PST	0	247	7	cargo test --offline --release --no-fail-fast -p solid-model --test mitre_measure matrix -- --nocapture
+base_track	2026-12-22 17:02:40 PST	0	52	6	cargo test --offline --release --no-fail-fast -p solid-model --test mitre_measure tracked_shells -- --nocapture
+preliminary	2026-12-22 17:03:54 PST	0	0	7	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/m-pair.py base
+base_engine	2026-12-22 17:03:32 PST	0	940	29	cargo test --offline --release --no-fail-fast -p solid-engine --test shell_far --test shell_flat -- --nocapture
+base_model	2026-12-22 17:19:12 PST	0	331	2120	cargo test --offline --release --no-fail-fast -p solid-model --test shell_documents --test shell_walls --test chamfer_runs -- --nocapture
+flush	2026-12-22 17:24:47 PST	0	11	6	cargo test --release --offline -p solid-model --test mitre_measure inspect_flush -- --nocapture
+A_probe	2026-12-22 17:24:58 PST	0	342	7	cargo test --offline --release --no-fail-fast -p solid-model --test mitre_measure matrix -- --nocapture
+A_track	2026-12-22 17:30:40 PST	0	40	6	cargo test --offline --release --no-fail-fast -p solid-model --test mitre_measure tracked_shells -- --nocapture
+Acounts	2026-12-22 17:35:11 PST	0	1	13	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/m-pair.py base A
+A_engine	2026-12-22 17:31:20 PST	0	889	29	cargo test --offline --release --no-fail-fast -p solid-engine --test shell_far --test shell_flat -- --nocapture
+A_model	2026-12-22 17:46:09 PST	0	297	2120	cargo test --offline --release --no-fail-fast -p solid-model --test shell_documents --test shell_walls --test chamfer_runs -- --nocapture
+Apairs	2026-12-22 17:51:15 PST	0	1	13	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/m-pair.py base A
+B_probe	2026-12-22 17:51:10 PST	0	287	7	cargo test --offline --release --no-fail-fast -p solid-model --test mitre_measure matrix -- --nocapture
+B_track	2026-12-22 17:55:57 PST	0	36	6	cargo test --offline --release --no-fail-fast -p solid-model --test mitre_measure tracked_shells -- --nocapture
+Bcounts	2026-12-22 18:02:34 PST	0	1	19	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/m-pair.py base A B
+B_engine	2026-12-22 17:56:33 PST	0	883	29	cargo test --offline --release --no-fail-fast -p solid-engine --test shell_far --test shell_flat -- --nocapture
+B_model	2026-12-22 18:11:16 PST	0	296	2120	cargo test --offline --release --no-fail-fast -p solid-model --test shell_documents --test shell_walls --test chamfer_runs -- --nocapture
+Bpairs	2026-12-22 18:16:26 PST	0	0	19	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/m-pair.py base A B
+Bhand	2026-12-22 18:16:27 PST	0	0	5	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/m-finalize.py
+C_probe	2026-12-22 18:16:21 PST	0	347	7	cargo test --offline --release --no-fail-fast -p solid-model --test mitre_measure matrix -- --nocapture
+C_track	2026-12-22 18:22:08 PST	0	51	6	cargo test --offline --release --no-fail-fast -p solid-model --test mitre_measure tracked_shells -- --nocapture
+Ccounts	2026-12-22 18:26:53 PST	0	0	25	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/m-pair.py base A B C
+C_engine	2026-12-22 18:22:59 PST	0	820	29	cargo test --offline --release --no-fail-fast -p solid-engine --test shell_far --test shell_flat -- --nocapture
+C_model	2026-12-22 18:36:40 PST	0	290	2120	cargo test --offline --release --no-fail-fast -p solid-model --test shell_documents --test shell_walls --test chamfer_runs -- --nocapture
+base_pocket	2026-12-22 18:41:35 PST	0	22	6	cargo test --release --offline -p solid-model --test mitre_measure matrix -- --nocapture
+A_pocket	2026-12-22 18:41:58 PST	0	20	6	cargo test --release --offline -p solid-model --test mitre_measure matrix -- --nocapture
+B_pocket	2026-12-22 18:42:19 PST	0	19	6	cargo test --release --offline -p solid-model --test mitre_measure matrix -- --nocapture
+C_pocket	2026-12-22 18:42:38 PST	0	20	6	cargo test --release --offline -p solid-model --test mitre_measure matrix -- --nocapture
+pairs	2026-12-22 18:43:04 PST	0	0	25	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/m-pair.py base A B C
+verify	2026-12-22 18:43:04 PST	0	1	26	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/ribdraft1/m-finalize.py
