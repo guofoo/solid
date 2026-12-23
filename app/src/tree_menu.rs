@@ -31,6 +31,13 @@ pub(super) enum Target {
 mod operation;
 use operation::{Entry, Operation};
 
+impl Target {
+    /// A list of choices for a command or a field, not a menu of commands on what was clicked.
+    pub(super) fn chooses(self) -> bool {
+        !matches!(self, Target::Space | Target::ViewBody(_) | Target::Row(..) | Target::Part(_))
+    }
+}
+
 impl State {
     pub(super) fn menu_target_selected(&self, target: Target) -> bool {
         match target {
@@ -295,7 +302,9 @@ impl App {
         if escape || matches!(event, Event::MouseDown(m) if !menu.popup.menu_contains_pos(cx,m.abs)) {
             drop(menu);
             self.close_tree_menu(cx);
-            return true;
+            // N-656 round 3 (review DC, item 3): a click on a text field closes the list and
+            // goes on to the field, which takes the keys as a click gives them.
+            return !matches!(event, Event::MouseDown(m) if self.text_field_at(cx, m.abs).is_some());
         }
         if matches!(
             event,
@@ -312,6 +321,30 @@ impl App {
         let message = self.s.rebuild_part(id);
         self.refresh_document(cx, true);
         self.status(cx, &message);
+    }
+
+    /// N-656, law B: a list of choices for a command or a field does not outlive it: when what
+    /// it chooses for is gone (the command ended, the field's form closed), the list closes.
+    pub(super) fn close_list_of_ended_command(&mut self, cx: &mut Cx) {
+        if self.input_is_held() { return; }
+        let open = self.ui.widget(cx, ids!(tree_menu)).borrow::<TreeMenu>().and_then(|menu| menu.target);
+        if open.is_some_and(|target| target.chooses() && !self.s.menu_target_selected(target)) {
+            self.close_tree_menu(cx);
+        }
+    }
+
+    /// N-656, law B: Tab or Shift+Tab away from the field or the button whose list is open, or
+    /// Return in the field, ends the field's turn, and its list closes; the key then does what it
+    /// does. A key with the focus elsewhere does nothing (law A, `dispatch_window_event`).
+    pub(super) fn end_list_turn(&mut self, cx: &mut Cx, key: &KeyEvent) {
+        if !self.tree_menu_open(cx) { return; }
+        let in_field = cx.key_focus_takes_text();
+        let away = match key.key_code {
+            KeyCode::Tab => in_field || self.keys_held_by_choice_button(cx),
+            KeyCode::ReturnKey | KeyCode::NumpadEnter => in_field,
+            _ => false,
+        };
+        if away { self.close_tree_menu(cx); }
     }
 
     pub(super) fn tree_menu_open(&self, cx: &Cx) -> bool {
@@ -417,11 +450,7 @@ impl App {
                 let row = match target { Target::Row(id,_) | Target::ViewBody(id) => Some(id), _ => None };
                 if row.is_some() && row == self.s.props_item && self.s.menu_target_selected(target)
                 {
-                    let field = self.ui.text_input(cx, ids!(name));
-                    field.set_key_focus(cx);
-                    if let Some(mut input) = field.borrow_mut() {
-                        input.select_all(cx);
-                    };
+                    self.give_field_keys(cx, live_id!(name), crate::field_keys::Caret::All);
                 }
             }
             Operation::Measure(hit) => {
@@ -447,5 +476,9 @@ mod tests;
 impl TreeMenu {
     pub(crate) fn edit_index(&self) -> usize {
         self.entries.iter().position(|entry| entry.0 == "Edit Sketch").expect("Edit Sketch on this row")
+    }
+
+    pub(crate) fn entry_index(&self, name: &str) -> usize {
+        self.entries.iter().position(|entry| entry.0 == name).unwrap_or_else(|| panic!("{name} on this menu"))
     }
 }

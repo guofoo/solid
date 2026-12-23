@@ -151,7 +151,7 @@ impl App {
             self.ui.view(cx, ids!(copy_destination)).set_visible(cx, true);
             let field = self.ui.text_input(cx, ids!(conflict_name));
             field.set_text(cx, "");
-            field.set_key_focus(cx);
+            self.give_field_keys(cx, live_id!(conflict_name), crate::field_keys::Caret::Keep);
             self.status(cx, "Enter a new filename or a full path");
         } else if self.ui.view(cx, ids!(copy_destination)).visible()
             && (self.ui.button(cx, ids!(save_copy)).clicked(actions)

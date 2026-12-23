@@ -274,7 +274,7 @@ impl App {
                 if !waiting_distance {
                     return self.apply_pick_session(cx, size);
                 }
-                self.ui.text_input(cx, ids!(sketch_size)).set_key_focus(cx);
+                self.give_field_keys(cx, live_id!(sketch_size), crate::field_keys::Caret::Keep);
             }
             let prompt = self.sketch_pick_prompt().unwrap();
             let message = if rejected { "That pick does not fit this command" }

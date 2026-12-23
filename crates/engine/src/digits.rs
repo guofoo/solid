@@ -9,18 +9,16 @@
 //! face trimmed by straight edges only is a polynomial the integrator takes exactly; it carries
 //! rounding alone. Measured against the same integral at 1e-11 on every part of the table of
 //! volumes and on tori, cones, spheres and spline faces, alone and cut (`tests/digits.rs`), the
-//! bounds below hold with ten times to spare. Two things the integral cannot see are added:
-//! the edges the kernel fitted where two curved faces cross ([`fitted_trims`]), and how far the
-//! sketches a body is built from miss their own dimensions ([`Mesh::sketch_spread`]). A body
-//! built from triangles is held to what its facets bear out ([`Facets`]).
+//! integration allowances hold with ten times to spare. The body also counts rounding at its
+//! coordinates and through its moves, the edges the kernel fitted where two curved faces cross
+//! ([`fitted_trims`]), and how far the sketches a body is built from miss their own dimensions
+//! ([`Mesh::sketch_spread`]). A body built from triangles is held to what its facets bear out
+//! ([`Facets`]).
 use crate::{Mesh, P3};
 
 /// An exact volume's error, as a share of the area (mm2) of its faces that are curved or have
 /// a curved edge, times the body's size (mm).
 pub const EXACT_VOLUME_ERROR: f64 = 1e-11;
-/// An exact volume's rounding, as a share of what the kernel sums for it ([`Mesh::summed`]):
-/// forty times the double's own rounding, which a plate of 2.1e9 mm2 holds to 2.4e-16 of it.
-pub const EXACT_ROUNDING: f64 = 1e-14;
 /// How far an edge the kernel fitted (one that is not a line or a circle) is taken to lie from
 /// a face that is neither flat nor a cylinder, where its distance cannot be measured (mm). On
 /// a chamfer's cone cut by a slit (`tests/slit_chamfers.rs`) the volume misses its closed
@@ -303,29 +301,13 @@ impl Mesh {
     /// How far [`Mesh::volume`] can be from the volume of the body it stands for (mm3), when
     /// the body is exact. `None` for a body built from triangles.
     pub fn volume_error(&self) -> Option<f64> {
-        let size = self.size();
         self.exact.then(|| {
-            EXACT_VOLUME_ERROR * self.integrated_area() * size + EXACT_ROUNDING * self.summed() + self.fitted.volume
-                + self.fitted.standing * self.area.abs()
+            let [lo, hi] = self.bounds();
+            let (reach, size) = crate::finish_spread::reach_and_size(lo, hi);
+            // The final coordinates round even when no Place or Mirror made them.
+            let distance = crate::finish_spread::rounding(reach, 0.) + self.fitted.standing;
+            EXACT_VOLUME_ERROR * self.integrated_area() * size + self.fitted.volume + distance * self.area.abs()
         })
-    }
-
-    /// The size of what the kernel sums for the volume (mm3): it integrates z n_z over each face
-    /// about the middle of the body's box, so each flat face adds its area times its share
-    /// facing z times its centroid's height above that middle, and a curved face at most its
-    /// area times half the box's height. Rounding is a share of this, not of the area times the
-    /// whole size: a plate 34,567.9 x 30,432.2 x 0.3211 sums about its own volume, and keeps its
-    /// three decimals (review I, third pass, finding 13).
-    fn summed(&self) -> f64 {
-        let [lo, hi] = self.bounds();
-        let (middle, half) = ((lo[2] + hi[2]) / 2., (hi[2] - lo[2]).abs() / 2.);
-        if self.face_info.is_empty() || self.face_boundaries.len() != self.face_info.len() {
-            return self.area.abs() * half;
-        }
-        self.face_info.iter().zip(&self.face_boundaries).map(|(face, boundary)| match face.normal {
-            Some(n) => face.area.abs() * n[2].abs() * (boundary.centroid[2] - middle).abs(),
-            None => face.area.abs() * half,
-        }).sum()
     }
 
     /// How far [`Mesh::area`] can be off (mm2), when the body is exact.
@@ -471,13 +453,22 @@ pub fn shown_step(error: f64) -> f64 {
     doubt_step(error).max(1e-3)
 }
 
-/// `value` rounded to the step [`shown_step`] gives for `error`.
+/// The writer normally supplies the three decimals of [`shown_step`].
+/// Below half a thousandth it writes six (N-387), so round to the
+/// uncertainty there too, down to a millionth (N-665).
 pub fn rounded_within(value: f64, error: f64) -> f64 {
-    let step = shown_step(error);
-    if step <= 1e-3 {
-        return value;
-    }
-    (value / step).round() * step
+    let step = doubt_step(error);
+    let rounded = if step > 1e-3 {
+        (value / step).round() * step
+    } else if value.abs() < 0.0005 && step > 0. {
+        // Use an integer scale so that e.g. 49 / 100000 does not
+        // acquire another rounding from the representation of 1e-5.
+        let scale = (1. / step.max(1e-6)).round();
+        (value * scale).round() / scale
+    } else {
+        value
+    };
+    if rounded == 0. { 0. } else { rounded }
 }
 
 impl Bounded {
@@ -490,7 +481,9 @@ impl Bounded {
         if !self.error.is_finite() || !value.is_finite() { return None; }
         let kept = match axis_span {
             Some(span) => doubt_step(self.error) < span,
-            None => value >= shown_step(0.) / 2.,
+            // Rounding a tiny coordinate up to 0.0005 must not promote
+            // a positive measure that was below the three-decimal limit.
+            None => self.value >= 0.0005 && value >= 0.0005,
         };
         kept.then_some(value)
     }
@@ -499,6 +492,32 @@ impl Bounded {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn tiny_coordinates_keep_only_the_decimals_their_error_allows() {
+        for sign in [-1., 1.] {
+            let tiny = sign * 0.00049;
+            for (error, want) in [(1e-9, tiny), (3e-6, tiny), (2e-4, 0.)] {
+                let got = rounded_within(tiny, error);
+                assert_eq!(got.to_bits(), want.to_bits(), "{tiny} ± {error}");
+                assert_eq!(rounded_within(sign * 0.0005, error), sign * 0.0005);
+            }
+            assert_eq!(rounded_within(sign * 0.0004934, 3e-6), tiny);
+            assert_eq!(rounded_within(sign * 0.0000024, 1e-9), sign * 0.000002);
+            assert_eq!(rounded_within(sign * 0.0002, 0.), sign * 0.0002);
+            for error in [f64::INFINITY, f64::NEG_INFINITY, f64::NAN] {
+                assert_eq!(Bounded { value: tiny, error }.readable(Some(1.)), None);
+            }
+        }
+    }
+
+    #[test]
+    fn tiny_coordinates_do_not_change_the_limits_on_readable_measures() {
+        let tiny = Bounded { value: 0.00049, error: 0.00003 };
+        assert_eq!(tiny.readable(Some(1.)), Some(0.0005));
+        assert_eq!(tiny.readable(Some(0.0001)), None);
+        assert_eq!(tiny.readable(None), None);
+    }
 
     #[test]
     fn a_step_is_the_smallest_power_of_ten_at_least_twice_the_error_and_no_finer_than_a_thousandth() {

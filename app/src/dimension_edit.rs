@@ -68,6 +68,8 @@ pub(super) struct Pending {
     pub(super) submitted: Option<(ItemId, Field, String)>,
     /// The ask whose value this is (N-393): its answer ends it, or is said first.
     ask: Option<dimensions::ask::Waiting>,
+    /// The field whose Return asked, which keeps the keys if the answer refuses (law D).
+    kept: Option<LiveId>,
 }
 
 impl Pending {
@@ -207,15 +209,16 @@ impl App {
             Ok(ready) => {
                 // N-450. Capture ownership before Save or a blur ends the
                 // ask. A drawing submits no field and keeps its ordinary wait.
-                let (submitted, ask) = match submitted {
+                let (submitted, ask, kept) = match submitted {
                     Some((owner, field, text, exit)) => {
                         let ask = self.ask().filter(|a| a.sketch == owner && self.ask_owns(field))
                             .map(|ask| dimensions::ask::Waiting { ask, exit });
-                        (Some((owner, field, text)), ask)
+                        let kept = match exit { dimensions::ask::WorkerExit::Keys(key) => Some(key), _ => None };
+                        (Some((owner, field, text)), ask, kept)
                     }
-                    None => (None, None),
+                    None => (None, None, None),
                 };
-                self.dimension_edit = Some(Pending { revision, ready, submitted, ask });
+                self.dimension_edit = Some(Pending { revision, ready, submitted, ask, kept });
                 self.status(cx, "Solving sketch");
                 if let Some(waiting) = ask {
                     self.ask_on_worker(cx, waiting.exit);
@@ -283,6 +286,10 @@ impl App {
                         self.document_changed(cx);
                     } else {
                         self.refresh_selection_panels(cx);
+                        // Law D (N-656 round 3): the worker refused what Return gave it.
+                        if let (Some(key), Some((_, _, text))) = (pending.kept, &pending.submitted) {
+                            self.keep_refused_field(cx, key, text);
+                        }
                     }
                     if let (Some(waiting), Some((_, _, text))) = (pending.ask, pending.submitted) {
                         self.ask_worker_answer(cx, waiting, &message, &text);
@@ -388,6 +395,7 @@ mod tests {
                 std::time::Instant::now() < deadline,
                 "waiting for the dimension and its input queue"
             );
+            crate::tests::frame_for_asked_field(cx, app);
             app.handle_signal(cx);
             app.replay_deferred_input(cx);
             std::thread::yield_now();

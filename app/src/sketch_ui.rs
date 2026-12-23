@@ -897,8 +897,7 @@ impl App {
         }
         let input = self.ui.text_input(cx, ids!(sketch_size));
         input.set_text(cx, text);
-        input.set_key_focus(cx);
-        if let Some(mut field) = input.borrow_mut() { field.move_cursor_text_end(cx, false); }
+        self.give_field_keys(cx, live_id!(sketch_size), crate::field_keys::Caret::End);
         self.show_drawing_cue(cx);
         true
     }

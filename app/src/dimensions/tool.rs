@@ -289,20 +289,13 @@ impl App {
         if revision != self.s.doc.revision() { self.open_ask(cx, receipt); }
     }
 
-    pub(crate) fn focus_dimension_value(&mut self, cx: &mut Cx) {
-        self.dimension_value_focus = false;
-        if !self.s.editor.as_ref().is_some_and(|e| {
+    /// The Value asked for at the frame after the click that placed its label (`open_ask`) is
+    /// still meant: its driving dimension is still selected alone.
+    pub(crate) fn value_still_asked(&self) -> bool {
+        self.s.editor.as_ref().is_some_and(|e| {
             matches!(e.picked.as_slice(), [Pick::Label(k)] if features::sketch(&self.s.doc,e.id)
                 .and_then(|sk| lookup(&sk.constraints,*k).map(|c| value(c).is_some() && !sk.is_reference_dimension(c))) == Some(true))
-        }) {
-            return;
-        }
-        // A Value row that was hidden until this click has a key-focus area after drawing.
-        let input = self.ui.text_input(cx, ids!(param0));
-        input.take_key_focus_from_user(cx);
-        if let Some(mut field) = input.borrow_mut() {
-            field.select_all(cx);
-        };
+        })
     }
 
     pub(crate) fn cancel_dimension_tool(&mut self, cx: &mut Cx) -> bool {

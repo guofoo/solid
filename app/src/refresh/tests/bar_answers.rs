@@ -61,6 +61,7 @@ fn settle(app: &mut App, cx: &mut Cx) {
     let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while !quiet(app) || app.input_is_held() {
         assert!(std::time::Instant::now() < end, "waiting for the bar's document and fields");
+        crate::tests::frame_for_asked_field(cx, app);
         app.handle_signal(cx);
         std::thread::yield_now();
     }
