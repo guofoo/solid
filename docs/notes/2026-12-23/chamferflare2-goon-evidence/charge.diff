@@ -1,0 +1,11 @@
+--- a/crates/engine/src/exact.rs
++++ b/crates/engine/src/exact.rs
+@@ -527,7 +527,7 @@
+         if mesh.fitted.standing > 0. || weld.distance > 0. {
+             mesh.fitted.edges = crate::finish_spread::area_and_edges(&source)[1];
+         }
+-        if weld.distance > 0. {
++        if false && weld.distance > 0. {
+             // N-694. Keep all the stock sweeps, including copies. A later
+             // feature (notably a Shell) can expose more skin. Allow for the
+             // entire final skin too, at the largest local displacement.

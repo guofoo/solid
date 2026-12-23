@@ -1,0 +1,22 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.56s
+     Running tests/chamfer_flare/main.rs (target/release/build/solid-model/448f374c64055967/out/chamfer_flare-448f374c64055967)
+
+running 1 test
+test loft::pair_and_trio_cut_the_whole_run_on_both_routes ... FAILED
+
+failures:
+
+---- loft::pair_and_trio_cut_the_whole_run_on_both_routes stdout ----
+
+thread 'loft::pair_and_trio_cut_the_whole_run_on_both_routes' (340815553) panicked at crates/model/tests/chamfer_flare/whole_run.rs:270:5:
+saved=false k=1 drilled=false plain=true: bottom reaches x = 8, expected 7
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    loft::pair_and_trio_cut_the_whole_run_on_both_routes
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p solid-model --test chamfer_flare`

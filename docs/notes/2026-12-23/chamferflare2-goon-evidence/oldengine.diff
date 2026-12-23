@@ -1,0 +1,446 @@
+diff --git a/crates/engine/src/exact.rs b/crates/engine/src/exact.rs
+index 61fdb4a3..79a2b144 100644
+--- a/crates/engine/src/exact.rs
++++ b/crates/engine/src/exact.rs
+@@ -1,5 +1,6 @@
+ //! Translate an entire recipe before publishing any geometry to a caller.
+ mod acceptance;
++mod span;
+ mod finish_width;
+ mod cylinder_ends;
+ mod chains;
+@@ -223,7 +224,7 @@ impl Exact {
+             Err(e) if matches!(e.kind, crate::BuildErrorKind::Cancelled) => return Err(e),
+             Err(_) => return Ok(None),
+         };
+-        match recipe::finish_plan(&graph, worker, stock, source, edges, size, stop) {
++        match recipe::finish_plan(&graph, worker, stock, source, edges, size, false, stop) {
+             Ok(plan) => Ok(Some(ChamferRun { plan, picked: edges.len() })),
+             Err(e) if matches!(e.kind, crate::BuildErrorKind::Cancelled) => Err(e),
+             Err(_) => Ok(None),
+@@ -258,7 +259,7 @@ impl Exact {
+         if crate::finish::check_blend_bounds(&plan.input, &built.mesh, size, false).is_err() {
+             return Ok(None);
+         }
+-        if plan.composite && acceptance::finish_volume(stock_volume, built.volume, size, plan.length).is_err() {
++        if plan.composite && acceptance::finish_volume(stock_volume, built.volume, plan.allowance).is_err() {
+             return Ok(None);
+         }
+         let mut mesh = built.mesh.as_ref().clone();
+diff --git a/crates/engine/src/exact/acceptance.rs b/crates/engine/src/exact/acceptance.rs
+index 26d27a14..d7c85835 100644
+--- a/crates/engine/src/exact/acceptance.rs
++++ b/crates/engine/src/exact/acceptance.rs
+@@ -73,13 +73,12 @@ pub(super) fn partial_turn(section: &crate::Outline, angle: f64, actual_volume:
+     Ok(())
+ }
+ 
+-/// Allow one square of side s per unit of selected edge. A right-angle round
+-/// changes (1-pi/4)*s², a bevel s²/2. Larger changes (including acute corners
+-/// that cannot be verified by this envelope) stay on the mesh path.
+-pub(super) fn finish_volume(before: f64, after: f64, size: f64, length: f64) -> Result<(), BuildError> {
++/// Sum of section × strip span for straight cuts between planes,
++/// one square of side s per unit of edge elsewhere.
++pub(super) fn finish_volume(before: f64, after: f64, allowance: f64) -> Result<(), BuildError> {
+     let delta = (after - before).abs();
+     let slack = before.abs().max(after.abs()) * 1e-9;
+-    if !(delta > 0. && delta <= size * size * length + slack) {
++    if !(delta > 0. && delta <= allowance + slack) {
+         return Err(BuildError::refused("The finish changed more material than its edges allow, or changed none.", Approximation::Finish));
+     }
+     Ok(())
+@@ -104,10 +103,10 @@ mod tests {
+     #[test]
+     fn a_finish_cannot_consume_or_add_more_volume_than_its_selected_length_allows() {
+         for sign in [-1., 1.] {
+-            assert!(finish_volume(1000., 1000. + sign * 20., 1., 20.).is_ok());
+-            assert!(finish_volume(1000., 1000. + sign * 21., 1., 20.).is_err());
++            assert!(finish_volume(1000., 1000. + sign * 20., 20.).is_ok());
++            assert!(finish_volume(1000., 1000. + sign * 21., 20.).is_err());
+         }
+-        assert!(finish_volume(1000., 1000., 1., 20.).is_err());
++        assert!(finish_volume(1000., 1000., 20.).is_err());
+     }
+ 
+     #[test]
+diff --git a/crates/engine/src/exact/recipe.rs b/crates/engine/src/exact/recipe.rs
+index fa462adc..dd088827 100644
+--- a/crates/engine/src/exact/recipe.rs
++++ b/crates/engine/src/exact/recipe.rs
+@@ -487,8 +487,8 @@ pub(super) fn lower(
+         } if valid(size) && edges.iter().flatten().all(|x| x.is_finite()) => {
+             let source = child(graph, body)?;
+             let picks = edges.len();
+-            let FinishPlan { input_steps, input, composite, selected_edges, picked_here, every_edge, length, sel: edges, .. } =
+-                finish_plan(graph, worker, body, source, edges, size, stop)?;
++            let FinishPlan { input_steps, input, composite, selected_edges, picked_here, every_edge, length, allowance, sel: edges, .. } =
++                finish_plan(graph, worker, body, source, edges, size, matches!(solid, Solid::Fillet { .. }), stop)?;
+             // What the panel says of the row: the edges picked and the edges finished (item 8).
+             if let Some(owner) = owner.filter(|_| !every_edge) {
+                 origins.finish_runs.retain(|r| r.owner != owner);
+@@ -526,7 +526,7 @@ pub(super) fn lower(
+             if composite {
+                 let before = worker.volume_cancellable(input_steps, stop)?;
+                 let after = worker.volume_cancellable(g::eval::brep_steps(graph, blend), stop)?;
+-                super::acceptance::finish_volume(before, after, size, length)?;
++                super::acceptance::finish_volume(before, after, allowance)?;
+             }
+             Ok(blend)
+         }
+@@ -819,6 +819,8 @@ pub(super) struct FinishPlan {
+     pub every_edge: bool,
+     /// The chains' length in all, mm.
+     pub length: f64,
++    /// Maximum accepted volume change on composite stock, in mm³.
++    pub allowance: f64,
+     /// The finish's selection: a filter near each member of each chosen chain.
+     pub sel: g::edges::EdgeSel,
+     /// Each chosen chain's points along it, in order (empty for every sharp edge).
+@@ -834,6 +836,7 @@ pub(super) fn finish_plan(
+     source: NodeId,
+     edges: &[P3],
+     size: f64,
++    round: bool,
+     stop: &dyn Fn() -> bool,
+ ) -> Result<FinishPlan, BuildError> {
+     let input_steps = g::eval::brep_steps(graph, source);
+@@ -845,6 +848,7 @@ pub(super) fn finish_plan(
+     let mut runs = Vec::new();
+     let every_edge = edges.is_empty();
+     let mut length = 0.;
++    let mut allowance = 0.;
+     if !edges.is_empty() || !matches!(unplaced(body), Solid::Box { .. }) {
+         let picked = worker.finish_edges(input_steps.clone(), stop)?;
+         let entities = picked.edges;
+@@ -873,6 +877,10 @@ pub(super) fn finish_plan(
+             }
+             selected_edges.extend_from_slice(&chain.ids);
+             length += chain.info.length;
++            if composite {
++                allowance += super::span::allowance(&chain.ids, &entities, &picked.planes, size, round)
++                    .unwrap_or(size * size * chain.info.length);
++            }
+             if !edges.is_empty() {
+                 filters.extend(chain.members.iter().map(|&p| g::edges::EdgeFilter { near: Some(p), ..Default::default() }));
+                 runs.push(chain.points.clone());
+@@ -882,7 +890,7 @@ pub(super) fn finish_plan(
+         length = 4. * sides.iter().sum::<f64>();
+     }
+     let sel = g::edges::EdgeSel { named: vec![], any: filters };
+-    Ok(FinishPlan { input_steps, input, composite, selected_edges, picked_here, every_edge, length, sel, runs })
++    Ok(FinishPlan { input_steps, input, composite, selected_edges, picked_here, every_edge, length, allowance, sel, runs })
+ }
+ 
+ fn feature_copies(
+diff --git a/crates/engine/src/finish.rs b/crates/engine/src/finish.rs
+index 109acce5..75088a7a 100644
+--- a/crates/engine/src/finish.rs
++++ b/crates/engine/src/finish.rs
+@@ -1,4 +1,6 @@
+ //! Operations which need the source mesh to resolve a remembered pick.
++mod rails;
++
+ use crate::{
+     display::{cross, dot, sub, unit},
+     mesh_engine::push,
+@@ -304,6 +306,7 @@ pub(super) struct BlendStep {
+ }
+ 
+ pub(super) struct Blend {
++    rails: Vec<rails::End>,
+     pub(super) node: NodeId,
+     pub(super) uncertain: bool,
+     pub(super) steps: Vec<BlendStep>,
+@@ -312,6 +315,10 @@ pub(super) struct Blend {
+     pub(super) moves: Vec<Moved>,
+ }
+ 
++impl Blend {
++    pub(super) fn extended(&self) -> bool { self.rails.iter().any(|end| end.advance > 1e-7) }
++}
++
+ pub(super) fn mesh_finish_error(message: String) -> BuildError {
+     BuildError {
+         kind: crate::BuildErrorKind::MeshFinish,
+@@ -494,10 +501,10 @@ pub(super) fn bbox_mid(mesh: &TriMesh) -> makepad_csg_math::Vec3d {
+ }
+ 
+ /// Check (A): a triangle finish is shown only if the result is a closed manifold body
+-/// and each picked chain is no longer sitting unchanged on it.
++/// with the new rails reaching their trims and no unchanged selected chain.
+ pub(super) fn check_blend_body(
+     result: &TriMesh,
+-    chains: &[cad::EdgeChain],
++    blend: &Blend,
+     size: f64,
+     round: bool,
+ ) -> Result<(), BuildError> {
+@@ -507,7 +514,10 @@ pub(super) fn check_blend_body(
+             "The {size} mm {tool} could not be closed as a solid body."
+         )));
+     }
+-    for c in chains {
++    if !blend.rails.iter().all(|rail| rail.complete(result, size)) {
++        return Err(crate::finish_refusal::refusal(round, size, None, None));
++    }
++    for c in &blend.chains {
+         if chain_still_on_mesh(result, c, size, round) {
+             return Err(mesh_finish_error(format!(
+                 "The {size} mm {tool} did not change one of the selected edges."
+@@ -541,6 +551,7 @@ pub(super) fn blend(
+     size: f64,
+     round: bool,
+     stop: &dyn Fn() -> bool,
++    joined_round: bool,
+ ) -> Result<Blend, BuildError> {
+     let what = if round { "fillet" } else { "chamfer" };
+     let bb = mesh.bounding_box();
+@@ -549,6 +560,7 @@ pub(super) fn blend(
+         return Err(crate::finish_refusal::refusal(round, size, None, None));
+     }
+     let chains = crate::topology::sharp_chains(mesh, crate::topology::rounded_box_node(g, source).is_some());
++    let chains = if picks.is_empty() { chains } else { chains.into_iter().flat_map(rails::polygon).collect() };
+     if chains.is_empty() {
+         return Err(BuildError::new(format!("There are no sharp edges for a {size} mm {what}.")));
+     }
+@@ -579,26 +591,37 @@ pub(super) fn blend(
+             cad::edges::MAX_EDGES
+         )));
+     }
++    let mut rails = Vec::new();
+     if round && count == 12 && chains.len() == 12 {
+         if stop() {
+             return Err(BuildError::new("Build cancelled."));
+         }
+         if let Some((body, moves)) = rounded_box(g, mesh, &chains[0], size)? {
+-            return Ok(Blend { node: body, uncertain: false, steps: Vec::new(), chains, moves });
++            return Ok(Blend { rails, node: body, uncertain: false, steps: Vec::new(), chains, moves });
+         }
+     }
+     let tol = crate::sketch::tolerance();
+     let mut cuts = Vec::new();
+     let mut fills = Vec::new();
+     let mut chosen_chains = Vec::new();
++    let mut cut = BoolMode::Difference;
+     for (i, c) in chains.iter().enumerate().filter(|(i, _)| chosen[*i]) {
+         if stop() {
+             return Err(BuildError::new("Build cancelled."));
+         }
+         fit(&chains, &chosen, i, size, round, stop)?;
+         let op = if round { cad::EdgeOp::Fillet(size) } else { cad::EdgeOp::Chamfer(size) };
+-        let mut tool = if matches!(c.shape, cad::EdgeShape::Line { .. }) {
+-            straight_tool(mesh, c, op, &tol)
++        let joined = joined_round && count == 1 && !c.closed && !c.concave && matches!(c.shape, cad::EdgeShape::Curve);
++        let mut tool = if let Some((tool, ends)) = joined.then(|| rails::connected(mesh, c, size, stop)).flatten() {
++            cut = BoolMode::Intersection;
++            rails.extend(ends);
++            Ok(tool)
++        } else if matches!(c.shape, cad::EdgeShape::Line { .. }) {
++            // Two selected tools meeting at a corner trim each other there.
++            let joined = |p| chains.iter().enumerate().any(|(k, other)| {
++                k != i && chosen[k] && other.points.iter().any(|q| q.distance(p) < 1e-7)
++            });
++            straight_tool(mesh, c, op, &tol, &mut rails, joined)
+         } else {
+             cad::edge_tool(c, op, &tol).map(|(m, _)| m)
+         }
+@@ -630,7 +653,7 @@ pub(super) fn blend(
+     let translate = |g: &mut Graph, src, at| {
+         push(g, Op::Transform { source: src, at, rotate: [0.; 3], scale: [1.; 3] })
+     };
+-    for (mode, tools) in [(BoolMode::Difference, cuts), (BoolMode::Union, fills)] {
++    for (mode, tools) in [(cut, cuts), (BoolMode::Union, fills)] {
+         if let Some((&a, rest)) = tools.split_first() {
+             let next = if shift == [0.; 3] {
+                 let tool = if rest.is_empty() {
+@@ -665,13 +688,16 @@ pub(super) fn blend(
+         let mut axes = chains.iter().zip(&chosen).filter(|(_, yes)| **yes).map(|(c, _)| c.n1.cross(c.n2));
+         axes.next().is_some_and(|axis| axes.all(|other| axis.dot(other).abs() > 1. - 1e-10))
+     };
+-    Ok(Blend { node: body, uncertain: !parallel_box, steps, chains: chosen_chains, moves })
++    Ok(Blend { rails, node: body, uncertain: !parallel_box, steps, chains: chosen_chains, moves })
+ }
+ 
+ // The platform deliberately enlarges its arc to intersect the faces at an
+ // angle. On a straight edge we can extrude the tangent circular section
+-// directly, passing an end only when its plane bounds the entire stock.
+-fn straight_tool(mesh: &TriMesh, c: &cad::EdgeChain, op: cad::EdgeOp, tol: &cad::Tolerance) -> Result<TriMesh, String> {
++// directly. The faces of the stock determine where the cut ends.
++fn straight_tool(
++    mesh: &TriMesh, c: &cad::EdgeChain, op: cad::EdgeOp, tol: &cad::Tolerance,
++    rails: &mut Vec<rails::End>, joined: impl Fn(makepad_csg_math::Vec3d) -> bool,
++) -> Result<TriMesh, String> {
+     let a = c.points[0];
+     let b = *c.points.last().unwrap();
+     let axis = (b - a).normalize();
+@@ -698,6 +724,16 @@ fn straight_tool(mesh: &TriMesh, c: &cad::EdgeChain, op: cad::EdgeOp, tol: &cad:
+             (r, arc)
+         }
+     };
++    let mut reach = [0.; 2];
++    // A twisted loft has no constant pair of rails to trace.
++    let constant = c.segment_normals.iter().all(|(n, m)| n.dot(c.n1) > 1. - 1e-10 && m.dot(c.n2) > 1. - 1e-10);
++    if !c.concave && constant {
++        for (i, end, out) in [(0, a, -axis), (1, b, axis)] {
++            if !joined(end) {
++                reach[i] = rails::trace(mesh, end, out, &points, rails).ok_or("unverified end")?;
++            }
++        }
++    }
+     let side = if c.concave { -1. } else { 1. };
+     let lift = size * side;
+     points.extend([*points.last().unwrap() + c.n2 * lift, (c.n1 + c.n2) * lift, points[0] + c.n1 * lift]);
+@@ -715,6 +751,8 @@ fn straight_tool(mesh: &TriMesh, c: &cad::EdgeChain, op: cad::EdgeOp, tol: &cad:
+             if before == 0. && after == 0. { break; }
+         }
+     }
++    if reach[0] > 1e-7 { before = reach[0]; }
++    if reach[1] > 1e-7 { after = reach[1]; }
+     let mut tool = cad::extrude(&[region], a.distance(b) + (before + after), 0., false)?;
+     tool.clear_normals();
+     for p in &mut tool.vertices {
+diff --git a/crates/engine/src/mesh_engine.rs b/crates/engine/src/mesh_engine.rs
+index 40047b88..86dd8fe4 100644
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -34,6 +34,8 @@ pub fn placement_matrix(position: P3, rotation: P3) -> [[f64; 4]; 3] {
+ 
+ #[derive(Default)]
+ struct BuildPicks {
++    /// Triangle Fillet whose new rails went past an end of the old edge.
++    extended_round: Option<csg::NodeId>,
+     tangent: crate::sweep::TangentError,
+     spread: crate::finish_spread::FinishSpread,
+     repaired_hole: Option<(crate::FacePick, bool)>,
+@@ -1098,7 +1100,16 @@ fn lower(
+                 return chamfer_chain(graph, engine, stop, picks, body, &stock, edges, *size);
+             }
+             let source = lower(graph, body, engine, stop, picks)?;
+-            let cut = blend_checked(graph, engine, stop, source, edges, *size, round)?;
++            // A placed Fillet may have joined the straight pick to a round.
++            let mut base = source;
++            for _ in 0..graph.nodes.len() {
++                if picks.extended_round == Some(base) { break; }
++                let csg::Op::Transform { source: child, .. } = graph.node(base).op else { break };
++                base = child;
++            }
++            let joined_round = !round && picks.extended_round == Some(base);
++            let cut = blend_checked(graph, engine, stop, source, edges, *size, round, joined_round)?;
++            if round && cut.extended { picks.extended_round = Some(cut.node); }
+             count_moves(graph, engine, &mut picks.spread, &cut.moves, stop)?;
+             if cut.uncertain { picks.spread.blend(&cut.stock, &cut.result, cut.change); }
+             return Ok(cut.node);
+@@ -1398,6 +1409,7 @@ fn count_moves(graph: &csg::Graph, engine: &mut MeshEngine, spread: &mut crate::
+ /// A Fillet or a Chamfer cut in triangles on the triangles of `source`, with the checks every
+ /// such cut is held to: what it built, before anything of it is counted ([`BuildPicks`]).
+ struct CheckedBlend {
++    extended: bool,
+     node: csg::NodeId,
+     stock: Arc<TriMesh>,
+     result: Arc<TriMesh>,
+@@ -1410,12 +1422,12 @@ struct CheckedBlend {
+ 
+ fn blend_checked(
+     graph: &mut csg::Graph, engine: &mut MeshEngine, stop: &dyn Fn() -> bool,
+-    source: csg::NodeId, edges: &[P3], size: f64, round: bool,
++    source: csg::NodeId, edges: &[P3], size: f64, round: bool, joined_round: bool,
+ ) -> Result<CheckedBlend, BuildError> {
+     let mesh = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
+-    let blend = crate::finish::blend(graph, source, &mesh, edges, size, round, stop)?;
++    let blend = crate::finish::blend(graph, source, &mesh, edges, size, round, stop, joined_round)?;
+     let result = engine.evaluator.mesh(graph, blend.node, Some(stop)).map_err(|e| build_error(graph, e))?;
+-    crate::finish::check_blend_body(&result, &blend.chains, size, round)?;
++    crate::finish::check_blend_body(&result, &blend, size, round)?;
+     for step in &blend.steps {
+         let stock_m = engine.evaluator.mesh(graph, step.stock, Some(stop)).map_err(|e| build_error(graph, e))?;
+         let res_m = engine.evaluator.mesh(graph, step.result, Some(stop)).map_err(|e| build_error(graph, e))?;
+@@ -1452,7 +1464,7 @@ fn blend_checked(
+         .map_err(|e| crate::finish::mesh_finish_error(e.message))?;
+     }
+     let change = crate::finish::check_blend_bounds(&mesh, &result, size, round)?;
+-    Ok(CheckedBlend { node: blend.node, stock: mesh, result, change, uncertain: blend.uncertain, moves: blend.moves })
++    Ok(CheckedBlend { extended: blend.extended(), node: blend.node, stock: mesh, result, change, uncertain: blend.uncertain, moves: blend.moves })
+ }
+ 
+ /// The words a body built by the chain of N-640 after an end of the exact build other than a
+@@ -1501,7 +1513,7 @@ fn chamfer_chain(
+     let passed_over = engine.forced_end.as_ref().is_some_and(|(_, over)| *over);
+     #[cfg(not(test))]
+     let passed_over = false;
+-    let failure = match blend_checked(graph, engine, stop, source, edges, size, false) {
++    let failure = match blend_checked(graph, engine, stop, source, edges, size, false, false) {
+         Ok(_) if passed_over => BuildError::new("Link 2 passed over (test)."),
+         // Only a cut whose whole run it can check: without the run walked on the exact stock
+         // it cannot say every edge is cut, and goes on to link 4 as `main` would.
+diff --git a/crates/engine/src/shell.rs b/crates/engine/src/shell.rs
+index c87b6c82..d696b483 100644
+--- a/crates/engine/src/shell.rs
++++ b/crates/engine/src/shell.rs
+@@ -14,6 +14,7 @@ const EPS: f64 = 1e-8; // millimetres, in a frame centred on the source
+ 
+ pub(crate) mod aperture;
+ mod direct;
++pub(crate) use direct::bevel_tool;
+ mod mitres;
+ 
+ fn straight(o: &Outline) -> bool {
+diff --git a/crates/engine/src/shell/direct/convex.rs b/crates/engine/src/shell/direct/convex.rs
+index 71dc3c36..367c0ff1 100644
+--- a/crates/engine/src/shell/direct/convex.rs
++++ b/crates/engine/src/shell/direct/convex.rs
+@@ -229,3 +229,43 @@ fn triangulate(
+     }
+     paired(&out).then_some(out)
+ }
++
++// The intersection of supporting half-spaces inside a box enclosing
++// the stock. Plane offsets are relative to the centre of the box.
++pub(crate) fn bevel_tool(
++    stock: &TriMesh,
++    bevels: &[(Vec3d, f64)],
++    stop: &dyn Fn() -> bool,
++) -> Option<TriMesh> {
++    let bb = stock.bounding_box();
++    let center = (bb.min + bb.max) * 0.5;
++    let radius = (bb.max - bb.min).length() * 0.75;
++    let eps = 2e-6;
++    let mut planes: Vec<_> = bevels
++        .iter()
++        .map(|&(n, d)| Plane { n, d, open: false })
++        .collect();
++    for axis in [dvec3(1., 0., 0.), dvec3(0., 1., 0.), dvec3(0., 0., 1.)] {
++        for n in [axis, -axis] {
++            planes.push(Plane {
++                n,
++                d: radius,
++                open: false,
++            });
++        }
++    }
++    let pts = corners(&planes, eps, stop)?;
++    let mut polygons = vec![];
++    for plane in planes {
++        let mut face = pts
++            .iter()
++            .copied()
++            .filter(|&p| plane.distance(p).abs() < eps)
++            .collect::<Vec<_>>();
++        if face.len() >= 3 {
++            order(&mut face, plane.n);
++            polygons.push(face);
++        }
++    }
++    triangulate(polygons, center, eps, stop)
++}
+diff --git a/crates/engine/src/shell/direct/mod.rs b/crates/engine/src/shell/direct/mod.rs
+index 0e80f396..3f79958d 100644
+--- a/crates/engine/src/shell/direct/mod.rs
++++ b/crates/engine/src/shell/direct/mod.rs
+@@ -6,6 +6,7 @@ use makepad_csg_math::{dvec3, Vec3d};
+ 
+ mod cells;
+ mod convex;
++pub(crate) use convex::bevel_tool;
+ 
+ pub(super) const PLANE_TOLERANCE: f64 = 2e-6;
+ 

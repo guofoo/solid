@@ -1,0 +1,27 @@
+date	name	exit	wall_s	cpu_s	passed	failed	ignored	rows	command
+Wed Dec 23 00:32:59 PST 2026	baseline	0	291.93	1135.09	4	0	0	329	cargo test --release --offline -p solid-model --test flare_probe -- --nocapture
+Wed Dec 23 00:37:56 PST 2026	modelFirst	0	13.50	41.60	1	0	0	0	cargo test --release --offline -p solid-model --test chamfer_flare pair_and_trio -- --nocapture
+Wed Dec 23 00:38:22 PST 2026	pairMain	0	13.62	40.75	1	0	0	18	cargo test --release --offline -p solid-model --test flare_probe -- --nocapture
+Wed Dec 23 00:38:36 PST 2026	oldRun	101	1.08	1.26	0	1	0	0	cargo test --release --offline -p solid-model --test chamfer_flare pair_and_trio
+Wed Dec 23 00:38:37 PST 2026	pairHead	0	13.47	41.55	1	0	0	18	cargo test --release --offline -p solid-model --test flare_probe -- --nocapture
+Wed Dec 23 00:38:56 PST 2026	figures	0	2.74	5.89	0	0	0	0	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferflare1/s3/figures.py
+Wed Dec 23 00:39:22 PST 2026	compile	0	41.08	142.17	0	0	0	0	cargo test --release --offline -p solid --no-run
+Wed Dec 23 00:40:07 PST 2026	merged	0	27.90	30.37	1	0	0	630	cargo test --release --offline -p solid-model --test flare_probe -- --nocapture
+Wed Dec 23 00:40:35 PST 2026	gridCheck	0	0.07	0.06	0	0	0	630	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferflare1/s3/verify.py grid
+Wed Dec 23 00:40:35 PST 2026	grid	0	39.16	57.83	8	0	0	630	cargo test --release --offline -p solid-model --test chamfer_flare --test chamfer_weld --no-fail-fast
+Wed Dec 23 00:41:30 PST 2026	files	0	0.06	0.05	0	0	0	0	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferflare1/s3/files.py
+Wed Dec 23 00:41:31 PST 2026	latestreachOut	101	5.32	5.57	0	1	0	0	cargo test --release --offline -p solid-model --test chamfer_flare four_point_trapezoid
+Wed Dec 23 00:41:36 PST 2026	latestreachIn	0	5.38	5.54	1	0	0	0	cargo test --release --offline -p solid-model --test chamfer_flare four_point_trapezoid
+Wed Dec 23 00:41:42 PST 2026	latestcheckOut	101	17.64	47.50	0	1	0	0	cargo test --release --offline -p solid-engine --lib losing_any_one
+Wed Dec 23 00:42:00 PST 2026	latestcheckIn	0	5.75	8.90	1	0	0	0	cargo test --release --offline -p solid-engine --lib losing_any_one
+Wed Dec 23 00:42:06 PST 2026	latestenvelopeOut	101	6.10	8.54	0	1	0	0	cargo test --release --offline -p solid-model --test chamfer_flare named_plate_with_hole_first
+Wed Dec 23 00:42:12 PST 2026	latestenvelopeIn	0	6.51	9.18	1	0	0	0	cargo test --release --offline -p solid-model --test chamfer_flare named_plate_with_hole_first
+Wed Dec 23 00:42:24 PST 2026	noCharge	0	7.29	9.93	1	0	0	24	cargo test --release --offline -p solid-model --test flare_probe -- --nocapture
+Wed Dec 23 00:42:31 PST 2026	fileAudit	0	0.07	0.05	0	0	0	0	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferflare1/s3/files.py
+Wed Dec 23 00:42:42 PST 2026	weights	0	0.24	0.05	0	0	0	0	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferflare1/s3/weights.py
+Wed Dec 23 00:42:32 PST 2026	engine	0	1322.52	2190.13	558	0	0	0	cargo test --release --offline -p solid-engine --no-fail-fast
+Wed Dec 23 01:04:34 PST 2026	model	0	475.23	1550.30	51	0	0	0	cargo test --release --offline -p solid-model --test chamfer_runs --test chamferend --test shell_documents --no-fail-fast
+Wed Dec 23 01:12:29 PST 2026	roundtrip	0	13.00	11.54	1	0	0	0	cargo test --release --offline -p solid-model --test sketch_file_roundtrip every_tracked_part_round_trips
+Wed Dec 23 01:12:42 PST 2026	gate	0	68.12	236.61	0	0	0	39	tools/gate/volumes.sh
+Wed Dec 23 01:13:51 PST 2026	mergedRoots	0	299.24	1163.25	4	0	0	329	cargo test --release --offline -p solid-model --test flare_probe -- --nocapture
+Wed Dec 23 01:18:50 PST 2026	rootsCheck	0	0.06	0.04	0	0	0	0	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/chamferflare1/s3/verify.py roots

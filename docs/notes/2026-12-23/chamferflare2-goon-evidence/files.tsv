@@ -1,0 +1,22 @@
+path	checks	appSourceGuardsDeferred
+CHANGELOG.md	figures checked against pairMain and pairHead, merged	none
+app/src/mass_properties/about.rs	app tests compile only; review runs mass_properties:: and seven guards	source walk, clocks, temp_places, seam
+crates/engine/src/exact.rs	solid-engine crate, gate and roots, chamfer_weld, chamfer_flare	source walk, clocks, temp_places
+crates/engine/src/exact/acceptance.rs	solid-engine crate, gate and roots, chamfer_weld, chamfer_flare	source walk, clocks, temp_places
+crates/engine/src/exact/recipe.rs	solid-engine crate, gate and roots, chamfer_weld, chamfer_flare	source walk, clocks, temp_places
+crates/engine/src/exact/span.rs	solid-engine crate, gate and roots, chamfer_weld, chamfer_flare	source walk, clocks, temp_places
+crates/engine/src/finish.rs	solid-engine crate, gate and roots, chamfer_flare, chamferend and chamfer_runs	source walk, clocks, temp_places
+crates/engine/src/finish/rails.rs	solid-engine crate, gate and roots, chamfer_flare, chamferend and chamfer_runs	source walk, clocks, temp_places
+crates/engine/src/mesh_engine.rs	solid-engine crate, gate and roots, chamfer_flare, chamferend and chamfer_runs	source walk, clocks, temp_places
+crates/engine/src/shell.rs	solid-engine crate, gate and roots, shell_documents and Loft tests	source walk, clocks, temp_places
+crates/engine/src/shell/direct/convex.rs	solid-engine crate, gate and roots, shell_documents and Loft tests	source walk, clocks, temp_places
+crates/engine/src/shell/direct/mod.rs	solid-engine crate, gate and roots, shell_documents and Loft tests	source walk, clocks, temp_places
+crates/model/tests/chamfer_flare/grid.rs	chamfer_flare	source walk, clocks, temp_places
+crates/model/tests/chamfer_flare/hand.rs	chamfer_flare	source walk, clocks, temp_places
+crates/model/tests/chamfer_flare/loft.rs	chamfer_flare	source walk, clocks, temp_places
+crates/model/tests/chamfer_flare/main.rs	chamfer_flare	source walk, clocks, temp_places
+crates/model/tests/chamfer_flare/stock.rs	chamfer_flare	source walk, clocks, temp_places
+crates/model/tests/chamfer_flare/whole_run.rs	chamfer_flare, app tests compile only	source walk, clocks, temp_places
+crates/model/tests/chamfer_runs.rs	chamfer_runs	source walk, clocks, temp_places
+crates/model/tests/chamferend.rs	chamferend	source walk, clocks, temp_places
+crates/model/tests/chamferend/cells.txt	chamferend	none

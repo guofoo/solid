@@ -1,0 +1,670 @@
+number	source
++0.000000	cells HEAD | cells bd5a8c13
++0.000001	cells HEAD | cells bd5a8c13
++0.000002	cells HEAD | cells bd5a8c13
++0.000003	cells HEAD | cells bd5a8c13
++0.000004	cells HEAD | cells bd5a8c13
++0.000005	cells HEAD | cells bd5a8c13
++0.000006	cells HEAD | cells bd5a8c13
++0.000008	cells HEAD | cells bd5a8c13
++0.000009	cells HEAD | cells bd5a8c13
++0.000013	cells HEAD | cells bd5a8c13
++0.000014	cells HEAD | cells bd5a8c13
++0.000016	cells HEAD | cells bd5a8c13
++0.000018	cells HEAD | cells bd5a8c13
++0.000019	cells HEAD | cells bd5a8c13
++0.000021	cells HEAD | cells bd5a8c13
++0.000023	cells HEAD | cells bd5a8c13
++0.000026	cells HEAD | cells bd5a8c13
++0.000030	cells HEAD | cells bd5a8c13
++0.000031	cells HEAD | cells bd5a8c13
++0.000042	cells HEAD | cells bd5a8c13
++0.000043	cells HEAD | cells bd5a8c13
++0.000047	cells HEAD | cells bd5a8c13
++0.000052	cells HEAD | cells bd5a8c13
++0.000053	cells HEAD | cells bd5a8c13
++0.000096	cells HEAD | cells bd5a8c13
++0.000098	cells HEAD | cells bd5a8c13
++0.000961	cells bd5a8c13
++0.001110	cells HEAD
++0.001215	cells HEAD
++0.001311	cells bd5a8c13
++0.001921	cells bd5a8c13
++0.002221	cells HEAD
++0.002228	cells bd5a8c13
++0.002430	cells HEAD
++0.004211	cells bd5a8c13
++0.004358	cells HEAD
++0.004542	cells HEAD
++0.005117	cells bd5a8c13
++0.006245	cells bd5a8c13
++0.006319	cells HEAD
++0.006566	cells HEAD
++0.007695	cells bd5a8c13
++0.007769	cells HEAD
++0.007861	cells HEAD
++0.010233	cells bd5a8c13
++0.012637	cells HEAD
++0.013133	cells HEAD
++0.014369	cells bd5a8c13
++0.017599	cells bd5a8c13
++0.018187	cells bd5a8c13
++0.018774	cells HEAD
++0.019408	cells HEAD
++0.027117	cells HEAD
++0.027648	cells HEAD
++0.028738	cells bd5a8c13
++0.031159	cells bd5a8c13
++0.031747	cells HEAD
++0.032063	cells HEAD
++0.054234	cells HEAD
++0.055296	cells HEAD
++0.069607	cells bd5a8c13
++0.079505	cells HEAD
++0.082622	cells HEAD
++0.124242	cells bd5a8c13
++0.129191	cells HEAD
++0.130749	cells HEAD
+-0.000001	cells HEAD | cells bd5a8c13
+-0.000002	cells HEAD | cells bd5a8c13
+-0.000003	cells HEAD | cells bd5a8c13
+-0.000005	cells HEAD | cells bd5a8c13
+-0.000006	cells HEAD | cells bd5a8c13
+-0.000008	cells HEAD | cells bd5a8c13
+-0.000009	cells HEAD | cells bd5a8c13
+-0.000010	cells HEAD | cells bd5a8c13
+-0.000011	cells HEAD | cells bd5a8c13
+-0.000013	cells HEAD | cells bd5a8c13
+-0.000015	cells HEAD | cells bd5a8c13
+-0.000017	cells HEAD | cells bd5a8c13
+-0.000018	cells HEAD | cells bd5a8c13
+-0.000019	cells HEAD | cells bd5a8c13
+-0.000020	cells HEAD | cells bd5a8c13
+-0.000026	cells HEAD | cells bd5a8c13
+-0.000030	cells HEAD | cells bd5a8c13
+-0.000031	cells HEAD | cells bd5a8c13
+-0.000034	cells HEAD | cells bd5a8c13
+-0.000038	cells HEAD | cells bd5a8c13
+-0.000045	cells HEAD | cells bd5a8c13
+-0.000053	cells HEAD | cells bd5a8c13
+-0.000068	cells HEAD | cells bd5a8c13
+-0.000070	cells HEAD | cells bd5a8c13
+-0.000072	cells HEAD | cells bd5a8c13
+-0.000078	cells HEAD | cells bd5a8c13
+-0.000085	cells HEAD | cells bd5a8c13
+-0.000090	cells HEAD | cells bd5a8c13
+-0.000110	cells HEAD | cells bd5a8c13
+-0.000154	cells HEAD | cells bd5a8c13
+-0.000157	cells HEAD | cells bd5a8c13
+-0.000175	cells HEAD | cells bd5a8c13
+-0.000347	cells HEAD | cells bd5a8c13
+-0.004449	cells bd5a8c13
+-0.008345	cells bd5a8c13
+-0.008899	cells bd5a8c13
+-0.043549	cells bd5a8c13
+-0.087098	cells bd5a8c13
+-0.174421	cells bd5a8c13
+-0.456029	cells bd5a8c13
+-0.912058	cells bd5a8c13
+0.867109	cells HEAD | cells bd5a8c13
+0.867110	cells HEAD | cells bd5a8c13
+0.871319	cells bd5a8c13
+0.8713193970907014	torusBefore
+0.871466	cells HEAD
+0.8714663007558556	torusAfter
+0.872006	cells HEAD | cells bd5a8c13
+0.872020	cells HEAD | cells bd5a8c13
+0.8733169051847653	torusBefore
+0.873317	cells bd5a8c13
+0.876548	cells HEAD
+0.8765481275622733	torusAfter
+1.774816	cells HEAD | cells bd5a8c13
+1.774817	cells HEAD | cells bd5a8c13
+1.777264	cells HEAD | cells bd5a8c13
+1.777269	cells HEAD | cells bd5a8c13
+1.782511	cells bd5a8c13
+1.7825110611593118	torusBefore
+1.782584512984613	torusAfter
+1.782585	cells HEAD
+1.7835098152427236	torusBefore
+1.783510	cells bd5a8c13
+1.785125	cells HEAD
+1.7851254264096497	torusAfter
+10086.281	base k1Trio kernelStock handV | base k1Trio mesh handV | base k1Trio ordinary handV | head k1Trio kernelStock handV | head k1Trio mesh handV | head k1Trio ordinary handV
+10086.281236	base k1Trio kernelStock handV | base k1Trio mesh handV | base k1Trio ordinary handV | head k1Trio kernelStock handV | head k1Trio mesh handV | head k1Trio ordinary handV
+10086.281236171715	base k1Trio kernelStock handV | base k1Trio mesh handV | base k1Trio ordinary handV | head k1Trio kernelStock handV | head k1Trio mesh handV | head k1Trio ordinary handV
+10086.3	base k1Trio kernelStock handV | base k1Trio mesh handV | base k1Trio ordinary handV | head k1Trio kernelStock handV | head k1Trio mesh handV | head k1Trio ordinary handV
+10086.4	base k1Trio kernelStock rawV | base k1Trio kernelStock v | head k1Trio kernelStock rawV | head k1Trio kernelStock v | head k1Trio mesh v | head k1Trio ordinary v
+10086.401616	base k1Trio kernelStock rawV | head k1Trio kernelStock rawV
+10086.401616164208	base k1Trio kernelStock rawV | head k1Trio kernelStock rawV
+10086.402	base k1Trio kernelStock rawV | head k1Trio kernelStock rawV
+10086.420579	base k1Trio kernelStock v | head k1Trio kernelStock v
+10086.42057921073	base k1Trio kernelStock v | head k1Trio kernelStock v
+10086.421	base k1Trio kernelStock v | head k1Trio kernelStock v
+10086.430	head k1Trio mesh v | head k1Trio ordinary v
+10086.430113631111	head k1Trio mesh v | head k1Trio ordinary v
+10086.430114	head k1Trio mesh v | head k1Trio ordinary v
+10087.2	head k1Trio mesh rawV | head k1Trio ordinary rawV
+10087.217	head k1Trio mesh rawV | head k1Trio ordinary rawV
+10087.21729663557	head k1Trio mesh rawV | head k1Trio ordinary rawV
+10087.217297	head k1Trio mesh rawV | head k1Trio ordinary rawV
+10090.058	base k1Trio kernelStock pickedV | base k1Trio mesh pickedV | base k1Trio ordinary pickedV | head k1Trio kernelStock pickedV | head k1Trio mesh pickedV | head k1Trio ordinary pickedV
+10090.058449	base k1Trio kernelStock pickedV | base k1Trio mesh pickedV | base k1Trio ordinary pickedV | head k1Trio kernelStock pickedV | head k1Trio mesh pickedV | head k1Trio ordinary pickedV
+10090.05844918652	base k1Trio kernelStock pickedV | base k1Trio mesh pickedV | base k1Trio ordinary pickedV | head k1Trio kernelStock pickedV | head k1Trio mesh pickedV | head k1Trio ordinary pickedV
+10090.1	base k1Trio kernelStock pickedV | base k1Trio mesh pickedV | base k1Trio ordinary pickedV | head k1Trio kernelStock pickedV | head k1Trio mesh pickedV | head k1Trio ordinary pickedV
+10090.286	base k1Trio mesh v | base k1Trio ordinary v
+10090.286156597102	base k1Trio mesh v | base k1Trio ordinary v
+10090.286157	base k1Trio mesh v | base k1Trio ordinary v
+10090.3	base k1Trio mesh v | base k1Trio ordinary v
+10091.0	base k1Trio mesh rawV | base k1Trio ordinary rawV
+10091.04665271211	base k1Trio mesh rawV | base k1Trio ordinary rawV
+10091.046653	base k1Trio mesh rawV | base k1Trio ordinary rawV
+10091.047	base k1Trio mesh rawV | base k1Trio ordinary rawV
+10124.6	base savedTrio kernelStock handV | base savedTrio mesh handV | base savedTrio ordinary handV | head savedTrio kernelStock handV | head savedTrio mesh handV | head savedTrio ordinary handV
+10124.648572932227	base savedTrio kernelStock handV | base savedTrio mesh handV | base savedTrio ordinary handV | head savedTrio kernelStock handV | head savedTrio mesh handV | head savedTrio ordinary handV
+10124.648573	base savedTrio kernelStock handV | base savedTrio mesh handV | base savedTrio ordinary handV | head savedTrio kernelStock handV | head savedTrio mesh handV | head savedTrio ordinary handV
+10124.649	base savedTrio kernelStock handV | base savedTrio mesh handV | base savedTrio ordinary handV | head savedTrio kernelStock handV | head savedTrio mesh handV | head savedTrio ordinary handV
+10124.699	base savedTrio kernelStock v | base savedTrio ordinary v | head savedTrio kernelStock v | head savedTrio ordinary v
+10124.699157984121	base savedTrio kernelStock v | base savedTrio ordinary v | head savedTrio kernelStock v | head savedTrio ordinary v
+10124.699158	base savedTrio kernelStock v | base savedTrio ordinary v | head savedTrio kernelStock v | head savedTrio ordinary v
+10124.7	base savedTrio kernelStock v | base savedTrio ordinary v | head savedTrio kernelStock v | head savedTrio mesh v | head savedTrio ordinary v
+10124.724584702968	head savedTrio mesh v
+10124.724585	head savedTrio mesh v
+10124.725	head savedTrio mesh v
+10124.970882	base savedTrio kernelStock rawV | base savedTrio ordinary rawV | head savedTrio kernelStock rawV | head savedTrio ordinary rawV
+10124.970882467069	base savedTrio kernelStock rawV | base savedTrio ordinary rawV | head savedTrio kernelStock rawV | head savedTrio ordinary rawV
+10124.971	base savedTrio kernelStock rawV | base savedTrio ordinary rawV | head savedTrio kernelStock rawV | head savedTrio ordinary rawV
+10125.0	base savedTrio kernelStock rawV | base savedTrio ordinary rawV | head savedTrio kernelStock rawV | head savedTrio ordinary rawV
+10125.497	head savedTrio mesh rawV
+10125.497141	head savedTrio mesh rawV
+10125.49714112283	head savedTrio mesh rawV
+10125.5	head savedTrio mesh rawV
+10128.4	base savedTrio kernelStock pickedV | base savedTrio mesh pickedV | base savedTrio ordinary pickedV | head savedTrio kernelStock pickedV | head savedTrio mesh pickedV | head savedTrio ordinary pickedV
+10128.425785775857	base savedTrio kernelStock pickedV | base savedTrio mesh pickedV | base savedTrio ordinary pickedV | head savedTrio kernelStock pickedV | head savedTrio mesh pickedV | head savedTrio ordinary pickedV
+10128.425786	base savedTrio kernelStock pickedV | base savedTrio mesh pickedV | base savedTrio ordinary pickedV | head savedTrio kernelStock pickedV | head savedTrio mesh pickedV | head savedTrio ordinary pickedV
+10128.426	base savedTrio kernelStock pickedV | base savedTrio mesh pickedV | base savedTrio ordinary pickedV | head savedTrio kernelStock pickedV | head savedTrio mesh pickedV | head savedTrio ordinary pickedV
+10128.551510	base savedTrio mesh v
+10128.551510087394	base savedTrio mesh v
+10128.552	base savedTrio mesh v
+10128.6	base savedTrio mesh v
+10129.3	base savedTrio mesh rawV
+10129.326	base savedTrio mesh rawV
+10129.326497	base savedTrio mesh rawV
+10129.326497199383	base savedTrio mesh rawV
+10870.78990568037	base k1Pair kernelStock rawV | base savedPair kernelStock rawV | base savedPair ordinary rawV | head k1Pair kernelStock rawV | head savedPair kernelStock rawV | head savedPair ordinary rawV
+10870.789906	base k1Pair kernelStock rawV | base savedPair kernelStock rawV | base savedPair ordinary rawV | head k1Pair kernelStock rawV | head savedPair kernelStock rawV | head savedPair ordinary rawV
+10870.790	base k1Pair kernelStock rawV | base savedPair kernelStock rawV | base savedPair ordinary rawV | head k1Pair kernelStock rawV | head savedPair kernelStock rawV | head savedPair ordinary rawV
+10870.8	base k1Pair kernelStock rawV | base savedPair kernelStock rawV | base savedPair ordinary rawV | head k1Pair kernelStock rawV | head savedPair kernelStock rawV | head savedPair ordinary rawV
+10871.6	head k1Pair mesh rawV | head k1Pair mesh v | head k1Pair ordinary rawV | head k1Pair ordinary v | head savedPair mesh rawV | head savedPair mesh v
+10871.61473258255	head savedPair mesh rawV
+10871.614732582575	head k1Pair mesh rawV | head k1Pair ordinary rawV
+10871.614733	head k1Pair mesh rawV | head k1Pair ordinary rawV | head savedPair mesh rawV
+10871.615	head k1Pair mesh rawV | head k1Pair ordinary rawV | head savedPair mesh rawV
+10871.631	head savedPair mesh v
+10871.63117973236	head savedPair mesh v
+10871.631180	head savedPair mesh v
+10871.638776959579	head k1Pair mesh v | head k1Pair ordinary v
+10871.638777	head k1Pair mesh v | head k1Pair ordinary v
+10871.639	head k1Pair mesh v | head k1Pair ordinary v
+10871.666	base k1Pair kernelStock v | base savedPair kernelStock v | base savedPair ordinary v | head k1Pair kernelStock v | head savedPair kernelStock v | head savedPair ordinary v
+10871.666050	base k1Pair kernelStock v | base savedPair kernelStock v | base savedPair ordinary v | head k1Pair kernelStock v | head savedPair kernelStock v | head savedPair ordinary v
+10871.66605016306	base k1Pair kernelStock v | base savedPair kernelStock v | base savedPair ordinary v | head k1Pair kernelStock v | head savedPair kernelStock v | head savedPair ordinary v
+10871.675811	base k1Pair kernelStock handV | base k1Pair mesh handV | base k1Pair ordinary handV | base savedPair kernelStock handV | base savedPair mesh handV | base savedPair ordinary handV | head k1Pair kernelStock handV | head k1Pair mesh handV | head k1Pair ordinary handV | head savedPair kernelStock handV | head savedPair mesh handV | head savedPair ordinary handV
+10871.675811393292	base k1Pair kernelStock handV | base k1Pair mesh handV | base k1Pair ordinary handV | base savedPair kernelStock handV | base savedPair mesh handV | base savedPair ordinary handV | head k1Pair kernelStock handV | head k1Pair mesh handV | head k1Pair ordinary handV | head savedPair kernelStock handV | head savedPair mesh handV | head savedPair ordinary handV
+10871.676	base k1Pair kernelStock handV | base k1Pair mesh handV | base k1Pair ordinary handV | base savedPair kernelStock handV | base savedPair mesh handV | base savedPair ordinary handV | head k1Pair kernelStock handV | head k1Pair mesh handV | head k1Pair ordinary handV | head savedPair kernelStock handV | head savedPair mesh handV | head savedPair ordinary handV
+10871.7	base k1Pair kernelStock handV | base k1Pair kernelStock v | base k1Pair mesh handV | base k1Pair ordinary handV | base savedPair kernelStock handV | base savedPair kernelStock v | base savedPair mesh handV | base savedPair ordinary handV | base savedPair ordinary v | head k1Pair kernelStock handV | head k1Pair kernelStock v | head k1Pair mesh handV | head k1Pair ordinary handV | head savedPair kernelStock handV | head savedPair kernelStock v | head savedPair mesh handV | head savedPair ordinary handV | head savedPair ordinary v
+10875.4	base k1Pair mesh rawV | base k1Pair ordinary rawV | base savedPair mesh rawV
+10875.444	base k1Pair mesh rawV | base k1Pair ordinary rawV | base savedPair mesh rawV
+10875.444088659111	base k1Pair mesh rawV | base k1Pair ordinary rawV | base savedPair mesh rawV
+10875.444089	base k1Pair mesh rawV | base k1Pair ordinary rawV | base savedPair mesh rawV
+10875.453	base k1Pair kernelStock pickedV | base k1Pair mesh pickedV | base k1Pair ordinary pickedV | base savedPair kernelStock pickedV | base savedPair mesh pickedV | base savedPair ordinary pickedV | head k1Pair kernelStock pickedV | head k1Pair mesh pickedV | head k1Pair ordinary pickedV | head savedPair kernelStock pickedV | head savedPair mesh pickedV | head savedPair ordinary pickedV
+10875.453024	base k1Pair kernelStock pickedV | base k1Pair mesh pickedV | base k1Pair ordinary pickedV | base savedPair kernelStock pickedV | base savedPair mesh pickedV | base savedPair ordinary pickedV | head k1Pair kernelStock pickedV | head k1Pair mesh pickedV | head k1Pair ordinary pickedV | head savedPair kernelStock pickedV | head savedPair mesh pickedV | head savedPair ordinary pickedV
+10875.453024236971	base k1Pair kernelStock pickedV | base k1Pair mesh pickedV | base k1Pair ordinary pickedV | base savedPair kernelStock pickedV | base savedPair mesh pickedV | base savedPair ordinary pickedV | head k1Pair kernelStock pickedV | head k1Pair mesh pickedV | head k1Pair ordinary pickedV | head savedPair kernelStock pickedV | head savedPair mesh pickedV | head savedPair ordinary pickedV
+10875.5	base k1Pair kernelStock pickedV | base k1Pair mesh pickedV | base k1Pair mesh v | base k1Pair ordinary pickedV | base k1Pair ordinary v | base savedPair kernelStock pickedV | base savedPair mesh pickedV | base savedPair mesh v | base savedPair ordinary pickedV | head k1Pair kernelStock pickedV | head k1Pair mesh pickedV | head k1Pair ordinary pickedV | head savedPair kernelStock pickedV | head savedPair mesh pickedV | head savedPair ordinary pickedV
+10875.508908	base k1Pair mesh v | base k1Pair ordinary v
+10875.508908143993	base k1Pair mesh v | base k1Pair ordinary v
+10875.508913	base savedPair mesh v
+10875.508913216165	base savedPair mesh v
+10875.509	base k1Pair mesh v | base k1Pair ordinary v | base savedPair mesh v
+13.829008	cells HEAD | cells bd5a8c13
+13.829024	cells HEAD | cells bd5a8c13
+13.898615584970685	torusBefore
+13.898616	cells bd5a8c13
+13.908513	cells HEAD
+13.908513401125674	torusAfter
+13.973070	cells bd5a8c13
+13.973070482868934	torusBefore
+13273.4	head k2Pair mesh rawA | head k2Pair ordinary rawA
+13273.404835	head k2Pair mesh rawA | head k2Pair ordinary rawA
+13273.404835266974	head k2Pair mesh rawA | head k2Pair ordinary rawA
+13273.405	head k2Pair mesh rawA | head k2Pair ordinary rawA
+13273.464	head k2Pair mesh a | head k2Pair ordinary a
+13273.464237	head k2Pair mesh a | head k2Pair ordinary a
+13273.464237019873	head k2Pair mesh a | head k2Pair ordinary a
+13273.5	base k2Pair kernelStock handA | base k2Pair mesh handA | base k2Pair ordinary handA | head k2Pair kernelStock handA | head k2Pair mesh a | head k2Pair mesh handA | head k2Pair ordinary a | head k2Pair ordinary handA
+13273.521	base k2Pair kernelStock handA | base k2Pair mesh handA | base k2Pair ordinary handA | head k2Pair kernelStock handA | head k2Pair mesh handA | head k2Pair ordinary handA
+13273.52113878247	base k2Pair kernelStock handA | base k2Pair mesh handA | base k2Pair ordinary handA | head k2Pair kernelStock handA | head k2Pair mesh handA | head k2Pair ordinary handA
+13273.521139	base k2Pair kernelStock handA | base k2Pair mesh handA | base k2Pair ordinary handA | head k2Pair kernelStock handA | head k2Pair mesh handA | head k2Pair ordinary handA
+13276.276587	base k2Pair kernelStock rawA | head k2Pair kernelStock rawA
+13276.276587171844	base k2Pair kernelStock rawA | head k2Pair kernelStock rawA
+13276.277	base k2Pair kernelStock rawA | head k2Pair kernelStock rawA
+13276.3	base k2Pair kernelStock rawA | head k2Pair kernelStock rawA
+13276.7	base k2Pair kernelStock a | head k2Pair kernelStock a
+13276.736603	base k2Pair kernelStock a | head k2Pair kernelStock a
+13276.736603217298	base k2Pair kernelStock a | head k2Pair kernelStock a
+13276.737	base k2Pair kernelStock a | head k2Pair kernelStock a
+13291.0	base k2Pair kernelStock pickedA | base k2Pair mesh pickedA | base k2Pair ordinary pickedA | head k2Pair kernelStock pickedA | head k2Pair mesh pickedA | head k2Pair ordinary pickedA
+13291.021988	base k2Pair kernelStock pickedA | base k2Pair mesh pickedA | base k2Pair ordinary pickedA | head k2Pair kernelStock pickedA | head k2Pair mesh pickedA | head k2Pair ordinary pickedA
+13291.021988465905	base k2Pair kernelStock pickedA | base k2Pair mesh pickedA | base k2Pair ordinary pickedA | head k2Pair kernelStock pickedA | head k2Pair mesh pickedA | head k2Pair ordinary pickedA
+13291.022	base k2Pair kernelStock pickedA | base k2Pair mesh pickedA | base k2Pair ordinary pickedA | head k2Pair kernelStock pickedA | head k2Pair mesh pickedA | head k2Pair ordinary pickedA
+13297.179	base k2Pair mesh rawA | base k2Pair ordinary rawA
+13297.179463753673	base k2Pair mesh rawA | base k2Pair ordinary rawA
+13297.179464	base k2Pair mesh rawA | base k2Pair ordinary rawA
+13297.2	base k2Pair mesh rawA | base k2Pair ordinary rawA
+13297.288541887325	base k2Pair mesh a | base k2Pair ordinary a
+13297.288542	base k2Pair mesh a | base k2Pair ordinary a
+13297.289	base k2Pair mesh a | base k2Pair ordinary a
+13297.3	base k2Pair mesh a | base k2Pair ordinary a
+14.147491	cells HEAD | cells bd5a8c13
+14.147544	cells HEAD | cells bd5a8c13
+14.230113	cells HEAD
+14.230113138939487	torusAfter
+15628.8	head k2Trio mesh rawA | head k2Trio ordinary rawA
+15628.828	head k2Trio mesh rawA | head k2Trio ordinary rawA
+15628.828274558955	head k2Trio mesh rawA | head k2Trio ordinary rawA
+15628.828275	head k2Trio mesh rawA | head k2Trio ordinary rawA
+15629.555559764258	base k2Trio kernelStock handA | base k2Trio mesh handA | base k2Trio ordinary handA | head k2Trio kernelStock handA | head k2Trio mesh handA | head k2Trio ordinary handA
+15629.555560	base k2Trio kernelStock handA | base k2Trio mesh handA | base k2Trio ordinary handA | head k2Trio kernelStock handA | head k2Trio mesh handA | head k2Trio ordinary handA
+15629.556	base k2Trio kernelStock handA | base k2Trio mesh handA | base k2Trio ordinary handA | head k2Trio kernelStock handA | head k2Trio mesh handA | head k2Trio ordinary handA
+15629.6	base k2Trio kernelStock handA | base k2Trio mesh handA | base k2Trio ordinary handA | head k2Trio kernelStock handA | head k2Trio mesh handA | head k2Trio ordinary handA
+15629.956	head k2Trio mesh a | head k2Trio ordinary a
+15629.95644685753	head k2Trio mesh a | head k2Trio ordinary a
+15629.956447	head k2Trio mesh a | head k2Trio ordinary a
+15630.0	head k2Trio mesh a | head k2Trio ordinary a
+15631.664811556084	base k2Trio kernelStock rawA | head k2Trio kernelStock rawA
+15631.664812	base k2Trio kernelStock rawA | head k2Trio kernelStock rawA
+15631.665	base k2Trio kernelStock rawA | head k2Trio kernelStock rawA
+15631.7	base k2Trio kernelStock rawA | head k2Trio kernelStock rawA
+15633.194	base k2Trio kernelStock a | head k2Trio kernelStock a
+15633.194187	base k2Trio kernelStock a | head k2Trio kernelStock a
+15633.194187303083	base k2Trio kernelStock a | head k2Trio kernelStock a
+15633.2	base k2Trio kernelStock a | head k2Trio kernelStock a
+15647.055	base k2Trio kernelStock pickedA | base k2Trio mesh pickedA | base k2Trio ordinary pickedA | head k2Trio kernelStock pickedA | head k2Trio mesh pickedA | head k2Trio ordinary pickedA
+15647.055358	base k2Trio kernelStock pickedA | base k2Trio mesh pickedA | base k2Trio ordinary pickedA | head k2Trio kernelStock pickedA | head k2Trio mesh pickedA | head k2Trio ordinary pickedA
+15647.055358264832	base k2Trio kernelStock pickedA | base k2Trio mesh pickedA | base k2Trio ordinary pickedA | head k2Trio kernelStock pickedA | head k2Trio mesh pickedA | head k2Trio ordinary pickedA
+15647.1	base k2Trio kernelStock pickedA | base k2Trio mesh pickedA | base k2Trio ordinary pickedA | head k2Trio kernelStock pickedA | head k2Trio mesh pickedA | head k2Trio ordinary pickedA
+15652.6	base k2Trio mesh rawA | base k2Trio ordinary rawA
+15652.602903	base k2Trio mesh rawA | base k2Trio ordinary rawA
+15652.602903045647	base k2Trio mesh rawA | base k2Trio ordinary rawA
+15652.603	base k2Trio mesh rawA | base k2Trio ordinary rawA
+15653.783	base k2Trio mesh a | base k2Trio ordinary a
+15653.783172	base k2Trio mesh a | base k2Trio ordinary a
+15653.783172017476	base k2Trio mesh a | base k2Trio ordinary a
+15653.8	base k2Trio mesh a | base k2Trio ordinary a
+16.527546	cells HEAD | cells bd5a8c13
+16.527631	cells HEAD | cells bd5a8c13
+16.532747	cells bd5a8c13
+16.532747288234532	torusBefore
+16.533949	cells HEAD
+16.533949460383155	torusAfter
+16.55258576342021	torusBefore
+16.552586	cells bd5a8c13
+16.596057	cells HEAD | cells bd5a8c13
+16.596135	cells HEAD | cells bd5a8c13
+16.602700946605182	torusAfter
+16.602701	cells HEAD
+2.018137	cells HEAD | cells bd5a8c13
+2.018153	cells HEAD | cells bd5a8c13
+2.020074	cells bd5a8c13
+2.020074203159311	torusBefore
+2.0203735307150055	torusAfter
+2.020374	cells HEAD
+2.0262928816955537	torusBefore
+2.026293	cells bd5a8c13
+2.035175	cells HEAD | cells bd5a8c13
+2.035192	cells HEAD | cells bd5a8c13
+2.0376217438606545	torusAfter
+2.037622	cells HEAD
+2.172485	cells HEAD | cells bd5a8c13
+2.172499	cells HEAD | cells bd5a8c13
+2.173683	cells HEAD | cells bd5a8c13
+2.173702	cells HEAD | cells bd5a8c13
+2.364296	cells HEAD | cells bd5a8c13
+2.364305	cells HEAD | cells bd5a8c13
+2.413745	cells HEAD | cells bd5a8c13
+2.413750	cells HEAD | cells bd5a8c13
+2.414271	cells HEAD | cells bd5a8c13
+2.414383	cells HEAD | cells bd5a8c13
+2.414385	cells HEAD | cells bd5a8c13
+2.427384	cells HEAD | cells bd5a8c13
+2.427499	cells HEAD | cells bd5a8c13
+2.427504	cells HEAD | cells bd5a8c13
+2.427510	cells HEAD | cells bd5a8c13
+2.428103	cells HEAD | cells bd5a8c13
+2.428112	cells HEAD | cells bd5a8c13
+20.250919	cells HEAD | cells bd5a8c13
+20.250965	cells HEAD | cells bd5a8c13
+20.284327	cells HEAD | cells bd5a8c13
+20.284370	cells HEAD | cells bd5a8c13
+22.027922	cells HEAD | cells bd5a8c13
+22.027961	cells HEAD | cells bd5a8c13
+22.496920	cells HEAD | cells bd5a8c13
+22.496921	cells HEAD | cells bd5a8c13
+22.500000	cells HEAD | cells bd5a8c13
+22.508367	cells HEAD | cells bd5a8c13
+22.616667	cells HEAD | cells bd5a8c13
+22.625459	cells HEAD | cells bd5a8c13
+22.625462	cells HEAD | cells bd5a8c13
+22.625482	cells HEAD | cells bd5a8c13
+22.642163	cells HEAD | cells bd5a8c13
+22.642185	cells HEAD | cells bd5a8c13
+28.374688	cells HEAD | cells bd5a8c13
+28.374696	cells HEAD | cells bd5a8c13
+28.498929593828507	torusBefore
+28.498930	cells bd5a8c13
+28.50387850186962	torusAfter
+28.503879	cells HEAD
+28.533929	cells HEAD | cells bd5a8c13
+28.533955	cells HEAD | cells bd5a8c13
+28.536157	cells bd5a8c13
+28.536157042748528	torusBefore
+28.664678	cells HEAD
+28.664678370798356	torusAfter
+3.462303	cells HEAD | cells bd5a8c13
+3.462312	cells HEAD | cells bd5a8c13
+3.479911	cells bd5a8c13
+3.4799114866764285	torusBefore
+3.4810867159540066	torusAfter
+3.481087	cells HEAD
+3.4932676207099576	torusBefore
+3.493268	cells bd5a8c13
+3.501613	cells HEAD | cells bd5a8c13
+3.501643	cells HEAD | cells bd5a8c13
+3.521020814703661	torusAfter
+3.521021	cells HEAD
+32.212558	cells HEAD | cells bd5a8c13
+32.212904	cells HEAD | cells bd5a8c13
+32.241642	cells bd5a8c13
+32.24164227694564	torusBefore
+32.267138	cells HEAD
+32.26713842678873	torusAfter
+32.420686	cells bd5a8c13
+32.42068610699789	torusBefore
+33.332634	cells HEAD | cells bd5a8c13
+33.332744	cells HEAD | cells bd5a8c13
+33.388040	cells HEAD
+33.388040219346294	torusAfter
+3318.351	head k1Pair mesh rawA | head k1Pair ordinary rawA | head savedPair mesh rawA
+3318.3512088167413	head savedPair mesh rawA
+3318.3512088167436	head k1Pair mesh rawA | head k1Pair ordinary rawA
+3318.351209	head k1Pair mesh rawA | head k1Pair ordinary rawA | head savedPair mesh rawA
+3318.366	head k1Pair mesh a | head k1Pair ordinary a | head savedPair mesh a
+3318.366059	head k1Pair mesh a | head k1Pair ordinary a
+3318.366059254968	head k1Pair mesh a | head k1Pair ordinary a
+3318.3660655668937	head savedPair mesh a
+3318.366066	head savedPair mesh a
+3318.380	base k1Pair kernelStock handA | base k1Pair mesh handA | base k1Pair ordinary handA | base savedPair kernelStock handA | base savedPair mesh handA | base savedPair ordinary handA | head k1Pair kernelStock handA | head k1Pair mesh handA | head k1Pair ordinary handA | head savedPair kernelStock handA | head savedPair mesh handA | head savedPair ordinary handA
+3318.3802846956173	base k1Pair kernelStock handA | base k1Pair mesh handA | base k1Pair ordinary handA | base savedPair kernelStock handA | base savedPair mesh handA | base savedPair ordinary handA | head k1Pair kernelStock handA | head k1Pair mesh handA | head k1Pair ordinary handA | head savedPair kernelStock handA | head savedPair mesh handA | head savedPair ordinary handA
+3318.380285	base k1Pair kernelStock handA | base k1Pair mesh handA | base k1Pair ordinary handA | base savedPair kernelStock handA | base savedPair mesh handA | base savedPair ordinary handA | head k1Pair kernelStock handA | head k1Pair mesh handA | head k1Pair ordinary handA | head savedPair kernelStock handA | head savedPair mesh handA | head savedPair ordinary handA
+3318.4	base k1Pair kernelStock handA | base k1Pair mesh handA | base k1Pair ordinary handA | base savedPair kernelStock handA | base savedPair mesh handA | base savedPair ordinary handA | head k1Pair kernelStock handA | head k1Pair mesh a | head k1Pair mesh handA | head k1Pair mesh rawA | head k1Pair ordinary a | head k1Pair ordinary handA | head k1Pair ordinary rawA | head savedPair kernelStock handA | head savedPair mesh a | head savedPair mesh handA | head savedPair mesh rawA | head savedPair ordinary handA
+3318.7	base k1Pair kernelStock rawA | base savedPair kernelStock rawA | base savedPair ordinary rawA | head k1Pair kernelStock rawA | head savedPair kernelStock rawA | head savedPair ordinary rawA
+3318.711	base k1Pair kernelStock rawA | base savedPair kernelStock rawA | base savedPair ordinary rawA | head k1Pair kernelStock rawA | head savedPair kernelStock rawA | head savedPair ordinary rawA
+3318.711180	base k1Pair kernelStock rawA | base savedPair kernelStock rawA | base savedPair ordinary rawA | head k1Pair kernelStock rawA | head savedPair kernelStock rawA | head savedPair ordinary rawA
+3318.7111803856815	base k1Pair kernelStock rawA | base savedPair kernelStock rawA | base savedPair ordinary rawA | head k1Pair kernelStock rawA | head savedPair kernelStock rawA | head savedPair ordinary rawA
+3319.0966935236243	base k1Pair kernelStock a | base savedPair kernelStock a | base savedPair ordinary a | head k1Pair kernelStock a | head savedPair kernelStock a | head savedPair ordinary a
+3319.096694	base k1Pair kernelStock a | base savedPair kernelStock a | base savedPair ordinary a | head k1Pair kernelStock a | head savedPair kernelStock a | head savedPair ordinary a
+3319.097	base k1Pair kernelStock a | base savedPair kernelStock a | base savedPair ordinary a | head k1Pair kernelStock a | head savedPair kernelStock a | head savedPair ordinary a
+3319.1	base k1Pair kernelStock a | base savedPair kernelStock a | base savedPair ordinary a | head k1Pair kernelStock a | head savedPair kernelStock a | head savedPair ordinary a
+3322.755	base k1Pair kernelStock pickedA | base k1Pair mesh pickedA | base k1Pair ordinary pickedA | base savedPair kernelStock pickedA | base savedPair mesh pickedA | base savedPair ordinary pickedA | head k1Pair kernelStock pickedA | head k1Pair mesh pickedA | head k1Pair ordinary pickedA | head savedPair kernelStock pickedA | head savedPair mesh pickedA | head savedPair ordinary pickedA
+3322.755497	base k1Pair kernelStock pickedA | base k1Pair mesh pickedA | base k1Pair ordinary pickedA | base savedPair kernelStock pickedA | base savedPair mesh pickedA | base savedPair ordinary pickedA | head k1Pair kernelStock pickedA | head k1Pair mesh pickedA | head k1Pair ordinary pickedA | head savedPair kernelStock pickedA | head savedPair mesh pickedA | head savedPair ordinary pickedA
+3322.7554971164764	base k1Pair kernelStock pickedA | base k1Pair mesh pickedA | base k1Pair ordinary pickedA | base savedPair kernelStock pickedA | base savedPair mesh pickedA | base savedPair ordinary pickedA | head k1Pair kernelStock pickedA | head k1Pair mesh pickedA | head k1Pair ordinary pickedA | head savedPair kernelStock pickedA | head savedPair mesh pickedA | head savedPair ordinary pickedA
+3322.8	base k1Pair kernelStock pickedA | base k1Pair mesh pickedA | base k1Pair ordinary pickedA | base savedPair kernelStock pickedA | base savedPair mesh pickedA | base savedPair ordinary pickedA | head k1Pair kernelStock pickedA | head k1Pair mesh pickedA | head k1Pair ordinary pickedA | head savedPair kernelStock pickedA | head savedPair mesh pickedA | head savedPair ordinary pickedA
+3324.2948659384183	base k1Pair mesh rawA | base k1Pair ordinary rawA
+3324.294865938421	base savedPair mesh rawA
+3324.294866	base k1Pair mesh rawA | base k1Pair ordinary rawA | base savedPair mesh rawA
+3324.295	base k1Pair mesh rawA | base k1Pair ordinary rawA | base savedPair mesh rawA
+3324.3	base k1Pair mesh a | base k1Pair mesh rawA | base k1Pair ordinary a | base k1Pair ordinary rawA | base savedPair mesh a | base savedPair mesh rawA
+3324.322	base k1Pair mesh a | base k1Pair ordinary a | base savedPair mesh a
+3324.322134547878	base savedPair mesh a
+3324.322135	base k1Pair mesh a | base k1Pair ordinary a | base savedPair mesh a
+3324.322135471831	base k1Pair mesh a | base k1Pair ordinary a
+34.789238	cells HEAD | cells bd5a8c13
+34.789291	cells HEAD | cells bd5a8c13
+34.866172	cells HEAD | cells bd5a8c13
+34.866217	cells HEAD | cells bd5a8c13
+37.826805	cells HEAD | cells bd5a8c13
+37.826810	cells HEAD | cells bd5a8c13
+3792.4	base savedTrio kernelStock handA | base savedTrio mesh handA | base savedTrio ordinary handA | head savedTrio kernelStock handA | head savedTrio mesh handA | head savedTrio mesh rawA | head savedTrio ordinary handA
+3792.426	base savedTrio kernelStock handA | base savedTrio mesh handA | base savedTrio ordinary handA | head savedTrio kernelStock handA | head savedTrio mesh handA | head savedTrio ordinary handA
+3792.4261745308554	base savedTrio kernelStock handA | base savedTrio mesh handA | base savedTrio ordinary handA | head savedTrio kernelStock handA | head savedTrio mesh handA | head savedTrio ordinary handA
+3792.426175	base savedTrio kernelStock handA | base savedTrio mesh handA | base savedTrio ordinary handA | head savedTrio kernelStock handA | head savedTrio mesh handA | head savedTrio ordinary handA
+3792.438	head savedTrio mesh rawA
+3792.438021	head savedTrio mesh rawA
+3792.438021432826	head savedTrio mesh rawA
+3792.7	base savedTrio kernelStock rawA | base savedTrio ordinary rawA | head savedTrio kernelStock rawA | head savedTrio mesh a | head savedTrio ordinary rawA
+3792.728879	head savedTrio mesh a
+3792.728879364752	head savedTrio mesh a
+3792.729	head savedTrio mesh a
+3792.730898	base savedTrio kernelStock rawA | base savedTrio ordinary rawA | head savedTrio kernelStock rawA | head savedTrio ordinary rawA
+3792.730898035017	base savedTrio kernelStock rawA | base savedTrio ordinary rawA | head savedTrio kernelStock rawA | head savedTrio ordinary rawA
+3792.731	base savedTrio kernelStock rawA | base savedTrio ordinary rawA | head savedTrio kernelStock rawA | head savedTrio ordinary rawA
+3793.254	base savedTrio kernelStock a | base savedTrio ordinary a | head savedTrio kernelStock a | head savedTrio ordinary a
+3793.2540848318968	base savedTrio kernelStock a | base savedTrio ordinary a | head savedTrio kernelStock a | head savedTrio ordinary a
+3793.254085	base savedTrio kernelStock a | base savedTrio ordinary a | head savedTrio kernelStock a | head savedTrio ordinary a
+3793.3	base savedTrio kernelStock a | base savedTrio ordinary a | head savedTrio kernelStock a | head savedTrio ordinary a
+3796.8	base savedTrio kernelStock pickedA | base savedTrio mesh pickedA | base savedTrio ordinary pickedA | head savedTrio kernelStock pickedA | head savedTrio mesh pickedA | head savedTrio ordinary pickedA
+3796.801	base savedTrio kernelStock pickedA | base savedTrio mesh pickedA | base savedTrio ordinary pickedA | head savedTrio kernelStock pickedA | head savedTrio mesh pickedA | head savedTrio ordinary pickedA
+3796.8013869517085	base savedTrio kernelStock pickedA | base savedTrio mesh pickedA | base savedTrio ordinary pickedA | head savedTrio kernelStock pickedA | head savedTrio mesh pickedA | head savedTrio ordinary pickedA
+3796.801387	base savedTrio kernelStock pickedA | base savedTrio mesh pickedA | base savedTrio ordinary pickedA | head savedTrio kernelStock pickedA | head savedTrio mesh pickedA | head savedTrio ordinary pickedA
+3798.3816785545023	base savedTrio mesh rawA
+3798.381679	base savedTrio mesh rawA
+3798.382	base savedTrio mesh rawA
+3798.4	base savedTrio mesh rawA
+3798.680	base savedTrio mesh a
+3798.6802237932047	base savedTrio mesh a
+3798.680224	base savedTrio mesh a
+3798.7	base savedTrio mesh a
+38.628331	cells HEAD | cells bd5a8c13
+38.633296	cells HEAD | cells bd5a8c13
+38.633366	cells HEAD | cells bd5a8c13
+38.657797	cells HEAD | cells bd5a8c13
+38.657865	cells HEAD | cells bd5a8c13
+38.823758	cells HEAD | cells bd5a8c13
+38.823764	cells HEAD | cells bd5a8c13
+38.854757	cells HEAD | cells bd5a8c13
+38.854800	cells HEAD | cells bd5a8c13
+38.854829	cells HEAD | cells bd5a8c13
+38.893266	cells HEAD | cells bd5a8c13
+38.893292	cells HEAD | cells bd5a8c13
+3907.2	head k1Trio mesh rawA | head k1Trio ordinary rawA
+3907.207	head k1Trio mesh rawA | head k1Trio ordinary rawA
+3907.207068639737	head k1Trio mesh rawA | head k1Trio ordinary rawA
+3907.207069	head k1Trio mesh rawA | head k1Trio ordinary rawA
+3907.3888899410645	base k1Trio kernelStock handA | base k1Trio mesh handA | base k1Trio ordinary handA | head k1Trio kernelStock handA | head k1Trio mesh handA | head k1Trio ordinary handA
+3907.388890	base k1Trio kernelStock handA | base k1Trio mesh handA | base k1Trio ordinary handA | head k1Trio kernelStock handA | head k1Trio mesh handA | head k1Trio ordinary handA
+3907.389	base k1Trio kernelStock handA | base k1Trio mesh handA | base k1Trio ordinary handA | head k1Trio kernelStock handA | head k1Trio mesh handA | head k1Trio ordinary handA
+3907.4	base k1Trio kernelStock handA | base k1Trio mesh handA | base k1Trio ordinary handA | head k1Trio kernelStock handA | head k1Trio mesh handA | head k1Trio ordinary handA
+3907.489	head k1Trio mesh a | head k1Trio ordinary a
+3907.489242	head k1Trio mesh a | head k1Trio ordinary a
+3907.4892422407343	head k1Trio mesh a | head k1Trio ordinary a
+3907.497906583697	base k1Trio kernelStock rawA | head k1Trio kernelStock rawA
+3907.497907	base k1Trio kernelStock rawA | head k1Trio kernelStock rawA
+3907.498	base k1Trio kernelStock rawA | head k1Trio kernelStock rawA
+3907.5	base k1Trio kernelStock rawA | head k1Trio kernelStock rawA | head k1Trio mesh a | head k1Trio ordinary a
+3908.1	base k1Trio kernelStock a | head k1Trio kernelStock a
+3908.147675	base k1Trio kernelStock a | head k1Trio kernelStock a
+3908.147675015442	base k1Trio kernelStock a | head k1Trio kernelStock a
+3908.148	base k1Trio kernelStock a | head k1Trio kernelStock a
+3911.763839566208	base k1Trio kernelStock pickedA | base k1Trio mesh pickedA | base k1Trio ordinary pickedA | head k1Trio kernelStock pickedA | head k1Trio mesh pickedA | head k1Trio ordinary pickedA
+3911.763840	base k1Trio kernelStock pickedA | base k1Trio mesh pickedA | base k1Trio ordinary pickedA | head k1Trio kernelStock pickedA | head k1Trio mesh pickedA | head k1Trio ordinary pickedA
+3911.764	base k1Trio kernelStock pickedA | base k1Trio mesh pickedA | base k1Trio ordinary pickedA | head k1Trio kernelStock pickedA | head k1Trio mesh pickedA | head k1Trio ordinary pickedA
+3911.8	base k1Trio kernelStock pickedA | base k1Trio mesh pickedA | base k1Trio ordinary pickedA | head k1Trio kernelStock pickedA | head k1Trio mesh pickedA | head k1Trio ordinary pickedA
+3913.1507257614116	base k1Trio mesh rawA | base k1Trio ordinary rawA
+3913.150726	base k1Trio mesh rawA | base k1Trio ordinary rawA
+3913.151	base k1Trio mesh rawA | base k1Trio ordinary rawA
+3913.2	base k1Trio mesh rawA | base k1Trio ordinary rawA
+3913.4	base k1Trio mesh a | base k1Trio ordinary a
+3913.445920	base k1Trio mesh a | base k1Trio ordinary a
+3913.445920269307	base k1Trio mesh a | base k1Trio ordinary a
+3913.446	base k1Trio mesh a | base k1Trio ordinary a
+4.134067	cells HEAD | cells bd5a8c13
+4.134076	cells HEAD | cells bd5a8c13
+4.135037	cells bd5a8c13
+4.135037101601483	torusBefore
+4.1351867654011585	torusAfter
+4.135187	cells HEAD
+4.138146	cells bd5a8c13
+4.138146440891433	torusBefore
+4.142588	cells HEAD | cells bd5a8c13
+4.142596	cells HEAD | cells bd5a8c13
+4.143810871959431	torusAfter
+4.143811	cells HEAD
+5.061513	cells HEAD | cells bd5a8c13
+5.061533	cells HEAD | cells bd5a8c13
+5.065682	cells HEAD | cells bd5a8c13
+5.065702	cells HEAD | cells bd5a8c13
+5.507839	cells HEAD | cells bd5a8c13
+5.507857	cells HEAD | cells bd5a8c13
+5.623699	cells HEAD | cells bd5a8c13
+5.623700	cells HEAD | cells bd5a8c13
+5.625000	cells HEAD | cells bd5a8c13
+5.625521	cells HEAD | cells bd5a8c13
+5.655208	cells HEAD | cells bd5a8c13
+5.655757	cells HEAD | cells bd5a8c13
+5.655766	cells HEAD | cells bd5a8c13
+5.657841	cells HEAD | cells bd5a8c13
+5.657850	cells HEAD | cells bd5a8c13
+66.106295	cells HEAD | cells bd5a8c13
+66.106452	cells HEAD | cells bd5a8c13
+66.120821	cells bd5a8c13
+66.1208211385092	torusBefore
+66.133569	cells HEAD
+66.13356921343075	torusAfter
+66.210343	cells bd5a8c13
+66.21034305354988	torusBefore
+66.666282	cells HEAD | cells bd5a8c13
+66.666372	cells HEAD | cells bd5a8c13
+66.694020	cells HEAD
+66.69402010973135	torusAfter
+7.096200	cells HEAD | cells bd5a8c13
+7.096202	cells HEAD | cells bd5a8c13
+7.115852	cells HEAD | cells bd5a8c13
+7.115865	cells HEAD | cells bd5a8c13
+7.127361	cells bd5a8c13
+7.127361193677643	torusBefore
+7.127948808323708	torusAfter
+7.127949	cells HEAD
+7.134039	cells bd5a8c13
+7.1340392607526155	torusBefore
+7.147915857771295	torusAfter
+7.147916	cells HEAD
+8.055086	cells HEAD | cells bd5a8c13
+8.055262	cells HEAD | cells bd5a8c13
+8.065494576381752	torusBefore
+8.065495	cells bd5a8c13
+8.067898920679	torusAfter
+8.067899	cells HEAD
+8.10517152675311	torusBefore
+8.105172	cells bd5a8c13
+8.192115	cells HEAD | cells bd5a8c13
+8.192269	cells HEAD | cells bd5a8c13
+8.205401893123053	torusAfter
+8.205402	cells HEAD
+8.690412	cells HEAD | cells bd5a8c13
+8.690432	cells HEAD | cells bd5a8c13
+8.700020	cells HEAD | cells bd5a8c13
+8.700026	cells HEAD | cells bd5a8c13
+80690.2	base k2Trio kernelStock handV | base k2Trio mesh handV | base k2Trio ordinary handV | head k2Trio kernelStock handV | head k2Trio mesh handV | head k2Trio ordinary handV
+80690.249889	base k2Trio kernelStock handV | base k2Trio mesh handV | base k2Trio ordinary handV | head k2Trio kernelStock handV | head k2Trio mesh handV | head k2Trio ordinary handV
+80690.24988937372	base k2Trio kernelStock handV | base k2Trio mesh handV | base k2Trio ordinary handV | head k2Trio kernelStock handV | head k2Trio mesh handV | head k2Trio ordinary handV
+80690.250	base k2Trio kernelStock handV | base k2Trio mesh handV | base k2Trio ordinary handV | head k2Trio kernelStock handV | head k2Trio mesh handV | head k2Trio ordinary handV
+80691.3	head k2Trio mesh v | head k2Trio ordinary v
+80691.32080452441	head k2Trio mesh v | head k2Trio ordinary v
+80691.320805	head k2Trio mesh v | head k2Trio ordinary v
+80691.321	head k2Trio mesh v | head k2Trio ordinary v
+80691.689	base k2Trio kernelStock v | head k2Trio kernelStock v
+80691.689311	base k2Trio kernelStock v | head k2Trio kernelStock v
+80691.68931123865	base k2Trio kernelStock v | head k2Trio kernelStock v
+80691.7	base k2Trio kernelStock v | head k2Trio kernelStock v
+80696.4	base k2Trio kernelStock rawV | head k2Trio kernelStock rawV
+80696.418	base k2Trio kernelStock rawV | head k2Trio kernelStock rawV
+80696.41820592563	base k2Trio kernelStock rawV | head k2Trio kernelStock rawV
+80696.418206	base k2Trio kernelStock rawV | head k2Trio kernelStock rawV
+80697.7	head k2Trio mesh rawV | head k2Trio ordinary rawV
+80697.738	head k2Trio mesh rawV | head k2Trio ordinary rawV
+80697.738373	head k2Trio mesh rawV | head k2Trio ordinary rawV
+80697.73837308456	head k2Trio mesh rawV | head k2Trio ordinary rawV
+80720.467593	base k2Trio kernelStock pickedV | base k2Trio mesh pickedV | base k2Trio ordinary pickedV | head k2Trio kernelStock pickedV | head k2Trio mesh pickedV | head k2Trio ordinary pickedV
+80720.46759349215	base k2Trio kernelStock pickedV | base k2Trio mesh pickedV | base k2Trio ordinary pickedV | head k2Trio kernelStock pickedV | head k2Trio mesh pickedV | head k2Trio ordinary pickedV
+80720.468	base k2Trio kernelStock pickedV | base k2Trio mesh pickedV | base k2Trio ordinary pickedV | head k2Trio kernelStock pickedV | head k2Trio mesh pickedV | head k2Trio ordinary pickedV
+80720.5	base k2Trio kernelStock pickedV | base k2Trio mesh pickedV | base k2Trio ordinary pickedV | head k2Trio kernelStock pickedV | head k2Trio mesh pickedV | head k2Trio ordinary pickedV
+80722.2	base k2Trio mesh v | base k2Trio ordinary v
+80722.230	base k2Trio mesh v | base k2Trio ordinary v
+80722.23015396476	base k2Trio mesh v | base k2Trio ordinary v
+80722.230154	base k2Trio mesh v | base k2Trio ordinary v
+80728.373	base k2Trio mesh rawV | base k2Trio ordinary rawV
+80728.37322169686	base k2Trio mesh rawV | base k2Trio ordinary rawV
+80728.373222	base k2Trio mesh rawV | base k2Trio ordinary rawV
+80728.4	base k2Trio mesh rawV | base k2Trio ordinary rawV
+81.151378	cells HEAD | cells bd5a8c13
+81.151473	cells HEAD | cells bd5a8c13
+81.420504	cells HEAD | cells bd5a8c13
+81.420602	cells HEAD | cells bd5a8c13
+86971.579922	base k2Pair kernelStock rawV | head k2Pair kernelStock rawV
+86971.5799222401	base k2Pair kernelStock rawV | head k2Pair kernelStock rawV
+86971.580	base k2Pair kernelStock rawV | head k2Pair kernelStock rawV
+86971.6	base k2Pair kernelStock rawV | head k2Pair kernelStock rawV
+86972.9	head k2Pair mesh rawV | head k2Pair ordinary rawV
+86972.9178606606	head k2Pair mesh rawV | head k2Pair ordinary rawV
+86972.917861	head k2Pair mesh rawV | head k2Pair ordinary rawV
+86972.918	head k2Pair mesh rawV | head k2Pair ordinary rawV
+86973.1	head k2Pair mesh v | head k2Pair ordinary v
+86973.110	head k2Pair mesh v | head k2Pair ordinary v
+86973.11021567663	head k2Pair mesh v | head k2Pair ordinary v
+86973.110216	head k2Pair mesh v | head k2Pair ordinary v
+86973.4	base k2Pair kernelStock handV | base k2Pair mesh handV | base k2Pair ordinary handV | head k2Pair kernelStock handV | head k2Pair mesh handV | head k2Pair ordinary handV
+86973.406	base k2Pair kernelStock handV | base k2Pair mesh handV | base k2Pair ordinary handV | head k2Pair kernelStock handV | head k2Pair mesh handV | head k2Pair ordinary handV
+86973.406491	base k2Pair kernelStock handV | base k2Pair mesh handV | base k2Pair ordinary handV | head k2Pair kernelStock handV | head k2Pair mesh handV | head k2Pair ordinary handV
+86973.40649114634	base k2Pair kernelStock handV | base k2Pair mesh handV | base k2Pair ordinary handV | head k2Pair kernelStock handV | head k2Pair mesh handV | head k2Pair ordinary handV
+86973.6	base k2Pair kernelStock v | head k2Pair kernelStock v
+86973.624	base k2Pair kernelStock v | head k2Pair kernelStock v
+86973.624286	base k2Pair kernelStock v | head k2Pair kernelStock v
+86973.62428602799	base k2Pair kernelStock v | head k2Pair kernelStock v
+87003.552709	base k2Pair mesh rawV | base k2Pair ordinary rawV
+87003.55270927287	base k2Pair mesh rawV | base k2Pair ordinary rawV
+87003.553	base k2Pair mesh rawV | base k2Pair ordinary rawV
+87003.6	base k2Pair kernelStock pickedV | base k2Pair mesh pickedV | base k2Pair mesh rawV | base k2Pair ordinary pickedV | base k2Pair ordinary rawV | head k2Pair kernelStock pickedV | head k2Pair mesh pickedV | head k2Pair ordinary pickedV
+87003.624	base k2Pair kernelStock pickedV | base k2Pair mesh pickedV | base k2Pair ordinary pickedV | head k2Pair kernelStock pickedV | head k2Pair mesh pickedV | head k2Pair ordinary pickedV
+87003.62419389577	base k2Pair kernelStock pickedV | base k2Pair mesh pickedV | base k2Pair ordinary pickedV | head k2Pair kernelStock pickedV | head k2Pair mesh pickedV | head k2Pair ordinary pickedV
+87003.624194	base k2Pair kernelStock pickedV | base k2Pair mesh pickedV | base k2Pair ordinary pickedV | head k2Pair kernelStock pickedV | head k2Pair mesh pickedV | head k2Pair ordinary pickedV
+87004.071	base k2Pair mesh v | base k2Pair ordinary v
+87004.0712405496	base k2Pair mesh v | base k2Pair ordinary v
+87004.071241	base k2Pair mesh v | base k2Pair ordinary v
+87004.1	base k2Pair mesh v | base k2Pair ordinary v
+88.168924	cells HEAD | cells bd5a8c13
+88.168936	cells HEAD | cells bd5a8c13
+9.455478	cells HEAD | cells bd5a8c13
+9.455498	cells HEAD | cells bd5a8c13
+9.655144	cells HEAD | cells bd5a8c13
+9.655178	cells HEAD | cells bd5a8c13
+9.657083	cells HEAD | cells bd5a8c13
+9.658882	cells HEAD | cells bd5a8c13
+9.658913	cells HEAD | cells bd5a8c13
+9.708336	cells HEAD | cells bd5a8c13
+9.708338	cells HEAD | cells bd5a8c13
+9.710227	cells HEAD | cells bd5a8c13
+9.710249	cells HEAD | cells bd5a8c13
+9.710262	cells HEAD | cells bd5a8c13
+9.715050	cells HEAD | cells bd5a8c13
+9.715059	cells HEAD | cells bd5a8c13
+90.000000	cells HEAD | cells bd5a8c13
+90.056575	cells HEAD | cells bd5a8c13
+90.056606	cells HEAD | cells bd5a8c13
+90.135564	cells HEAD | cells bd5a8c13
+90.135595	cells HEAD | cells bd5a8c13
+90.433333	cells HEAD | cells bd5a8c13
+90.575689	cells HEAD | cells bd5a8c13
+90.575694	cells HEAD | cells bd5a8c13
+90.575731	cells HEAD | cells bd5a8c13
+90.710252	cells HEAD | cells bd5a8c13
+90.710304	cells HEAD | cells bd5a8c13

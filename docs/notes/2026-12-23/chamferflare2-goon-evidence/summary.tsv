@@ -1,0 +1,5 @@
+block	measure	exact	triRight	triInside	triOutside	refused	exactOutside
+grid	V	274	54	175	1	18	2
+grid	A	274	56	174	0	18	1
+stress	V	21	0	29	58	0	0
+stress	A	21	0	84	3	0	0

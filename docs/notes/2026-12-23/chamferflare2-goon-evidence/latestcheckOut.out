@@ -1,0 +1,43 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/crates/engine)
+warning: field `normal` is never read
+  --> crates/engine/src/finish/rails.rs:66:5
+   |
+63 | pub(super) struct End {
+   |                   --- field in this struct
+...
+66 |     normal: Vec3d,
+   |     ^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `complete` is never used
+  --> crates/engine/src/finish/rails.rs:73:19
+   |
+69 | impl End {
+   | -------- method in this implementation
+...
+73 |     pub(super) fn complete(&self, mesh: &TriMesh, size: f64) -> bool {
+   |                   ^^^^^^^^
+
+warning: `solid-engine` (lib test) generated 2 warnings
+    Finished `release` profile [optimized + debuginfo] target(s) in 16.73s
+     Running unittests src/lib.rs (target/release/build/solid-engine/f935dd8e5d2c7849/out/solid_engine-f935dd8e5d2c7849)
+
+running 1 test
+test finish::rails::losing_any_one_of_four_rail_ends_rejects_a_closed_cut ... FAILED
+
+failures:
+
+---- finish::rails::losing_any_one_of_four_rail_ends_rejects_a_closed_cut stdout ----
+
+thread 'finish::rails::losing_any_one_of_four_rail_ends_rejects_a_closed_cut' (340833065) panicked at crates/engine/src/finish/rails.rs:341:13:
+accepted a short rail at Vec3d { x: -2.25, y: 2.0, z: 3.0 }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    finish::rails::losing_any_one_of_four_rail_ends_rejects_a_closed_cut
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 180 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p solid-engine --lib`

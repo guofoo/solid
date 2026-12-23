@@ -1,0 +1,16 @@
+merged 630
+C 263 {'exact': 133, 'L2': 111, 'refused': 10, 'L4': 5, 'forced': 4}
+V {'exactRight': 133, 'triRight': 52, 'triInside': 68, 'refused': 10} [2, 0, 0]
+A {'exactRight': 133, 'triRight': 52, 'triInside': 68, 'refused': 10} [0, 0, 0]
+F 367 {'exact': 162, 'filletMesh': 192, 'refused': 8, 'L2': 1, 'forced': 4}
+V {'exactRight': 160, 'triInside': 136, 'refused': 8, 'exactInside': 2, 'triRight': 2, 'triOutside': 59} [59, 29, 4]
+A {'exactRight': 162, 'triInside': 190, 'refused': 8, 'triRight': 4, 'triOutside': 3} [4, 9, 0]
+all 630 {'exact': 295, 'L2': 112, 'refused': 18, 'L4': 5, 'forced': 8, 'filletMesh': 192}
+V {'exactRight': 293, 'triRight': 54, 'triInside': 204, 'refused': 18, 'exactInside': 2, 'triOutside': 59} [61, 29, 4]
+A {'exactRight': 295, 'triRight': 56, 'triInside': 258, 'refused': 18, 'triOutside': 3} [4, 9, 0]
+natural 622 {'exact': 295, 'L2': 112, 'refused': 18, 'L4': 5, 'filletMesh': 192}
+V {'exactRight': 293, 'triRight': 51, 'triInside': 199, 'refused': 18, 'exactInside': 2, 'triOutside': 59} [61, 29, 4]
+A {'exactRight': 295, 'triRight': 53, 'triInside': 253, 'refused': 18, 'triOutside': 3} [4, 9, 0]
+changed Counter({'': 626, 'dv,da': 4})
+width 24
+[{'block': 'grid', 'measure': 'V', 'exact': 274, 'triRight': 54, 'triInside': 175, 'triOutside': 1, 'refused': 18, 'exactOutside': 2}, {'block': 'grid', 'measure': 'A', 'exact': 274, 'triRight': 56, 'triInside': 174, 'triOutside': 0, 'refused': 18, 'exactOutside': 1}, {'block': 'stress', 'measure': 'V', 'exact': 21, 'triRight': 0, 'triInside': 29, 'triOutside': 58, 'refused': 0, 'exactOutside': 0}, {'block': 'stress', 'measure': 'A', 'exact': 21, 'triRight': 0, 'triInside': 84, 'triOutside': 3, 'refused': 0, 'exactOutside': 0}]

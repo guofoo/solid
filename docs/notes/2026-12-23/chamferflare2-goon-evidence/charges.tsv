@@ -1,0 +1,25 @@
+id	change	deltaVdoubt	deltaAdoubt
+C-none-L2-a45-b45-h2-s2	dv,da	5.594648421579053e-12	5.315903391882716e-12
+C-none-L2-a45-b45-h4-s4	dv,da	6.386171497068504e-12	5.540862026468495e-12
+C-none-L2-a45-b45-h4.001-s4.001		0	0
+C-none-L2-a45-b45-h4.1-s4.1		0	0
+C-none-L2-a45-b45-h6-s6		0	0
+C-none-L2-a45-b45-h8-s8		0	0
+C-hole-L2-a45-b45-h2-s2	dv,da	5.594648421578103e-12	3.759603848007847e-11
+C-hole-L2-a45-b45-h4-s4	dv,da	6.493953377770176e-12	3.911471089930205e-11
+C-hole-L2-a45-b45-h4.001-s4.001		0	0
+C-hole-L2-a45-b45-h4.1-s4.1		0	0
+C-hole-L2-a45-b45-h6-s6		0	0
+C-hole-L2-a45-b45-h8-s8		0	0
+F-none-L2-a45-b45-h2-s2		0	0
+F-none-L2-a45-b45-h4-s4		0	0
+F-none-L2-a45-b45-h4.001-s4.001		0	0
+F-none-L2-a45-b45-h4.1-s4.1		0	0
+F-none-L2-a45-b45-h6-s6		0	0
+F-none-L2-a45-b45-h8-s8		0	0
+F-hole-L2-a45-b45-h2-s2		0	0
+F-hole-L2-a45-b45-h4-s4		0	0
+F-hole-L2-a45-b45-h4.001-s4.001		0	0
+F-hole-L2-a45-b45-h4.1-s4.1		0	0
+F-hole-L2-a45-b45-h6-s6		0	0
+F-hole-L2-a45-b45-h8-s8		0	0

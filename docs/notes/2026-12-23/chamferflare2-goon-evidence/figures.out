@@ -1,0 +1,9 @@
+k1Pair 0.8248269022042223 True True 10871.675811393292 -0.35997156893790816 True True 3318.3802846956173 10900 10900 10900 10900
+k1Trio 0.8156804713617021 True True 10086.281236171715 -0.29083794396001394 True True 3907.3888899410645 10100 10100 10100 10100
+k2Pair 1.337938420503633 True True 86973.40649114634 -2.8717519048695976 True True 13273.52113878247 87000 87000 87000 87000
+k2Trio 1.320167158934055 True True 80690.24988937372 -2.83653699712886 True True 15629.555559764258 81000 81000 81000 81000
+savedPair 0.8248269021787564 True True 10871.675811393292 -0.3599715689401819 True True 3318.3802846956173 10900 10900 10900 10900
+savedTrio 0.5262586557619215 True True 10124.648572932227 -0.29287660219097233 True True 3792.4261745308554 10100 10100 10100 10100
+bd5a8c13 134
+HEAD 134
+669 patterns Counter({'crates/model/tests/chamferend/cells.txt': 228, 'crates/model/tests/old_files.txt': 12, 'crates/model/tests/fixtures/opens-as-main/corpus.txt': 10, 'crates/engine/tests/chamfer_size.rs': 4, 'app/src/fields/tests.rs': 2, 'crates/model/tests/fixtures/by-hand-5/cover-mirror-timeout.solid': 2, 'crates/model/tests/fixtures/by-hand-5/cover-planecut-timeout.solid': 2, 'crates/model/tests/fixtures/cover-6x4.solid': 2, 'crates/model/tests/shown-as-tag/ledge1010_456_edit.solid': 2, 'tools/gate/parts/cover-6x4.solid': 2, 'tools/gate/parts/cover.solid': 2})

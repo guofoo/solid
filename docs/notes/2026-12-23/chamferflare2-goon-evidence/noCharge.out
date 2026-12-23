@@ -1,0 +1,74 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewSm/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.99s
+     Running tests/flare_probe.rs (target/release/build/solid-model/ae369cfc4b973015/out/flare_probe-ae369cfc4b973015)
+
+running 1 test
+STARTROW C-none-L2-a45-b45-h2-s2
+DATA	C-none-L2-a45-b45-h2-s2	exact	1113.3333333333333	0.00000000003459167343885071	0.001	1113.333	1298.2253967444162	0.0000012982253967444163	0.001	1298.225	1113.3333333333333	1298.2253967444162	-
+STARTROW C-none-L2-a45-b45-h4-s4
+DATA	C-none-L2-a45-b45-h4-s4	exact	2202.6666666666665	0.00000000003912738915504918	0.001	2202.667	1468.4507934888322	0.0000014684507934888324	0.001	1468.451	2202.6666666666665	1468.4507934888322	-
+STARTROW C-none-L2-a45-b45-h4.001-s4.001
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 4.001 mm chamfer cannot end at (-1.000, 0.000, 4.001), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+DATA	C-none-L2-a45-b45-h4.001-s4.001	refused	-	-	-	-	-	-	-	-	-	-	The exact kernel reports that the 4.001 mm chamfer cannot end at (-1.000, 0.000, 4.001), where the selected edge ends.
+STARTROW C-none-L2-a45-b45-h4.1-s4.1
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 4.1 mm chamfer cannot end at (-1.000, 0.000, 4.100), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+DATA	C-none-L2-a45-b45-h4.1-s4.1	refused	-	-	-	-	-	-	-	-	-	-	The exact kernel reports that the 4.1 mm chamfer cannot end at (-1.000, 0.000, 4.100), where the selected edge ends.
+STARTROW C-none-L2-a45-b45-h6-s6
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 6 mm chamfer cannot end at (-1.000, 0.000, 6.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+DATA	C-none-L2-a45-b45-h6-s6	refused	-	-	-	-	-	-	-	-	-	-	The exact kernel reports that the 6 mm chamfer cannot end at (-1.000, 0.000, 6.000), where the selected edge ends.
+STARTROW C-none-L2-a45-b45-h8-s8
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 8 mm chamfer cannot end at (-1.000, 0.000, 8.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+DATA	C-none-L2-a45-b45-h8-s8	refused	-	-	-	-	-	-	-	-	-	-	The exact kernel reports that the 8 mm chamfer cannot end at (-1.000, 0.000, 8.000), where the selected edge ends.
+STARTROW C-hole-L2-a45-b45-h2-s2
+DATA	C-hole-L2-a45-b45-h2-s2	exact	1088.2005921044868	0.0000004144259870391003	0.001	1088.201	1298.2253967444733	0.0000012989052979869573	0.001	1298.225	1088.2005921044868	1298.2253967444733	-
+STARTROW C-hole-L2-a45-b45-h4-s4
+DATA	C-hole-L2-a45-b45-h4-s4	exact	2152.401184209962	0.0000004196492799174901	0.001	2152.401	1493.5835347176123	0.0000014942782706635817	0.001	1493.584	2152.401184209962	1493.5835347176123	-
+STARTROW C-hole-L2-a45-b45-h4.001-s4.001
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 4.001 mm chamfer cannot end at (-1.000, 0.000, 4.001), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+DATA	C-hole-L2-a45-b45-h4.001-s4.001	refused	-	-	-	-	-	-	-	-	-	-	The exact kernel reports that the 4.001 mm chamfer cannot end at (-1.000, 0.000, 4.001), where the selected edge ends.
+STARTROW C-hole-L2-a45-b45-h4.1-s4.1
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 4.1 mm chamfer cannot end at (-1.000, 0.000, 4.100), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+DATA	C-hole-L2-a45-b45-h4.1-s4.1	refused	-	-	-	-	-	-	-	-	-	-	The exact kernel reports that the 4.1 mm chamfer cannot end at (-1.000, 0.000, 4.100), where the selected edge ends.
+STARTROW C-hole-L2-a45-b45-h6-s6
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 6 mm chamfer cannot end at (-1.000, 0.000, 6.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+DATA	C-hole-L2-a45-b45-h6-s6	refused	-	-	-	-	-	-	-	-	-	-	The exact kernel reports that the 6 mm chamfer cannot end at (-1.000, 0.000, 6.000), where the selected edge ends.
+STARTROW C-hole-L2-a45-b45-h8-s8
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 8 mm chamfer cannot end at (-1.000, 0.000, 8.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+DATA	C-hole-L2-a45-b45-h8-s8	refused	-	-	-	-	-	-	-	-	-	-	The exact kernel reports that the 8 mm chamfer cannot end at (-1.000, 0.000, 8.000), where the selected edge ends.
+STARTROW F-none-L2-a45-b45-h2-s2
+DATA	F-none-L2-a45-b45-h2-s2	exact	1117.5162143806408	0.000022945434039571802	0.001	1117.516	1300.990157696022	0.00002422217688194928	0.001	1300.990	1117.5162143806408	1300.990157696022	-
+STARTROW F-none-L2-a45-b45-h4-s4
+DATA	F-none-L2-a45-b45-h4-s4	exact	2226.9969738119084	0.00009173502073439475	0.001	2226.997	1478.2571751798932	0.0000473206306304732	0.001	1478.257	2226.9969738119084	1478.2571751798932	-
+STARTROW F-none-L2-a45-b45-h4.001-s4.001
+[solid-engine] fillet refused by the exact kernel: fillet: the 4.001 mm fillet cannot end at (-1.000, 0.000, 4.001), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+DATA	F-none-L2-a45-b45-h4.001-s4.001	refused	-	-	-	-	-	-	-	-	-	-	The exact kernel reports that the 4.001 mm fillet cannot end at (-1.000, 0.000, 4.001), where the selected edge ends.
+STARTROW F-none-L2-a45-b45-h4.1-s4.1
+[solid-engine] fillet refused by the exact kernel: fillet: the 4.1 mm fillet cannot end at (-1.000, 0.000, 4.100), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+DATA	F-none-L2-a45-b45-h4.1-s4.1	refused	-	-	-	-	-	-	-	-	-	-	The exact kernel reports that the 4.1 mm fillet cannot end at (-1.000, 0.000, 4.100), where the selected edge ends.
+STARTROW F-none-L2-a45-b45-h6-s6
+[solid-engine] fillet refused by the exact kernel: fillet: the 6 mm fillet cannot end at (-1.000, 0.000, 6.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+DATA	F-none-L2-a45-b45-h6-s6	refused	-	-	-	-	-	-	-	-	-	-	The exact kernel reports that the 6 mm fillet cannot end at (-1.000, 0.000, 6.000), where the selected edge ends.
+STARTROW F-none-L2-a45-b45-h8-s8
+[solid-engine] fillet refused by the exact kernel: fillet: the 8 mm fillet cannot end at (-1.000, 0.000, 8.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+DATA	F-none-L2-a45-b45-h8-s8	refused	-	-	-	-	-	-	-	-	-	-	The exact kernel reports that the 8 mm fillet cannot end at (-1.000, 0.000, 8.000), where the selected edge ends.
+STARTROW F-hole-L2-a45-b45-h2-s2
+DATA	F-hole-L2-a45-b45-h2-s2	exact	1092.3834731517943	0.000023359825660889744	0.001	1092.383	1300.990157696079	0.000024222881076164687	0.001	1300.990	1092.3834731517943	1300.990157696079	-
+STARTROW F-hole-L2-a45-b45-h4-s4
+DATA	F-hole-L2-a45-b45-h4-s4	exact	2176.731491355204	0.00009215463167495216	0.001	2176.731	1503.3899164086736	0.00004734650401513271	0.001	1503.390	2176.731491355204	1503.3899164086736	-
+STARTROW F-hole-L2-a45-b45-h4.001-s4.001
+[solid-engine] fillet refused by the exact kernel: fillet: the 4.001 mm fillet cannot end at (-1.000, 0.000, 4.001), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+DATA	F-hole-L2-a45-b45-h4.001-s4.001	refused	-	-	-	-	-	-	-	-	-	-	The exact kernel reports that the 4.001 mm fillet cannot end at (-1.000, 0.000, 4.001), where the selected edge ends.
+STARTROW F-hole-L2-a45-b45-h4.1-s4.1
+[solid-engine] fillet refused by the exact kernel: fillet: the 4.1 mm fillet cannot end at (-1.000, 0.000, 4.100), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+DATA	F-hole-L2-a45-b45-h4.1-s4.1	refused	-	-	-	-	-	-	-	-	-	-	The exact kernel reports that the 4.1 mm fillet cannot end at (-1.000, 0.000, 4.100), where the selected edge ends.
+STARTROW F-hole-L2-a45-b45-h6-s6
+[solid-engine] fillet refused by the exact kernel: fillet: the 6 mm fillet cannot end at (-1.000, 0.000, 6.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+DATA	F-hole-L2-a45-b45-h6-s6	refused	-	-	-	-	-	-	-	-	-	-	The exact kernel reports that the 6 mm fillet cannot end at (-1.000, 0.000, 6.000), where the selected edge ends.
+STARTROW F-hole-L2-a45-b45-h8-s8
+[solid-engine] fillet refused by the exact kernel: fillet: the 8 mm fillet cannot end at (-1.000, 0.000, 8.000), where the selected edge ends (Fillet Corner Error: Corner Edge Computation Failure)
+DATA	F-hole-L2-a45-b45-h8-s8	refused	-	-	-	-	-	-	-	-	-	-	The exact kernel reports that the 8 mm fillet cannot end at (-1.000, 0.000, 8.000), where the selected edge ends.
+test flare ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.73s
+
