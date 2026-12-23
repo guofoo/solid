@@ -138,23 +138,28 @@ a second, and its volume, 103661401.55 mm³, is the figure by hand.
   the Hole the cavity stops square at the neck (4104 mm³ by hand, built from
   triangles); with the Hole it is rounded there (4296.002 mm³, where square corners
   would give 4298.779). One rule is owed.
-- **Still open** (`fartriangles1`, decision N-668) — Far from the origin a Shell that
-  is rebuilt from triangles can carry a wrong volume. A post of radius 12 mm and height
-  20 mm with a 1.5 mm chamfer on its top edge, sketched 10 km (10,000,000 mm) from the
-  origin and given a 2 mm Shell open at the bottom, is rebuilt from triangles at
-  3942.54 mm³ where the body by hand is 3314.98 mm³, 19% over. Up to 100 m out the same
-  post is exact. It is the covered opening of the next item, far out: the bottom stays
-  closed. Along X it starts 3,582.579 m out and comes and goes with distance
-  (decision N-676).
-- **Still open** — A selected opening can stay covered. On an L with
-  a 20 × 40 × 20 mm leg and a 20 × 3 × 20 mm arm, pick the end of the
-  arm and ask for 2 mm walls. Shell leaves a sealed cavity in the leg.
-  Properties shows 7984 mm³ and 7736 mm² (`shellcover1`, N-589). Of 620 Shells
-  measured, 102 keep a picked face covered and are shown as built: 52 where the
-  walls do not fit across the opening, as on that L, and 50 far from the origin
-  on a part with a curved face. The repair is ruled (decision N-676): a Shell
-  from triangles is built where its stock is, and a Shell whose picked face does
-  not open into the cavity is refused.
+- **Repaired** (`shellcover1`, decisions N-589, N-676 and N-714) — A selected
+  opening could stay covered, and the part was shown as built. On an L with a
+  20 × 40 × 20 mm leg and a 20 × 3 × 20 mm arm, picking the end of the arm and
+  asking for 2 mm walls left a sealed cavity in the leg (7984 mm³ and
+  7736 mm²). A Shell whose picked face does not open into the cavity is now
+  refused: "A picked face is still covered. Try a thinner wall or choose
+  another opening." Of 620 Shells measured, 102 kept a picked face covered:
+  the 52 where the walls do not fit across the opening are refused, and the 50
+  far from the origin on a part with a curved face now open, because a Shell
+  from triangles is built where its stock is (`fartriangles1`, decision
+  N-668). The post of radius 12 mm and height 20 mm with a 1.5 mm chamfer on
+  its top edge, 10 km from the origin, with a 2 mm Shell open at the bottom,
+  kept its bottom closed at 3942.54 mm³; its triangles now give 3310.1 mm³
+  with an allowance of 252.1, which holds the 3314.98 by hand. The price: far
+  from the origin some Shells show one digit fewer (a part with a large fillet
+  10 km out reads to 0.01 mm³ where it read to 0.001).
+- **Still open** (`wallsclose1`, decision N-714) — Two Shells whose walls fit
+  are refused with "The shell walls do not close. Change the thickness or
+  choose another opening." when they are rebuilt from triangles: a Loft
+  between three sections with walls of 1.1 or 1.6 mm (2952.234 mm³ by hand at
+  1.1 mm), and two cylinders 1 km from the origin on a diagonal (4683.212 mm³
+  by hand). This was so before this version too.
 - **Still open** — About 100 km from the origin a Shell on a Loft between two equal
   L-shaped sketches can be written as the whole Loft. With a 0.5 mm wall it reads
   19999.999996 mm³, to a thousandth, where the shelled body by hand is 1900.232 mm³:
@@ -485,15 +490,22 @@ Size is 10124.649 mm³.
   less than its Size (0.924 mm for a Size of 1.6 at 120°), so it fitted on a face
   where the cut at Size does not: a saved part with one opens with that Chamfer
   failed. Carrying the cut across the narrow face is tracked as `chamferwide1`.
-- **A Chamfer a hair short of its face's width** (`chamferfit1`, decision N-674) —
-  An exact Chamfer whose Size is within about 0.00005 mm under the width of the
-  face it runs onto loses the sliver between its rail and the next corner, and
-  the volume is written exact with the sliver missing: on a 200 mm edge beside a
-  face 1.5 mm wide, Size 1.49999 reads 36374.999 mm³ where the body by hand is
-  36375.003. Up to 0.0001 mm over the width the Chamfer is exact with a larger
-  allowance, "about" or failed, by the angle of its edge; from there on it is
-  refused. Before this version the same happened where a Chamfer's own cut just
-  reached the next corner.
+- **A Chamfer a hair short of its face's width** (`chamferweld1`, decisions N-674,
+  N-694 and N-713) — An exact Chamfer whose Size is within about 0.00005 mm under
+  the width of the face it runs onto has its rail welded to the next corner, and
+  the sliver between them goes. The figures now say so: on a 200 mm edge beside a
+  face 1.5 mm wide, Size 1.49999 reads 36375 mm³, to the nearest 1, where it read
+  36374.999 to a thousandth for a body of 36375.003 by hand. The price is digits:
+  of 285 Chamfers that fit near a width, 102 show a coarser volume, the coarsest
+  to the nearest 100 mm³. Up to 0.0001 mm over the width the Chamfer is exact
+  with a larger allowance, "about" or failed, by the angle of its edge; from
+  there on it is refused.
+- **Still open** (`chamferweld2`, decision N-713) — The weld is seen at the end
+  of a face only. Where the rail comes that close to a corner along its run (a
+  V-notch or a square notch in the face, a bore across it, a neighbour at 15°)
+  the sliver still goes with no word: with a V-notch 2 mm from the edge, a
+  Chamfer of 1.999955 reads 2339.996 mm³ to a thousandth where the body by hand
+  is 2340.003. This was so before this version too.
 - **A Chamfer in triangles beside faces that flare** (`chamferflare1`, decision
   N-673) — After a Hole, a Chamfer built in triangles on a short edge between
   faces that flare apart can carry an allowance that misses the cut at Size
