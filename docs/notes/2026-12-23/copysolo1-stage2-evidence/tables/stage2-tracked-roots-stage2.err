@@ -1,0 +1,9 @@
+  tracked 200/1348
+  tracked 400/1348
+[brep] the faces' names: topology::face::p2: upstream status 1001; the entities are listed without them
+  tracked 600/1348
+  tracked 800/1348
+[brep] the faces' names: tessellating face 2: 3 of 468 boundary edges did not survive triangulation; the entities are listed without them
+  tracked 1000/1348
+  tracked 1200/1348
+  tracked 1348/1348

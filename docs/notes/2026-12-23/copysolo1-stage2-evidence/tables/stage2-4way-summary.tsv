@@ -1,0 +1,25 @@
+SUITE	TREE	AT	MAIN_WORDS	OTHER	ELSEWHERE	LOST_FROM_MAIN
+dr_item2_sep (7920)	main	5688	2016	0	216	0
+dr_item2_sep (7920)	r6	7128	792	0	0	0
+dr_item2_sep (7920)	trialS	7326	594	0	0	0
+dr_item2_sep (7920)	stage2	7326	594	0	0	0
+dr_item2_join (2640)	main	1158	646	336	500	0
+dr_item2_join (2640)	r6	1188	704	336	412	0
+dr_item2_join (2640)	trialS	1252	616	336	436	0
+dr_item2_join (2640)	stage2	1252	616	336	436	0
+class.rs (24 edited)	main	10	4	0	10	0
+class.rs (24 edited)	r6	18	6	0	0	0
+class.rs (24 edited)	trialS	20	4	0	0	0
+class.rs (24 edited)	stage2	20	4	0	0	0
+dr2_item1 (34)	main	28	6	0	0	0
+dr2_item1 (34)	r6	28	6	0	0	0
+dr2_item1 (34)	trialS	34	0	0	0	0
+dr2_item1 (34)	stage2	34	0	0	0	0
+dr2_item4abc_after (36)	main	13	16	0	7	0
+dr2_item4abc_after (36)	r6	9	23	0	4	8
+dr2_item4abc_after (36)	trialS	25	11	0	0	0
+dr2_item4abc_after (36)	stage2	25	11	0	0	0
+dn_item5_S2_copy2_edit (6)	main	0	6	0	0	0
+dn_item5_S2_copy2_edit (6)	r6	6	0	0	0	0
+dn_item5_S2_copy2_edit (6)	trialS	0	6	0	0	0
+dn_item5_S2_copy2_edit (6)	stage2	6	0	0	0	0

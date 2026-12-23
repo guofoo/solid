@@ -1,0 +1,23 @@
+# r2_item4b mode=stage2
+## 1_suspectB_partial_stock_no_wrap
+S_B_stock_mir_ufalse:before	FAIL	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+S_B_stock_mir_ufalse:after	FAIL	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+S_B_stock_mir_utrue:before	FAIL	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+S_B_stock_mir_utrue:after	FAIL	Hole 1: the drill centre misses its cylindrical face. Change From end or Angle, or pick another cylindrical face.
+## 2_suspectA_joined_f_unclipped
+S_A_joined_f:before(hand local_u=0,v=15)	OK	dv=-6.283185	at=(2.182821,15.000000,8.731283)	exact=true
+S_A_joined_f:after(hand=(2.182821,10.000000,8.731283) or FAIL)	OK	dv=-6.283185	at=(2.182821,10.000000,8.731283)	exact=true
+## 3_4E_later_fillet_chamfer_valid
+4E_fillet_cyl_negX:before(hand z=6)	OK	dv=-9.345839	at=(-3.487543,-0.000000,5.000000)	exact=true
+4E_fillet_cyl_negX:after(hand z=6)	FAIL	Hole 1: could not verify the side of Extrude 1 along Circle 1 on the exact input.
+4E_chamfer_cyl_negX:before(hand z=6)	OK	dv=-9.345839	at=(-3.487543,-0.000000,5.000000)	exact=true
+4E_chamfer_cyl_negX:after(hand z=6)	FAIL	Hole 1: could not verify the side of Extrude 1 along Circle 1 on the exact input.
+4E_chamfer_sq_negU:before(hand u=0.5)	OK	dv=-6.283185	at=(2.667892,0.000000,8.610015)	exact=true
+4E_chamfer_sq_negU:after(main moves, trial should FAIL)	OK	dv=-6.283185	at=(2.667892,0.000000,8.610015)	exact=true
+## 4_4ABF_tilted_sq_and_circ5
+4A_sq_tilted:before(hand u=-1.5)	OK	dv=-6.283185	at=(0.727607,0.000000,9.095086)	exact=true
+4A_sq_tilted:after(hand u=-1.5)	OK	dv=-6.283185	at=(0.727607,0.000000,9.095086)	exact=true
+4B_sq_tilted_Lfull:before(hand u=-1.5)	OK	dv=-6.283185	at=(0.727607,0.000000,9.095086)	exact=true
+4B_sq_tilted_Lfull:after(hand u=-1.5)	OK	dv=-6.283185	at=(0.727607,0.000000,9.095086)	exact=true
+4B_cyl_circ5_Lfull:before(hand z=7)	OK	dv=-9.345839	at=(15.487543,-0.000000,7.000000)	exact=true
+4B_cyl_circ5_Lfull:after(hand z=7)	FAIL	Hole 1: the side of Extrude 1 along Circle 1 has split. Press Replace Reference, then click the new cylindrical face.

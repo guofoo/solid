@@ -1,0 +1,34 @@
+# Complete cell-by-cell differences between Trial S (64f49ef4b) and Stage 2 (061b59fc)
+
+## 1. Reviewers' corpus (dr_item2 10,560 cells + 14 fast probes)
+- dr_item2 (10,560 cells): 0 cells differ.
+- dr2_item1, dr2_item4, dr2_item4b, dr2_item4c, dr2_item5_6_7, dr_item3_4, dr_item3_4b, dr_item3_4c, dn_item3, dn_s1, dn_cl, dn_bare, dn_chain: 0 cells differ.
+- dn_item5 (102 rows): 6 cells differ (all 6 improved from FAIL 'is gone' to exact AT HAND):
+  Trial S: S2_fillet_after_pattern_centre_copy2	edit	NONE	0	101991.415927	true	8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+  Stage 2: S2_fillet_after_pattern_centre_copy2	edit	(-20.000000,-5.000000,19.000000)	-6.283185	101985.132741	true	
+  Trial S: S2_fillet_after_pattern_centre_copy2	redo	NONE	0	101991.415927	true	8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+  Stage 2: S2_fillet_after_pattern_centre_copy2	redo	(-20.000000,-5.000000,19.000000)	-6.283185	101985.132741	true	
+  Trial S: S2_fillet_after_pattern_centre_copy2	reopen	NONE	0	101991.415927	true	8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	bytes_same=true
+  Stage 2: S2_fillet_after_pattern_centre_copy2	reopen	(-20.000000,-5.000000,19.000000)	-6.283185	101985.132741	true		bytes_same=true
+  Trial S: S2_chamfer_after_pattern_centre_copy2	edit	NONE	0	101980.000000	true	8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+  Stage 2: S2_chamfer_after_pattern_centre_copy2	edit	(-20.000000,-5.000000,19.000000)	-6.283185	101973.716815	true	
+  Trial S: S2_chamfer_after_pattern_centre_copy2	redo	NONE	0	101980.000000	true	8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.
+  Stage 2: S2_chamfer_after_pattern_centre_copy2	redo	(-20.000000,-5.000000,19.000000)	-6.283185	101973.716815	true	
+  Trial S: S2_chamfer_after_pattern_centre_copy2	reopen	NONE	0	101980.000000	true	8: Hole 1: the end of Extrude 2, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.	bytes_same=true
+  Stage 2: S2_chamfer_after_pattern_centre_copy2	reopen	(-20.000000,-5.000000,19.000000)	-6.283185	101973.716815	true		bytes_same=true
+
+## 2. Stage 1 one-step-to-the-side probes (item4 + item4_extra)
+  [item4] Trial S: 4.1c_chamfer_on_join_edge_flat_side	hand=(-2.828427,-2.828427,5)	FAIL	Hole 1: the side of Extrude 2 along Line 4 is gone. The saved pick needs a replacement.
+  [item4] Stage 2: 4.1c_chamfer_on_join_edge_flat_side	hand=(-2.828427,-2.828427,5)	OK	dv=-6.283185	at=(-2.828427,-2.828427,5.000000)	exact=true
+  [item4_extra] Trial S: 4.1g_shell_open_copy2_outer_hole_copy1_left	hand=(-4.75,0,5)	FAIL	Hole 1: the side of Extrude 1 along Line 4 is gone. The saved pick needs a replacement.
+  [item4_extra] Stage 2: 4.1g_shell_open_copy2_outer_hole_copy1_left	hand=(-4.75,0,5)	OK	dv=-1.570796	at=(-4.750000,-0.000000,5.000000)	exact=true
+  [item4_extra] Trial S: 4.1k_cut_on_join_chamfer_bevel_hole_side	hand=(-2.828427,-2.828427,5)	FAIL	Hole 1: the side of Extrude 1 along Line 4 is gone. The saved pick needs a replacement.
+  [item4_extra] Stage 2: 4.1k_cut_on_join_chamfer_bevel_hole_side	hand=(-2.828427,-2.828427,5)	OK	dv=-6.283185	at=(-2.828427,-2.828427,5.000000)	exact=true
+
+## 3. Stage 1 large-parts & multi-pick probes (item5 + item5_extra)
+  [item5] Trial S: P4_pat20_3picks_joined	cpu120=0.1506	solos=2	120s=FAIL(Hole 2: the end of Extrude 1, copy 10 of Linear Pattern 1 is)	cpu5=0.1428	solos5=2	5s=FAIL(Hole 2: the end of Extrude 1, copy 10 of Linear Pattern 1 is)
+  [item5] Stage 2: P4_pat20_3picks_joined	cpu120=0.2642	solos=3	120s=OK(exact=true,vol=19981.150)	cpu5=0.2600	solos5=3	5s=OK(exact=true)
+  [item5] Trial S: P5_pat20_cyl_cut_3radial_apart	cpu120=8.1888	solos=0	120s=OK(exact=true,vol=12538.333)	cpu5=5.0079	solos5=0	5s=FAIL(Exact geometry timed out. Choose Rebuild in the row's menu ()
+  [item5] Stage 2: P5_pat20_cyl_cut_3radial_apart	cpu120=5.3799	solos=0	120s=OK(exact=true,vol=12538.333)	cpu5=5.1060	solos5=0	5s=OK(exact=false)
+  [item5_extra] Trial S: two_copies_seq_holes_c1_then_c2	cpu=0.0894	solos=2	FAIL(Hole 2: the end of Extrude 1, copy 2 of Linear Pattern 1 is gone. The saved pick needs a replacement.)
+  [item5_extra] Stage 2: two_copies_seq_holes_c1_then_c2	cpu=0.1444	solos=2	OK(exact=true,vol=1987.434)

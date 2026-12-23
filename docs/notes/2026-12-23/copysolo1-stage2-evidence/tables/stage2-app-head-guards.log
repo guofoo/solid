@@ -1,0 +1,92 @@
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:124:1
+    |
+124 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:124:1
+    |
+124 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused import: `show_number`
+ --> app/src/mass_properties.rs:2:35
+  |
+2 | use crate::{fields::measure_text, show_number, State};
+  |                                   ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `press_down` and `press_up` are never used
+   --> app/src/tests/focus_held/win.rs:128:19
+    |
+ 20 | impl Win {
+    | -------- methods in this implementation
+...
+128 |     pub(super) fn press_down(&mut self, abs: DVec2) {
+    |                   ^^^^^^^^^^
+...
+133 |     pub(super) fn press_up(&mut self, abs: DVec2) {
+    |                   ^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 5 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.41s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 38 tests
+test tests::sources::a_reader_exemption_is_local_to_its_file ... ok
+test tests::clocks::the_classifier_finds_each_kind_of_literal_clock_and_passes_a_wait_for_the_gate ... ok
+test tests::sources::comments_go_and_strings_stay ... ok
+test tests::sources::a_refusal_keeps_the_keys_in_its_field ... ok
+test tests::sources::a_field_takes_the_keys_in_one_place ... ok
+test tests::sources::copy_words::the_guard_finds_a_number_after_copy_where_it_is_not_listed ... ok
+test tests::sources::copy_words::the_guard_catches_the_nine_spellings_of_review_be_in_each_crate ... ok
+test tests::sources::every_exit_of_a_field_outside_the_panel_answers_for_its_text ... ok
+test tests::sources::copy_words::only_the_one_match_makes_words_from_an_instance_number ... ok
+test tests::sources::every_place_that_applies_a_fields_exit_is_the_door_behind_it_or_asks_it_first ... ok
+test tests::sources::every_text_field_is_published_or_in_the_door_list ... ok
+test tests::sources::every_reader_of_a_tap_count_is_known ... ok
+test tests::sources::one_place_hands_events_to_the_widgets ... ok
+test tests::sources::one_place_puts_a_field_in_the_panels_texts ... ok
+test tests::sources::one_place_says_why_a_sketch_support_was_refused ... ok
+test tests::sources::production_declarations_override_test_modules ... ok
+test tests::sources::selection_fields::access::attempts::a_new_public_mutable_accessor_in_the_module_is_refused - should panic ... ok
+test tests::sources::selection_fields::access::attempts::a_unit_result_cannot_copy_the_tools_rows_via_the_selection_writer - should panic ... ok
+test tests::sources::selection_fields::access::attempts::a_unit_result_cannot_write_the_tools_picks_into_the_selection - should panic ... ok
+test tests::sources::selection_fields::access::attempts::a_visit_cannot_expose_operands_to_destructuring - should panic ... ok
+test tests::sources::selection_fields::access::attempts::copying_a_visits_operands_past_inputs_is_refused - should panic ... ok
+test tests::sources::selection_fields::access::attempts::copying_the_persons_rows_past_inputs_is_refused - should panic ... ok
+test tests::sources::only_checked_entry_makes_an_editor ... ok
+test tests::sources::senders::only_the_worker_start_sets_pending_ask ... ok
+test tests::sources::senders::every_dimension_sender_is_in_the_wait_table ... ok
+test tests::sources::the_ask_filter_precedes_the_solve_queue_and_never_enqueues_input ... ok
+test tests::sources::the_walk_reads_every_folder_of_tests ... ok
+test tests::sources::set_promote_loft_planes_stays_inside_its_locked_test_guard ... ok
+test tests::sources::every_caller_of_commit_fields_stops_on_refused ... ok
+test tests::temp_places::a_failing_test_still_removes_its_folder ... ok
+test tests::clocks::no_test_waits_on_a_literal_clock_outside_the_allowed_places ... ok
+test tests::temp_places::a_child_process_never_removes_its_parents_folder ... ok
+test tests::temp_places::an_old_place_never_removes_the_folder_of_a_later_one ... ok
+test tests::temp_places::a_place_removes_only_the_folder_it_made ... ok
+test tests::temp_places::the_classifier_finds_each_form_of_a_temporary_place_and_passes_the_look_alikes ... ok
+test tests::sources::the_window_leaves_finger_state_to_makepad ... ok
+test tests::temp_places::a_name_left_by_an_earlier_run_is_passed_over_and_left_as_it_was ... ok
+test tests::temp_places::no_test_names_a_place_in_the_temporary_directory_itself ... ok
+
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 1677 filtered out; finished in 2.27s
+
