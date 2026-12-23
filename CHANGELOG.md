@@ -105,11 +105,20 @@ a second, and its volume, 103661401.55 mm³, is the figure by hand.
   open at the bottom, sketched 262 m, 500 m and 3.5 km out along Y, is exact at
   3314.983 mm³, the figure by hand, where it was rebuilt from triangles. No Shell a
   reviewer compared lost its exact build (124 places, 109 tracked parts).
-- **Still open** (`shelldrop1`) — The direction a bevel's inside face is stored with
-  is checked at the middle of the face. From about 260 m out it can differ from the
-  outside face's by a little more than the check allows elsewhere on the face
-  (0.00000000045 rad measured); the walls and figures measured there are right
-  (`shellnet1`, decision N-671). The quick path for a cone, a sphere and a torus compares
+- **The direction of a bevel's stored face is bounded over the whole face** (`shellnet1`,
+  decisions N-671, N-693, N-697) — The surface a bevel on a round part is stored as was
+  checked for direction at the middle of the face. The check now bounds its distance and
+  its direction over the whole of the face, to 0.000001 mm and 0.0000000001 rad, with one
+  spacing of the numbers where the part stands, over the face's own width, allowed on top.
+  A stored face tilted by hand 2% over that limit is refused, at the origin and 262 m out,
+  and one 2% under it passes. The posts above (262 m, 500 m and 3.5 km out along Y) stay
+  exact at 3314.983 mm³. Of 180 Shells a reviewer built on both versions none lost its
+  exact build or moved a figure. The check takes at most 1.05 times the CPU it took.
+- **Still open** (`shelldrop1`) — The same post sketched 262 m out along X is not
+  certified exact where along Y it is: the curve its bevel is turned from is held to
+  0.0000000001 rad with no allowance for the spacing of numbers out there. No figure is
+  wrong, and it was so before (`shellgen1`, decision N-697). The quick path for a cone,
+  a sphere and a torus compares
   the inside face with the outside one at one place: a cavity made by hand 1.6 times the
   distance out passes, and no command of Solid makes one (`lawvarms1`, decision N-658).
   A closed cylinder of radius 30 mm with a 1.5 mm chamfer and a 2 mm wall is rebuilt
