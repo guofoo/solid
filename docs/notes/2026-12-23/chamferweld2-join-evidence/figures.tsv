@@ -1,0 +1,71 @@
+gap	pass	field	route	raw	hand	doubt	written	step	in_doubt	in_step	reason	bare
+-4.5e-05	built	V	triangles	7020.3190001170415	7020.796758236246	66.15842108535682	7000.0	1000.0	True	True	"Some(""The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."")"	7020.002776677316
+-4.5e-05	built	A	triangles	2813.944402622862	2813.159371776122	126.97644983746311	3000.0	1000.0	True	True	"Some(""The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."")"	2812.4293470033545
+-4.5e-05	built	X	triangles	16.39601089847103	16.39641847342068	0.7513118339487892	20.0	10.0	True	True	"Some(""The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."")"	16.39601089847103
+-4.5e-05	built	Y	triangles	6.524525260009264	6.525919337208737	0.7513118339487892	10.0	10.0	True	True	"Some(""The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."")"	6.524525260009263
+-4.5e-05	built	Z	triangles	10.079767702463643	10.079759565691186	0.7513118339487892	10.0	10.0	True	True	"Some(""The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."")"	10.079767702463645
+-4.5e-05	open	V	triangles	7020.3190001170415	7020.796758236246	66.15842108535682	7000.0	1000.0	True	True	"Some(""The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."")"	7020.002776677316
+-4.5e-05	open	A	triangles	2813.944402622862	2813.159371776122	126.97644983746311	3000.0	1000.0	True	True	"Some(""The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."")"	2812.4293470033545
+-4.5e-05	open	X	triangles	16.39601089847103	16.39641847342068	0.7513118339487892	20.0	10.0	True	True	"Some(""The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."")"	16.39601089847103
+-4.5e-05	open	Y	triangles	6.524525260009264	6.525919337208737	0.7513118339487892	10.0	10.0	True	True	"Some(""The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."")"	6.524525260009263
+-4.5e-05	open	Z	triangles	10.079767702463643	10.079759565691186	0.7513118339487892	10.0	10.0	True	True	"Some(""The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."")"	10.079767702463645
+-3e-05	built	V	triangles	7020.318100133911	7020.795858253122	66.15932106848295	7000.0	1000.0	True	True	"Some(""The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."")"	7020.001876694186
+-3e-05	built	A	triangles	2813.9440790200842	2813.159048173351	126.97740983633805	3000.0	1000.0	True	True	"Some(""The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."")"	2812.4290234005766
+-3e-05	built	X	triangles	16.396011077443383	16.396418652425034	0.7513221507029338	20.0	10.0	True	True	"Some(""The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."")"	16.396011077443383
+-3e-05	built	Y	triangles	6.524525968270665	6.525920045568747	0.7513221507029338	10.0	10.0	True	True	"Some(""The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."")"	6.524525968270665
+-3e-05	built	Z	triangles	10.079768866516694	10.079760729611547	0.7513221507029338	10.0	10.0	True	True	"Some(""The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."")"	10.079768866516694
+-3e-05	open	V	triangles	7020.318100133911	7020.795858253122	66.15932106848295	7000.0	1000.0	True	True	"Some(""The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."")"	7020.001876694186
+-3e-05	open	A	triangles	2813.9440790200842	2813.159048173351	126.97740983633805	3000.0	1000.0	True	True	"Some(""The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."")"	2812.4290234005766
+-3e-05	open	X	triangles	16.396011077443383	16.396418652425034	0.7513221507029338	20.0	10.0	True	True	"Some(""The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."")"	16.396011077443383
+-3e-05	open	Y	triangles	6.524525968270665	6.525920045568747	0.7513221507029338	10.0	10.0	True	True	"Some(""The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."")"	6.524525968270665
+-3e-05	open	Z	triangles	10.079768866516694	10.079760729611547	0.7513221507029338	10.0	10.0	True	True	"Some(""The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."")"	10.079768866516694
+-1e-05	built	V	triangles	7020.316900145911	7020.794658265121	66.16052105648095	7000.0	1000.0	True	True	"Some(""The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."")"	7020.000676706186
+-1e-05	built	A	triangles	2813.943647549022	2813.1586167022883	126.97868983553815	3000.0	1000.0	True	True	"Some(""The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."")"	2812.4285919295144
+-1e-05	built	X	triangles	16.396011316075345	16.39641889109967	0.7513359064995649	20.0	10.0	True	True	"Some(""The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."")"	16.396011316075345
+-1e-05	built	Y	triangles	6.524526912626253	6.5259209900558135	0.7513359064995649	10.0	10.0	True	True	"Some(""The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."")"	6.524526912626253
+-1e-05	built	Z	triangles	10.079770418599978	10.079762281517915	0.7513359064995649	10.0	10.0	True	True	"Some(""The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."")"	10.079770418599976
+-1e-05	open	V	triangles	7020.316900145911	7020.794658265121	66.16052105648095	7000.0	1000.0	True	True	"Some(""The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."")"	7020.000676706186
+-1e-05	open	A	triangles	2813.943647549022	2813.1586167022883	126.97868983553815	3000.0	1000.0	True	True	"Some(""The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."")"	2812.4285919295144
+-1e-05	open	X	triangles	16.396011316075345	16.39641889109967	0.7513359064995649	20.0	10.0	True	True	"Some(""The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."")"	16.396011316075345
+-1e-05	open	Y	triangles	6.524526912626253	6.5259209900558135	0.7513359064995649	10.0	10.0	True	True	"Some(""The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."")"	6.524526912626253
+-1e-05	open	Z	triangles	10.079770418599978	10.079762281517915	0.7513359064995649	10.0	10.0	True	True	"Some(""The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it."")"	10.079770418599976
+0.0	built	V	exact	7020.794073165573	7020.7940582666215	0.00034151295304135203	7020.794	0.001	True	True	None	7020.794073165573
+0.0	built	A	exact	2813.158392370505	2813.1584009664566	0.00017337344276431354	2813.158	0.001	True	True	None	2813.158392370505
+0.0	built	X	exact	16.39641901808105	16.39641901043792	3.878045406542299e-06	16.396	0.001	True	True	None	16.39641901808105
+0.0	built	Y	exact	6.525921479969519	6.525921462302368	3.878045406542299e-06	6.526	0.001	True	True	None	6.525921479969519
+0.0	built	Z	exact	10.07976305724414	10.079763057476475	3.878045406542299e-06	10.08	0.001	True	True	None	10.07976305724414
+0.0	open	V	exact	7020.794073165573	7020.7940582666215	0.00034151295304135203	7020.794	0.001	True	True	None	7020.794073165573
+0.0	open	A	exact	2813.158392370505	2813.1584009664566	0.00017337344276431354	2813.158	0.001	True	True	None	2813.158392370505
+0.0	open	X	exact	16.39641901808105	16.39641901043792	3.878045406542299e-06	16.396	0.001	True	True	None	16.39641901808105
+0.0	open	Y	exact	6.525921479969519	6.525921462302368	3.878045406542299e-06	6.526	0.001	True	True	None	6.525921479969519
+0.0	open	Z	exact	10.07976305724414	10.079763057476475	3.878045406542299e-06	10.08	0.001	True	True	None	10.07976305724414
+1e-05	built	V	exact	7020.794973159573	7020.793458265121	0.0018486501200205606	7020.79	0.01	True	True	None	7020.794973159573
+1e-05	built	A	exact	2813.158326634474	2813.158185230302	0.0003290798972996132	2813.158	0.001	True	True	None	2813.158326634474
+1e-05	built	X	exact	16.396418269340096	16.39641912977679	5.6521889419168415e-06	16.396	0.001	True	True	None	16.396418269340096
+1e-05	built	Y	exact	6.525920985254578	6.525921934550937	5.6521889419168415e-06	6.526	0.001	True	True	None	6.525920985254578
+1e-05	built	Z	exact	10.079762747909616	10.079763833438621	5.6521889419168415e-06	10.08	0.001	True	True	None	10.079762747909616
+1e-05	open	V	exact	7020.794973159573	7020.793458265121	0.0018486501200205606	7020.79	0.01	True	True	None	7020.794973159573
+1e-05	open	A	exact	2813.158326634474	2813.158185230302	0.0003290798972996132	2813.158	0.001	True	True	None	2813.158326634474
+1e-05	open	X	exact	16.396418269340096	16.39641912977679	5.6521889419168415e-06	16.396	0.001	True	True	None	16.396418269340096
+1e-05	open	Y	exact	6.525920985254578	6.525921934550937	5.6521889419168415e-06	6.526	0.001	True	True	None	6.525920985254578
+1e-05	open	Z	exact	10.079762747909616	10.079763833438621	5.6521889419168415e-06	10.08	0.001	True	True	None	10.079762747909616
+3e-05	built	V	exact	7020.7967731340705	7020.792258253122	0.004848636618513554	7020.8	0.01	True	True	None	7020.7967731340705
+3e-05	built	A	exact	2813.158195161811	2813.1577537566445	0.0006290808913836873	2813.16	0.01	True	True	None	2813.158195161811
+3e-05	built	X	exact	16.396416771863155	16.39641936845636	9.038298471304106e-06	16.396	0.001	True	True	None	16.396416771863155
+3e-05	built	Y	exact	6.525919995842319	6.52592287905412	9.038298471304106e-06	6.526	0.001	True	True	None	6.525919995842319
+3e-05	built	Z	exact	10.079762129251215	10.079765385373667	9.038298471304106e-06	10.08	0.001	True	True	None	10.079762129251215
+3e-05	open	V	exact	7020.7967731340705	7020.792258253122	0.004848636618513554	7020.8	0.01	True	True	None	7020.7967731340705
+3e-05	open	A	exact	2813.158195161811	2813.1577537566445	0.0006290808913836873	2813.16	0.01	True	True	None	2813.158195161811
+3e-05	open	X	exact	16.396416771863155	16.39641936845636	9.038298471304106e-06	16.396	0.001	True	True	None	16.396416771863155
+3e-05	open	Y	exact	6.525919995842319	6.52592287905412	9.038298471304106e-06	6.526	0.001	True	True	None	6.525919995842319
+3e-05	open	Z	exact	10.079762129251215	10.079765385373667	9.038298471304106e-06	10.08	0.001	True	True	None	10.079762129251215
+4.5e-05	built	V	exact	7020.798123098064	7020.791358236246	0.007098617488613133	7020.8	0.1	True	True	None	7020.798123098064
+4.5e-05	built	A	exact	2813.158096556789	2813.1574301502237	0.0008540822917158178	2813.16	0.01	True	True	None	2813.158096556789
+4.5e-05	built	X	exact	16.396415648762723	16.396419547467662	1.1577870089329298e-05	16.396	0.001	True	True	None	16.396415648762723
+4.5e-05	built	Y	exact	6.525919253801809	6.525923587436796	1.1577870089329298e-05	6.526	0.001	True	True	None	6.525919253801809
+4.5e-05	built	Z	exact	10.079761665266787	10.079766549334362	1.1577870089329298e-05	10.08	0.001	True	True	None	10.079761665266787
+4.5e-05	open	V	exact	7020.798123098064	7020.791358236246	0.007098617488613133	7020.8	0.1	True	True	None	7020.798123098064
+4.5e-05	open	A	exact	2813.158096556789	2813.1574301502237	0.0008540822917158178	2813.16	0.01	True	True	None	2813.158096556789
+4.5e-05	open	X	exact	16.396415648762723	16.396419547467662	1.1577870089329298e-05	16.396	0.001	True	True	None	16.396415648762723
+4.5e-05	open	Y	exact	6.525919253801809	6.525923587436796	1.1577870089329298e-05	6.526	0.001	True	True	None	6.525919253801809
+4.5e-05	open	Z	exact	10.079761665266787	10.079766549334362	1.1577870089329298e-05	10.08	0.001	True	True	None	10.079761665266787

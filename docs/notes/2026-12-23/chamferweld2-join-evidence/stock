@@ -1,0 +1,26 @@
+set -e
+ulimit -t 600
+test -z "$(git status --short)"
+p=crates/model/tests/chamfer_weld
+cp "$p/main.rs" "$W/main.after"
+python3 - <<'PY'
+from pathlib import Path
+import os
+w=Path(os.environ['W'])
+t=(w/'readings.rs').read_text().replace('            let ch = super::contact::bevel','''            if gap == -4.5e-5 {
+                let stock=built(&d.tagged_solid_of(stock_id).unwrap()).unwrap();
+                assert!(stock.exact);
+                eprintln!("STOCK\\t{}\\t{}",stock.volume,stock.shown_volume(0.).error);
+            }
+            let ch = super::contact::bevel''').replace('                let vol = mesh.shown_volume(0.);','''                let miss=d.sketch_miss(ch);
+                eprintln!("BARE\\t{gap}\\t{pass}\\t{}\\t{}\\t{}\\t{}\\t{}\\t{miss}",mesh.volume,mesh.area,mesh.centre[0],mesh.centre[1],mesh.centre[2]);
+                let vol = mesh.shown_volume(miss);''').replace('mesh.shown_area(0.)','mesh.shown_area(miss)').replace('mesh.shown_centre(0.)','mesh.shown_centre(miss)')
+Path('crates/model/tests/chamfer_weld/stock_probe.rs').write_text(t)
+PY
+echo 'mod stock_probe;' >> "$p/main.rs"
+code=0
+bash "$W/run" stock cargo test --release --offline -p solid-model --test chamfer_weld -- stock_probe:: --nocapture || code=$?
+cp "$W/main.after" "$p/main.rs"
+mv "$p/stock_probe.rs" "$W/stock_probe.rs"
+git status --short
+exit "$code"

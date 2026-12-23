@@ -1,0 +1,64 @@
+diff --git a/crates/model/tests/chamfer_weld/trim.rs b/crates/model/tests/chamfer_weld/trim.rs
+index 0a63a16d9..8b5c1ba7f 100644
+--- a/crates/model/tests/chamfer_weld/trim.rs
++++ b/crates/model/tests/chamfer_weld/trim.rs
+@@ -4,10 +4,18 @@ use super::*;
+ use solid_model::{Shape, ShapeKind};
+ #[test]
+ fn fitted_trim_and_weld_add() {
+-    let mut misses = vec![];
+     let place = TempPlace::new("weld-trim");
+-    let gaps_ft = [-4.5e-5, -3e-5, -1e-5, 0.0, 1e-5, 3e-5, 4.5e-5];
+-    for &gap in &gaps_ft {
++    // On this V-notch the negative gaps remove more than the
++    // straight strip allows on a composite stock (law R).
++    for (gap, expected) in [
++        (-4.5e-5, "triangles"),
++        (-3e-5, "triangles"),
++        (-1e-5, "triangles"),
++        (0., "exact"),
++        (1e-5, "exact"),
++        (3e-5, "exact"),
++        (4.5e-5, "exact"),
++    ] {
+         let s = 2.0 + gap;
+         // A half-round boss. Integrate the bore by slicing both
+         // cylinders at y=14.5+2 cos(theta) with Simpson weights.
+@@ -109,18 +117,30 @@ fn fitted_trim_and_weld_add() {
+                     d = Document::open(&path).unwrap();
+                 }
+                 let mesh = built(&d.tagged_solid_of(ch).unwrap()).unwrap();
+-                assert!(mesh.exact);
++                let route = if mesh.exact { "exact" } else { "triangles" };
++                assert_eq!(route, expected, "{gap} {pass}");
+                 let vol = mesh.shown_volume(0.);
+                 let area = mesh.shown_area(0.);
+                 let (p, dc) = mesh.shown_centre(0.);
+-                if (vol.value - v).abs() > vol.error
+-                    || (area.value - a).abs() > area.error
+-                    || (0..3).any(|i| (p[i] - c[i]).abs() > dc)
+-                {
+-                    misses.push(format!("{gap} {pass} dV {} +/- {}", (vol.value - v).abs(), vol.error));
++                for (field, raw, hand, doubt) in [
++                    ("volume", vol.value, v, vol.error),
++                    ("area", area.value, a, area.error),
++                    ("X", p[0], c[0], dc),
++                    ("Y", p[1], c[1], dc),
++                    ("Z", p[2], c[2], dc),
++                ] {
++                    let miss = (raw - hand).abs();
++                    assert!(miss <= doubt, "{gap} {pass} {route} {field} miss {miss} exceeds {doubt}");
++                    let step = solid_engine::shown_step(doubt);
++                    let shown = solid_engine::rounded_within(raw, doubt);
++                    // All these readings use the writer's three decimal places.
++                    let written = (shown * 1000.).round() / 1000.;
++                    assert!(
++                        (written - hand).abs() <= step,
++                        "{gap} {pass} {route} {field} wrote {written} at step {step} for {hand}"
++                    );
+                 }
+             }
+         }
+     }
+-    assert!(misses.is_empty(), "{misses:?}");
+ }

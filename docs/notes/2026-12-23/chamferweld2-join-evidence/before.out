@@ -1,0 +1,82 @@
+   Compiling makepad-csg-brep v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/vendor/csg_brep)
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1m 11s
+     Running tests/chamfer_weld/main.rs (target/release/build/solid-model/95c97acf7e5638c9/out/chamfer_weld-95c97acf7e5638c9)
+
+running 1 test
+READING	-0.000045	built	triangles	V	7020.3190001170415	7020.796758236246	66.15842108535682	7000	1000	true	true	Some("The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it.")
+READING	-0.000045	built	triangles	A	2813.944402622862	2813.159371776122	126.97644983746311	3000	1000	true	true	Some("The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it.")
+READING	-0.000045	built	triangles	X	16.39601089847103	16.39641847342068	0.7513118339487892	20	10	true	true	Some("The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it.")
+READING	-0.000045	built	triangles	Y	6.524525260009264	6.525919337208737	0.7513118339487892	10	10	true	true	Some("The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it.")
+READING	-0.000045	built	triangles	Z	10.079767702463643	10.079759565691186	0.7513118339487892	10	10	true	true	Some("The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it.")
+READING	-0.000045	open	triangles	V	7020.3190001170415	7020.796758236246	66.15842108535682	7000	1000	true	true	Some("The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it.")
+READING	-0.000045	open	triangles	A	2813.944402622862	2813.159371776122	126.97644983746311	3000	1000	true	true	Some("The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it.")
+READING	-0.000045	open	triangles	X	16.39601089847103	16.39641847342068	0.7513118339487892	20	10	true	true	Some("The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it.")
+READING	-0.000045	open	triangles	Y	6.524525260009264	6.525919337208737	0.7513118339487892	10	10	true	true	Some("The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it.")
+READING	-0.000045	open	triangles	Z	10.079767702463643	10.079759565691186	0.7513118339487892	10	10	true	true	Some("The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it.")
+READING	-0.00003	built	triangles	V	7020.318100133911	7020.795858253122	66.15932106848295	7000	1000	true	true	Some("The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it.")
+READING	-0.00003	built	triangles	A	2813.9440790200842	2813.159048173351	126.97740983633805	3000	1000	true	true	Some("The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it.")
+READING	-0.00003	built	triangles	X	16.396011077443383	16.396418652425034	0.7513221507029338	20	10	true	true	Some("The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it.")
+READING	-0.00003	built	triangles	Y	6.524525968270665	6.525920045568747	0.7513221507029338	10	10	true	true	Some("The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it.")
+READING	-0.00003	built	triangles	Z	10.079768866516694	10.079760729611547	0.7513221507029338	10	10	true	true	Some("The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it.")
+READING	-0.00003	open	triangles	V	7020.318100133911	7020.795858253122	66.15932106848295	7000	1000	true	true	Some("The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it.")
+READING	-0.00003	open	triangles	A	2813.9440790200842	2813.159048173351	126.97740983633805	3000	1000	true	true	Some("The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it.")
+READING	-0.00003	open	triangles	X	16.396011077443383	16.396418652425034	0.7513221507029338	20	10	true	true	Some("The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it.")
+READING	-0.00003	open	triangles	Y	6.524525968270665	6.525920045568747	0.7513221507029338	10	10	true	true	Some("The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it.")
+READING	-0.00003	open	triangles	Z	10.079768866516694	10.079760729611547	0.7513221507029338	10	10	true	true	Some("The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it.")
+READING	-0.00001	built	triangles	V	7020.316900145911	7020.794658265121	66.16052105648095	7000	1000	true	true	Some("The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it.")
+READING	-0.00001	built	triangles	A	2813.943647549022	2813.1586167022883	126.97868983553815	3000	1000	true	true	Some("The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it.")
+READING	-0.00001	built	triangles	X	16.396011316075345	16.39641889109967	0.7513359064995649	20	10	true	true	Some("The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it.")
+READING	-0.00001	built	triangles	Y	6.524526912626253	6.5259209900558135	0.7513359064995649	10	10	true	true	Some("The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it.")
+READING	-0.00001	built	triangles	Z	10.079770418599978	10.079762281517915	0.7513359064995649	10	10	true	true	Some("The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it.")
+READING	-0.00001	open	triangles	V	7020.316900145911	7020.794658265121	66.16052105648095	7000	1000	true	true	Some("The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it.")
+READING	-0.00001	open	triangles	A	2813.943647549022	2813.1586167022883	126.97868983553815	3000	1000	true	true	Some("The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it.")
+READING	-0.00001	open	triangles	X	16.396011316075345	16.39641889109967	0.7513359064995649	20	10	true	true	Some("The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it.")
+READING	-0.00001	open	triangles	Y	6.524526912626253	6.5259209900558135	0.7513359064995649	10	10	true	true	Some("The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it.")
+READING	-0.00001	open	triangles	Z	10.079770418599978	10.079762281517915	0.7513359064995649	10	10	true	true	Some("The exact body was not taken (the exact finish could not be verified. Try a smaller size), so the Chamfer is cut at its size in triangles on the exact body before it.")
+READING	0	built	exact	V	7020.794073165573	7020.7940582666215	0.00034151295304135203	7020.794073165573	0.001	true	true	None
+READING	0	built	exact	A	2813.158392370505	2813.1584009664566	0.00017337344276431354	2813.158392370505	0.001	true	true	None
+READING	0	built	exact	X	16.39641901808105	16.39641901043792	0.000003878045406542299	16.39641901808105	0.001	true	true	None
+READING	0	built	exact	Y	6.525921479969519	6.525921462302368	0.000003878045406542299	6.525921479969519	0.001	true	true	None
+READING	0	built	exact	Z	10.07976305724414	10.079763057476475	0.000003878045406542299	10.07976305724414	0.001	true	true	None
+READING	0	open	exact	V	7020.794073165573	7020.7940582666215	0.00034151295304135203	7020.794073165573	0.001	true	true	None
+READING	0	open	exact	A	2813.158392370505	2813.1584009664566	0.00017337344276431354	2813.158392370505	0.001	true	true	None
+READING	0	open	exact	X	16.39641901808105	16.39641901043792	0.000003878045406542299	16.39641901808105	0.001	true	true	None
+READING	0	open	exact	Y	6.525921479969519	6.525921462302368	0.000003878045406542299	6.525921479969519	0.001	true	true	None
+READING	0	open	exact	Z	10.07976305724414	10.079763057476475	0.000003878045406542299	10.07976305724414	0.001	true	true	None
+READING	0.00001	built	exact	V	7020.794973159573	7020.793458265121	0.0018486501200205606	7020.79	0.01	true	true	None
+READING	0.00001	built	exact	A	2813.158326634474	2813.158185230302	0.0003290798972996132	2813.158326634474	0.001	true	true	None
+READING	0.00001	built	exact	X	16.396418269340096	16.39641912977679	0.0000056521889419168415	16.396418269340096	0.001	true	true	None
+READING	0.00001	built	exact	Y	6.525920985254578	6.525921934550937	0.0000056521889419168415	6.525920985254578	0.001	true	true	None
+READING	0.00001	built	exact	Z	10.079762747909616	10.079763833438621	0.0000056521889419168415	10.079762747909616	0.001	true	true	None
+READING	0.00001	open	exact	V	7020.794973159573	7020.793458265121	0.0018486501200205606	7020.79	0.01	true	true	None
+READING	0.00001	open	exact	A	2813.158326634474	2813.158185230302	0.0003290798972996132	2813.158326634474	0.001	true	true	None
+READING	0.00001	open	exact	X	16.396418269340096	16.39641912977679	0.0000056521889419168415	16.396418269340096	0.001	true	true	None
+READING	0.00001	open	exact	Y	6.525920985254578	6.525921934550937	0.0000056521889419168415	6.525920985254578	0.001	true	true	None
+READING	0.00001	open	exact	Z	10.079762747909616	10.079763833438621	0.0000056521889419168415	10.079762747909616	0.001	true	true	None
+READING	0.00003	built	exact	V	7020.7967731340705	7020.792258253122	0.004848636618513554	7020.8	0.01	true	true	None
+READING	0.00003	built	exact	A	2813.158195161811	2813.1577537566445	0.0006290808913836873	2813.16	0.01	true	true	None
+READING	0.00003	built	exact	X	16.396416771863155	16.39641936845636	0.000009038298471304106	16.396416771863155	0.001	true	true	None
+READING	0.00003	built	exact	Y	6.525919995842319	6.52592287905412	0.000009038298471304106	6.525919995842319	0.001	true	true	None
+READING	0.00003	built	exact	Z	10.079762129251215	10.079765385373667	0.000009038298471304106	10.079762129251215	0.001	true	true	None
+READING	0.00003	open	exact	V	7020.7967731340705	7020.792258253122	0.004848636618513554	7020.8	0.01	true	true	None
+READING	0.00003	open	exact	A	2813.158195161811	2813.1577537566445	0.0006290808913836873	2813.16	0.01	true	true	None
+READING	0.00003	open	exact	X	16.396416771863155	16.39641936845636	0.000009038298471304106	16.396416771863155	0.001	true	true	None
+READING	0.00003	open	exact	Y	6.525919995842319	6.52592287905412	0.000009038298471304106	6.525919995842319	0.001	true	true	None
+READING	0.00003	open	exact	Z	10.079762129251215	10.079765385373667	0.000009038298471304106	10.079762129251215	0.001	true	true	None
+READING	0.000045	built	exact	V	7020.798123098064	7020.791358236246	0.007098617488613133	7020.8	0.1	true	true	None
+READING	0.000045	built	exact	A	2813.158096556789	2813.1574301502237	0.0008540822917158178	2813.16	0.01	true	true	None
+READING	0.000045	built	exact	X	16.396415648762723	16.396419547467662	0.000011577870089329298	16.396415648762723	0.001	true	true	None
+READING	0.000045	built	exact	Y	6.525919253801809	6.525923587436796	0.000011577870089329298	6.525919253801809	0.001	true	true	None
+READING	0.000045	built	exact	Z	10.079761665266787	10.079766549334362	0.000011577870089329298	10.079761665266787	0.001	true	true	None
+READING	0.000045	open	exact	V	7020.798123098064	7020.791358236246	0.007098617488613133	7020.8	0.1	true	true	None
+READING	0.000045	open	exact	A	2813.158096556789	2813.1574301502237	0.0008540822917158178	2813.16	0.01	true	true	None
+READING	0.000045	open	exact	X	16.396415648762723	16.396419547467662	0.000011577870089329298	16.396415648762723	0.001	true	true	None
+READING	0.000045	open	exact	Y	6.525919253801809	6.525923587436796	0.000011577870089329298	6.525919253801809	0.001	true	true	None
+READING	0.000045	open	exact	Z	10.079761665266787	10.079766549334362	0.000011577870089329298	10.079761665266787	0.001	true	true	None
+test readings::fitted_trim_and_weld_add ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 26.88s
+

@@ -1,0 +1,10 @@
+set -e
+ulimit -t 900
+test -z "$(git status --short)"
+git apply "$S/r4/out-max.diff"
+rc=0
+bash "$W/run" max cargo test --release --offline -p solid-model --test chamfer_weld -- trim::fitted_trim_and_weld_add --exact || rc=$?
+git apply -R "$S/r4/out-max.diff"
+test -z "$(git status --short)"
+test "$rc" = 101
+rg 'panicked at' "$W/max.out" -A2

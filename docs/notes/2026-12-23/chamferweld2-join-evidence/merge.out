@@ -1,0 +1,56 @@
+Auto-merging CHANGELOG.md
+Auto-merging crates/engine/src/exact.rs
+Auto-merging crates/engine/src/mesh_engine.rs
+Merge made by the 'ort' strategy.
+ CHANGELOG.md                                       |  38 +-
+ app/src/combine.rs                                 |  10 +-
+ app/src/mass_properties/about.rs                   | 329 +---------
+ app/src/mass_properties/settle.rs                  | 731 ++++++++++++++++++---
+ app/src/mass_properties/wrap.rs                    | 174 +++--
+ app/src/readouts.rs                                |  38 +-
+ app/src/tests/new_features.rs                      |  89 +++
+ crates/engine/src/approximation.rs                 |  57 ++
+ crates/engine/src/display_worker.rs                |  21 +-
+ crates/engine/src/exact.rs                         |   5 +-
+ crates/engine/src/exact/acceptance.rs              |  15 +-
+ crates/engine/src/exact/recipe.rs                  |  16 +-
+ crates/engine/src/exact/span.rs                    | 124 ++++
+ crates/engine/src/finish.rs                        |  58 +-
+ crates/engine/src/finish/rails.rs                  | 348 ++++++++++
+ crates/engine/src/mesh_engine.rs                   |  24 +-
+ crates/engine/src/shell.rs                         |   1 +
+ crates/engine/src/shell/direct/convex.rs           |  40 ++
+ crates/engine/src/shell/direct/mod.rs              |   1 +
+ crates/model/tests/chamfer_flare/grid.rs           | 202 ++++++
+ crates/model/tests/chamfer_flare/hand.rs           | 199 ++++++
+ crates/model/tests/chamfer_flare/loft.rs           |  78 +++
+ crates/model/tests/chamfer_flare/main.rs           | 228 +++++++
+ crates/model/tests/chamfer_flare/stock.rs          | 153 +++++
+ crates/model/tests/chamfer_flare/whole_run.rs      | 352 ++++++++++
+ crates/model/tests/chamfer_runs.rs                 |  38 +-
+ crates/model/tests/chamferend.rs                   |   1 +
+ crates/model/tests/chamferend/cells.txt            |  48 +-
+ crates/model/tests/shell_flush/cases.rs            | 134 ++++
+ crates/model/tests/shell_flush/document.rs         | 213 ++++++
+ crates/model/tests/shell_flush/main.rs             | 135 ++++
+ crates/model/tests/shell_flush/planes.rs           | 226 +++++++
+ crates/model/tests/shell_mitres/main.rs            |  44 +-
+ vendor/csg_brep/src/kernel.rs                      |  21 +-
+ vendor/csg_brep/src/offset/offset_executive.rs     |   2 +
+ .../src/offset/offset_executive/inset_mitre.rs     | 257 ++++++++
+ vendor/csg_brep/src/offset/offset_executive/p2.rs  |  16 +-
+ .../src/offset/offset_executive/step_gaps.rs       |  17 +-
+ 38 files changed, 3904 insertions(+), 579 deletions(-)
+ create mode 100644 crates/engine/src/exact/span.rs
+ create mode 100644 crates/engine/src/finish/rails.rs
+ create mode 100644 crates/model/tests/chamfer_flare/grid.rs
+ create mode 100644 crates/model/tests/chamfer_flare/hand.rs
+ create mode 100644 crates/model/tests/chamfer_flare/loft.rs
+ create mode 100644 crates/model/tests/chamfer_flare/main.rs
+ create mode 100644 crates/model/tests/chamfer_flare/stock.rs
+ create mode 100644 crates/model/tests/chamfer_flare/whole_run.rs
+ create mode 100644 crates/model/tests/shell_flush/cases.rs
+ create mode 100644 crates/model/tests/shell_flush/document.rs
+ create mode 100644 crates/model/tests/shell_flush/main.rs
+ create mode 100644 crates/model/tests/shell_flush/planes.rs
+ create mode 100644 vendor/csg_brep/src/offset/offset_executive/inset_mitre.rs

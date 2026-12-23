@@ -1,0 +1,23 @@
+set -e
+ulimit -t 900
+p=crates/model/tests/chamfer_weld
+cp "$p/main.rs" "$W/main.before"
+python3 - <<'PY'
+from pathlib import Path
+p=Path('crates/model/tests/chamfer_weld')
+s=(p/'trim.rs').read_text().replace('                assert!(mesh.exact);','').replace('                if (vol.value - v).abs() > vol.error','''                let route=if mesh.exact {"exact"}else{"triangles"};
+                for (key,x,hand,doubt) in [("V",vol.value,v,vol.error),("A",area.value,a,area.error),("X",p[0],c[0],dc),("Y",p[1],c[1],dc),("Z",p[2],c[2],dc)]{
+                   let step=solid_engine::shown_step(doubt);
+                   let shown=solid_engine::Bounded{value:x,error:doubt}.shown();
+                   eprintln!("READING\\t{gap}\\t{pass}\\t{route}\\t{key}\\t{x}\\t{hand}\\t{doubt}\\t{shown}\\t{step}\\t{}\\t{}\\t{:?}",(x-hand).abs()<=doubt,(shown-hand).abs()<=step,mesh.approximation_reason());
+                }
+                if (vol.value - v).abs() > vol.error''')
+(p/'readings.rs').write_text(s)
+PY
+echo 'mod readings;' >> "$p/main.rs"
+code=0
+bash "$W/run" "$1" cargo test --release --offline -p solid-model --test chamfer_weld -- readings:: --nocapture || code=$?
+cp "$W/main.before" "$p/main.rs"
+mv "$p/readings.rs" "$W/readings.rs"
+git status --short
+exit "$code"

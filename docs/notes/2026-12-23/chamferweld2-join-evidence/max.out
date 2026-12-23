@@ -1,0 +1,23 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/trialA/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.89s
+     Running tests/chamfer_weld/main.rs (target/release/build/solid-model/95c97acf7e5638c9/out/chamfer_weld-95c97acf7e5638c9)
+
+running 1 test
+test trim::fitted_trim_and_weld_add ... FAILED
+
+failures:
+
+---- trim::fitted_trim_and_weld_add stdout ----
+
+thread 'trim::fitted_trim_and_weld_add' (344840217) panicked at crates/model/tests/chamfer_weld/trim.rs:133:21:
+0.00001 built exact volume miss 0.0015148944512475282 exceeds 0.0015075327349729408
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    trim::fitted_trim_and_weld_add
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 15.34s
+
+error: test failed, to rerun pass `-p solid-model --test chamfer_weld`
