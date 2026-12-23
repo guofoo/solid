@@ -1,0 +1,64 @@
+
+running 13 tests
+test a_shell_on_a_square_turned_a_millionth_of_a_degree_is_within_its_doubt ... ok
+test every_large_shell_on_a_narrowing_deepening_loft_is_refused_or_right ... ok
+test every_large_shell_on_a_loft_in_and_out_is_refused_or_right ... ok
+test every_large_shell_on_the_loft_with_an_extra_point_is_refused_or_right ... ok
+test every_large_shell_on_the_reviewers_loft_is_refused_or_right ... ok
+test every_shell_on_a_loft_in_and_out_writes_its_hand_figure ... ok
+test every_shell_on_a_narrowing_deepening_loft_writes_its_hand_figure ... ok
+test every_shell_on_the_loft_with_an_extra_point_writes_its_hand_figure ... ok
+test every_shell_on_the_reviewers_loft_writes_its_hand_figure ... ok
+test hand_is_the_reviewers ... ok
+test every_shell_on_a_loft_of_ls_writes_its_figure_within_its_step ... FAILED
+test every_large_shell_on_a_loft_of_ls_is_refused_or_right ... FAILED
+test a_large_shell_on_a_square_turned_a_millionth_of_a_degree_is_refused_or_right ... ok
+
+failures:
+
+---- every_shell_on_a_loft_of_ls_writes_its_figure_within_its_step stdout ----
+
+thread 'every_shell_on_a_loft_of_ls_writes_its_figure_within_its_step' (344196876) panicked at crates/model/tests/loft_shells.rs:293:5:
+1 of 54 Shells on Lofts of Ls:
+Ls [36.0, 28.0, 12.0, 10.0] to [28.0, 30.0, 14.0, 8.0], lean 10, turned and away, scale 10, wall 6: refused: A picked face is still covered. Try a thinner wall or choose another opening.
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- every_large_shell_on_a_loft_of_ls_is_refused_or_right stdout ----
+
+thread 'every_large_shell_on_a_loft_of_ls_is_refused_or_right' (344196622) panicked at crates/model/tests/loft_shells.rs:530:5:
+8 of 144 large Shells on Lofts of Ls:
+Ls [40.0, 30.0, 15.0, 12.0] to [30.0, 24.0, 10.0, 10.0], lean 0, at the origin, scale 10, wall 0.05: volume written 20600 (step 10), hand 20752.93266011431
+Ls [40.0, 30.0, 15.0, 12.0] to [30.0, 24.0, 10.0, 10.0], lean 0, at the origin, scale 10, wall 0.05: area written 824200 (step 100), hand 830171.8677158703
+Ls [40.0, 30.0, 15.0, 12.0] to [30.0, 24.0, 10.0, 10.0], lean 10, at the origin, scale 100, wall 0.05: volume written 2170800 (step 100), hand 2135857.059794944
+Ls [40.0, 30.0, 15.0, 12.0] to [30.0, 24.0, 10.0, 10.0], lean 10, at the origin, scale 1000, wall 0.5: volume written 2170800000 (step 100000), hand 2135857059.7949438
+Ls [40.0, 30.0, 15.0, 12.0] to [30.0, 24.0, 10.0, 10.0], lean 10, away, scale 1000, wall 0.5: volume written 2170800000 (step 100000), hand 2135857059.7949438
+Ls [40.0, 30.0, 15.0, 12.0] to [30.0, 24.0, 10.0, 10.0], lean 10, away, scale 10000, wall 0.05: volume written 19500000000 (step 100000000), hand 21359228543.58796
+Ls [40.0, 30.0, 15.0, 12.0] to [30.0, 24.0, 10.0, 10.0], lean 10, away, scale 10000, wall 0.05: area written 779000000000 (step 1000000000), hand 854369198312.6771
+Ls [36.0, 28.0, 12.0, 10.0] to [28.0, 30.0, 14.0, 8.0], lean 0, at the origin, scale 1000, wall 0.5: volume written 2086600000 (step 100000), hand 1981602383.7265675
+
+
+failures:
+    every_large_shell_on_a_loft_of_ls_is_refused_or_right
+    every_shell_on_a_loft_of_ls_writes_its_figure_within_its_step
+
+test result: FAILED. 11 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 56.43s
+
+
+--- STDERR ---
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/engine)
+warning: function `walls_hold` is never used
+   --> crates/engine/src/shell.rs:110:4
+    |
+110 | fn walls_hold(stock: &TriMesh, result: &TriMesh, t: f64, open: &[(usize...
+    |    ^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/model)
+warning: `solid-engine` (lib) generated 1 warning
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.90s
+     Running tests/loft_shells.rs (target/release/build/solid-model/28de359d87a1031f/out/loft_shells-28de359d87a1031f)
+error: test failed, to rerun pass `-p solid-model --test loft_shells`
+real 61.82
+user 121.68
+sys 7.21

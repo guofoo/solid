@@ -1,0 +1,182 @@
+
+running 1 test
+test df_item9_probe_arm_checks_and_stack_bound ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 51.60s
+
+
+--- STDERR ---
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.73s
+     Running tests/df_probe_9.rs (target/release/build/solid-model/6e66ed7fb23ba8d3/out/df_probe_9-6e66ed7fb23ba8d3)
+DF9_CASE L3_org_lean0_k1_t0.05
+DF9_RES L3_org_lean0_k1_t0.05 OK vol=202.753 vw=202.753 step=0.001
+DF9_CASE L3_org_lean0_k1_t0.5
+DF9_RES L3_org_lean0_k1_t0.5 OK vol=1970.257 vw=1970.257 step=0.001
+DF9_CASE L3_org_lean0_k1_t1.5
+DF9_RES L3_org_lean0_k1_t1.5 OK vol=5539.883 vw=5539.883 step=0.001
+DF9_CASE L3_org_lean0_k10_t0.05
+DF9_RES L3_org_lean0_k10_t0.05 OK vol=20333.085 vw=20333.085 step=0.001
+DF9_CASE L3_org_lean0_k10_t0.5
+DF9_RES L3_org_lean0_k10_t0.5 OK vol=202752.573 vw=202752.573 step=0.001
+DF9_CASE L3_org_lean0_k10_t15
+DF9_RES L3_org_lean0_k10_t15 OK vol=5539883.019 vw=5539883.019 step=0.001
+DF9_CASE L3_org_lean0_k100_t0.05
+DF9_RES L3_org_lean0_k100_t0.05 OK vol=2033887.348 vw=2033887.000 step=1
+DF9_CASE L3_org_lean0_k100_t0.5
+DF9_RES L3_org_lean0_k100_t0.5 OK vol=20333085.116 vw=20333085.000 step=1
+DF9_CASE L3_org_lean0_k1000_t0.05
+DF9_RES L3_org_lean0_k1000_t0.05 OK vol=203394523.750 vw=203395000.000 step=1000
+DF9_CASE L3_org_lean0_k1000_t0.5
+DF9_RES L3_org_lean0_k1000_t0.5 OK vol=2033887348.256 vw=2033887000.000 step=1000
+DF9_CASE L3_org_lean0_k10000_t0.05
+DF9_RES L3_org_lean0_k10000_t0.05 OK vol=20339510266.284 vw=20340000000.000 step=1000000
+DF9_CASE L3_org_lean0_k10000_t0.5
+DF9_RES L3_org_lean0_k10000_t0.5 OK vol=203394523751.617 vw=203395000000.000 step=1000000
+DF9_CASE L3_org_lean0_k100000_t0.05
+DF9_RES L3_org_lean0_k100000_t0.05 OK vol=2033951602114.667 vw=2034000000000.000 step=1000000000
+DF9_CASE L3_org_lean0_k100000_t0.5
+DF9_RES L3_org_lean0_k100000_t0.5 OK vol=20339510268266.668 vw=20340000000000.000 step=1000000000
+DF9_CASE L3_org_lean10_k1_t0.05
+DF9_RES L3_org_lean10_k1_t0.05 OK vol=208.363 vw=208.363 step=0.001
+DF9_CASE L3_org_lean10_k1_t0.5
+DF9_RES L3_org_lean10_k1_t0.5 OK vol=2023.560 vw=2023.560 step=0.001
+DF9_CASE L3_org_lean10_k1_t1.5
+DF9_RES L3_org_lean10_k1_t1.5 OK vol=5681.800 vw=5681.800 step=0.001
+DF9_CASE L3_org_lean10_k10_t0.05
+DF9_RES L3_org_lean10_k10_t0.05 OK vol=20896.999 vw=20896.999 step=0.001
+DF9_CASE L3_org_lean10_k10_t0.5
+DF9_RES L3_org_lean10_k10_t0.5 OK vol=208363.317 vw=208363.317 step=0.001
+DF9_CASE L3_org_lean10_k10_t15
+DF9_RES L3_org_lean10_k10_t15 OK vol=5681800.388 vw=5681800.388 step=0.001
+DF9_CASE L3_org_lean10_k100_t0.05
+DF9_RES L3_org_lean10_k100_t0.05 OK vol=2090307.184 vw=2090307.000 step=1
+DF9_CASE L3_org_lean10_k100_t0.5
+DF9_RES L3_org_lean10_k100_t0.5 OK vol=20896999.152 vw=20896999.000 step=1
+DF9_CASE L3_org_lean10_k1000_t0.05
+DF9_RES L3_org_lean10_k1000_t0.05 OK vol=209036791.700 vw=209037000.000 step=1000
+DF9_CASE L3_org_lean10_k1000_t0.5
+DF9_RES L3_org_lean10_k1000_t0.5 OK vol=2090307184.192 vw=2090307000.000 step=1000
+DF9_CASE L3_org_lean10_k10000_t0.05
+DF9_RES L3_org_lean10_k10000_t0.05 OK vol=20903739908.367 vw=20904000000.000 step=1000000
+DF9_CASE L3_org_lean10_k10000_t0.5
+DF9_RES L3_org_lean10_k10000_t0.5 OK vol=209036791708.367 vw=209037000000.000 step=1000000
+DF9_CASE L3_org_lean10_k100000_t0.05
+DF9_RES L3_org_lean10_k100000_t0.05 OK vol=2090374606528.000 vw=2090000000000.000 step=1000000000
+DF9_CASE L3_org_lean10_k100000_t0.5
+DF9_RES L3_org_lean10_k100000_t0.5 OK vol=20903739902744.000 vw=20904000000000.000 step=1000000000
+DF9_CASE L3_far_lean0_k1_t0.05
+DF9_RES L3_far_lean0_k1_t0.05 OK vol=202.753 vw=202.753 step=0.001
+DF9_CASE L3_far_lean0_k1_t0.5
+DF9_RES L3_far_lean0_k1_t0.5 OK vol=1970.257 vw=1970.257 step=0.001
+DF9_CASE L3_far_lean0_k1_t1.5
+DF9_RES L3_far_lean0_k1_t1.5 OK vol=5539.883 vw=5539.883 step=0.001
+DF9_CASE L3_far_lean0_k10_t0.05
+DF9_RES L3_far_lean0_k10_t0.05 OK vol=20333.084 vw=20333.100 step=0.1
+DF9_CASE L3_far_lean0_k10_t0.5
+DF9_RES L3_far_lean0_k10_t0.5 OK vol=202752.573 vw=202752.600 step=0.1
+DF9_CASE L3_far_lean0_k10_t15
+DF9_RES L3_far_lean0_k10_t15 OK vol=5539883.018 vw=5539883.000 step=0.1
+DF9_CASE L3_far_lean0_k100_t0.05
+DF9_RES L3_far_lean0_k100_t0.05 OK vol=2033887.281 vw=2033890.000 step=10
+DF9_CASE L3_far_lean0_k100_t0.5
+DF9_RES L3_far_lean0_k100_t0.5 OK vol=20333085.134 vw=20333090.000 step=10
+DF9_CASE L3_far_lean0_k1000_t0.05
+DF9_RES L3_far_lean0_k1000_t0.05 OK vol=203394517.041 vw=203390000.000 step=10000
+DF9_CASE L3_far_lean0_k1000_t0.5
+DF9_RES L3_far_lean0_k1000_t0.5 OK vol=2033887350.107 vw=2033890000.000 step=10000
+DF9_CASE L3_far_lean10_k1_t0.05
+DF9_RES L3_far_lean10_k1_t0.05 OK vol=208.363 vw=208.363 step=0.001
+DF9_CASE L3_far_lean10_k1_t0.5
+DF9_RES L3_far_lean10_k1_t0.5 OK vol=2023.560 vw=2023.560 step=0.001
+DF9_CASE L3_far_lean10_k1_t1.5
+DF9_RES L3_far_lean10_k1_t1.5 OK vol=5681.800 vw=5681.800 step=0.001
+DF9_CASE L3_far_lean10_k10_t0.05
+DF9_RES L3_far_lean10_k10_t0.05 OK vol=20896.999 vw=20897.000 step=0.1
+DF9_CASE L3_far_lean10_k10_t0.5
+DF9_RES L3_far_lean10_k10_t0.5 OK vol=208363.316 vw=208363.300 step=0.1
+DF9_CASE L3_far_lean10_k10_t15
+DF9_RES L3_far_lean10_k10_t15 OK vol=5681800.388 vw=5681800.400 step=0.1
+DF9_CASE L3_far_lean10_k100_t0.05
+DF9_RES L3_far_lean10_k100_t0.05 OK vol=2090307.155 vw=2090310.000 step=10
+DF9_CASE L3_far_lean10_k100_t0.5
+DF9_RES L3_far_lean10_k100_t0.5 OK vol=20896999.108 vw=20897000.000 step=10
+DF9_CASE L3_far_lean10_k1000_t0.05
+DF9_RES L3_far_lean10_k1000_t0.05 OK vol=209036788.762 vw=209040000.000 step=10000
+DF9_CASE L3_far_lean10_k1000_t0.5
+DF9_RES L3_far_lean10_k1000_t0.5 OK vol=2090307179.866 vw=2090310000.000 step=10000
+DF9_CASE vn3_d4_15deg_t0.5
+DF9_WH FAIL_INTERIOR depth=1.5
+DF9_RES vn3_d4_15deg_t0.5 OK vol=5822.626 vw=6000.000 step=1000
+DF9_CASE vn3_d4_12deg_t2
+DF9_WH FAIL_INTERIOR depth=1.5
+DF9_RES vn3_d4_12deg_t2 OK vol=22180.547 vw=20000.000 step=10000
+DF9_CASE vn3_d4_8deg_t2.5
+DF9_WH FAIL_INTERIOR depth=1.5
+DF9_RES vn3_d4_8deg_t2.5 OK vol=27371.893 vw=30000.000 step=10000
+DF9_CASE loftcopies_linear_sep_1.0
+DF9_RES loftcopies_linear_sep_1.0 OK vol=2313.275 vw=2313.275 step=0.001
+DF9_CASE twist3_deg1e-6_k1_t1
+DF9_STACK closed=true cavity=1.186e4 expected=3.143e3 diff=4.547e-13 bound=3.264e-7 ratio=0.000001
+DF9_RES twist3_deg1e-6_k1_t1 OK vol=3143.356 vw=3143.356 step=0.001
+DF9_CASE twist3_deg1e-5_k1_t1
+DF9_WH FAIL_INTERIOR depth=1.5
+DF9_RES twist3_deg1e-5_k1_t1 OK vol=3134.277 vw=3000.000 step=1000
+DF9_CASE twist3_deg3e-5_k1_t1
+DF9_RES twist3_deg3e-5_k1_t1 OK vol=3134.277 vw=3000.000 step=1000
+DF9_CASE twist3_deg1e-6_k100_t0.05
+DF9_RES twist3_deg1e-6_k100_t0.05 OK vol=2634314.008 vw=2000000.000 step=1000000
+DF9_CASE twist3_deg1e-5_k100_t0.05
+DF9_RES twist3_deg1e-5_k100_t0.05 OK vol=2634313.177 vw=2000000.000 step=1000000
+DF9_CASE twist3_deg1e-6_k1000_t0.05
+DF9_RES twist3_deg1e-6_k1000_t0.05 OK vol=1197272133.128 vw=1000000000.000 step=1000000000
+DF9_CASE F1_n3_l10_k1e4_org_0.05
+DF9_STACK closed=true cavity=1.157e16 expected=1.577e10 diff=4.434e5 bound=3.233e5 ratio=1.371592
+DF9_WH PASS
+DF9_RES F1_n3_l10_k1e4_org_0.05 OK vol=15774996227.333 vw=15800000000.000 step=100000000
+DF9_CASE F1_n3_l10_k1e4_away_0.05
+DF9_STACK closed=true cavity=1.157e16 expected=1.577e10 diff=4.434e5 bound=3.233e5 ratio=1.371588
+DF9_WH PASS
+DF9_RES F1_n3_l10_k1e4_away_0.05 ERR The shell walls do not close. Change the thickness or choose another opening.
+DF9_CASE F0_n4_l10_k1e6_org_0.05
+DF9_STACK closed=true cavity=1.417e22 expected=1.724e14 diff=5.633e5 bound=3.856e11 ratio=0.000001
+DF9_RES F0_n4_l10_k1e6_org_0.05 OK vol=172441657147392.000 vw=172000000000000.000 step=1000000000000
+DF9_CASE F2_n4_l10_k1e6_org_0.05
+DF9_STACK closed=true cavity=9.817e21 expected=1.264e14 diff=8.083e5 bound=2.399e11 ratio=0.000003
+DF9_RES F2_n4_l10_k1e6_org_0.05 OK vol=126433895951018.672 vw=126000000000000.000 step=1000000000000
+DF9_CASE thin_flat_k1e5_0.05
+DF9_STACK closed=true cavity=2.033e18 expected=1.891e12 diff=1.067e1 bound=9.948e8 ratio=0.000000
+DF9_RES thin_flat_k1e5_0.05 OK vol=1890537782794.667 vw=1890000000000.000 step=10000000000
+DF9_CASE steep_k1e6_0.05
+DF9_STACK closed=true cavity=1.667e22 expected=3.300e14 diff=2.996e14 bound=1.664e11 ratio=1800.638163
+DF9_RES steep_k1e6_0.05 ERR The body could not be hollowed with 0.05 mm walls. Try a thinner wall.
+DF9_CASE tiny_wall_max_span_0.05
+DF9_RES tiny_wall_max_span_0.05 ERR The body could not be hollowed with 0.05 mm walls. Try a thinner wall.
+DF9_CASE small_k0.02_t0.05
+DF9_STACK closed=true cavity=5.710e-2 expected=5.582e-2 diff=6.939e-18 bound=2.575e-12 ratio=0.000003
+DF9_RES small_k0.02_t0.05 OK vol=0.056 vw=0.056 step=0.001
+DF9_CASE small_k0.05_far_t0.05
+DF9_STACK closed=true cavity=1.387e0 expected=3.966e-1 diff=0.000e0 bound=4.518e-11 ratio=0.000000
+DF9_RES small_k0.05_far_t0.05 OK vol=0.397 vw=0.397 step=0.001
+DF9_CASE grazing_bend_1e-4_t1
+DF9_STACK closed=true cavity=1.186e4 expected=3.143e3 diff=3.352e-9 bound=3.264e-7 ratio=0.010270
+DF9_RES grazing_bend_1e-4_t1 OK vol=3143.354 vw=3143.354 step=0.001
+DF9_CASE grazing_bend_1e-3_t1
+DF9_STACK closed=true cavity=1.186e4 expected=3.143e3 diff=6.153e-10 bound=3.264e-7 ratio=0.001885
+DF9_RES grazing_bend_1e-3_t1 OK vol=3143.330 vw=3143.330 step=0.001
+DF9_CASE grazing_bend_1e-5_t0.05_far
+DF9_STACK closed=true cavity=1.483e4 expected=1.683e2 diff=2.859e-10 bound=3.450e-7 ratio=0.000829
+DF9_RES grazing_bend_1e-5_t0.05_far OK vol=168.255 vw=168.255 step=0.001
+DF9_CASE pinch_acute_t0.05
+DF9_STACK closed=true cavity=1.070e4 expected=1.675e2 diff=1.336e-12 bound=3.436e-7 ratio=0.000004
+DF9_RES pinch_acute_t0.05 OK vol=167.465 vw=167.465 step=0.001
+DF9_CASE pinch_acute_k1000_far_t0.05
+DF9_STACK closed=true cavity=1.087e13 expected=1.683e8 diff=1.709e-3 bound=3.449e2 ratio=0.000005
+DF9_RES pinch_acute_k1000_far_t0.05 OK vol=168304700.691 vw=168300000.000 step=10000
+DF9_CASE pinch_acute_k1e5_t0.05
+DF9_STACK closed=true cavity=1.087e19 expected=1.683e12 diff=2.901e3 bound=3.449e8 ratio=0.000008
+DF9_RES pinch_acute_k1e5_t0.05 OK vol=1683055343445.333 vw=1683000000000.000 step=1000000000
+DF9_CASE far_1e8_k1_t0.05
+DF9_STACK closed=true cavity=1.410e4 expected=1.708e2 diff=3.126e-13 bound=3.832e-7 ratio=0.000001
+DF9_RES far_1e8_k1_t0.05 OK vol=170.827 vw=170.827 step=0.001

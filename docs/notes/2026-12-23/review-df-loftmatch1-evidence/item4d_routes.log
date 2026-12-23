@@ -1,0 +1,53 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.66s
+     Running tests/df_probe_4d.rs (target/release/build/solid-engine/8a462b15b8bd598c/out/df_probe_4d-8a462b15b8bd598c)
+DF_CASE 4D vn3_d4_20deg_t0.5
+DF_ROUTE arm_held
+DF_CASE 4D vn3_d4_20deg_t1
+DF_ROUTE arm_held
+DF_CASE 4D vn3_d4_20deg_t1.5
+DF_ROUTE arm_held
+DF_CASE 4D vn3_d4_20deg_t2
+DF_ROUTE arm_held
+DF_CASE 4D vn3_d4_20deg_t2.5
+DF_ROUTE arm_held
+DF_CASE 4D vn3_d4_15deg_t0.5
+DF_ROUTE arm_sampled
+DF_CASE 4D vn3_d4_15deg_t1
+DF_ROUTE arm_held
+DF_CASE 4D vn3_d4_15deg_t1.5
+DF_ROUTE arm_held
+DF_CASE 4D vn3_d4_15deg_t2
+DF_ROUTE arm_held
+DF_CASE 4D vn3_d4_15deg_t2.5
+DF_ROUTE arm_held
+DF_CASE 4D vn3_d4_12deg_t0.5
+DF_ROUTE arm_held
+DF_CASE 4D vn3_d4_12deg_t1
+DF_ROUTE arm_held
+DF_CASE 4D vn3_d4_12deg_t1.5
+DF_ROUTE arm_held
+DF_CASE 4D vn3_d4_12deg_t2
+DF_ROUTE arm_sampled
+DF_CASE 4D vn3_d4_12deg_t2.5
+DF_ROUTE arm_held
+DF_CASE 4D vn3_d4_10deg_t0.5
+DF_ROUTE arm_held
+DF_CASE 4D vn3_d4_10deg_t1
+DF_ROUTE arm_held
+DF_CASE 4D vn3_d4_10deg_t1.5
+DF_ROUTE arm_held
+DF_CASE 4D vn3_d4_10deg_t2
+DF_ROUTE arm_held
+DF_CASE 4D vn3_d4_10deg_t2.5
+DF_ROUTE arm_held
+DF_CASE 4D vn3_d4_8deg_t0.5
+DF_ROUTE arm_held
+DF_CASE 4D vn3_d4_8deg_t1
+DF_ROUTE arm_held
+DF_CASE 4D vn3_d4_8deg_t1.5
+DF_ROUTE arm_held
+DF_CASE 4D vn3_d4_8deg_t2
+DF_ROUTE arm_held
+DF_CASE 4D vn3_d4_8deg_t2.5
+DF_ROUTE arm_sampled

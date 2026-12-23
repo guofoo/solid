@@ -1,0 +1,15 @@
+
+running 1 test
+test every_shell_on_a_loft_of_ls_writes_its_figure_within_its_step ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.25s
+
+
+--- STDERR ---
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.74s
+     Running tests/loft_shells.rs (target/release/build/solid-model/28de359d87a1031f/out/loft_shells-28de359d87a1031f)
+real 5.49
+user 4.63
+sys 0.85

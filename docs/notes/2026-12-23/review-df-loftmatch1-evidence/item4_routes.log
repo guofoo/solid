@@ -1,0 +1,188 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/engine)
+warning: unused imports: `Mesh` and `P3`
+ --> crates/engine/tests/df_probe_4.rs:6:43
+  |
+6 |     rounded_within, shown_step, FacePick, Mesh, MeshEngine, Outline, Plan...
+  |                                           ^^^^
+7 |     ProfileSection, Segment, SketchFrame, Solid, P2, P3,
+  |                                                      ^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `trap2`
+   --> crates/engine/tests/df_probe_4.rs:638:9
+    |
+638 |     let trap2 = vec![
+    |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_trap2`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `side_3sec`
+   --> crates/engine/tests/df_probe_4.rs:876:9
+    |
+876 |     let side_3sec = vec![
+    |         ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_side_3sec`
+
+warning: `solid-engine` (test "df_probe_4") generated 3 warnings (run `cargo fix --test "df_probe_4" -p solid-engine` to apply 3 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.73s
+     Running tests/df_probe_4.rs (target/release/build/solid-engine/3bfeac21b63e960e/out/df_probe_4-3bfeac21b63e960e)
+DF_CASE 4A c2_str_top_0.05
+DF_ROUTE direct
+DF_CASE 4A c2_str_top_2.5
+DF_ROUTE direct
+DF_CASE 4A c2_str_bot_0.5
+DF_ROUTE direct
+DF_CASE 4A c2_str_both_3.0
+DF_ROUTE direct
+DF_CASE 4A c2_str_side_1.2
+DF_ROUTE direct
+DF_CASE 4A c2_lean_top_0.1
+DF_ROUTE direct
+DF_CASE 4A c2_lean_top_2.0
+DF_ROUTE direct
+DF_CASE 4A c2_lean_bot_1.5
+DF_ROUTE direct
+DF_CASE 4A c2_lean_both_0.8
+DF_ROUTE direct
+DF_CASE 4A c2_lean_side_0.5
+DF_ROUTE direct
+DF_CASE 4A c2_lean_side_2.2
+DF_ROUTE direct
+DF_CASE 4A trap2_top_1.0
+DF_ROUTE direct
+DF_CASE 4A trap2_both_2.0
+DF_ROUTE direct
+DF_CASE 4A hex2_lean_top_0.5
+DF_ROUTE erode_batch
+DF_CASE 4A hex2_lean_both_2.0
+DF_ROUTE erode_batch
+DF_CASE 4A pent2_top_1.5
+DF_ROUTE erode_batch
+DF_CASE 4A r3_inout_top_0.05
+DF_ROUTE direct
+DF_CASE 4A r3_inout_top_1.5
+DF_ROUTE direct
+DF_CASE 4A r3_inout_bot_2.2
+DF_ROUTE direct
+DF_CASE 4A r3_inout_both_0.8
+DF_ROUTE direct
+DF_CASE 4A r3_pinch_top_0.2
+DF_ROUTE stacked
+DF_CASE 4A r3_pinch_top_2.5
+DF_ROUTE stacked
+DF_CASE 4A r3_pinch_bot_1.0
+DF_ROUTE stacked
+DF_CASE 4A r3_pinch_both_1.8
+DF_ROUTE stacked
+DF_CASE 4A r4_step_top_0.1
+DF_ROUTE stacked
+DF_CASE 4A r4_step_top_1.8
+DF_ROUTE stacked
+DF_CASE 4A r4_step_bot_2.4
+DF_ROUTE stacked
+DF_CASE 4A r4_step_both_1.2
+DF_ROUTE stacked
+DF_CASE 4A hex3_top_0.5
+DF_ROUTE erode_batch
+DF_CASE 4A hex3_top_2.0
+DF_ROUTE erode_batch
+DF_CASE 4A hex3_bot_1.0
+DF_ROUTE erode_batch
+DF_CASE 4A hex3_both_1.5
+DF_ROUTE erode_batch
+DF_CASE 4A l2_top_0.2
+DF_ROUTE cutter
+DF_CASE 4A l2_both_1.5
+DF_ROUTE cutter
+DF_CASE 4A t2_top_0.5
+DF_ROUTE cutter
+DF_CASE 4A t2_bot_1.8
+DF_ROUTE cutter
+DF_CASE 4A u2_top_0.4
+DF_ROUTE cutter
+DF_CASE 4A u2_both_2.0
+DF_ROUTE cutter
+DF_CASE 4A vn2_top_0.5
+DF_ROUTE cutter
+DF_CASE 4A vn2_top_2.0
+DF_ROUTE cutter
+DF_CASE 4B arm_l3_str_top_0.5
+DF_ROUTE arm_sampled
+DF_CASE 4B arm_l3_str_top_1.5
+DF_ROUTE arm_sampled
+DF_CASE 4B arm_l3_str_top_3.0
+DF_ROUTE arm_held
+DF_CASE 4B arm_l3_str_both_1.0
+DF_ROUTE arm_sampled
+DF_CASE 4B arm_l3_lean_top_0.5
+DF_ROUTE arm_held
+DF_CASE 4B arm_l3_lean_top_1.5
+DF_ROUTE arm_held
+DF_CASE 4B arm_l3_lean_top_3.0
+DF_ROUTE arm_held
+DF_CASE 4B arm_l3_lean_both_1.2
+DF_ROUTE arm_held
+DF_CASE 4B arm_l3_bend_top_0.5
+DF_ROUTE arm_held
+DF_CASE 4B arm_l3_bend_top_1.5
+DF_ROUTE arm_sampled
+DF_CASE 4B arm_l3_bend_top_3.0
+DF_ROUTE arm_held
+DF_CASE 4B arm_t3_lean_top_0.5
+DF_ROUTE arm_held
+DF_CASE 4B arm_t3_lean_top_1.5
+DF_ROUTE arm_held
+DF_CASE 4B arm_t3_lean_top_2.5
+DF_ROUTE arm_sampled
+DF_CASE 4B arm_t3_lean_both_1.0
+DF_ROUTE arm_held
+DF_CASE 4B arm_u3_lean_top_0.5
+DF_ROUTE arm_held
+DF_CASE 4B arm_u3_lean_top_1.5
+DF_ROUTE arm_sampled
+DF_CASE 4B arm_u3_lean_top_2.5
+DF_ROUTE arm_sampled
+DF_CASE 4B arm_u3_lean_both_1.0
+DF_ROUTE arm_sampled
+DF_CASE 4B arm_l2_narrow_2.0
+DF_ROUTE cutter
+DF_CASE 4B arm_l2_narrow_2.8
+DF_ROUTE cutter
+DF_CASE 4B arm_l2_narrow_3.5
+DF_ROUTE arm_held
+DF_CASE 4B arm_l2_narrow_4.2
+DF_ROUTE arm_held
+DF_CASE 4B arm_t2_narrow_2.5
+DF_ROUTE cutter
+DF_CASE 4B arm_t2_narrow_3.2
+DF_ROUTE arm_held
+DF_CASE 4B arm_t2_narrow_4.0
+DF_ROUTE arm_held
+DF_CASE 4B arm_u2_narrow_2.5
+DF_ROUTE cutter
+DF_CASE 4B arm_u2_narrow_3.2
+DF_ROUTE arm_held
+DF_CASE 4B arm_u2_narrow_4.0
+DF_ROUTE arm_held
+DF_CASE 4B arm_vn2_sharp_0.5
+DF_ROUTE cutter
+DF_CASE 4B arm_vn2_sharp_1.5
+DF_ROUTE cutter
+DF_CASE 4B arm_vn2_sharp_3.0
+DF_ROUTE cutter
+DF_CASE 4B arm_vn3_sharp_0.5
+DF_ROUTE arm_held
+DF_CASE 4B arm_vn3_sharp_1.5
+DF_ROUTE arm_held
+DF_CASE 4B arm_vn3_sharp_3.0
+DF_ROUTE arm_held
+DF_CASE 4B arm_pinch_3.5
+DF_ROUTE stacked
+DF_CASE 4B arm_pinch_4.8
+DF_ROUTE arm_held
+DF_CASE 4B arm_pinch_5.5
+DF_ROUTE arm_held
+DF_CASE 4B arm_conv3_side_1.0
+DF_ROUTE direct
+DF_CASE 4B arm_conv3_side_2.0
+DF_ROUTE direct

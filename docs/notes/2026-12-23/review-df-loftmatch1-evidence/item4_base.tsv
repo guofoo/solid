@@ -1,0 +1,81 @@
+group	name	stock	hand	route	mesh_vol	sv_val	sv_err	vw	vs	reason
+4A	c2_str_top_0.05	22456.000000	213.464375	about	209.417848	209.063269	2.408559	210.000000	10.000000	the exact kernel could not offset the shell walls inward by 0.05 mm
+4A	c2_str_top_2.5	22456.000000	9170.382833	about	8972.144626	8983.994308	453.890631	9000.000000	1000.000000	the exact kernel could not offset the shell walls inward by 2.5 mm
+4A	c2_str_bot_0.5	22456.000000	1916.181524	about	1876.537984	1875.974086	40.159738	1900.000000	100.000000	the exact kernel could not offset the shell walls inward by 0.5 mm
+4A	c2_str_both_3.0	22456.000000	8882.983769	ERR	0	0	0	0	0	This curved multi-opening shell needs the exact kernel.
+4A	c2_str_side_1.2	22456.000000	4728.639701	about	4674.762983	4680.610481	173.532355	5000.000000	1000.000000	the exact kernel could not offset the shell walls inward by 1.2 mm
+4A	c2_lean_top_0.1	18316.666667	377.390546	about	371.807516	371.228261	4.332776	370.000000	10.000000	the exact kernel could not offset the shell walls inward by 0.1 mm
+4A	c2_lean_top_2.0	18316.666667	6642.633753	about	6533.728557	6542.613322	470.139809	7000.000000	1000.000000	the exact kernel could not offset the shell walls inward by 2 mm
+4A	c2_lean_bot_1.5	18316.666667	4889.554473	about	4832.106215	4838.412091	289.186290	5000.000000	1000.000000	the exact kernel could not offset the shell walls inward by 1.5 mm
+4A	c2_lean_both_0.8	18316.666667	2293.582124	ERR	0	0	0	0	0	This curved multi-opening shell needs the exact kernel.
+4A	c2_lean_side_0.5	18316.666667	1876.286334	about	1867.795553	1867.758832	28.448223	1900.000000	100.000000	the exact kernel could not offset the shell walls inward by 0.5 mm
+4A	c2_lean_side_2.2	18316.666667	6737.888618	about	6651.496677	6664.686548	588.357026	10000.000000	10000.000000	the exact kernel could not offset the shell walls inward by 2.2 mm
+4A	trap2_top_1.0	16244.444444	3341.377923	about	3326.387441	3326.940857	60.377267	3000.000000	1000.000000	an exact loft needs identical outlines here, directly in line
+4A	trap2_both_2.0	16244.444444	4954.251535	ERR	0	0	0	0	0	This curved multi-opening shell needs the exact kernel.
+4A	hex2_lean_top_0.5	22246.460572	2048.080951	about	2047.967667	2047.967667	0.000001	2047.967667	0.001000	an exact loft needs identical outlines here, directly in line
+4A	hex2_lean_both_2.0	22246.460572	5530.568274	about	5528.992987	5528.992987	0.000000	5528.992987	0.001000	an exact loft needs identical outlines here, directly in line
+4A	pent2_top_1.5	15768.517040	4552.864646	about	4552.864646	4552.864646	0.000000	4552.864646	0.001000	an exact loft needs identical outlines here, directly in line
+4A	r3_inout_top_0.05	12751.333333	141.720324	about	139.642285	137.997836	6.538631	100.000000	100.000000	an exact loft needs two sections
+4A	r3_inout_top_1.5	12751.333333	3851.991981	about	3771.306108	3759.514286	284.480184	4000.000000	1000.000000	an exact loft needs two sections
+4A	r3_inout_bot_2.2	12751.333333	5504.504096	about	5382.614294	5352.450635	336.332125	5000.000000	1000.000000	an exact loft needs two sections
+4A	r3_inout_both_0.8	12751.333333	1910.615678	ERR	0	0	0	0	0	This curved multi-opening shell needs the exact kernel.
+4A	r3_pinch_top_0.2	13806.000000	683.684741	about	684.795498	688.752502	22.514909	700.000000	100.000000	an exact loft needs two sections
+4A	r3_pinch_top_2.5	13806.000000	7021.325348	about	7142.322410	7218.843785	915.146554	10000.000000	10000.000000	an exact loft needs two sections
+4A	r3_pinch_bot_1.0	13806.000000	3064.684707	about	3099.313990	3121.979703	218.050785	3000.000000	1000.000000	an exact loft needs two sections
+4A	r3_pinch_both_1.8	13806.000000	4296.707006	ERR	0	0	0	0	0	This curved multi-opening shell needs the exact kernel.
+4A	r4_step_top_0.1	16358.666667	377.218596	about	374.833701	373.350176	9.482389	400.000000	100.000000	an exact loft needs two sections
+4A	r4_step_top_1.8	16358.666667	5954.417011	about	5947.179821	5937.680054	484.869572	6000.000000	1000.000000	an exact loft needs two sections
+4A	r4_step_bot_2.4	16358.666667	6965.774601	about	7058.583207	7054.269187	677.647153	10000.000000	10000.000000	an exact loft needs two sections
+4A	r4_step_both_1.2	16358.666667	3219.634517	ERR	0	0	0	0	0	This curved multi-opening shell needs the exact kernel.
+4A	hex3_top_0.5	30594.945465	2328.878250	about	2327.826835	2327.826835	0.000001	2327.826835	0.001000	an exact loft needs two sections
+4A	hex3_top_2.0	30594.945465	8678.818347	about	8664.015602	8664.015602	0.000001	8664.015602	0.001000	an exact loft needs two sections
+4A	hex3_bot_1.0	30594.945465	4198.450661	about	4197.373386	4197.373386	0.000001	4197.373386	0.001000	an exact loft needs two sections
+4A	hex3_both_1.5	30594.945465	5339.517321	about	5328.466593	5328.466593	0.000001	5328.466593	0.001000	an exact loft needs two sections
+4A	l2_top_0.2	22716.666667	896.807542	about	893.384832	892.683874	6.082966	900.000000	100.000000	an exact loft needs identical outlines here, directly in line
+4A	l2_both_1.5	22716.666667	4884.843998	ERR	0	0	0	0	0	This curved multi-opening shell needs the exact kernel.
+4A	t2_top_0.5	16200.000000	2069.610506	about	2060.407888	2059.943548	26.626237	2100.000000	100.000000	an exact loft needs identical outlines here, directly in line
+4A	t2_bot_1.8	16200.000000	6435.233750	about	6422.082245	6422.886289	513.179999	10000.000000	10000.000000	an exact loft needs identical outlines here, directly in line
+4A	u2_top_0.4	22866.666667	1999.656329	about	1983.598801	1983.245627	24.014624	2000.000000	100.000000	an exact loft needs identical outlines here, directly in line
+4A	u2_both_2.0	22866.666667	7620.520657	ERR	0	0	0	0	0	This curved multi-opening shell needs the exact kernel.
+4A	vn2_top_0.5	47983.333333	3645.682548	about	3625.269078	3624.718536	35.462410	3600.000000	100.000000	an exact loft needs identical outlines here, directly in line
+4A	vn2_top_2.0	47983.333333	13614.048787	about	13421.390711	13424.722039	508.584664	10000.000000	10000.000000	an exact loft needs identical outlines here, directly in line
+4B	arm_l3_str_top_0.5	19316.666667	1998.722852	about	1991.383322	2010.047875	107.954954	2000.000000	1000.000000	an exact loft needs two sections
+4B	arm_l3_str_top_1.5	19316.666667	5607.130388	about	5605.412845	5682.167123	564.782799	10000.000000	10000.000000	an exact loft needs two sections
+4B	arm_l3_str_top_3.0	19316.666667	10113.211445	about	10143.607504	10387.058334	1854.015582	10000.000000	10000.000000	an exact loft needs two sections
+4B	arm_l3_str_both_1.0	19316.666667	3004.025813	ERR	0	0	0	0	0	This curved multi-opening shell needs the exact kernel.
+4B	arm_l3_lean_top_0.5	19195.833333	2072.756486	about	2065.842493	2061.457736	68.653140	2000.000000	1000.000000	an exact loft needs two sections
+4B	arm_l3_lean_top_1.5	19195.833333	5816.308194	about	5772.906509	5791.966838	433.140875	6000.000000	1000.000000	an exact loft needs two sections
+4B	arm_l3_lean_top_3.0	19195.833333	10487.669131	about	10350.019958	10423.896949	1273.983389	10000.000000	10000.000000	an exact loft needs two sections
+4B	arm_l3_lean_both_1.2	19195.833333	3745.927506	ERR	0	0	0	0	0	This curved multi-opening shell needs the exact kernel.
+4B	arm_l3_bend_top_0.5	25983.333333	2376.821669	about	2358.035574	2357.892360	41.688055	2400.000000	100.000000	an exact loft needs two sections
+4B	arm_l3_bend_top_1.5	25983.333333	6761.118524	about	6648.765100	6656.109065	272.560517	7000.000000	1000.000000	an exact loft needs two sections
+4B	arm_l3_bend_top_3.0	25983.333333	12450.868995	about	12090.367394	12136.780095	977.742904	10000.000000	10000.000000	an exact loft needs two sections
+4B	arm_t3_lean_top_0.5	14965.666667	2058.367410	about	1932.043402	1919.684950	159.922504	2000.000000	1000.000000	an exact loft needs two sections
+4B	arm_t3_lean_top_1.5	14965.666667	5766.183701	about	5222.705776	5189.011107	710.278218	10000.000000	10000.000000	an exact loft needs two sections
+4B	arm_t3_lean_top_2.5	14965.666667	8955.466870	about	7908.742799	7921.079556	1315.663435	10000.000000	10000.000000	an exact loft needs two sections
+4B	arm_t3_lean_both_1.0	14965.666667	3334.025268	ERR	0	0	0	0	0	This curved multi-opening shell needs the exact kernel.
+4B	arm_u3_lean_top_0.5	22619.333333	2530.111874	about	2517.308444	2514.434110	96.322832	3000.000000	1000.000000	an exact loft needs two sections
+4B	arm_u3_lean_top_1.5	22619.333333	7157.340112	about	7089.345142	7146.601361	510.429144	10000.000000	10000.000000	an exact loft needs two sections
+4B	arm_u3_lean_top_2.5	22619.333333	11231.727750	about	11078.276589	11202.092378	1173.180375	10000.000000	10000.000000	an exact loft needs two sections
+4B	arm_u3_lean_both_1.0	22619.333333	4001.715626	ERR	0	0	0	0	0	This curved multi-opening shell needs the exact kernel.
+4B	arm_l2_narrow_2.0	11450.000000	6901.208417	about	6815.827204	6821.879626	383.835877	7000.000000	1000.000000	an exact loft needs identical outlines here, directly in line
+4B	arm_l2_narrow_2.8	11450.000000	9138.470974	ERR	0	0	0	0	0	The shell walls do not close. Change the thickness or choose another opening.
+4B	arm_l2_narrow_3.5	11450.000000	10646.421900	about	10636.642463	10615.130735	1012.822637	10000.000000	10000.000000	an exact loft needs identical outlines here, directly in line
+4B	arm_l2_narrow_4.2	11450.000000	11365.776527	ERR	0	0	0	0	0	The body could not be hollowed with 4.2 mm walls. Try a thinner wall.
+4B	arm_t2_narrow_2.5	13350.000000	8333.297608	about	8191.126211	8196.686184	594.186394	10000.000000	10000.000000	an exact loft needs identical outlines here, directly in line
+4B	arm_t2_narrow_3.2	13350.000000	10128.121437	about	9965.482452	9966.418486	836.760732	10000.000000	10000.000000	an exact loft needs identical outlines here, directly in line
+4B	arm_t2_narrow_4.0	13350.000000	11686.618643	about	11503.225636	11502.731693	1492.313579	10000.000000	10000.000000	an exact loft needs identical outlines here, directly in line
+4B	arm_u2_narrow_2.5	16333.333333	10606.008662	about	10452.596098	10450.609772	580.257636	10000.000000	10000.000000	an exact loft needs identical outlines here, directly in line
+4B	arm_u2_narrow_3.2	16333.333333	12930.778252	about	12796.133235	12777.242098	923.251443	10000.000000	10000.000000	an exact loft needs identical outlines here, directly in line
+4B	arm_u2_narrow_4.0	16333.333333	14694.566222	about	14590.969105	14572.071078	1149.951351	10000.000000	10000.000000	an exact loft needs identical outlines here, directly in line
+4B	arm_vn2_sharp_0.5	74077.500000	4967.741623	about	4935.992423	4934.024605	44.451574	4900.000000	100.000000	an exact loft needs identical outlines here, directly in line
+4B	arm_vn2_sharp_1.5	74077.500000	14429.074737	about	14139.217328	14139.656615	497.161035	14000.000000	1000.000000	an exact loft needs identical outlines here, directly in line
+4B	arm_vn2_sharp_3.0	74077.500000	27450.785094	about	26364.834169	26356.863442	1520.889461	30000.000000	10000.000000	an exact loft needs identical outlines here, directly in line
+4B	arm_vn3_sharp_0.5	70333.333333	4844.968508	about	4810.638779	4805.241880	167.858923	5000.000000	1000.000000	an exact loft needs two sections
+4B	arm_vn3_sharp_1.5	70333.333333	14000.721300	about	13755.610320	13735.957765	853.142888	10000.000000	10000.000000	an exact loft needs two sections
+4B	arm_vn3_sharp_3.0	70333.333333	26434.892055	about	25535.375037	25600.910224	2043.547397	30000.000000	10000.000000	an exact loft needs two sections
+4B	arm_pinch_3.5	11033.333333	8419.826756	about	8799.714137	8823.873606	1653.924958	10000.000000	10000.000000	an exact loft needs two sections
+4B	arm_pinch_4.8	11033.333333	9802.868076	about	10347.927633	10347.591448	2263.119131	10000.000000	10000.000000	an exact loft needs two sections
+4B	arm_pinch_5.5	11033.333333	10258.004554	about	10799.854353	10796.950654	2545.502117	10000.000000	10000.000000	an exact loft needs two sections
+4B	arm_conv3_side_1.0	18450.000000	3093.556558	about	3342.146473	3330.364083	149.801371	3000.000000	1000.000000	an exact loft needs two sections
+4B	arm_conv3_side_2.0	18450.000000	5840.712485	about	6218.520271	6194.271782	468.155673	6000.000000	1000.000000	an exact loft needs two sections

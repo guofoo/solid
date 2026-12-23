@@ -1,0 +1,63 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.11s
+     Running tests/df_probe_4c.rs (target/release/build/solid-engine/c3f9f11d1d5ceee6/out/df_probe_4c-c3f9f11d1d5ceee6)
+DF_CASE 4C vn3_vert_v20deg_t0.5
+DF_ROUTE cutter
+DF_CASE 4C vn3_vert_v20deg_t1
+DF_ROUTE cutter
+DF_CASE 4C vn3_vert_v20deg_t1.5
+DF_ROUTE cutter
+DF_CASE 4C vn3_vert_v20deg_t2
+DF_ROUTE cutter
+DF_CASE 4C vn3_vert_v20deg_t3
+DF_ROUTE cutter
+DF_CASE 4C vn3_vert_v12deg_t0.5
+DF_ROUTE cutter
+DF_CASE 4C vn3_vert_v12deg_t1
+DF_ROUTE cutter
+DF_CASE 4C vn3_vert_v12deg_t1.5
+DF_ROUTE cutter
+DF_CASE 4C vn3_vert_v12deg_t2
+DF_ROUTE cutter
+DF_CASE 4C vn3_vert_v12deg_t3
+DF_ROUTE cutter
+DF_CASE 4C vn3_vert_v8deg_t0.5
+DF_ROUTE cutter
+DF_CASE 4C vn3_vert_v8deg_t1
+DF_ROUTE cutter
+DF_CASE 4C vn3_vert_v8deg_t1.5
+DF_ROUTE cutter
+DF_CASE 4C vn3_vert_v8deg_t2
+DF_ROUTE cutter
+DF_CASE 4C vn3_vert_v8deg_t3
+DF_ROUTE arm_held
+DF_CASE 4C vn3_vert_v20deg_both_t0.5
+DF_ROUTE cutter
+DF_CASE 4C vn3_vert_v20deg_both_t1.5
+DF_ROUTE cutter
+DF_CASE 4C vn3_vert_v20deg_both_t2.5
+DF_ROUTE cutter
+DF_CASE 4C vn2_narrow_v20deg_t1
+DF_ROUTE cutter
+DF_CASE 4C vn2_narrow_v20deg_t2
+DF_ROUTE cutter
+DF_CASE 4C vn2_narrow_v20deg_t3
+DF_ROUTE cutter
+DF_CASE 4C vn2_narrow_v20deg_t4
+DF_ROUTE arm_held
+DF_CASE 4C l3_steep_outer_t0.5
+DF_ROUTE cutter
+DF_CASE 4C l3_steep_outer_t1.5
+DF_ROUTE cutter
+DF_CASE 4C l3_steep_outer_t3
+DF_ROUTE cutter
+DF_CASE 4C l3_steep_outer_t5
+DF_ROUTE cutter
+DF_CASE 4C l3_subtle_bend_t0.5
+DF_ROUTE cutter
+DF_CASE 4C l3_subtle_bend_t1
+DF_ROUTE cutter
+DF_CASE 4C l3_subtle_bend_t2
+DF_ROUTE cutter
+DF_CASE 4C l3_subtle_bend_t4
+DF_ROUTE cutter
