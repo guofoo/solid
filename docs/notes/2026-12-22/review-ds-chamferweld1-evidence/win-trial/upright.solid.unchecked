@@ -1,0 +1,104 @@
+{
+  "format": "solid-document",
+  "version": 3,
+  "units": "mm",
+  "next_id": 3,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {
+        "plane": "xy",
+        "outlines": [
+          {
+            "id": 1,
+            "type": "path",
+            "start": [
+              0.0,
+              0.0
+            ],
+            "segments": [
+              {
+                "type": "line",
+                "to": [
+                  20.0,
+                  0.0
+                ]
+              },
+              {
+                "type": "line",
+                "to": [
+                  20.0,
+                  1.5
+                ]
+              },
+              {
+                "type": "line",
+                "to": [
+                  16.0,
+                  10.0
+                ]
+              },
+              {
+                "type": "line",
+                "to": [
+                  0.0,
+                  10.0
+                ]
+              },
+              {
+                "type": "line",
+                "to": [
+                  0.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        138,
+        160,
+        186
+      ],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Extrude 1",
+      "extrude": {
+        "sketch": 1,
+        "height": 200.0,
+        "both": false
+      },
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        204,
+        176,
+        136
+      ],
+      "density": 7.85,
+      "visible": true
+    }
+  ]
+}

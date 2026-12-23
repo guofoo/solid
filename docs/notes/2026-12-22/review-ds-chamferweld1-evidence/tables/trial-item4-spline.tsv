@@ -1,0 +1,30 @@
+case	route	raw_v	v_err	sentence
+tilted_cyl_box_s1	exact	5404.565145200998	0.000588910507	-
+tilted_cyl_box_s1.99995	about	5377.846324769290	42.987912991709	The exact body was not taken (The exact kernel reports that the 1.99995 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge)), so the Chamfer is cut at its size in triangles on the exact body before it.
+tilted_cyl_box_s1.99999	about	5377.844779096647	42.989454719327	The exact body was not taken (The exact kernel reports that the 1.99999 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge)), so the Chamfer is cut at its size in triangles on the exact body before it.
+tilted_cyl_box_s2	about	5377.844392674239	42.989840155474	The exact body was not taken (The exact kernel reports that the 2 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge)), so the Chamfer is cut at its size in triangles on the exact body before it.
+tilted_cyl_box_s2.00001	about	5377.844006250133	42.990225593319	The exact body was not taken (The exact kernel reports that the 2.00001 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge)), so the Chamfer is cut at its size in triangles on the exact body before it.
+tilted_cyl_box_s2.00005	about	5377.842460536715	42.991767361679	The exact body was not taken (The exact kernel reports that the 2.00005 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge)), so the Chamfer is cut at its size in triangles on the exact body before it.
+tilted_cyl_box_s2.5	about	5356.466663430085	64.315773996958	The exact body was not taken (The exact kernel reports that the 2.5 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge)), so the Chamfer is cut at its size in triangles on the exact body before it.
+cross_cyl_s0.5	exact	5290.682537276284	0.001220181468	-
+cross_cyl_s1.99995	exact	5181.125148285574	0.001220160651	-
+cross_cyl_s1.99999	exact	5181.117482859811	0.001220160650	-
+cross_cyl_s2	exact	5181.119493481624	0.001220160651	-
+cross_cyl_s2.00001	about	5171.372806385007	141.795093437217	The exact kernel reports that an exact chamfer could not keep the requested size along both faces.
+cross_cyl_s2.00005	about	5171.368320277677	141.799549113844	The exact body was not taken (The exact kernel reports that the 2.00005 mm chamfer does not fit: a face beside the selected edges is 2 mm wide, narrower than that (a smaller size, or more material beside the edge)), so the Chamfer is cut at its size in triangles on the exact body before it.
+cross_cyl_s2.5	about	5109.662621638426	202.540760048767	The exact body was not taken (The exact kernel reports that the 2.5 mm chamfer does not fit: a face beside the selected edges is 2 mm wide, narrower than that (a smaller size, or more material beside the edge)), so the Chamfer is cut at its size in triangles on the exact body before it.
+facade_oblique_loft_s1	failed	-	-	chamfer: an exact chamfer needs an edge whose angle stays the same along its length
+facade_oblique_loft_s1.99999	failed	-	-	chamfer: an exact chamfer needs an edge whose angle stays the same along its length
+facade_oblique_loft_s2	failed	-	-	chamfer: an exact chamfer needs an edge whose angle stays the same along its length
+facade_oblique_loft_s2.00001	failed	-	-	chamfer: an exact chamfer needs an edge whose angle stays the same along its length
+facade_oblique_loft_s2.5	failed	-	-	chamfer: an exact chamfer needs an edge whose angle stays the same along its length
+facade_twisted_loft_s0.5	failed	-	-	chamfer: an exact chamfer needs an edge whose angle stays the same along its length
+facade_twisted_loft_s1.99999	failed	-	-	chamfer: an exact chamfer needs an edge whose angle stays the same along its length
+facade_twisted_loft_s2	failed	-	-	chamfer: an exact chamfer needs an edge whose angle stays the same along its length
+facade_twisted_loft_s2.00001	failed	-	-	chamfer: an exact chamfer needs an edge whose angle stays the same along its length
+facade_twisted_loft_s2.5	failed	-	-	chamfer: an exact chamfer needs an edge whose angle stays the same along its length
+facade_tilted_cyl_s1	exact	5404.565145200998	-	-
+facade_tilted_cyl_s1.99999	failed	-	-	chamfer: the 1.99999 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge)
+facade_tilted_cyl_s2	failed	-	-	chamfer: the 2 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge)
+facade_tilted_cyl_s2.00001	failed	-	-	chamfer: the 2.00001 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge)
+facade_tilted_cyl_s2.5	failed	-	-	chamfer: the 2.5 mm chamfer does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge)
